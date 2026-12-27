@@ -1,0 +1,52 @@
+{"id":"G01","category":"basic","kind":"convert","input":"新しいプロジェクトのスケジュールを確認します。","expect_natural":"新しい project の schedule を确认します。","spoken_must_contain":["あたらしい","project","schedule","quèrèn","します"]}
+{"id":"G02","category":"basic","kind":"convert","input":"カフェでコーヒーを飲みながら、日本語の文法を練習している。","expect_natural":"cafe で coffee を飲みながら、日本语の文法を练习している。","spoken_must_contain":["cafe","coffee","Rìběnyǔ","wénfǎ","liànxí"]}
+{"id":"G03","category":"basic","kind":"convert","input":"このシステムはシンプルで便利だから、チーム全体で共有しよう。","expect_natural":"この system は simple で便利だから、team 全体で共有しよう。","spoken_must_contain":["system","simple","biànlì","team","quántǐ","gòngyǒu"]}
+{"id":"G04","category":"flagship","kind":"convert","input":"今日のミーティングで、新しいプロジェクトのスケジュールを確認して、重大なバグの解決方法を説明する予定です。ちょっとバタバタしてるけど、コーヒーを飲みながら準備すれば大丈夫かな。","expect_natural":"今日の meeting で、新しい project の schedule を确认して、重大な bug の解决方法を说明する预定です。ちょっとバタバタしてるけど、coffee を飲みながら准备すれば大丈夫かな。","spoken_must_contain":["きょうの meeting","quèrèn","zhòngdà","jiějué fāngfǎ","shuōmíng","yùdìng","バタバタ","coffee","zhǔnbèi","dàzhàngfu"]}
+{"id":"G05","category":"jukujikun","kind":"convert","input":"今日と明日の予定を確認する。","expect_natural":"今日と明日の预定を确认する。","spoken_must_contain":["きょう","あした","yùdìng","quèrèn"],"spoken_must_not_contain":["jīnrì","míngrì"]}
+{"id":"G06","category":"jukujikun","kind":"convert","input":"昨日、友達と部屋で映画を見た。","expect_natural":"昨日、友達と部屋で映画を見た。","spoken_must_contain":["きのう","ともだち","へや","yìnghuà"],"spoken_must_not_contain":["bùwū","yǒudá"]}
+{"id":"G07","category":"jukujikun","kind":"convert","input":"大人になっても笑顔が素敵だね。","expect_natural":"大人になっても笑顔が素敵だね。","spoken_must_contain":["おとな","えがお","すてき"],"spoken_must_not_contain":["dàrén","xiàoyán"]}
+{"id":"G08","category":"jukujikun","kind":"convert","input":"真面目な性格だから、流石に準備が完璧だ。","expect_natural":"真面目な性格だから、流石に准备が完璧だ。","spoken_must_contain":["まじめ","さすが","zhǔnbèi","wánbì"],"spoken_must_not_contain":["zhēnmiànmù","liúshí"]}
+{"id":"G09","category":"jukujikun","kind":"convert","input":"眼鏡と時計を忘れて、田舎のお土産を買いに行った。","expect_natural":"眼鏡と時計を忘れて、田舎のお土産を買いに行った。","spoken_must_contain":["めがね","とけい","いなか","おみやげ"],"spoken_must_not_contain":["yǎnjìng","tǔchǎn"]}
+{"id":"G10","category":"foreign_ateji","kind":"convert","input":"珈琲を飲みながら読書する。","expect_natural":"coffee を飲みながら读书する。","spoken_must_contain":["coffee","dúshū"]}
+{"id":"G11","category":"kun_compound","kind":"convert","input":"手紙を書いたら気持ちがスッキリした。","expect_natural":"手紙を書いたら気持ちがスッキリした。","spoken_must_contain":["てがみ","きもち","スッキリ"],"spoken_must_not_contain":["shǒuzhǐ"]}
+{"id":"G12","category":"kun_compound","kind":"convert","input":"食べ物と飲み物を準備して、入り口で待ち合わせしよう。","expect_natural":"食べ物と飲み物を准备して、入り口で待ち合わせしよう。","spoken_must_contain":["たべもの","のみもの","zhǔnbèi","いりぐち","まちあわせ"]}
+{"id":"G13","category":"kun_compound","kind":"convert","input":"やり方と仕組みを分かりやすく説明する。","expect_natural":"やり方と仕組みを分かりやすく说明する。","spoken_must_contain":["やりかた","しくみ","shuōmíng"]}
+{"id":"G14","category":"okurigana","kind":"convert","input":"気温が下がったから、コードをもう一度見直す。","expect_natural":"气温が下がったから、code をもう一度見直す。","spoken_must_contain":["qìwēn","下がった","code","yīdù","見直す"],"spoken_must_not_contain":["したがった"]}
+{"id":"G15","category":"okurigana","kind":"convert","input":"静かなカフェで新しい本を読む。","expect_natural":"静かな cafe で新しい本を読む。","spoken_must_contain":["しずか","cafe","あたらしい","běn","読む"]}
+{"id":"G16","category":"one_kanji_on","kind":"convert","input":"自分の直感を信じて、変化を感じる。","expect_natural":"自分の直感を信じて、变化を感じる。","spoken_must_contain":["xìn","gǎn","biànhuà"]}
+{"id":"G17","category":"onomatopoeia","kind":"convert","input":"発表の前はドキドキしたけど、終わったらワクワクしてきた。","expect_natural":"发表の前はドキドキしたけど、終わったらワクワクしてきた。","must_contain":["ドキドキ","ワクワク"],"expect_unresolved":0}
+{"id":"G18","category":"onomatopoeia","kind":"convert","input":"締切ギリギリでバタバタしたけど、バッチリ完了した！","expect_natural":"締切ギリギリでバタバタしたけど、バッチリ完了した！","must_contain":["ギリギリ","バタバタ","バッチリ"],"expect_unresolved":0}
+{"id":"G19","category":"onomatopoeia","kind":"convert","input":"サクッと確認して、モヤモヤを解決しよう。","expect_natural":"サクッと确认して、モヤモヤを解决しよう。","must_contain":["サクッと","モヤモヤ"],"expect_unresolved":0}
+{"id":"G20","category":"onomatopoeia_unseen","kind":"convert","input":"モフモフのネコを見てリラックスした。","expect_natural":"モフモフのネコを見て relax した。","must_contain":["モフモフ","ネコ","relax"],"expect_unresolved":0}
+{"id":"G21","category":"emphatic_ja","kind":"convert","input":"マジでダメかと思ったけど、ヤバいバグを修正できた。","expect_natural":"マジでダメかと思ったけど、ヤバい bug を修正できた。","must_contain":["マジ","ダメ","ヤバ","bug"],"expect_unresolved":0}
+{"id":"G22","category":"emphatic_ja","kind":"convert","input":"ゴミを捨ててメガネをかけた。","expect_natural":"ゴミを捨ててメガネをかけた。","must_contain":["ゴミ","メガネ"],"expect_unresolved":0}
+{"id":"G23","category":"katakana_compound","kind":"convert","input":"コードレビューとテストケースの作成を完了した。","expect_natural":"code review と test case の作成を完了した。","expect_unresolved":0}
+{"id":"G24","category":"katakana_compound","kind":"convert","input":"プロジェクトマネージャーとプルリクエストを確認する。","expect_natural":"project manager と pull request を确认する。","expect_unresolved":0}
+{"id":"G25","category":"katakana_no_chop","kind":"convert","input":"週末にバスケットボールの試合を見る。","must_contain":["バスケットボール"],"must_not_contain":["bus ケットボール"],"expect_unresolved":1}
+{"id":"G26","category":"wasei_natural","kind":"convert","input":"スマホとノートパソコンを持ってコンビニに行く。","expect_natural":"smartphone と laptop を持って convenience store に行く。","expect_unresolved":0}
+{"id":"G27","category":"wasei_natural","kind":"convert","input":"マンションのコンセントが壊れてテンションが下がった。","expect_natural":"apartment の power outlet が壊れて mood が下がった。","expect_unresolved":0}
+{"id":"G28","category":"wasei_literal","kind":"convert","options":{"wasei":"literal"},"input":"マンションのコンセントでテンションが上がる。","expect_natural":"mansion の concent で tension が上がる。","expect_unresolved":0}
+{"id":"G29","category":"non_en_katakana","kind":"convert","input":"アルバイトの前にパンを食べて、アンケートに答えた。","expect_natural":"part-time job の前に bread を食べて、survey に答えた。","expect_unresolved":0}
+{"id":"G30","category":"non_en_katakana","kind":"convert","input":"リュックにエネルギーを詰めてテーマを議論する。","expect_natural":"backpack に energy を詰めて theme を议论する。","expect_unresolved":0}
+{"id":"G31","category":"kata_ru_verb","kind":"convert","input":"エラーをググってみたらアッサリ解決できてスッキリした！","expect_natural":"error を google ってみたらアッサリ解决できてスッキリした！","expect_unresolved":0}
+{"id":"G32","category":"kata_ru_verb","kind":"convert","input":"アプリがバグってるから、原因をメモっておく。","expect_natural":"app が bug ってるから、原因を memo っておく。","expect_unresolved":0}
+{"id":"G33","category":"kata_ru_verb","kind":"convert","input":"練習をサボっちゃったけど、明日から再開する。","expect_natural":"练习を slack off っちゃったけど、明日から再开する。","expect_unresolved":0}
+{"id":"G34","category":"mixed_split","kind":"convert","options":{"format":"ruby","mixed":"split"},"input":"職場の場所を確認して荷物を運ぶ。","must_contain":["职[zhí]場","場所[suǒ]","荷物[wù]"],"spoken_must_contain":["zhí ば","ば suǒ","に wù"]}
+{"id":"G35","category":"mixed_keep_ja","kind":"convert","options":{"format":"ruby","mixed":"keep-ja"},"input":"職場の場所を確認して荷物を運ぶ。","must_contain":["職場","場所","荷物","确认[quèrèn]"],"must_not_contain":["职[zhí]","場所[suǒ]"]}
+{"id":"G36","category":"mixed_split","kind":"convert","options":{"format":"ruby","mixed":"split"},"input":"誕生日に人気番組を見る。","must_contain":["诞生[dànshēng]日","番[fān]組"]}
+{"id":"G37","category":"false_friend_literal","kind":"convert","options":{"false_friends":"literal"},"input":"部屋で日本語を勉強すれば大丈夫かな。","expect_natural":"部屋で日本语を勉强すれば大丈夫かな。","spoken_must_contain":["へや","miǎnqiǎng","dàzhàngfu"]}
+{"id":"G38","category":"false_friend_semantic","kind":"convert","options":{"false_friends":"semantic"},"input":"部屋で日本語を勉強すれば大丈夫かな。","expect_natural":"部屋で日本语を学习すれば没问题かな。","spoken_must_contain":["へや","xuéxí","méiwèntí"]}
+{"id":"G39","category":"false_friend_literal","kind":"convert","options":{"false_friends":"literal"},"input":"残業で疲れたから、遠慮しないで休憩しよう。","expect_natural":"残业で疲れたから、远虑しないで休憩しよう。","spoken_must_contain":["cányè","yuǎnlǜ","xiūqì"]}
+{"id":"G40","category":"false_friend_semantic","kind":"convert","options":{"false_friends":"semantic"},"input":"残業で疲れたから、遠慮しないで休憩しよう。","expect_natural":"加班で疲れたから、客气しないで休息しよう。","spoken_must_contain":["jiābān","kèqi","xiūxi"]}
+{"id":"G41","category":"false_friend_semantic","kind":"convert","options":{"false_friends":"semantic"},"input":"階段で怪我をして会社に迷惑をかけた。","expect_natural":"楼梯で受伤をして公司に麻烦をかけた。","spoken_must_contain":["lóutī","shòushāng","gōngsī","máfan"]}
+{"id":"G42","category":"script_shinjitai","kind":"convert","options":{"format":"ruby","script":"shinjitai"},"input":"開発環境を確認して説明する。","must_contain":["開発[kāifā]","環境[huánjìng]","確認[quèrèn]","説明[shuōmíng]"]}
+{"id":"G43","category":"joyo_fallback","kind":"convert","options":{"format":"ruby"},"input":"品質保証と状態管理を自動生成する。","must_contain":["品质[pǐnzhì]","保证[bǎozhèng]","状态[zhuàngtài]","管理[guǎnlǐ]","自动[zìdòng]","生成[shēngchéng]"]}
+{"id":"G44","category":"format_html","kind":"convert","options":{"format":"html"},"input":"今日のミーティングを確認する。","must_contain":["<span class=\"tri-ja\"","今日</span>","<span class=\"tri-en\">meeting</span>","<ruby class=\"tri-zh\">确认<rt>quèrèn</rt></ruby>"]}
+{"id":"G45","category":"lint_pass","kind":"lint","input":"今日の meeting で、新しい project の schedule を确认して、重大な bug の解决方法を说明する预定です。","expect_passed":true,"min_score":95}
+{"id":"G46","category":"lint_pass_ono","kind":"lint","input":"マジでドキドキしたけど、error を google ってみたらアッサリ解决できてスッキリした！","expect_passed":true,"min_score":95}
+{"id":"G47","category":"lint_pass_ruby","kind":"lint","input":"今日の **meeting** で、新しい **project** の **schedule** を確認[quèrèn]する予定[yùdìng]です。","expect_passed":true,"min_score":95}
+{"id":"G48","category":"lint_fail_no_ja","kind":"lint","input":"今天我们在 meeting 里讨论了 project 的 schedule 和 bug 修复方案。","expect_passed":false,"expect_codes":["MISSING_JA_BACKBONE"],"max_score":80}
+{"id":"G49","category":"lint_fail_leaked_kata","kind":"lint","input":"今日のミーティングでプロジェクトを确认して、バグを修正します。","expect_passed":false,"expect_codes":["LEAKED_KATAKANA_LOANWORD"],"max_score":60}
+{"id":"G50","category":"lint_fail_jukujikun_py","kind":"lint","input":"今日(jīnrì)の meeting で部屋[bùwū]の schedule を确认します。","expect_passed":false,"expect_codes":["WRONG_JUKUJIKUN_PINYIN"],"max_score":60}
+{"id":"G51","category":"lint_warn_shinjitai","kind":"lint","input":"今日の meeting で開発環境を確認します。","expect_passed":true,"expect_codes":["SHINJITAI_UNANNOTATED_KANGO"],"max_score":95}
+{"id":"G52","category":"lint_fail_empty","kind":"lint","input":"   ","expect_passed":false,"expect_codes":["EMPTY_INPUT"],"max_score":0}

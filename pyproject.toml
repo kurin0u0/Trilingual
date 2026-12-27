@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trilingual"
+version = "0.1.0"
+description = "Keep Japanese grammar intact; read on'yomi in Chinese and katakana loanwords in English — Agent Skill, converter, linter, SSML exporter, and Studio."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [{name = "kurin0u0"}]
+keywords = ["japanese", "chinese", "english", "trilingual", "agent-skill", "linguistics", "nlp", "tts"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: Japanese",
+    "Natural Language :: Chinese (Simplified)",
+    "Natural Language :: English",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+[project.urls]
+Homepage = "https://github.com/kurin0u0/Trilingual"
+Repository = "https://github.com/kurin0u0/Trilingual"
+Issues = "https://github.com/kurin0u0/Trilingual/issues"
+
+[project.scripts]
+trilingual = "trilingual.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

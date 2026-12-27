@@ -1,0 +1,284 @@
+{
+  "version": "1.0.0",
+  "description": "Curated mixed-reading kanji compounds: jubako-yomi (on+kun) and yuto-yomi (kun+on) with per-morpheme annotations.",
+  "entries": [
+    {
+      "surface": "場所",
+      "reading": "ばしょ",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "場", "reading": "ば", "type": "kun"},
+        {"surface": "所", "reading": "しょ", "type": "on", "zh_simp": "所", "pinyin": "suǒ"}
+      ],
+      "note": "Yutō-yomi (ba + sho): place"
+    },
+    {
+      "surface": "番組",
+      "reading": "ばんぐみ",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "番", "reading": "ばん", "type": "on", "zh_simp": "番", "pinyin": "fān"},
+        {"surface": "組", "reading": "ぐみ", "type": "kun"}
+      ],
+      "note": "Jūbako-yomi (ban + gumi): TV/radio program"
+    },
+    {
+      "surface": "職場",
+      "reading": "しょくば",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "職", "reading": "しょく", "type": "on", "zh_simp": "职", "pinyin": "zhí"},
+        {"surface": "場", "reading": "ば", "type": "kun"}
+      ],
+      "note": "Jūbako-yomi (shoku + ba): workplace"
+    },
+    {
+      "surface": "現場",
+      "reading": "げんば",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "現", "reading": "げん", "type": "on", "zh_simp": "现", "pinyin": "xiàn"},
+        {"surface": "場", "reading": "ば", "type": "kun"}
+      ],
+      "note": "Jūbako-yomi (gen + ba): on-site / scene"
+    },
+    {
+      "surface": "荷物",
+      "reading": "にもつ",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "荷", "reading": "に", "type": "kun"},
+        {"surface": "物", "reading": "もつ", "type": "on", "zh_simp": "物", "pinyin": "wù"}
+      ],
+      "note": "Yutō-yomi (ni + motsu): luggage/package"
+    },
+    {
+      "surface": "毎年",
+      "reading": "まいとし",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "毎", "reading": "まい", "type": "on", "zh_simp": "每", "pinyin": "měi"},
+        {"surface": "年", "reading": "とし", "type": "kun"}
+      ],
+      "note": "Jūbako-yomi (mai + toshi; also on+on mainen): every year"
+    },
+    {
+      "surface": "毎朝",
+      "reading": "まいあさ",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "毎", "reading": "まい", "type": "on", "zh_simp": "每", "pinyin": "měi"},
+        {"surface": "朝", "reading": "あさ", "type": "kun"}
+      ],
+      "note": "Jūbako-yomi (mai + asa): every morning"
+    },
+    {
+      "surface": "試合",
+      "reading": "しあい",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "試", "reading": "し", "type": "on", "zh_simp": "试", "pinyin": "shì"},
+        {"surface": "合", "reading": "あい", "type": "kun"}
+      ],
+      "note": "Jūbako-yomi (shi + ai): match/game"
+    },
+    {
+      "surface": "手順",
+      "reading": "てじゅん",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "手", "reading": "て", "type": "kun"},
+        {"surface": "順", "reading": "じゅん", "type": "on", "zh_simp": "顺", "pinyin": "shùn"}
+      ],
+      "note": "Yutō-yomi (te + jun): procedure/steps"
+    },
+    {
+      "surface": "手本",
+      "reading": "てほん",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "手", "reading": "て", "type": "kun"},
+        {"surface": "本", "reading": "ほん", "type": "on", "zh_simp": "本", "pinyin": "běn"}
+      ],
+      "note": "Yutō-yomi (te + hon): model/example"
+    },
+    {
+      "surface": "夕飯",
+      "reading": "ゆうはん",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "夕", "reading": "ゆう", "type": "kun"},
+        {"surface": "飯", "reading": "はん", "type": "on", "zh_simp": "饭", "pinyin": "fàn"}
+      ],
+      "note": "Yutō-yomi (yū + han): dinner"
+    },
+    {
+      "surface": "豚肉",
+      "reading": "ぶたにく",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "豚", "reading": "ぶた", "type": "kun"},
+        {"surface": "肉", "reading": "にく", "type": "on", "zh_simp": "肉", "pinyin": "ròu"}
+      ],
+      "note": "Yutō-yomi (buta + niku): pork"
+    },
+    {
+      "surface": "鶏肉",
+      "reading": "とりにく",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "鶏", "reading": "とり", "type": "kun"},
+        {"surface": "肉", "reading": "にく", "type": "on", "zh_simp": "肉", "pinyin": "ròu"}
+      ],
+      "note": "Yutō-yomi (tori + niku): chicken meat"
+    },
+    {
+      "surface": "台所",
+      "reading": "だいどころ",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "台", "reading": "だい", "type": "on", "zh_simp": "台", "pinyin": "tái"},
+        {"surface": "所", "reading": "どころ", "type": "kun"}
+      ],
+      "note": "Jūbako-yomi (dai + dokoro): kitchen"
+    },
+    {
+      "surface": "団子", "reading": "だんご", "pattern": "on+kun",
+      "parts": [
+        {"surface": "団", "reading": "だん", "type": "on", "zh_simp": "团", "pinyin": "tuán"},
+        {"surface": "子", "reading": "ご", "type": "kun"}
+      ],
+      "note": "Jūbako-yomi (dan + go): dango dumpling"
+    },
+    {
+      "surface": "本屋",
+      "reading": "ほんや",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "本", "reading": "ほん", "type": "on", "zh_simp": "本", "pinyin": "běn"},
+        {"surface": "屋", "reading": "や", "type": "kun"}
+      ],
+      "note": "Jūbako-yomi (hon + ya): bookstore"
+    },
+    {
+      "surface": "肉屋",
+      "reading": "にくや",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "肉", "reading": "にく", "type": "on", "zh_simp": "肉", "pinyin": "ròu"},
+        {"surface": "屋", "reading": "や", "type": "kun"}
+      ],
+      "note": "Jūbako-yomi (niku + ya): butcher shop"
+    },
+    {
+      "surface": "残高",
+      "reading": "ざんだか",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "残", "reading": "ざん", "type": "on", "zh_simp": "残", "pinyin": "cán"},
+        {"surface": "高", "reading": "だか", "type": "kun"}
+      ],
+      "note": "Jūbako-yomi (zan + daka): balance"
+    },
+    {
+      "surface": "額縁",
+      "reading": "がくぶち",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "額", "reading": "がく", "type": "on", "zh_simp": "额", "pinyin": "é"},
+        {"surface": "縁", "reading": "ぶち", "type": "kun"}
+      ],
+      "note": "Jūbako-yomi (gaku + buchi): picture frame"
+    },
+    {
+      "surface": "消印",
+      "reading": "けしいん",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "消", "reading": "けし", "type": "kun"},
+        {"surface": "印", "reading": "いん", "type": "on", "zh_simp": "印", "pinyin": "yìn"}
+      ],
+      "note": "Yutō-yomi (keshi + in): postmark"
+    },
+    {
+      "surface": "誕生日",
+      "reading": "たんじょうび",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "誕生", "reading": "たんじょう", "type": "on", "zh_simp": "诞生", "pinyin": "dànshēng"},
+        {"surface": "日", "reading": "び", "type": "kun"}
+      ],
+      "note": "On'yomi compound + kun suffix (tanjō + bi): birthday"
+    },
+    {
+      "surface": "記念日",
+      "reading": "きねんび",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "記念", "reading": "きねん", "type": "on", "zh_simp": "纪念", "pinyin": "jìniàn"},
+        {"surface": "日", "reading": "び", "type": "kun"}
+      ],
+      "note": "On'yomi compound + kun suffix (kinen + bi): anniversary"
+    },
+    {
+      "surface": "定休日",
+      "reading": "ていきゅうび",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "定休", "reading": "ていきゅう", "type": "on", "zh_simp": "定休", "pinyin": "dìngxiū"},
+        {"surface": "日", "reading": "び", "type": "kun"}
+      ],
+      "note": "On'yomi compound + kun suffix (teikyū + bi): regular holiday"
+    },
+    {
+      "surface": "見本",
+      "reading": "みほん",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "見", "reading": "み", "type": "kun"},
+        {"surface": "本", "reading": "ほん", "type": "on", "zh_simp": "本", "pinyin": "běn"}
+      ],
+      "note": "Yutō-yomi (mi + hon): sample/specimen"
+    },
+    {
+      "surface": "合図",
+      "reading": "あいず",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "合", "reading": "あい", "type": "kun"},
+        {"surface": "図", "reading": "ず", "type": "on", "zh_simp": "图", "pinyin": "tú"}
+      ],
+      "note": "Yutō-yomi (ai + zu): signal/cue"
+    },
+    {
+      "surface": "朝ご飯",
+      "reading": "あさごはん",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "朝ご", "reading": "あさご", "type": "kun"},
+        {"surface": "飯", "reading": "はん", "type": "on", "zh_simp": "饭", "pinyin": "fàn"}
+      ],
+      "note": "Mixed (asa + go-han): breakfast"
+    },
+    {
+      "surface": "晩ご飯",
+      "reading": "ばんごはん",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "晩", "reading": "ばん", "type": "on", "zh_simp": "晚", "pinyin": "wǎn"},
+        {"surface": "ご飯", "reading": "ごはん", "type": "kun"}
+      ],
+      "note": "Mixed: dinner"
+    },
+    {
+      "surface": "切符",
+      "reading": "きっぷ",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "切", "reading": "きっ", "type": "kun"},
+        {"surface": "符", "reading": "ぷ", "type": "on", "zh_simp": "符", "pinyin": "fú"}
+      ],
+      "note": "Yutō-yomi (ki(t) + pu): train/event ticket"
+    }
+  ]
+}

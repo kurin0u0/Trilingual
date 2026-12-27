@@ -1,0 +1,86 @@
+# Trilingual
+
+**日本語の文法はそのままで、音読みは全部中国語、カタカナ語は全部英語で読むやり方。**
+
+<img src="docs/images/hero.ja.svg" width="880" alt="日本語の文法、中国語の音読み、英語のカタカナ外来語がひとつの三語併用文に織り合わさる図">
+
+[English](README.md) · [简体中文](README.zh-CN.md) · 日本語
+
+現代日本語の語彙はもともと三つの層——和語と文法（**和語**）、音読みの漢語（**漢語**）、カタカナ外来語（**外来語**）——で成り立っています。Trilingual はその構造をそのまま活かし、日本語の文法骨格を保ちながら、音読みは中国語、カタカナ外来語は英語で読み書きする「三語併用状態」を安定して作るための Agent Skill と周辺ツール一式です。
+
+> **元の日本語：**
+> 今日のミーティングで、新しいプロジェクトのスケジュールを確認して、重大なバグの解決方法を説明する予定です。ちょっとバタバタしてるけど、コーヒーを飲みながら準備すれば大丈夫かな。
+>
+> **Trilingual（Natural）：**
+> 今日の meeting で、新しい project の schedule を确认して、重大な bug の解决方法を说明する预定です。ちょっとバタバタしてるけど、coffee を飲みながら准备すれば大丈夫かな。
+>
+> **Trilingual（Spoken 読み上げ用）：**
+> きょうの meeting で、あたらしい project の schedule を quèrèn して、zhòngdà な bug の jiějué fāngfǎ を shuōmíng する yùdìng です。ちょっとバタバタしてるけど、coffee を飲みながら zhǔnbèi すれば dàzhàngfu かな。
+
+## 含まれるもの
+
+- **クロスエージェント Skill（[`skills/trilingual/`](skills/trilingual/SKILL.md)）。** Antigravity・Claude Code・Codex・Cursor が三語併用状態で思考・会話・変換・自己チェックできるよう設計。文法仕様・例外集・スタンドアロン実行スクリプトを同梱。
+- **ゼロ依存エンジン＆CLI（[`src/trilingual/`](src/trilingual/)）。** 日本語を `natural` / `ruby` / `spoken` / `breakdown` / `html` / `json` に変換。AI や人間の出力を 0–100 点で採点する Linter とレベル別ドリルを搭載。
+- **多言語 TTS セグメント＆SSML 出力。** 文中を `ja-JP` / `zh-CN` / `en-US` に自動分割し、W3C SSML として書き出せます。
+- **オフライン対話 Studio（[`studio/index.html`](studio/index.html)）。** ブラウザで直接開く（または `trilingual serve`）だけで、3色ルビ変換・Web Speech 読み上げ・Linter・例外辞典・プロンプト生成が使えます。
+- **即導入プリセット（[`presets/`](presets/)）。** ChatGPT / Claude Projects / Gemini Gems 用のシステムプロンプト、Cursor `.mdc` ルール、Claude Code `/trilingual` コマンドを収録。
+
+## やらないこと
+
+- **日本語の文法を壊さない。** 助詞（`は・が・を・に・で・と`）、活用語尾、文末表現は必ず日本語のまま維持します。
+- **熟字訓や訓読みを中国語にしない。** `今日`、`部屋`、`友達`、`笑顔`、`手紙`、`気持ち`、`食べ物`、`飲みながら` などは日本語のまま残します。
+- **日本語オノマトペや強調カタカナを英語にしない。** `ドキドキ`、`バタバタ`、`スッキリ`、`マジ`、`ダメ`、`ヤバい` はそのまま日本語で扱います。
+- **有料 API や常駐サーバーを要求しない。** Skill・CLI・辞書・Linter・Studio はすべて Python 3.10+ 標準ライブラリのみでローカル動作します。
+
+## 仕組み
+
+| 語種（語彙層） | 変換方針 | 例外ガード |
+| --- | --- | --- |
+| 日本語文法・訓読み・熟字訓・オノマトペ | **日本語のまま** | 熟字訓/訓読み保護辞書 + 送り仮名動詞ガード（`下がった`、`飲みながら`、`見直す`）+ カタカナ `ABAB` オノマトペ判定 |
+| 漢語・音読み | **中国語（普通話）** | 350+ 漢語辞書 + 627 字常用漢字フォールバック表 + 同形異義語（`勉強`、`大丈夫`、`残業`）の `literal` / `semantic` 切替 |
+| カタカナ外来語 | **英語** | 390+ 外来語辞書 + 複合語 DP 分割（`コードレビュー` → `code review`）+ 和製英語・非英語外来語（`スマホ`、`パン`、`アルバイト`）+ `-る` 動詞語幹対応（`ググってみた` → `google ってみた`） |
+
+ユーザーストーリーと受入基準は [PRD](docs/01-requirements/prd-neon.md) および [v1 ノード文書](docs/trilingual-v1/spec-neon.md)（中国語）にまとめています。
+
+## クイックスタート
+
+**1. Antigravity / Claude Code / Codex / Cursor に Agent Skill を導入：**
+
+```bash
+PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project --dry-run
+PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project
+```
+
+**2. CLI で変換・チェック・SSML 出力・ドリルを実行：**
+
+```bash
+PYTHONPATH=src python3 -m trilingual convert "今日のミーティングで、新しいプロジェクトのスケジュールを確認します。" --format breakdown
+PYTHONPATH=src python3 -m trilingual lint "今日の meeting で、新しい project の schedule を确认します。"
+PYTHONPATH=src python3 -m trilingual ssml "部屋でコーヒーを飲みながら、日本語を勉強すれば大丈夫かな。"
+PYTHONPATH=src python3 -m trilingual drill --level tricky
+```
+
+**3. 対話 Studio を開く：**
+
+```bash
+PYTHONPATH=src python3 -m trilingual serve --port 8765
+# または studio/index.html をブラウザで直接開く
+```
+
+## ロードマップ
+
+- [x] **コア Agent Skill と独立バンドル。** `SKILL.md`、文法仕様、例外集、プロンプト集、対話例、スタンドアロン補助スクリプトを整備。
+- [x] **ゼロ依存エンジン・Linter・SSML。** 語彙辞書、多形式変換、三語 Linter、ゴールデン評価セット、CLI を実装。
+- [x] **対話 Studio とプリセット。** 3色ルビ＆Web Speech 読み上げ対応のオフライン Studio と各種エージェント用プリセットを用意。
+- [ ] **任意導入の MeCab / Sudachi 形態素解析バックエンド。** 未知の複合語や文脈依存語（`一日`、`上手` など）の精度をさらに向上。
+- [ ] **ローカル多言語 TTS 連携。** SSML / セグメント出力をローカル音声合成パイプラインと直結。
+
+## 協力できること
+
+読み分けを誤る漢字語、未収録のカタカナ語、同形異義語、オノマトペの誤変換を見つけたら、[エッジケース報告フォーム](https://github.com/kurin0u0/Trilingual/issues/new?template=0-edge-case-report.yml)から例文と期待結果を共有してください。
+
+コード・辞書・評価セットの貢献は [CONTRIBUTING](CONTRIBUTING.md) からどうぞ。
+
+## ライセンス
+
+[MIT ライセンス](LICENSE) のもとで公開されています。

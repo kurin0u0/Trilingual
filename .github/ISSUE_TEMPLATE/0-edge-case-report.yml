@@ -1,0 +1,42 @@
+name: Report a Trilingual edge case · 反馈三语边界用例
+description: Report a misclassified kanji reading, missing katakana loanword, false friend, or katakana onomatopoeia trap
+title: "[EdgeCase] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping improve Trilingual! English, Chinese, or Japanese are all welcome.
+        Please do not paste private chats or personal information.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Edge-case category · 问题类型
+      options:
+        - Jukujikun / kun'yomi misread as Chinese (熟字训/训读误转)
+        - On'yomi compound missed or wrong Pinyin (音读漏转或拼音不对)
+        - Katakana loanword missed or wrong English (片假名外来词漏转/误译)
+        - Katakana onomatopoeia / native JA misread as English (拟声词/原生日语被误翻)
+        - Mixed reading / false friend / wasei-eigo nuance (混合读音/同形异义词/和制英语)
+        - Linter false positive / false negative (质检误报/漏报)
+    validations:
+      required: true
+  - type: textarea
+    id: sentence
+    attributes:
+      label: Original Japanese sentence · 日语原句
+      description: Paste the shortest example sentence that reproduces the issue
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual output · 当前输出
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected Trilingual output · 期望输出
+      description: Tell us how you expect it to read in natural / spoken mode and why
+    validations:
+      required: true

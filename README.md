@@ -1,0 +1,86 @@
+# Trilingual
+
+**Keep Japanese grammar intact. Read every on'yomi in Chinese, and every katakana loanword in English.**
+
+<img src="docs/images/hero.svg" width="880" alt="Three strands — Japanese grammar, Chinese on'yomi, and English katakana loanwords — weave together into one Trilingual sentence">
+
+English · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
+
+Modern Japanese already lives across three vocabulary strata: native Japanese words and grammar (**和語**), Sino-Japanese on'yomi compounds (**漢語**), and katakana loanwords (**外来語**). Trilingual turns that hidden architecture into a live, speakable, writable three-language state — keeping the Japanese grammatical skeleton untouched while switching on'yomi into Mandarin Chinese and katakana loanwords into English.
+
+> **Original Japanese:**
+> 今日のミーティングで、新しいプロジェクトのスケジュールを確認して、重大なバグの解決方法を説明する予定です。ちょっとバタバタしてるけど、コーヒーを飲みながら準備すれば大丈夫かな。
+>
+> **Trilingual (Natural):**
+> 今日の meeting で、新しい project の schedule を确认して、重大な bug の解决方法を说明する预定です。ちょっとバタバタしてるけど、coffee を飲みながら准备すれば大丈夫かな。
+>
+> **Trilingual (Spoken teleprompter):**
+> きょうの meeting で、あたらしい project の schedule を quèrèn して、zhòngdà な bug の jiějué fāngfǎ を shuōmíng する yùdìng です。ちょっとバタバタしてるけど、coffee を飲みながら zhǔnbèi すれば dàzhàngfu かな。
+
+## What it includes
+
+- **Cross-agent Skill ([`skills/trilingual/`](skills/trilingual/SKILL.md)).** Teaches Antigravity, Claude Code, Codex, and Cursor to think, converse, convert, and self-audit directly in the Trilingual state, bundled with progressive-disclosure grammar references, edge-case tables, and a standalone helper script.
+- **Zero-dependency Engine & CLI ([`src/trilingual/`](src/trilingual/)).** Converts Japanese text into `natural`, `ruby`, `spoken`, `breakdown`, `html`, and `json` outputs, audits AI or human Trilingual text with a 0–100 flow linter, and runs curated speaking drills.
+- **Multi-voice TTS & SSML.** Splits sentences into `ja-JP`, `zh-CN`, and `en-US` voice spans and exports W3C SSML so speech synthesizers switch languages mid-sentence automatically.
+- **Offline Interactive Studio ([`studio/index.html`](studio/index.html)).** Open directly in any browser (or run `trilingual serve`) to convert text live with tri-color highlighting, listen via browser Web Speech synthesis, lint drafts, browse edge cases, and copy tailored system prompts.
+- **Drop-in Presets ([`presets/`](presets/)).** Ready-to-paste system prompt for ChatGPT / Claude Projects / Gemini Gems, a Cursor `.mdc` rule, and a Claude Code `/trilingual` slash command.
+
+## What it won't do
+
+- **Break Japanese grammar.** Particles (`は・が・を・に・で・と`), verb/adjective inflections, and sentence-final nuances never drift into Chinese or English syntax.
+- **Chinese-ify native Japanese readings.** Jukujikun (`今日`, `部屋`, `友達`, `笑顔`) and kun'yomi compounds (`手紙`, `気持ち`, `食べ物`, `飲みながら`) stay strictly Japanese.
+- **English-ify Japanese katakana.** Katakana onomatopoeia (`ドキドキ`, `バタバタ`, `スッキリ`) and emphatic native slang (`マジ`, `ダメ`, `ヤバい`) stay Japanese.
+- **Require paid APIs or cloud servers.** Everything — the skill bundle, CLI, lexicons, linter, and web studio — runs locally with Python 3.10+ standard library only.
+
+## How it works
+
+| Stratum (語種) | Kept / Converted To | Edge-Case Handling |
+| --- | --- | --- |
+| Japanese grammar, kun'yomi, jukujikun, onomatopoeia | **Japanese** | Curated blocklists + okurigana verb guard (`下がった`, `飲みながら`, `見直す`) + katakana `ABAB` mimetic detector |
+| Sino-Japanese on'yomi (漢語・音読み) | **Mandarin Chinese** | 350+ curated kango compounds + 627-character Joyo fallback table + configurable `literal` vs `semantic` false friends (`勉強`, `大丈夫`, `残業`) |
+| Katakana loanwords (外来語・カタカナ語) | **English** | 390+ loanwords, DP full-run compound splitter (`コードレビュー` → `code review`), wasei-eigo & non-English katakana (`スマホ`, `パン`, `アルバイト`), and `-る` verb stems (`ググってみた` → `google ってみた`) |
+
+All user stories and acceptance criteria live in the [PRD](docs/01-requirements/prd-neon.md) and the [v1 node docs](docs/trilingual-v1/spec-neon.md).
+
+## Quick start
+
+**1. Install the Agent Skill into Antigravity, Claude Code, Codex, or Cursor:**
+
+```bash
+PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project --dry-run
+PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project
+```
+
+**2. Convert, lint, or generate multi-voice SSML from the terminal:**
+
+```bash
+PYTHONPATH=src python3 -m trilingual convert "今日のミーティングで、新しいプロジェクトのスケジュールを確認します。" --format breakdown
+PYTHONPATH=src python3 -m trilingual lint "今日の meeting で、新しい project の schedule を确认します。"
+PYTHONPATH=src python3 -m trilingual ssml "部屋でコーヒーを飲みながら、日本語を勉強すれば大丈夫かな。"
+PYTHONPATH=src python3 -m trilingual drill --level tricky
+```
+
+**3. Open the Interactive Studio:**
+
+```bash
+PYTHONPATH=src python3 -m trilingual serve --port 8765
+# Or open studio/index.html directly in your browser
+```
+
+## Roadmap
+
+- [x] **Core Agent Skill & standalone bundle.** `SKILL.md`, grammar spec, edge-case guide, prompt recipes, dialogue examples, and standalone script bundle.
+- [x] **Zero-dependency engine, linter & SSML.** Curated lexicons, multi-format converter, Trilingual flow linter, golden eval suite, and CLI.
+- [x] **Interactive Studio & presets.** Offline browser studio with live tri-color ruby, Web Speech synthesis, and drop-in presets for major agents.
+- [ ] **Optional MeCab / Sudachi morphological plug-in.** Add an optional morphological analyzer backend for unseen rare kanji compounds and homographs (`一日`, `上手`).
+- [ ] **Voice pipeline & neural TTS integration.** Connect SSML/segment output directly to local multi-lingual TTS engines for natural code-switched audio.
+
+## You can help now
+
+Found a kanji compound read the wrong way, a missing katakana loanword, a false friend, or a tricky katakana onomatopoeia? [Report an edge case](https://github.com/kurin0u0/Trilingual/issues/new?template=0-edge-case-report.yml) with the Japanese sentence and expected reading.
+
+Want to contribute code, lexicons, or eval cases? Start with [CONTRIBUTING](CONTRIBUTING.md).
+
+## License
+
+MIT License — see [LICENSE](LICENSE).

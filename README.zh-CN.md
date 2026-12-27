@@ -1,0 +1,86 @@
+# Trilingual
+
+**保留日语语法，音读全念中文，片假名外来词全念英语。**
+
+<img src="docs/images/hero.zh-CN.svg" width="880" alt="日语语法、中文音读、英语片假名外来词三条脉络交织成一句三语并用的表达">
+
+[English](README.md) · 简体中文 · [日本語](README.ja.md)
+
+现代日语本身就由三层词汇构成：本土语法与和语（**和語**）、汉语借词与音读（**漢語**）、片假名外来词（**外来語**）。Trilingual 把这层隐藏结构显性化，做成一种可以直接说、可以直接写、也能让 AI 稳定进入的「三语并用」状态——日语语法骨架原封不动，汉字音读全部转成中文，片假名外来词全部转成英语。
+
+> **日语原句：**
+> 今日のミーティングで、新しいプロジェクトのスケジュールを確認して、重大なバグの解決方法を説明する予定です。ちょっとバタバタしてるけど、コーヒーを飲みながら準備すれば大丈夫かな。
+>
+> **三语自然版（Natural）：**
+> 今日の meeting で、新しい project の schedule を确认して、重大な bug の解决方法を说明する预定です。ちょっとバタバタしてるけど、coffee を飲みながら准备すれば大丈夫かな。
+>
+> **三语口语提词版（Spoken）：**
+> きょうの meeting で、あたらしい project の schedule を quèrèn して、zhòngdà な bug の jiějué fāngfǎ を shuōmíng する yùdìng です。ちょっとバタバタしてるけど、coffee を飲みながら zhǔnbèi すれば dàzhàngfu かな。
+
+## 包含什么
+
+- **跨平台 Agent Skill（[`skills/trilingual/`](skills/trilingual/SKILL.md)）。** 让 Antigravity、Claude Code、Codex、Cursor 直接以三语并用状态思考、对话、转换和自检，自带渐进式披露语法规范、避坑表和可独立运行的辅助脚本。
+- **零依赖引擎与命令行（[`src/trilingual/`](src/trilingual/)）。** 把日语原文一键转成 `natural`、`ruby`、`spoken`、`breakdown`、`html`、`json` 六种视图；内置 0–100 分的三语 Linter 与分级朗读练习。
+- **多语种语音分段与 SSML。** 自动切分 `ja-JP` / `zh-CN` / `en-US` 片段并导出 W3C SSML，让语音合成在句中无缝切换三种语言。
+- **离线交互工作室（[`studio/index.html`](studio/index.html)）。** 直接用浏览器打开（或运行 `trilingual serve`），即可体验三色注音实时转换、浏览器多语朗读、AI 输出质检、陷阱词库检索与系统提示词生成。
+- **即插即用预设（[`presets/`](presets/)）。** 附带可直接粘贴到 ChatGPT / Claude Projects / Gemini Gems 的系统提示词、Cursor `.mdc` 规则和 Claude Code `/trilingual` 命令模板。
+
+## 不会做什么
+
+- **不破坏日语语法。** 助词（`は・が・を・に・で・と`）、动词和形容词活用、句尾语气词始终保持日语，不飘成中文或英语语序。
+- **不把日语训读和熟字训误念成中文。** `今日`、`部屋`、`友達`、`笑顔`、`手紙`、`気持ち`、`食べ物`、`飲みながら` 全部保留日语。
+- **不把日语拟声词和强调片假名硬翻成英语。** `ドキドキ`、`バタバタ`、`スッキリ`、`マジ`、`ダメ`、`ヤバい` 等原生日语片假名保持日语。
+- **不依赖付费 API 或云端服务。** Skill 打包、命令行、词库、质检器和网页工作室全部只靠 Python 3.10+ 标准库即可本地运行。
+
+## 怎么做到的
+
+| 词汇层级（語種） | 处理方式 | 边界与避坑机制 |
+| --- | --- | --- |
+| 日语语法、训读、熟字训、拟声词 | **保留日语** | 精选熟字训/训读阻断表 + 动词送假名守卫（`下がった`、`飲みながら`、`見直す`）+ 片假名 `ABAB` 拟声词识别 |
+| 汉字音读（漢語・音読み） | **转成中文** | 350+ 高频汉语音读词库 + 627 字常用汉字后备映射 + 同形异义词（`勉強`、`大丈夫`、`残業`）支持 `literal` 直读与 `semantic` 意译切换 |
+| 片假名外来词（外来語・カタカナ語） | **转成英语** | 390+ 外来词词库 + 整词动态规划复合拆分（`コードレビュー` → `code review`）+ 和制英语与非英语外来词（`スマホ`、`パン`、`アルバイト`）+ `-る` 动词词干保留活用（`ググってみた` → `google ってみた`） |
+
+完整的用户故事与验收标准见 [PRD](docs/01-requirements/prd-neon.md) 和 [v1 节点文档](docs/trilingual-v1/spec-neon.md)。
+
+## 快速开始
+
+**1. 一键安装 Agent Skill 到 Antigravity、Claude Code、Codex 或 Cursor：**
+
+```bash
+PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project --dry-run
+PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project
+```
+
+**2. 在终端里转换、质检或导出多语 SSML：**
+
+```bash
+PYTHONPATH=src python3 -m trilingual convert "今日のミーティングで、新しいプロジェクトのスケジュールを確認します。" --format breakdown
+PYTHONPATH=src python3 -m trilingual lint "今日の meeting で、新しい project の schedule を确认します。"
+PYTHONPATH=src python3 -m trilingual ssml "部屋でコーヒーを飲みながら、日本語を勉強すれば大丈夫かな。"
+PYTHONPATH=src python3 -m trilingual drill --level tricky
+```
+
+**3. 打开本地交互工作室：**
+
+```bash
+PYTHONPATH=src python3 -m trilingual serve --port 8765
+# 也可以直接用浏览器打开 studio/index.html
+```
+
+## 进度
+
+- [x] **核心 Agent Skill 与独立包。** 完成 `SKILL.md`、语法规范、避坑指南、提示词配方、多场景示例与独立运行脚本包。
+- [x] **零依赖引擎、Linter 与 SSML。** 完成精选词库、多格式转换器、三语质检器、黄金评测集与命令行工具。
+- [x] **交互工作室与预设模板。** 完成离线网页工作室（三色注音 + 多语朗读）及主流 AI 工具的即插即用预设。
+- [ ] **可选 MeCab / Sudachi 形态素后端。** 接入可选日语分词器，覆盖生僻汉字词与上下文多音词（如 `一日`、`上手`）。
+- [ ] **语音合成管线对接。** 把 SSML 与多语分段直接接到本地神经 TTS 引擎，生成自然无缝的三语语音。
+
+## 现在就能帮上忙
+
+遇到读错音读/训读的词、漏掉的片假名外来词、好玩的同形异义词，或者被误转的拟声词？[提交一条边界用例反馈](https://github.com/kurin0u0/Trilingual/issues/new?template=0-edge-case-report.yml)，写上原句和期望读法就行。
+
+想一起补充词库、评测集或写代码，先看[参与开发](CONTRIBUTING.md)。
+
+## 许可证
+
+采用 [MIT](LICENSE) 许可证。

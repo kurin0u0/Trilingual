@@ -1,0 +1,26 @@
+# Private logs, local state, and credentials must never enter this public repo
+*.jsonl.zst
+*.log
+state.json
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p8
+*.p12
+
+# Python & packaging
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+dist/
+build/
+.venv/
+venv/
+
+# Editors and OS files
+.idea/
+.vscode/
+.DS_Store

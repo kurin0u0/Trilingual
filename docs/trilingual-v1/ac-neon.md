@@ -1,0 +1,37 @@
+# Trilingual v1：验收表（Neon）
+
+每条 AC 的原文在 [PRD](../01-requirements/prd-neon.md#user-story-和-ac)，这里写短句、验证方式与当前状态。
+
+- **单元**：`PYTHONPATH=src python3 -m unittest discover -s tests -v`。
+- **评测**：`PYTHONPATH=src python3 -m trilingual eval`。
+- **卫生**：`check_private.py`、`check_docs.py`、`check_skill.py`、`build_studio.py --check`。
+- **Owner 验收**：Owner 在本地打开 Studio、在 Agent 中实测 Skill。
+
+| AC | 要验证的 | 怎么验证 | 结果 |
+| --- | --- | --- | --- |
+| 1.1 | `SKILL.md` 合规 frontmatter、≤220 行、渐进式链接有效 | 卫生 (`check_skill.py`) | 已通过 |
+| 1.2 | `.agents/skills.json` 与 `install-skill` 覆盖四大 Agent 且支持 `--dry-run` | 单元 (`test_cli.py`) | 已通过 |
+| 1.3 | `skills/trilingual/` 复制到独立临时目录仍可零依赖执行 | 单元 (`test_skill_packaging.py`) | 已通过 |
+| 2.1 | 熟字训与训读复合词保留日语，口语版出正确假名 | 单元 + 评测 | 已通过 |
+| 2.2 | 送假名动词不被误拆，单字音读 `-じる` 动词正确转中文 | 单元 + 评测 | 已通过 |
+| 2.3 | 片假名拟声词与强调原生词保留日语 | 单元 + 评测 | 已通过 |
+| 2.4 | 片假名外来词、复合词、和制英语、非英语外来词与 `-る` 动词正确转换且不误截断 | 单元 + 评测 | 已通过 |
+| 2.5 | 重箱/汤桶混合读音支持 `split` 与 `keep-ja` | 单元 + 评测 | 已通过 |
+| 2.6 | 同形异义词支持 `literal` 与 `semantic` | 单元 + 评测 | 已通过 |
+| 3.1 | 六种输出格式完整可用 | 单元 (`test_converter.py`) | 已通过 |
+| 3.2 | 全套策略开关与 `--lexicon` 自定义覆盖可用 | 单元 (`test_converter.py`, `test_lexicon.py`) | 已通过 |
+| 3.3 | 英文与带调拼音空格排版干净，不紧贴全角标点 | 单元 + 评测 | 已通过 |
+| 4.1 | 缺少日语语法骨架判 `FAIL` (`MISSING_JA_BACKBONE`) | 单元 + 评测 | 已通过 |
+| 4.2 | 漏转片假名外来词判 `FAIL`，不误报拟声词 | 单元 + 评测 | 已通过 |
+| 4.3 | 熟字训误标拼音判 `FAIL` (`WRONG_JUKUJIKUN_PINYIN`) | 单元 + 评测 | 已通过 |
+| 4.4 | 输出 0–100 Flow Score 与 `--json` | 单元 (`test_linter.py`, `test_cli.py`) | 已通过 |
+| 5.1 | 相邻同语种 TTS 片段正确合并、标点归属自然 | 单元 (`test_tts.py`) | 已通过 |
+| 5.2 | W3C SSML 合法 XML，含 `ja-JP`/`zh-CN`/`en-US` 与 `--rate` | 单元 (`test_tts.py`) | 已通过 |
+| 6.1 | `studio/index.html` 离线可用，JS 语法通过 | 单元 + `node --check` | 已通过 |
+| 6.2 | Studio 覆盖转换、多语朗读、Linter、陷阱检索与提示词生成 | Owner 验收 | 待 Owner 体验 |
+| 6.3 | `studio/lexicon_bundle.js` 与 `data/lexicons/` 零漂移 | 卫生 (`build_studio.py --check`) | 已通过 |
+| 7.1 | `trilingual drill` 三档练习可用 | 单元 (`test_cli.py`) | 已通过 |
+| 7.2 | `presets/` 三份非 Skill 模板完整 | 卫生 (`check_docs.py`) | 已通过 |
+| 8.1 | `check_private.py` 拦截私人信息 | 卫生 (`check_private.py`) | 已通过 |
+| 8.2 | `check_docs.py` 校验链接、三语 README、流程文档与模板 | 卫生 (`check_docs.py`) | 已通过 |
+| 8.3 | CI 覆盖卫生检查、单元测试与黄金评测 | GitHub Actions CI | 待推送后运行 |

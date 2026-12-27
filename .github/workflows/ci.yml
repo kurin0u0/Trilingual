@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repo-hygiene:
+    name: repo-hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Keep logs, credentials and personal details out
+        run: python3 tools/repo/check_private.py
+
+      - name: Check trilingual READMEs, docs links, workflow docs and templates
+        run: |
+          python3 -m pip install pyyaml==6.0.3
+          python3 tools/docs/check_docs.py
+
+      - name: Check Agent Skill structure and standalone bundle sync
+        run: python3 tools/skill/check_skill.py
+
+      - name: Check Studio lexicon bundle sync
+        run: python3 tools/studio/build_studio.py --check
+
+  core-and-eval:
+    name: core-and-eval
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit, contract, CLI and standalone skill tests
+        run: PYTHONPATH=src python3 -m unittest discover -s tests -v
+
+      - name: Run golden Trilingual evaluation regression suite
+        run: PYTHONPATH=src python3 -m trilingual eval
+
+      - name: Verify Studio inline JS syntax
+        run: |
+          node --check studio/lexicon_bundle.js
+          python3 -c 'import re, subprocess, tempfile, pathlib; html = pathlib.Path("studio/index.html").read_text(encoding="utf-8"); code = re.findall(r"<script>(.*?)</script>", html, re.S)[0]; tf = tempfile.NamedTemporaryFile("w", suffix=".js", delete=False); tf.write(code); tf.close(); subprocess.run(["node", "--check", tf.name], check=True); pathlib.Path(tf.name).unlink()'

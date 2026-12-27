@@ -1,0 +1,39 @@
+# Trilingual v1：详细设计（LLD）（Neon）
+
+- 节点：`trilingual-v1`
+
+## 1. 数据模型（`src/trilingual/models.py`）
+
+- `Stratum`（11 种细粒度语种标签）：
+  - 日语桶（`ja`）：`ja_grammar`、`ja_kun`、`ja_jukujikun`、`ja_kata_native`
+  - 中文桶（`zh`）：`zh_onyomi`、`zh_false_friend`
+  - 英语桶（`en`）：`en_katakana`、`en_wasei`、`foreign_latin`
+  - 特殊桶：`mixed_reading`（含 `subtokens` 按语素展开）、`punct`
+- `ConvertOptions`（不可变 dataclass，带 `validate()`）：
+  - `format`: `natural | ruby | spoken | breakdown | html | json`
+  - `false_friends`: `literal | semantic`
+  - `script`: `simplified | shinjitai`
+  - `mixed`: `split | keep-ja | literal-on`
+  - `wasei`: `natural | literal`
+  - `pinyin`: `auto | inline | none`
+  - `space_en`: `bool`（默认 `True`）
+- `Token`、`StratumStats`、`ConvertResult`、`LintIssue`、`LintReport`、`TtsSegment`。
+
+## 2. 分词与边界守卫（`src/trilingual/segmenter.py`）
+
+- **片假名整段优先与 DP 复合拆分**：先读出完整连续片假名段，避免把 `バスケットボール` 错劈成 `bus + ケットボール`。仅当 100% 字符均可由 ≥2 字词条无缝覆盖时才触发 DP 拆分（如 `コードレビュー` → `code` + `review`）。
+- **片假名拟声词守卫**：先查 `katakana_keep_ja.json`（含 `サクッと` 这类带后续平假名的条目），未命中再跑 `ABAB` / `ABCABC` / `AッBリ` 启发式规则，防止未知拟声词被当成漏转外来词。
+- **送假名守卫（`_starts_with_grammar_follower`）**：单字汉字或未登录多字汉字后紧跟平假名时，先排除以助词字开头的动词送假名（`がった`/`がる`/`なった`/`かった`/`わった`/`った`/`って`/`てる`），确保 `下がった`、`飲みながら`、`見直す` 全部归入 `ja_kun`。
+- **单字音读动词白名单**：显式支持 `信じる`、`感じる`、`訳す`、`関する`、`対する`、`達する`、`要する`、`愛する`、`化する` 等 23 个高频单字音读动词词干。
+
+## 3. 排版与空格规则（`src/trilingual/converter.py`）
+
+- `_LATIN_CHARS` 同时覆盖 ASCII 字母数字与带声调拼音字母（`āáǎà...ǖǘǚǜü`），并兼容 Ruby 格式中的 Markdown 粗体标记 `**...**`。
+- 仅在拉丁/拼音与相邻中日文或相邻拉丁词之间插入单个半角空格，绝不在全角标点（`、。，．！？「」『』（）【】・：；`）前后加多余空格。
+
+## 4. Linter 扣分规则（`src/trilingual/linter.py`）
+
+- 初始 100 分，裁剪到 `[0, 100]`：
+  - `error`（每条扣 25 分，直接判 `passed=False`）：`EMPTY_INPUT`、`MISSING_JA_BACKBONE`、`LEAKED_KATAKANA_LOANWORD`、`WRONG_JUKUJIKUN_PINYIN`。
+  - `warning`（每条扣 8 分）：`SHINJITAI_UNANNOTATED_KANGO`、`LOW_TRILINGUAL_DENSITY`。
+  - `info`（不扣分）：`FALSE_FRIEND_NOTE`。

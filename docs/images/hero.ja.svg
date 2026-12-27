@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 260" role="img" aria-label="Trilingual：日本語の文法はそのままで、音読みは全部中国語、カタカナ語は全部英語で読むやり方">
+  <title>Trilingual：日本語の文法 + 音読み中国語 + カタカナ英語</title>
+  <style>
+    .fade { animation: pulse 9s ease-in-out infinite; }
+    .d1 { animation-delay: 0s; }
+    .d2 { animation-delay: 1.5s; }
+    .d3 { animation-delay: 3s; }
+    @keyframes pulse {
+      0%, 100% { opacity: 0.78; }
+      50% { opacity: 1; }
+    }
+    .stream { stroke-dasharray: 10 8; animation: flow 2.8s linear infinite; }
+    @keyframes flow { to { stroke-dashoffset: -36; } }
+    @media (prefers-reduced-motion: reduce) {
+      .fade, .stream { animation: none; opacity: 1; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#14192b" />
+      <stop offset="100%" stop-color="#222b49" />
+    </linearGradient>
+    <clipPath id="card"><rect width="880" height="260" rx="22" /></clipPath>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="880" height="260" fill="url(#bg)" />
+    <circle cx="790" cy="48" r="110" fill="#5eead4" opacity="0.06" />
+    <circle cx="110" cy="230" r="130" fill="#ff8a80" opacity="0.06" />
+
+    <g font-family="-apple-system, BlinkMacSystemFont, 'Hiragino Sans', 'Noto Sans CJK JP', sans-serif">
+      <rect x="40" y="42" width="186" height="44" rx="12" fill="#27408b" fill-opacity="0.38" stroke="#93b4ff" stroke-opacity="0.65" />
+      <text x="133" y="69" text-anchor="middle" fill="#dbe7ff" font-size="15" font-weight="600">日本語 · 文法と和語</text>
+
+      <rect x="40" y="108" width="186" height="44" rx="12" fill="#c83e37" fill-opacity="0.35" stroke="#ff8a80" stroke-opacity="0.7" />
+      <text x="133" y="135" text-anchor="middle" fill="#ffe1de" font-size="15" font-weight="600">中国語 · 音読み漢語</text>
+
+      <rect x="40" y="174" width="186" height="44" rx="12" fill="#0f766e" fill-opacity="0.38" stroke="#5eead4" stroke-opacity="0.7" />
+      <text x="133" y="201" text-anchor="middle" fill="#d3fbf4" font-size="15" font-weight="600">英語 · カタカナ外来語</text>
+
+      <path class="stream" d="M226 64 C 280 64, 285 118, 336 124" fill="none" stroke="#93b4ff" stroke-width="2.5" />
+      <path class="stream" d="M226 130 L 336 130" fill="none" stroke="#ff8a80" stroke-width="2.5" />
+      <path class="stream" d="M226 196 C 280 196, 285 142, 336 136" fill="none" stroke="#5eead4" stroke-width="2.5" />
+
+      <rect x="342" y="34" width="498" height="192" rx="16" fill="#0f1424" fill-opacity="0.72" stroke="#3b4970" />
+      <text x="370" y="72" fill="#ffffff" font-size="28" font-weight="700" letter-spacing="-0.5">Trilingual</text>
+      <text x="518" y="70" fill="#9fb0d8" font-size="14">Agent Skill · ツール · Studio</text>
+
+      <text x="370" y="106" fill="#94a3c7" font-size="14">原文：今日のミーティングで計画を確認する</text>
+
+      <text x="370" y="148" font-size="22" font-weight="600">
+        <tspan class="fade d1" fill="#93b4ff">今日の </tspan>
+        <tspan class="fade d3" fill="#5eead4">meeting</tspan>
+        <tspan class="fade d1" fill="#93b4ff"> で </tspan>
+        <tspan class="fade d2" fill="#ff8a80">计划</tspan>
+        <tspan class="fade d1" fill="#93b4ff"> を </tspan>
+        <tspan class="fade d2" fill="#ff8a80">确认</tspan>
+        <tspan class="fade d1" fill="#93b4ff"> する</tspan>
+      </text>
+
+      <text x="370" y="186" fill="#cbd5f5" font-size="14">読み上げ：きょうの meeting で jìhuà を quèrèn する</text>
+      <text x="370" y="210" fill="#7c8db5" font-size="12">熟字訓（今日→きょう）とオノマトペは日本語のまま · 音読み→中国語 · 外来語→英語</text>
+    </g>
+  </g>
+</svg>

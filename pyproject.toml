@@ -57,9 +57,10 @@ trilingual = "src/trilingual"
     "lexicons/mixed_readings.json",
 ]
 "trilingual.eval" = ["golden_cases.jsonl"]
-"trilingual.studio" = ["index.html", "lexicon_bundle.js"]
+"trilingual.studio" = ["index.html", "lexicon_bundle.js", "voices.js"]
 "trilingual.presets" = ["cursor-rule.mdc"]
 "trilingual.skills" = [
+    "trilingual/LICENSE",
     "trilingual/SKILL.md",
     "trilingual/examples/dialogues.md",
     "trilingual/references/edge-cases.md",

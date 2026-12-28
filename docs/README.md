@@ -25,7 +25,7 @@
 
 ## 01 需求与规划
 
-- [PRD（Neon）](01-requirements/prd-neon.md)：背景、目标、不做的事、8 个 User Story 和 30 条可验证验收标准
+- [PRD（Neon）](01-requirements/prd-neon.md)：背景、目标、不做的事、8 个 User Story 和 26 条可验证验收标准
 
 ## 02 方案设计
 
@@ -36,7 +36,7 @@
 - [Spec](trilingual-v1/spec-neon.md)：范围、核心语言学契约、目录和负责人
 - [验收表](trilingual-v1/ac-neon.md)、[测试清单](trilingual-v1/tdd-neon.md)
 - [概要设计](trilingual-v1/hld-neon.md)、[详细设计](trilingual-v1/lld-neon.md)、[接口说明](trilingual-v1/api-neon.md)
-- 技术决策：[0001 采用开放 Agent Skill 标准与独立脚本包](adr/0001-agent-skill-standard-and-standalone-bundle-neon.md)、[0002 零依赖词库引擎配合 LLM Skill](adr/0002-zero-dependency-lexicon-engine-plus-llm-skill-neon.md)、[0003 三语语种分层与边界策略](adr/0003-trilingual-strata-and-edge-case-policy-neon.md)、[0004 安装包的资源与更新边界](adr/0004-runtime-resources-astra.md)
+- 技术决策：[0001 采用开放 Agent Skill 标准与独立脚本包](adr/0001-agent-skill-standard-and-standalone-bundle-neon.md)、[0002 零依赖词库引擎配合 LLM Skill](adr/0002-zero-dependency-lexicon-engine-plus-llm-skill-neon.md)、[0003 三语语种分层与边界策略](adr/0003-trilingual-strata-and-edge-case-policy-neon.md)、[0004 安装包的资源与更新边界](adr/0004-runtime-resources-astra.md)、[0005 本地语音与可选合成器](adr/0005-offline-voices-astra.md)
 
 ## 新文档放哪里
 

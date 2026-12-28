@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
   <title>Trilingual Studio · 三语并用工作室</title>
   <style>
     :root {
@@ -231,6 +232,17 @@
       font-weight: 500;
       color: var(--muted);
     }
+    .voice-panel {
+      margin: 12px 0;
+      color: var(--muted);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+    .voice-panel summary { cursor: pointer; }
+    .voice-panel p { margin: 6px 0; }
+    .voice-panel input, .voice-panel select { max-width: 100%; }
+    .voice-panel a { color: var(--ja); }
+    #speechStatus { color: var(--ink); }
     .speaking {
       outline: 2px solid var(--zh);
       border-radius: 6px;
@@ -380,6 +392,7 @@
           <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
             <button class="btn btn-primary" id="btnSpeak">Speak (JA + ZH + EN)</button>
             <button class="btn" id="btnStop">Stop</button>
+            <button class="btn" id="btnTest">Test voices</button>
             <label class="ctrl">Rate
               <input id="optRate" type="range" min="0.7" max="1.35" step="0.05" value="1.0" />
               <span id="rateLabel">1.0x</span>
@@ -393,6 +406,25 @@
           </div>
         </div>
 
+        <div class="voice-panel">
+          <details id="voiceDetails">
+            <summary>Offline voices · <span id="voiceSummary"></span></summary>
+            <p id="voiceNames"></p>
+            <p>Install missing Japanese, Mandarin or English voices on your device and reload.
+              Or <a href="https://registry.npmjs.org/@echogarden/espeak-ng-emscripten/-/espeak-ng-emscripten-0.3.5.tgz" target="_blank" rel="noopener noreferrer">download eSpeak NG from npm</a>
+              (12 MB, GPL-3.0) and open the .tgz below. This optional synthesizer runs in this tab.
+              Use kana for Japanese words without readings.</p>
+            <label>Load eSpeak NG <input type="file" accept=".tgz,.gz" id="voiceFile" /></label>
+            <label>Playback
+              <select id="voiceMode">
+                <option value="system">Device voices</option>
+                <option id="packOption" disabled value="pack">eSpeak NG</option>
+              </select>
+            </label>
+            <p role="status" id="packStatus"></p>
+          </details>
+          <div role="status" id="speechStatus"></div>
+        </div>
         <div id="richOutput" class="output-box"></div>
         <div class="bar" id="ratioBar"></div>
         <div class="meta-row">
@@ -490,6 +522,7 @@
   </div>
 
   <script src="lexicon_bundle.js"></script>
+  <script src="voices.js"></script>
   <script>
   (function () {
     const LEX = window.TRILINGUAL_LEXICON || {
@@ -508,6 +541,16 @@
     const MAX_KATA_LEN = Math.max(1, ...[...Object.keys(KATA_EN), ...Object.keys(KATA_JA)].map(s => s.length));
 
     const ALL_MULTI = new Set([...Object.keys(JUKU), ...Object.keys(MIXED), ...Object.keys(FF), ...Object.keys(KANGO)]);
+    // Pasted Mandarin spellings may only add unambiguous, non-Japanese aliases.
+    const simplifiedKango = new Map();
+    const seen = new Set(ALL_MULTI);
+    for (const entry of Object.values(KANGO)) {
+      const spelling = entry.zh_simp;
+      if (spelling.length < 2 || spelling.length !== entry.surface.length) continue;
+      if (seen.has(spelling)) simplifiedKango.delete(spelling);
+      else simplifiedKango.set(spelling, entry);
+      seen.add(spelling);
+    }
     const MAX_LEN = Math.max(1, ...[...ALL_MULTI].map((s) => s.length));
 
     document.getElementById("lexCount").textContent =
@@ -631,6 +674,7 @@
         if (MIXED[surface]) return makeMixedTok(surface, MIXED[surface], opts);
         if (FF[surface]) return makeFFTok(surface, FF[surface], opts);
         if (KANGO[surface]) return makeKangoTok(surface, KANGO[surface], opts);
+        if (simplifiedKango.has(surface)) return makeKangoTok(surface, simplifiedKango.get(surface), opts);
       }
     }
 
@@ -781,22 +825,30 @@
       const langMap = { ja: "ja-JP", zh: "zh-CN", en: "en-US" };
       const segs = [];
       tokens.forEach((token, idx) => {
-        for (const part of token.subtokens || [token]) {
+        for (const [i, part] of (token.subtokens || [token]).entries()) {
+          const id = token.subtokens ? idx + "-" + i : idx;
           const reading = { ja: part.reading_ja, zh: part.zh_simp, en: part.en }[part.bucket];
           const text = reading || part.output;
           if (!text) continue;
           const last = segs[segs.length - 1];
-          const bucket = part.bucket === "punct" ? (last?.bucket || "ja") : part.bucket;
+          const bucket = part.bucket === "punct" ? last?.bucket : part.bucket;
+          if (last && !last.bucket) {
+            // Leading punctuation belongs to the first actual voice.
+            last.bucket = bucket;
+            last.pieces.push(text);
+            last.indices.push(id);
+            continue;
+          }
           if (last && last.bucket === bucket) {
             if (part.bucket === "en" && !/\s$/.test(last.pieces[last.pieces.length - 1]) && !/^\s/.test(text)) last.pieces.push(" ");
             last.pieces.push(text);
-            last.indices.push(idx);
+            last.indices.push(id);
           } else {
-            segs.push({ lang: langMap[bucket], bucket, pieces: [text], indices: [idx] });
+            segs.push({ bucket, pieces: [text], indices: [id] });
           }
         }
       });
-      return segs.map(({pieces, ...seg}) => ({...seg, text: pieces.join("")}));
+      return segs.map(({pieces, ...seg}) => ({...seg, lang: langMap[seg.bucket || "ja"], text: pieces.join("")}));
     }
 
     let lastState = { natural: "", spoken: "", ssml: "", segs: [] };
@@ -834,10 +886,10 @@
       tokens.forEach((tok, idx) => {
         let frag = "", plain = "";
         if (tok.subtokens) {
-          frag = `<span data-idx="${idx}" title="${esc(tok.note || "")}">` + tok.subtokens.map((st) => {
-            if (st.bucket === "zh") { zh++; natPieces.push(st.output); spkPieces.push(st.pinyin || st.output); return opts.showRuby && st.pinyin ? `<ruby class="tok-zh">${esc(st.output)}<rt>${esc(st.pinyin)}</rt></ruby>` : `<span class="tok-zh">${esc(st.output)}</span>`; }
+          frag = `<span title="${esc(tok.note || "")}">` + tok.subtokens.map((st, i) => {
+            if (st.bucket === "zh") { zh++; natPieces.push(st.output); spkPieces.push(st.pinyin || st.output); return opts.showRuby && st.pinyin ? `<ruby data-idx="${idx}-${i}" class="tok-zh">${esc(st.output)}<rt>${esc(st.pinyin)}</rt></ruby>` : `<span data-idx="${idx}-${i}" class="tok-zh">${esc(st.output)}</span>`; }
             ja++; natPieces.push(st.output); spkPieces.push(st.reading_ja || st.output);
-            return `<span class="tok-ja">${esc(st.output)}</span>`;
+            return `<span data-idx="${idx}-${i}" class="tok-ja">${esc(st.output)}</span>`;
           }).join("") + `</span>`;
           plain = tok.output;
         } else if (tok.bucket === "zh") {
@@ -896,63 +948,8 @@
         .join("");
     }
 
-    // Web Speech API multi-voice sequential playback
-    let activeUtterance = null;
-    function stopSpeaking() {
-      if (!activeUtterance) return;
-      // cancel() can asynchronously signal either end or error on the old utterance.
-      activeUtterance = null;
-      window.speechSynthesis.cancel();
-      document.querySelectorAll(".speaking").forEach((el) => el.classList.remove("speaking"));
-    }
-    function speakSegments() {
-      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
-        document.getElementById("copyStatus").textContent = "SpeechSynthesis not available in this browser";
-        return;
-      }
-      stopSpeaking();
-      document.getElementById("copyStatus").textContent = "";
-      const rate = parseFloat(document.getElementById("optRate").value) || 1.0;
-      const queue = lastState.segs;
-      // Validate the whole queue first. A browser default voice may send text off-device.
-      const local = window.speechSynthesis.getVoices().filter(v => v.localService === true);
-      const language = tag => tag.toLowerCase().split("-")[0];
-      const selected = new Map();
-      for (const {lang} of queue) {
-        if (selected.has(lang)) continue;
-        const voice = local.find(v => v.lang.toLowerCase() === lang.toLowerCase())
-          || local.find(v => language(v.lang) === language(lang));
-        if (!voice) {
-          document.getElementById("copyStatus").textContent =
-            `No local voice available for ${lang}. Load or install an offline voice and try again.`;
-          return;
-        }
-        selected.set(lang, voice);
-      }
-      let index = 0;
-      const next = () => {
-        document.querySelectorAll(".speaking").forEach((el) => el.classList.remove("speaking"));
-        const seg = queue[index++];
-        if (!seg) { activeUtterance = null; return; }
-        seg.indices.forEach((idx) => {
-          const el = document.querySelector(`#richOutput [data-idx="${idx}"]`);
-          if (el) el.classList.add("speaking");
-        });
-        const u = new SpeechSynthesisUtterance(seg.text);
-        u.voice = selected.get(seg.lang);
-        u.lang = u.voice.lang;
-        u.rate = rate;
-        activeUtterance = u;
-        u.onend = () => { if (activeUtterance === u) next(); };
-        u.onerror = event => {
-          if (activeUtterance !== u) return;
-          stopSpeaking();
-          document.getElementById("copyStatus").textContent = `Cannot speak ${seg.lang} (${event.error}). Check your browser's voices.`;
-        };
-        window.speechSynthesis.speak(u);
-      };
-      next();
-    }
+    const player = createVoicePlayer();
+    function stopSpeaking() { player.stop(); }
 
     // Linter
     const JA_GRAM_RE = /(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない|だ|[\u3400-\u4DBF\u4E00-\u9FFF][うくぐすつぬぶむるいたて])/g;
@@ -969,6 +966,10 @@
         }
       }
     }
+    // Match whole entries left to right, preferring 会議中 over its prefix 会議.
+    const KANGO_WORDS = new RegExp(Object.keys(KANGO)
+      .sort((a, b) => b.length - a.length)
+      .map(word => word.replace(/[.*+?^{}()|[\]\\$]/g, "\\$&")).join("|"), "g");
     function runLint() {
       const text = document.getElementById("lintInput").value.trim();
       const issues = [];
@@ -1008,8 +1009,12 @@
           issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0], message: `'${kw}' is ${JUKU[kw].kind} (${JUKU[kw].reading}), not on'yomi — keep it Japanese!` });
         }
       }
+      const unannotated = new Set();
+      for (const m of text.matchAll(KANGO_WORDS)) {
+        if (!/^\s*[(\[（<]/.test(text.slice(m.index + m[0].length))) unannotated.add(m[0]);
+      }
       for (const [surf, e] of Object.entries(KANGO)) {
-        if (surf.length >= 2 && surf !== e.zh_simp && text.includes(surf) && !new RegExp(surf + "\\s*[\\[\\(（<]").test(text)) {
+        if (surf.length >= 2 && surf !== e.zh_simp && unannotated.has(surf)) {
           issues.push({ severity: "warning", code: "SHINJITAI_UNANNOTATED_KANGO", span: surf, message: `'${surf}' appears in Japanese Shinjitai without Pinyin. Consider '${e.zh_simp}' or '${surf}[${e.pinyin}]'.` });
         }
       }
@@ -1077,6 +1082,7 @@
     // Wire events
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
+        stopSpeaking();
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
         document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
         btn.classList.add("active");
@@ -1094,7 +1100,11 @@
       btn.addEventListener("click", () => { document.getElementById("lintInput").value = btn.dataset.sample; runLint(); });
     });
     document.getElementById("lintInput").addEventListener("input", runLint);
-    document.getElementById("btnSpeak").addEventListener("click", speakSegments);
+    document.getElementById("btnSpeak").addEventListener("click", () => player.speak(lastState.segs));
+    document.getElementById("btnTest").addEventListener("click", () => {
+      const demo = segment("今日のミーティングで確認する。", {mixed: "split", script: "simplified"});
+      player.speak(buildTTS(demo), true);
+    });
     document.getElementById("btnStop").addEventListener("click", stopSpeaking);
     document.getElementById("optRate").addEventListener("input", (e) => {
       updateSSML();

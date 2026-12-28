@@ -326,6 +326,8 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
             return _make_false_friend_token(word, lex.false_friends[word], opts)
         if word in lex.kango_onyomi:
             return _make_kango_token(word, lex.kango_onyomi[word], opts)
+        if word in lex.simplified_kango:
+            return _make_kango_token(word, lex.simplified_kango[word], opts)
     return None
 
 

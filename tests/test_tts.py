@@ -19,6 +19,23 @@ class TtsTests(unittest.TestCase):
         self.assertTrue(segs[0].text.startswith("きょう"))
         self.assertEqual(to_tts_segments("A\nB")[0].text, "A\nB")
 
+    def test_opening_punctuation_follows_the_first_spoken_language(self) -> None:
+        for src, lang, text in [
+            ("「確認」", "zh-CN", "「确认」"), ("   ミーティング", "en-US", "   meeting"),
+            ("「コードレビュー」", "en-US", "「code review」"), ("「」", "ja-JP", "「」"),
+        ]:
+            self.assertEqual([(s.lang, s.text) for s in to_tts_segments(src)], [(lang, text)])
+            self.assertEqual(ET.fromstring(to_ssml(src))[0].text, text)
+
+    def test_pasted_simplified_kango_keep_their_mandarin_voice(self) -> None:
+        for src in ("今日のミーティングで確認します。", "手紙で問題を解決します。"):
+            natural = convert(src).natural
+            self.assertEqual(convert(natural).natural, natural)
+            self.assertEqual(
+                [(s.lang, s.text.strip()) for s in to_tts_segments(natural)],
+                [(s.lang, s.text.strip()) for s in to_tts_segments(src)],
+            )
+
     def test_ssml_is_valid_xml_with_escaping_and_rate(self) -> None:
         xml_str = to_ssml("A & B のバグを確認する。", rate="95%")
         root = ET.fromstring(xml_str)

@@ -73,7 +73,9 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 # 也可以直接用浏览器打开 studio/index.html
 ```
 
-朗读只使用浏览器标记为本地的语音。如果缺少某种语言的音色，可先安装对应的离线语音，或导出 SSML。
+点 **Test voices** 试听「今日のミーティングで確認する。」，不会替换输入。浏览器必须把所需音色都标记为本地。展开 **Offline voices** 查看缺少的语言，在设备上安装日语、普通话和英语离线音色后刷新。
+
+如果设备没有合适的音色，可在 **Offline voices** 手动下载一次可选的 [eSpeak NG 0.3.5 语音包](https://registry.npmjs.org/@echogarden/espeak-ng-emscripten/-/espeak-ng-emscripten-0.3.5.tgz)。在 Studio 选择未解压的 `.tgz`，再点 **Test voices**。Studio 校验文件后在当前标签页内合成，文本留在本机。合成音有机械感，词库未覆盖的日语汉字需改用假名。建议用新版浏览器访问本机服务，也可导出 SSML。
 
 ## 进度
 

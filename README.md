@@ -73,7 +73,9 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 # Or open studio/index.html directly in your browser
 ```
 
-Playback uses only voices the browser identifies as local. If a required voice is missing, install an offline voice for that language or use the SSML export.
+Choose **Test voices** to hear 「今日のミーティングで確認する。」 without replacing your text. The browser must identify every required voice as local. **Offline voices** lists missing languages. Install Japanese, Mandarin and English voices on your device, then reload.
+
+If device voices are unavailable, use **Offline voices** to download the optional [eSpeak NG 0.3.5 package](https://registry.npmjs.org/@echogarden/espeak-ng-emscripten/-/espeak-ng-emscripten-0.3.5.tgz) once. Select the original `.tgz` in Studio and try **Test voices** again. Studio verifies the package before running it in this tab. Your text stays on the device. This synthetic voice needs kana for Japanese words without a known reading. Use a current browser on localhost or export SSML.
 
 ## Roadmap
 

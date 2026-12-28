@@ -8,6 +8,7 @@ const vm = require("node:vm");
 const readStudio = file => readFileSync(join(__dirname, "../studio", file), "utf8");
 const html = readStudio("index.html");
 const bundle = readStudio("lexicon_bundle.js");
+const voiceScript = readStudio("voices.js");
 const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 
 const localVoice = lang => ({ lang, localService: true });
@@ -24,6 +25,7 @@ function studio(voices = ["ja-JP", "en-US", "zh-HK", "zh-CN"].map(localVoice)) {
   elements.optScript.value = "simplified";
   elements.optRate.value = "1.0";
   const spoken = [];
+  const timers = new Set();
   const context = vm.createContext({
     document: {
       getElementById: id => elements[id],
@@ -34,14 +36,17 @@ function studio(voices = ["ja-JP", "en-US", "zh-HK", "zh-CN"].map(localVoice)) {
       getVoices: () => voices,
       speak: u => spoken.push(u),
       cancel() {},
+      addEventListener(name, handler) { this[name] = handler; },
     } },
     SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } },
     navigator: { clipboard: { writeText: async () => {} } },
-    setTimeout() {},
+    setTimeout(fn) { timers.add(fn); return fn; },
+    clearTimeout(fn) { timers.delete(fn); },
   });
   vm.runInContext(bundle, context);
+  vm.runInContext(voiceScript, context);
   vm.runInContext(script, context);
-  return { ...elements, spoken };
+  return { ...elements, spoken, timers, system: context.window.speechSynthesis };
 }
 
 test("lint and conversion agree on complete compounds, unknown words and Japanese endings", () => {
@@ -128,8 +133,8 @@ test("speech requires a confirmed local voice for every language before speaking
     ui.inputJa.set("今日のミーティングで確認する。");
     ui.btnSpeak.click();
     assert.equal(ui.spoken.length, 0);
-    assert.match(ui.copyStatus.textContent, /local voice/i);
-    assert.ok(ui.copyStatus.textContent.includes(missing));
+    assert.match(ui.speechStatus.textContent, /local voice/i);
+    assert.ok(ui.speechStatus.textContent.includes(missing));
   }
 });
 
@@ -187,4 +192,124 @@ test("annotated 訳す is a verb, while 訳がある uses the Japanese noun", ()
     ui.lintInput.set(text);
     assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
   }
+});
+
+test("the device test preserves input, waits for a gesture and follows updated rate", () => {
+  const voices = [];
+  const ui = studio(voices);
+  ui.inputJa.set("手紙です。");
+  ui.btnTest.click();
+  assert.match(ui.speechStatus.textContent, /ja-JP, en-US, zh-CN/);
+  voices.push(...["ja_JP", "en-GB", "zh-HK", "cmn-Hans-CN"].map(localVoice));
+  ui.system.voiceschanged();
+  assert.match(ui.voiceSummary.textContent, /All three/);
+  assert.equal(ui.spoken.length, 0);
+  ui.btnTest.click();
+  for (const [i, [lang, text]] of [
+    ["ja-JP", "きょうの"], ["en-GB", "meeting"], ["ja-JP", "で"],
+    ["cmn-Hans-CN", "确认"], ["ja-JP", "する。"],
+  ].entries()) {
+    const u = ui.spoken[i];
+    assert.equal(u.lang, lang);
+    assert.equal(u.text, text);
+    assert.equal(u.rate, i ? 0.85 : 1);
+    u.onstart();
+    assert.ok(ui.speechStatus.textContent.includes(text));
+    ui.optRate.set("0.85");
+    u.onend();
+  }
+  assert.equal(ui.inputJa.value, "手紙です。");
+  assert.match(ui.speechStatus.textContent, /Test finished/);
+  assert.equal(ui.timers.size, 0);
+});
+
+test("Mandarin skips Cantonese and punctuation never requires a separate voice", () => {
+  for (const voice of ["zh_CN", "zh-Hans-CN", "cmn", "zh-TW"]) {
+    const ui = studio(["zh-HK", "zh-MO", "yue", voice].map(localVoice));
+    ui.inputJa.set("「確認」");
+    ui.btnSpeak.click();
+    assert.equal(ui.spoken[0].voice.lang, voice);
+    assert.equal(ui.spoken[0].text, "「确认」");
+    assert.match(ui.ssmlOutput.textContent, /zh-CN">「确认」/);
+  }
+  const ui = studio(["yue-HK", "zh-HK"].map(localVoice));
+  ui.inputJa.set("確認");
+  ui.btnSpeak.click();
+  assert.equal(ui.spoken.length, 0);
+  assert.match(ui.speechStatus.textContent, /zh-CN/);
+  ui.inputJa.set(" 「 」");
+  ui.btnSpeak.click();
+  assert.match(ui.speechStatus.textContent, /Enter some text/);
+});
+
+test("timeouts, synchronous failures, restarts and late callbacks stop cleanly", () => {
+  const ui = studio();
+  ui.inputJa.set("今日のミーティングで確認する。");
+  ui.btnSpeak.click();
+  const old = ui.spoken[0];
+  const oldTimer = [...ui.timers][0];
+  ui.btnSpeak.click();
+  old.onstart();
+  old.onend();
+  oldTimer();
+  assert.equal(ui.spoken.length, 2);
+  [...ui.timers][0]();
+  assert.match(ui.speechStatus.textContent, /timeout/);
+  ui.spoken[1].onend();
+  assert.equal(ui.spoken.length, 2);
+  ui.system.speak = () => { throw new Error("not allowed"); };
+  ui.btnSpeak.click();
+  assert.match(ui.speechStatus.textContent, /playback unavailable/);
+  assert.equal(ui.timers.size, 0);
+});
+
+test("long speech is bounded without changing SSML or losing surrogate pairs", () => {
+  const ui = studio();
+  const text = "あ".repeat(79) + "🌟" + "い".repeat(100);
+  ui.inputJa.set(text);
+  ui.btnSpeak.click();
+  for (const u of ui.spoken) {
+    assert.ok(Array.from(u.text).length <= 80);
+    assert.doesNotMatch(u.text, /[\ud800-\udfff]/u);
+    u.onend();
+  }
+  assert.equal(ui.spoken.map(u => u.text).join(""), text);
+  assert.ok(ui.ssmlOutput.textContent.includes(text));
+});
+
+test("mixed readings use separate highlights and optional voices require verification", async () => {
+  const ui = studio();
+  ui.inputJa.set("職場");
+  assert.match(ui.richOutput.innerHTML, /data-idx="0-0".*data-idx="0-1"/);
+  ui.voiceFile.files = [{size: 123}];
+  await ui.voiceFile.change();
+  assert.ok(ui.packStatus.textContent);
+  assert.equal(ui.voiceFile.disabled, false);
+  assert.notEqual(ui.voiceMode.value, "pack");
+});
+
+test("lint checks whole kango and only exempts each annotated occurrence", () => {
+  const ui = studio();
+  for (const text of ["開発中[kāifāzhōng]です。", "会議中[huìyìzhōng]です。", "自然言語処理(zìrán yányǔ chǔlǐ)です。", "開発中<rt>kāifāzhōng</rt>です。"]) {
+    ui.lintInput.set(text);
+    assert.doesNotMatch(ui.lintIssues.innerHTML, /SHINJITAI_UNANNOTATED_KANGO/, text);
+  }
+  for (const text of ["開発と開発[kāifā]です。", "開発会議[huìyì]です。", "開発中 （kāifāzhōng）と開発です。"]) {
+    ui.lintInput.set(text);
+    assert.match(ui.lintIssues.innerHTML, /SHINJITAI_UNANNOTATED_KANGO.*<code>開発<\/code>/, text);
+    assert.match(ui.lintScoreBox.innerHTML, /^PASS · Flow Score 92\/100/, text);
+  }
+  ui.lintInput.set("会議中です。");
+  assert.match(ui.lintIssues.innerHTML, /<code>会議中<\/code>/);
+  assert.match(ui.lintScoreBox.innerHTML, /^PASS · Flow Score 92\/100/);
+  ui.lintInput.set("会議中と会議です。");
+  assert.match(ui.lintScoreBox.innerHTML, /^PASS · Flow Score 84\/100/);
+});
+
+test("pasted Simplified Chinese kango keep Mandarin while jukujikun stay Japanese", () => {
+  const ui = studio();
+  ui.inputJa.set("今日の meeting で确认します。");
+  assert.match(ui.ssmlOutput.textContent, /ja-JP">きょうの .*en-US">meeting .*zh-CN">确认<.*ja-JP">します。/);
+  ui.inputJa.set("手紙で问题を解决します。");
+  assert.match(ui.ssmlOutput.textContent, /ja-JP">てがみで<.*zh-CN">问题<.*ja-JP">を<.*zh-CN">解决</);
 });

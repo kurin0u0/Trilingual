@@ -59,6 +59,10 @@ class AgentToolsTests(unittest.TestCase):
         date = trilingual_convert("四月一日")
         self.assertEqual(date["spoken"], "sìyuè ついたち")
         self.assertEqual(date["warnings"], [])
+        deadline = "四月一日中に確認します。"
+        self.assertEqual(trilingual_convert(deadline)["spoken"], "sìyuè ついたち zhōng に quèrèn します。")
+        self.assertIn('ja-JP">ついたち</lang>', trilingual_speech(deadline)["ssml"])
+        self.assertEqual(trilingual_convert("四月一日中止")["spoken"], "sìyuè ついたち zhōngzhǐ")
         self.assertIn("いちにち", trilingual_convert("一日")["warnings"][0])
         self.assertEqual(trilingual_lookup("一日中")["entry"]["reading"], "いちにちじゅう")
         self.assertEqual(trilingual_convert("一日中雨でした。")["spoken"], "yīrìzhōng あめでした。")

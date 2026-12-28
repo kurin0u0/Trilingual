@@ -45,6 +45,7 @@ async def exercise(command: list[str]) -> None:
             assert result["spoken"] == "きょうの meeting で quèrèn します。"
             assert result["ruby"] == "今日の **meeting** で确认[quèrèn]します。"
             assert "tokens" not in result
+            assert "ついたち" in (await call("convert", text="四月一日中に確認します。"))["spoken"]
             assert (await call("convert", text="一日中"))["spoken"] == "yīrìzhōng"
             assert (await call("speech", text="一日中"))["segments"][0]["lang"] == "zh-CN"
             result = await call("convert", text="職場で勉強する。", mixed="keep-ja",

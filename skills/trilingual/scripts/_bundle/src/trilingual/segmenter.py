@@ -322,6 +322,9 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
             )
         if word in lex.mixed_readings:
             return make_mixed_token(word, lex.mixed_readings[word], opts)
+        # A month makes 一日 a calendar date, even in 四月一日中に or 四月一日中止.
+        if word == "一日中" and start > 0 and text[start - 1] == "月":
+            continue
         # In 会議中止, 中 starts the next compound. Keep the suffix in 会議中です.
         if (length >= 3 and word.endswith("中") and _KANJI_RE.match(text, start + length)
                 and (word[:-1] in lex.kango_onyomi or word[:-1] in lex.false_friends

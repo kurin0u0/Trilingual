@@ -61,6 +61,13 @@ test("read the calendar date and the all-day expression differently", () => {
   ui.inputJa.set("四月一日は一日中です。");
   assert.match(ui.spokenOutput.textContent, /sìyuè ついたちは yīrìzhōng です。$/);
   assert.match(ui.ssmlOutput.textContent, /zh-CN">一日中<\/lang>/);
+  ui.inputJa.set("四月一日中に確認します。");
+  assert.match(ui.spokenOutput.textContent, /sìyuè ついたち zhōng に quèrèn します。$/);
+  assert.match(ui.ssmlOutput.textContent, /ja-JP">ついたち<\/lang>/);
+  ui.inputJa.set("四月一日中止");
+  assert.match(ui.spokenOutput.textContent, /sìyuè ついたち zhōngzhǐ$/);
+  ui.inputJa.set("一日中雨でした。");
+  assert.match(ui.spokenOutput.textContent, /yīrìzhōng あめでした。$/);
 });
 
 test("lint and conversion agree on complete compounds, unknown words and Japanese endings", () => {

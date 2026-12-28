@@ -123,4 +123,6 @@ test("only complete literal-on annotations bypass the kun reading warning", () =
   assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
   ui.lintInput.set("手(shǒu)顺(shùn)と手(shǒu)と手[shǒu]顺[shūn]と今日(jīnrì)です。");
   assert.equal(ui.lintIssues.innerHTML.match(/WRONG_JUKUJIKUN_PINYIN/g).length, 3);
+  ui.lintInput.set("今朝[zhāo]ご饭[fàn]と相手[shǒu]順[shùn]です。");
+  assert.equal(ui.lintIssues.innerHTML.match(/WRONG_JUKUJIKUN_PINYIN/g).length, 2);
 });

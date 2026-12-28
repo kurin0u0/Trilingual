@@ -21,8 +21,9 @@ _PINYIN_ANNO_RE = re.compile(
 )
 
 
-def _mask_mixed_readings(text: str, lex: Lexicon) -> str:
-    """Exclude exact, fully annotated compounds from the standalone kun check."""
+def _mixed_annotations(text: str, lex: Lexicon) -> set[str]:
+    """Recognize exact, fully annotated compounds in either display script."""
+    forms: set[str] = set()
     for left, right in ("()", "[]"):
         if text.count(left) < 2:
             continue
@@ -36,8 +37,8 @@ def _mask_mixed_readings(text: str, lex: Lexicon) -> str:
                     f"{p.output}{left}{p.pinyin}{right}" if p.pinyin else p.output
                     for p in parts
                 )
-                text = text.replace(word, " ")
-    return text
+                forms.add(word)
+    return forms
 
 
 def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
@@ -91,7 +92,17 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         )
 
     # 3. Detect jukujikun or kun'yomi wrongly annotated with Mandarin Pinyin (e.g., 今日(jīnrì), 部屋[bùwū])
-    for m in _PINYIN_ANNO_RE.finditer(_mask_mixed_readings(stripped, lex)):
+    forms = _mixed_annotations(stripped, lex)
+    mixed_end = 0
+    for m in _PINYIN_ANNO_RE.finditer(stripped):
+        if m.start() < mixed_end:
+            continue
+        # Match only at the start of a complete annotation. For example, 朝
+        # inside 今朝[zhāo] must not hide an incorrect reading of 今朝.
+        form = next((word for word in forms if stripped.startswith(word, m.start())), None)
+        if form:
+            mixed_end = m.start() + len(form)
+            continue
         kanji_word, anno = m.group(1), m.group(2).strip()
         if kanji_word in lex.jukujikun_kun:
             entry = lex.jukujikun_kun[kanji_word]

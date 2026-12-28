@@ -73,6 +73,8 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 # Or open studio/index.html directly in your browser
 ```
 
+Playback uses only voices the browser identifies as local. If a required voice is missing, install an offline voice for that language or use the SSML export.
+
 ## Roadmap
 
 - [x] **Core Agent Skill & standalone bundle.** `SKILL.md`, grammar spec, edge-case guide, prompt recipes, dialogue examples, and standalone script bundle.

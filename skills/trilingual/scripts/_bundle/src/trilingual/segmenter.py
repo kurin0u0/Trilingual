@@ -42,6 +42,10 @@ _ONE_KANJI_ONYOMI_VERB_STEMS: dict[str, tuple[str, str]] = {
     "題": ("题", "tí"),
 }
 
+# Distinguish s-row godan inflections (通す) from the on'yomi verb 通じる.
+_KUN_S_STEMS = {"話": "はな", "通": "とお"}
+S_VERB_ENDINGS = ("さ", "し", "す", "せ", "そう")
+
 _ONYOMI_VERB_ENDINGS = (
     "じる", "じて", "じた", "じない", "じます", "じられ", "じさせ", "じよう", "じれ",
     "ずる", "じて", "じた", "ぜず",
@@ -103,7 +107,7 @@ def _starts_with_grammar_follower(text: str, start: int) -> bool:
     return not text.startswith(okurigana, start) and text.startswith(_GRAMMAR_FOLLOWERS, start)
 
 
-def _partition_katakana(run: str, lexicon: Lexicon) -> list[str] | None:
+def _partition_katakana(run: str, words: dict[str, dict[str, Any]], max_len: int) -> list[str] | None:
     """Partition a compound katakana run completely into >=2 lexicon entries."""
     n = len(run)
     # Store a predecessor per prefix, not a copy of the entire split.
@@ -113,8 +117,8 @@ def _partition_katakana(run: str, lexicon: Lexicon) -> list[str] | None:
     for i in range(n):
         if counts[i] > n:
             continue
-        for j in range(i + 2, min(n, i + lexicon.max_surface_len) + 1):
-            if counts[i] + 1 < counts[j] and run[i:j] in lexicon.katakana_english:
+        for j in range(i + 2, min(n, i + max_len) + 1):
+            if counts[i] + 1 < counts[j] and run[i:j] in words:
                 counts[j] = counts[i] + 1
                 previous[j] = i
     if previous[n] <= 0:  # No complete split or the whole run is a single word.
@@ -178,16 +182,16 @@ def segment_katakana(match: re.Match[str], lex: Lexicon, opts: ConvertOptions) -
     # Verb stems such as ググ are matched here. Their hiragana inflections stay Japanese.
     if run in lex.katakana_english:
         return [_make_katakana_token(run, lex.katakana_english[run], opts)]
-    if _is_katakana_onomatopoeia(run):
+    if _is_katakana_onomatopoeia(run) or _partition_katakana(run, lex.katakana_keep_ja, lex.max_surface_len):
         return [Token(
             surface=run,
             stratum=Stratum.JA_KATA_NATIVE,
             output=run,
             reading_ja=run,
-            note="Detected katakana onomatopoeia/mimetic (kept Japanese)",
+            note="Japanese katakana expression (kept Japanese)",
             confidence="heuristic",
         )]
-    pieces = _partition_katakana(run, lex)
+    pieces = _partition_katakana(run, lex.katakana_english, lex.max_surface_len)
     if pieces:
         return [_make_katakana_token(piece, lex.katakana_english[piece], opts) for piece in pieces]
     return [Token(
@@ -433,10 +437,16 @@ def segment(
                 j += 1
             run = text[i:j]
 
+            if run in _KUN_S_STEMS and text.startswith(S_VERB_ENDINGS, j):
+                tokens.append(Token(surface=run, stratum=Stratum.JA_KUN, output=run, reading_ja=_KUN_S_STEMS[run]))
+                i = j
+                continue
+
             # 6a. Single kanji
             if len(run) == 1:
                 # 1-kanji on'yomi -じる / -ずる / -する verbs (e.g. 信じる, 感じる, 訳す, 関する)
-                if run in _ONE_KANJI_ONYOMI_VERB_STEMS and text.startswith(_ONYOMI_VERB_ENDINGS, j):
+                endings = S_VERB_ENDINGS if run == "訳" else _ONYOMI_VERB_ENDINGS
+                if run in _ONE_KANJI_ONYOMI_VERB_STEMS and text.startswith(endings, j):
                     zh_simp, py = _ONE_KANJI_ONYOMI_VERB_STEMS[run]
                     out = zh_simp if opts.script == "simplified" else run
                     tokens.append(
@@ -504,7 +514,7 @@ def segment(
 
             # 6b. Multi-kanji run not matched whole by step 5
             # Guard: compound kun'yomi verb stem followed by okurigana (e.g. 見直す, 思い出す, 書き込む)
-            if not _starts_with_grammar_follower(text, j):
+            if (run == "見直" and text.startswith("そう", j)) or not _starts_with_grammar_follower(text, j):
                 tokens.append(
                     Token(
                         surface=run,

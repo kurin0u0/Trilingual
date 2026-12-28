@@ -6,7 +6,7 @@ import re
 
 from .lexicon import Lexicon, get_default_lexicon
 from .models import ConvertOptions, LintIssue, LintReport
-from .segmenter import KATA_RUN_RE, make_mixed_token, segment_katakana
+from .segmenter import KATA_RUN_RE, S_VERB_ENDINGS, make_mixed_token, segment_katakana
 
 _HIRA_RE = re.compile(r"[\u3041-\u3096]")
 _CJK_RE = re.compile(r"[\u4E00-\u9FFF]")
@@ -59,7 +59,8 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         )
 
     # 1. Check Japanese grammatical backbone (Rule #1: 日本語の文法はそのままで)
-    ja_grammar_matches = _JA_GRAMMAR_RE.findall(stripped)
+    grammar_text = _PINYIN_ANNO_RE.sub(r"\1", stripped)
+    ja_grammar_matches = _JA_GRAMMAR_RE.findall(grammar_text)
     hira_count = len(_HIRA_RE.findall(stripped))
     ja_hits = len(ja_grammar_matches)
     if ja_hits == 0 and hira_count < 2:
@@ -104,6 +105,8 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
             mixed_end = m.start() + len(form)
             continue
         kanji_word, anno = m.group(1), m.group(2).strip()
+        if kanji_word == "訳" and anno == "yì" and stripped.startswith(S_VERB_ENDINGS, m.end()):
+            continue
         if kanji_word in lex.jukujikun_kun:
             entry = lex.jukujikun_kun[kanji_word]
             issues.append(

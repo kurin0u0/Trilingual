@@ -73,6 +73,8 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 # 也可以直接用浏览器打开 studio/index.html
 ```
 
+朗读只使用浏览器标记为本地的语音。如果缺少某种语言的音色，可先安装对应的离线语音，或导出 SSML。
+
 ## 进度
 
 - [x] **核心 Agent Skill 与独立包。** 完成 `SKILL.md`、语法规范、避坑指南、提示词配方、多场景示例与独立运行脚本包。

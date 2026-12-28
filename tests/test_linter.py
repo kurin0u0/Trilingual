@@ -74,6 +74,16 @@ class LinterTests(unittest.TestCase):
         errors = [i.span for i in lint(text).issues if i.code == "WRONG_JUKUJIKUN_PINYIN"]
         self.assertEqual(errors, ["今朝[zhāo]", "相手[shǒu]"])
 
+    def test_annotated_verb_and_noun_readings(self) -> None:
+        for script in ("simplified", "shinjitai"):
+            opts = ConvertOptions(script=script, pinyin="inline")
+            for surface in ("訳す。", "この文を訳す。"):
+                result = convert(surface, opts)
+                for annotated in (result.natural, result.ruby):
+                    self.assertTrue(lint(annotated).passed, annotated)
+        for text in ("訳[yì]がある。", "訳[yī]す。"):
+            self.assertIn("WRONG_JUKUJIKUN_PINYIN", {i.code for i in lint(text).issues})
+
     def test_wrong_jukujikun_pinyin_fails(self) -> None:
         rep = lint("今日(jīnrì)の meeting で部屋[bùwū]を确认する。")
         self.assertFalse(rep.passed)

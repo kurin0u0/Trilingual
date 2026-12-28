@@ -36,6 +36,20 @@ class TtsTests(unittest.TestCase):
                 [(s.lang, s.text.strip()) for s in to_tts_segments(src)],
             )
 
+    def test_chuu_does_not_consume_the_next_compound(self) -> None:
+        for stem, cn in [("会議", "会议"), ("開発", "开发"), ("検討", "检讨"), ("勉強", "勉强")]:
+            for form in (stem, cn):
+                for word in ("中断", "中止", "中心", "中継"):
+                    with self.subTest(form=form, word=word):
+                        text = form + word + "です。"
+                        segs = to_tts_segments(text)
+                        self.assertEqual([t.surface for t in convert(text).tokens][:2], [form, word])
+                        self.assertEqual([(s.bucket, s.text) for s in segs],
+                                         [("zh", cn + word.replace("継", "继")), ("ja", "です。")])
+                self.assertEqual(to_tts_segments(form + "中です。")[0].text, cn + "中")
+        self.assertEqual(convert("集中力").tokens[0].surface, "集中")
+        self.assertEqual(convert("部屋の中に").spoken, "へやのなかに")
+
     def test_ssml_is_valid_xml_with_escaping_and_rate(self) -> None:
         xml_str = to_ssml("A & B のバグを確認する。", rate="95%")
         root = ET.fromstring(xml_str)

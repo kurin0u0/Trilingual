@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Iterator
+from collections.abc import Collection, Iterator
 
 from .lexicon import Lexicon, get_default_lexicon
 from .models import ConvertOptions, LintIssue, LintReport
@@ -43,11 +43,15 @@ def _mixed_annotations(text: str, lex: Lexicon) -> set[str]:
     return forms
 
 
-def _longest_matches(text: str, words: Iterable[str]) -> Iterator[re.Match[str]]:
+def _longest_matches(text: str, words: Collection[str]) -> Iterator[re.Match[str]]:
     """Match whole entries left to right, preferring 会議中 over its prefix 会議."""
     present = sorted((w for w in words if w and w in text), key=len, reverse=True)
     if present:
-        yield from re.finditer("|".join(map(re.escape, present)), text)
+        patterns = []
+        for word in present:
+            suffix = len(word) >= 3 and word.endswith("中") and word[:-1] in words
+            patterns.append(re.escape(word) + (r"(?![\u3400-\u4DBF\u4E00-\u9FFF々])" if suffix else ""))
+        yield from re.finditer("|".join(patterns), text)
 
 
 def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:

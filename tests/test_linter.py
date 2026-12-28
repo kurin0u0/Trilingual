@@ -110,6 +110,8 @@ class LinterTests(unittest.TestCase):
                 report = lint(f"{word}です。")
                 self.assertEqual(report.score, 92)
                 self.assertEqual([i.span for i in report.issues], [word])
+        report = lint("会議中止です。")
+        self.assertEqual([i.span for i in report.issues], ["会議"])
         report = lint("会議中と会議です。")
         self.assertCountEqual([i.span for i in report.issues], ["会議中", "会議"])
         self.assertEqual(report.score, 84)

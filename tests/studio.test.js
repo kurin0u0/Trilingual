@@ -26,11 +26,18 @@ function studio(voices = ["ja-JP", "en-US", "zh-HK", "zh-CN"].map(localVoice)) {
   elements.optRate.value = "1.0";
   const spoken = [];
   const timers = new Set();
+  const highlights = new Set();
+  const token = id => ({ classList: {
+    add: () => highlights.add(id), remove: () => highlights.delete(id),
+  } });
   const context = vm.createContext({
     document: {
       getElementById: id => elements[id],
-      querySelectorAll: () => [],
-      querySelector: () => null,
+      querySelectorAll: sel => sel === ".speaking" ? [...highlights].map(token) : [],
+      querySelector(sel) {
+        const match = sel.match(/data-idx="([0-9-]+)"/);
+        return match ? token(match[1]) : null;
+      },
     },
     window: { speechSynthesis: {
       getVoices: () => voices,
@@ -46,7 +53,7 @@ function studio(voices = ["ja-JP", "en-US", "zh-HK", "zh-CN"].map(localVoice)) {
   vm.runInContext(bundle, context);
   vm.runInContext(voiceScript, context);
   vm.runInContext(script, context);
-  return { ...elements, spoken, timers, system: context.window.speechSynthesis };
+  return { ...elements, spoken, timers, highlights, system: context.window.speechSynthesis };
 }
 
 test("lint and conversion agree on complete compounds, unknown words and Japanese endings", () => {
@@ -312,4 +319,35 @@ test("pasted Simplified Chinese kango keep Mandarin while jukujikun stay Japanes
   assert.match(ui.ssmlOutput.textContent, /ja-JP">きょうの .*en-US">meeting .*zh-CN">确认<.*ja-JP">します。/);
   ui.inputJa.set("手紙で问题を解决します。");
   assert.match(ui.ssmlOutput.textContent, /ja-JP">てがみで<.*zh-CN">问题<.*ja-JP">を<.*zh-CN">解决</);
+});
+
+test("中 in 中止, 中断 or 中心 begins the next compound, including pasted text", () => {
+  const ui = studio();
+  for (const [source, expected] of [
+    ["会議中止", "会议中止"], ["会议中断", "会议中断"], ["会議中心", "会议中心"],
+    ["検討中断", "检讨中断"], ["勉強中断", "勉强中断"], ["检讨中止", "检讨中止"],
+    ["開発中継", "开发中继"], ["会議中", "会议中"], ["勉强中", "勉强中"],
+  ]) {
+    ui.inputJa.set(source + "です。");
+    assert.ok(ui.ssmlOutput.textContent.includes('zh-CN">' + expected + '</lang><lang xml:lang="ja-JP">です。'), source);
+  }
+  ui.lintInput.set("会議中止です。");
+  assert.match(ui.lintIssues.innerHTML, /<code>会議<\/code>/);
+});
+
+test("long English utterances only highlight tokens in the current chunk", () => {
+  const ui = studio();
+  ui.inputJa.set("hello ".repeat(15) + "next");
+  ui.btnSpeak.click();
+  ui.spoken[0].onstart();
+  assert.equal(ui.spoken[0].text, "hello ".repeat(13));
+  assert.ok(ui.highlights.has("0"));
+  assert.ok(!ui.highlights.has("30"));
+  ui.spoken[0].onend();
+  ui.spoken[1].onstart();
+  assert.equal(ui.spoken[1].text, "hello hello next");
+  assert.ok(!ui.highlights.has("0"));
+  assert.ok(ui.highlights.has("30"));
+  ui.spoken[1].onend();
+  assert.equal(ui.highlights.size, 0);
 });

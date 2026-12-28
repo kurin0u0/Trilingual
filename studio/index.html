@@ -544,8 +544,8 @@
     // Pasted Mandarin spellings may only add unambiguous, non-Japanese aliases.
     const simplifiedKango = new Map();
     const seen = new Set(ALL_MULTI);
-    for (const entry of Object.values(KANGO)) {
-      const spelling = entry.zh_simp;
+    for (const entry of [...Object.values(KANGO), ...Object.values(FF)]) {
+      const spelling = entry.zh_simp || entry.literal_zh;
       if (spelling.length < 2 || spelling.length !== entry.surface.length) continue;
       if (seen.has(spelling)) simplifiedKango.delete(spelling);
       else simplifiedKango.set(spelling, entry);
@@ -672,9 +672,15 @@
           return { surface, stratum, bucket: "ja", output: surface, reading_ja: e.reading || "", note: e.note || "" };
         }
         if (MIXED[surface]) return makeMixedTok(surface, MIXED[surface], opts);
+        // 中 starts a new compound in 会議中止, but ends a suffix in 会議中です.
+        if (len >= 3 && surface.endsWith("中") && KANJI_RE.test(text[start + len])) {
+          const stem = surface.slice(0, -1);
+          if (FF[stem] || KANGO[stem] || simplifiedKango.has(stem)) continue;
+        }
         if (FF[surface]) return makeFFTok(surface, FF[surface], opts);
         if (KANGO[surface]) return makeKangoTok(surface, KANGO[surface], opts);
-        if (simplifiedKango.has(surface)) return makeKangoTok(surface, simplifiedKango.get(surface), opts);
+        const alias = simplifiedKango.get(surface);
+        if (alias) return alias.literal_zh ? makeFFTok(surface, alias, opts) : makeKangoTok(surface, alias, opts);
       }
     }
 
@@ -828,27 +834,26 @@
         for (const [i, part] of (token.subtokens || [token]).entries()) {
           const id = token.subtokens ? idx + "-" + i : idx;
           const reading = { ja: part.reading_ja, zh: part.zh_simp, en: part.en }[part.bucket];
-          const text = reading || part.output;
+          let text = reading || part.output;
           if (!text) continue;
-          const last = segs[segs.length - 1];
-          const bucket = part.bucket === "punct" ? last?.bucket : part.bucket;
-          if (last && !last.bucket) {
+          let seg = segs[segs.length - 1];
+          const bucket = part.bucket === "punct" ? seg?.bucket : part.bucket;
+          if (!seg || (seg.bucket && seg.bucket !== bucket)) {
+            seg = { bucket, pieces: [] };
+            segs.push(seg);
+          } else if (!seg.bucket) {
             // Leading punctuation belongs to the first actual voice.
-            last.bucket = bucket;
-            last.pieces.push(text);
-            last.indices.push(id);
-            continue;
+            seg.bucket = bucket;
+          } else if (part.bucket === "en" && !/\s$/.test(seg.pieces.at(-1).text) && !/^\s/.test(text)) {
+            text = " " + text;
           }
-          if (last && last.bucket === bucket) {
-            if (part.bucket === "en" && !/\s$/.test(last.pieces[last.pieces.length - 1]) && !/^\s/.test(text)) last.pieces.push(" ");
-            last.pieces.push(text);
-            last.indices.push(id);
-          } else {
-            segs.push({ bucket, pieces: [text], indices: [id] });
-          }
+          seg.pieces.push({ text, id });
         }
       });
-      return segs.map(({pieces, ...seg}) => ({...seg, lang: langMap[seg.bucket || "ja"], text: pieces.join("")}));
+      return segs.map(seg => ({
+        lang: langMap[seg.bucket || "ja"], pieces: seg.pieces,
+        text: seg.pieces.map(p => p.text).join("")
+      }));
     }
 
     let lastState = { natural: "", spoken: "", ssml: "", segs: [] };
@@ -969,7 +974,10 @@
     // Match whole entries left to right, preferring 会議中 over its prefix 会議.
     const KANGO_WORDS = new RegExp(Object.keys(KANGO)
       .sort((a, b) => b.length - a.length)
-      .map(word => word.replace(/[.*+?^{}()|[\]\\$]/g, "\\$&")).join("|"), "g");
+      .map(word => {
+        const suffix = word.length >= 3 && word.endsWith("中") && KANGO[word.slice(0, -1)];
+        return word.replace(/[.*+?^{}()|[\]\\$]/g, "\\$&") + (suffix ? "(?!" + KANJI_RE.source + ")" : "");
+      }).join("|"), "g");
     function runLint() {
       const text = document.getElementById("lintInput").value.trim();
       const issues = [];

@@ -16,7 +16,7 @@
 - 在隔离的项目与用户目录验证安装，覆盖新目标 `gemini` 和 `cursor-skill`。未向实际用户配置目录写入文件。
 - Skills CLI 从本地源码识别并复制 Skill。Codex 实际列出项目级 Skill。Claude Code、Gemini CLI、Cursor 和 Antigravity 验证了安装路径或副本，未逐一验证客户端内的模型触发。
 - 独立脚本在禁用第三方 Python 包时通过 `doctor`。在新的虚拟环境中构建和安装 wheel，完成 52 条黄金评测。
-- 官方 MCP 客户端分别通过已安装的 wheel 和复制后的 Skill 启动服务，列出并调用五个工具。检查普通、异常和纠错后的请求，练习默认隐藏答案。语音工具返回 SSML 和分段，试听由 Studio 提供。
+- 官方 MCP 客户端分别通过已安装的 wheel 和复制后的 Skill 启动服务，列出并调用五个工具。在含无关非 UTF-8 测试配置的项目中完成握手，检查日期、时长、异常和纠错后的请求，练习默认隐藏答案。语音工具返回 SSML 和分段，试听由 Studio 提供。
 
 ## 安装和回退
 

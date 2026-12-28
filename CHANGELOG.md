@@ -17,6 +17,7 @@
 
 - 新增：按需启动的跨平台 Skill、Codex 入口、纯文本指令卡、Gemini CLI 和 Cursor 原生 Skill 安装目标、本地 `doctor` 及五个可选 MCP 工具。
 - 修复：在项目根目录找不到安装脚本、命令示例直接插入用户文本、JSON 转换字段为空和简体别名查词未命中。保留原有默认安装范围。
+- 修复：MCP 初始化与调用项目的 `.env` 隔离。区分「四月一日」和「一日中」，单独转换「一日」时提示日期与时长两种读法。
 - 节点文档：[跨端调用](docs/adr/0006-portable-agent-tools-astra.md) · [验收报告](docs/05-delivery/releases/2026-12-28-trilingual-0.2.0-astra.md)。
 
 ## 2026-12-28 · trilingual-v1 · v0.1.0 · Astra

@@ -53,4 +53,4 @@ The correction is `今日の meeting で确认します。` Keep 今日 in Japan
 
 > 用三语并用解释「四月一日」和「一日中」里「一日」的读法差异。先看上下文，再给我日语读音。
 
-The same spelling has different readings. The first example gives a calendar date (ついたち), the second a duration (いちにち). If the context is missing, offer both readings or ask which meaning the speaker intends.
+The date 四月一日 reads しがつついたち, while the duration 一日中 reads いちにちじゅう. In Trilingual spoken output these become `sìyuè ついたち` and `yīrìzhōng` respectively. If the context is missing, offer both readings or ask which meaning the speaker intends.

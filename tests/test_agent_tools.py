@@ -55,6 +55,17 @@ class AgentToolsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             trilingual_convert("   ")
 
+    def test_date_and_duration_readings(self):
+        date = trilingual_convert("四月一日")
+        self.assertEqual(date["spoken"], "sìyuè ついたち")
+        self.assertEqual(date["warnings"], [])
+        self.assertIn("いちにち", trilingual_convert("一日")["warnings"][0])
+        self.assertEqual(trilingual_lookup("一日中")["entry"]["reading"], "いちにちじゅう")
+        self.assertEqual(trilingual_convert("一日中雨でした。")["spoken"], "yīrìzhōng あめでした。")
+        plan = trilingual_speech("一日中")
+        self.assertEqual(plan["segments"][0]["lang"], "zh-CN")
+        self.assertIn('zh-CN">一日中</lang>', plan["ssml"])
+
     def test_speech_and_drills(self):
         plan = trilingual_speech(SAMPLE, rate="90%")
         group = ElementTree.fromstring(plan["ssml"])[0]

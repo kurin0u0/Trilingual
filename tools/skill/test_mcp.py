@@ -19,6 +19,8 @@ async def exercise(command: list[str]) -> None:
     from mcp.client.stdio import stdio_client
 
     with tempfile.TemporaryDirectory(prefix="skill smoke ") as work:
+        # Any attempt to parse the caller's unrelated dotenv will fail before the handshake.
+        (Path(work) / ".env").write_bytes(b"FASTMCP_DEPENDENCIES=sample-pkg\nSAMPLE=caf\xe9\n")
         params = StdioServerParameters(command=sys.executable, args=command, cwd=work)
         async with stdio_client(params) as (reader, writer), ClientSession(reader, writer) as session:
             await session.initialize()
@@ -43,6 +45,8 @@ async def exercise(command: list[str]) -> None:
             assert result["spoken"] == "きょうの meeting で quèrèn します。"
             assert result["ruby"] == "今日の **meeting** で确认[quèrèn]します。"
             assert "tokens" not in result
+            assert (await call("convert", text="一日中"))["spoken"] == "yīrìzhōng"
+            assert (await call("speech", text="一日中"))["segments"][0]["lang"] == "zh-CN"
             result = await call("convert", text="職場で勉強する。", mixed="keep-ja",
                                 false_friends="semantic", include_tokens=True)
             assert result["spoken"] == "しょくばで xuéxí する。"

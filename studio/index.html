@@ -936,6 +936,18 @@
     // Linter
     const JA_GRAM_RE = /(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない|だ|[\u3400-\u4DBF\u4E00-\u9FFF][うくぐすつぬぶむるいたて])/g;
     const PINYIN_ANNO = /([\u4E00-\u9FFF]{1,4})\s*[\(\[（]([a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'\s]+)[\)\]）]/g;
+    // A kun character may be annotated inside a complete literal-on compound.
+    // Only mask that exact spelling and reading, never standalone characters.
+    const mixedAnnotations = new Set();
+    for (const script of ["simplified", "shinjitai"]) {
+      for (const [surface, entry] of Object.entries(MIXED)) {
+        const parts = makeMixedTok(surface, entry, {script, mixed: "literal-on"}).subtokens;
+        if (parts.filter(p => p.pinyin).length < 2) continue;
+        for (const [left, right] of ["()", "[]"]) {
+          mixedAnnotations.add(parts.map(p => p.pinyin ? p.output + left + p.pinyin + right : p.output).join(""));
+        }
+      }
+    }
     function runLint() {
       const text = document.getElementById("lintInput").value.trim();
       const issues = [];
@@ -959,7 +971,11 @@
           issues.push({ severity: "error", code: "LEAKED_KATAKANA_LOANWORD", span: w, message: `Katakana loanword '${w}' should switch to English '${replacement}'.` });
         }
       }
-      for (const m of text.matchAll(PINYIN_ANNO)) {
+      let standalone = text;
+      if (text.includes("(") || text.includes("[")) {
+        for (const form of mixedAnnotations) standalone = standalone.replaceAll(form, " ");
+      }
+      for (const m of standalone.matchAll(PINYIN_ANNO)) {
         const kw = m[1];
         if (JUKU[kw]) {
           issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0], message: `'${kw}' is ${JUKU[kw].kind} (${JUKU[kw].reading}), not on'yomi — keep it Japanese!` });

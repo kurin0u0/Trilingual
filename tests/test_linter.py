@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from trilingual.linter import lint
+from trilingual import ConvertOptions, Lexicon, convert, lint
 
 
 class LinterTests(unittest.TestCase):
@@ -54,6 +54,20 @@ class LinterTests(unittest.TestCase):
         good = lint("ちょっとバタバタしてるけど、bug を确认してスッキリした！")
         self.assertTrue(good.passed)
         self.assertNotIn("LEAKED_KATAKANA_LOANWORD", {i.code for i in good.issues})
+
+    def test_only_fully_annotated_mixed_words_are_exempt(self) -> None:
+        lex = Lexicon.load()
+        for script in ("simplified", "shinjitai"):
+            opts = ConvertOptions(mixed="literal-on", script=script, pinyin="inline")
+            for surface in lex.mixed_readings:
+                with self.subTest(surface=surface, script=script):
+                    result = convert(f"今日の{surface}です。", opts, lex)
+                    for annotated in (result.ruby, result.natural):
+                        self.assertTrue(lint(annotated, lex).passed, annotated)
+
+        text = "手(shǒu)顺(shùn)と手(shǒu)と手[shǒu]顺[shūn]と今日(jīnrì)です。"
+        errors = [i.span for i in lint(text).issues if i.code == "WRONG_JUKUJIKUN_PINYIN"]
+        self.assertEqual(errors, ["手(shǒu)", "手[shǒu]", "今日(jīnrì)"])
 
     def test_wrong_jukujikun_pinyin_fails(self) -> None:
         rep = lint("今日(jīnrì)の meeting で部屋[bùwū]を确认する。")

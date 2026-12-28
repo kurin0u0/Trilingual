@@ -237,7 +237,7 @@ def _make_false_friend_token(surface: str, entry: dict[str, Any], options: Conve
     )
 
 
-def _make_mixed_token(surface: str, entry: dict[str, Any], options: ConvertOptions) -> Token:
+def make_mixed_token(surface: str, entry: dict[str, Any], options: ConvertOptions) -> Token:
     if options.mixed == "keep-ja":
         return Token(
             surface=surface,
@@ -307,7 +307,7 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
                 note=entry.get("note", ""),
             )
         if word in lex.mixed_readings:
-            return _make_mixed_token(word, lex.mixed_readings[word], opts)
+            return make_mixed_token(word, lex.mixed_readings[word], opts)
         if word in lex.false_friends:
             return _make_false_friend_token(word, lex.false_friends[word], opts)
         if word in lex.kango_onyomi:

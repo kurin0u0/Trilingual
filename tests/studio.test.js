@@ -116,3 +116,11 @@ test("literal-on gives kanji Mandarin readings but leaves kana in Japanese", () 
   ui.inputJa.set("職場の朝ご飯");
   assert.match(ui.spokenOutput.textContent, /しょくばのあさごはん/);
 });
+
+test("only complete literal-on annotations bypass the kun reading warning", () => {
+  const ui = studio();
+  ui.lintInput.set("手(shǒu)顺(shùn)と手[shǒu]順[shùn]と朝[zhāo]ご饭[fàn]です。");
+  assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+  ui.lintInput.set("手(shǒu)顺(shùn)と手(shǒu)と手[shǒu]顺[shūn]と今日(jīnrì)です。");
+  assert.equal(ui.lintIssues.innerHTML.match(/WRONG_JUKUJIKUN_PINYIN/g).length, 3);
+});

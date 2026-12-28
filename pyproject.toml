@@ -32,5 +32,30 @@ Issues = "https://github.com/kurin0u0/Trilingual/issues"
 [project.scripts]
 trilingual = "trilingual.cli:main"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+# Map the same files used in the checkout into the wheel. Explicit patterns
+# keep local state, caches and unrelated presets out of the distribution.
+[tool.setuptools]
+include-package-data = false
+packages = ["trilingual", "trilingual.data", "trilingual.eval", "trilingual.studio", "trilingual.skills", "trilingual.presets"]
+
+[tool.setuptools.package-dir]
+trilingual = "src/trilingual"
+"trilingual.data" = "data"
+"trilingual.eval" = "eval"
+"trilingual.studio" = "studio"
+"trilingual.skills" = "skills"
+"trilingual.presets" = "presets"
+
+[tool.setuptools.package-data]
+"trilingual.data" = ["lexicons/*.json"]
+"trilingual.eval" = ["golden_cases.jsonl"]
+"trilingual.studio" = ["index.html", "lexicon_bundle.js"]
+"trilingual.presets" = ["cursor-rule.mdc"]
+"trilingual.skills" = [
+    "trilingual/SKILL.md",
+    "trilingual/examples/*.md",
+    "trilingual/references/*.md",
+    "trilingual/scripts/trilingual_tool.py",
+    "trilingual/scripts/_bundle/src/trilingual/*.py",
+    "trilingual/scripts/_bundle/data/lexicons/*.json",
+]

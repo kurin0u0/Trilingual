@@ -22,6 +22,30 @@ class LinterTests(unittest.TestCase):
         codes = {i.code for i in rep.issues}
         self.assertIn("MISSING_JA_BACKBONE", codes)
 
+    def test_short_japanese_inflections_supply_a_backbone(self) -> None:
+        for text in ("寝る。", "行く。", "寒い。", "今日だ。", "見た。", "見て。"):
+            with self.subTest(text=text):
+                report = lint(text)
+                self.assertTrue(report.passed)
+                self.assertGreater(report.ja_hits, 0)
+        for text in ("今天。", "It is cold.", "今天 meeting。"):
+            with self.subTest(text=text):
+                self.assertIn("MISSING_JA_BACKBONE", {i.code for i in lint(text).issues})
+
+    def test_leaked_compounds_report_once_per_complete_run(self) -> None:
+        report = lint("このコードレビューはどうですか。")
+        self.assertFalse(report.passed)
+        self.assertEqual(report.score, 75)
+        self.assertEqual(len(report.issues), 1)
+        issue = report.issues[0]
+        self.assertEqual(issue.code, "LEAKED_KATAKANA_LOANWORD")
+        self.assertEqual(issue.span, "コードレビュー")
+        self.assertIn("code review", issue.suggestion)
+
+        for word in ("バスケットボール", "コードレビューズ", "パンパン", "モフモフ", "フルフル", "カタカナ", "サクッと"):
+            with self.subTest(word=word):
+                self.assertTrue(lint(f"これは{word}です。").passed)
+
     def test_leaked_katakana_fails_while_onomatopoeia_passes(self) -> None:
         bad = lint("今日のミーティングでバグを确认する。")
         self.assertFalse(bad.passed)

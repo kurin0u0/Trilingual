@@ -5,14 +5,15 @@ from __future__ import annotations
 import re
 
 from .lexicon import Lexicon, get_default_lexicon
-from .models import LintIssue, LintReport
+from .models import ConvertOptions, LintIssue, LintReport
+from .segmenter import KATA_RUN_RE, segment_katakana
 
-_KATA_RUN_RE = re.compile(r"[\u30A1-\u30FA\u30FC]{2,}")
 _HIRA_RE = re.compile(r"[\u3041-\u3096]")
 _CJK_RE = re.compile(r"[\u4E00-\u9FFF]")
 _LATIN_WORD_RE = re.compile(r"\b[A-Za-z][A-Za-z'-]{1,}\b")
 _JA_GRAMMAR_RE = re.compile(
-    r"(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない)"
+    r"(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない|だ"
+    r"|(?<=[\u3400-\u4DBF\u4E00-\u9FFF])[うくぐすつぬぶむるいたて])"
 )
 # Pattern matching explicit pinyin annotations like 今日(jīnrì) or 部屋[bùwū]
 _PINYIN_ANNO_RE = re.compile(
@@ -53,23 +54,22 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         )
 
     # 2. Detect leaked katakana loanwords that should have been converted to English
-    for m in _KATA_RUN_RE.finditer(stripped):
-        word = m.group(0)
-        if word in lex.katakana_keep_ja:
+    options = ConvertOptions()
+    for m in KATA_RUN_RE.finditer(stripped):
+        parts = segment_katakana(m, lex, options)
+        if not any(part.en for part in parts):
             continue
-        if word in lex.katakana_english:
-            entry = lex.katakana_english[word]
-            if entry.get("keep_ja_in_strict"):
-                continue
-            issues.append(
-                LintIssue(
-                    code="LEAKED_KATAKANA_LOANWORD",
-                    severity="error",
-                    span=word,
-                    message=f"Katakana loanword '{word}' was not converted to English.",
-                    suggestion=f"Replace '{word}' with '{entry['en']}'.",
-                )
+        word = m.group()
+        replacement = " ".join(part.output for part in parts)
+        issues.append(
+            LintIssue(
+                code="LEAKED_KATAKANA_LOANWORD",
+                severity="error",
+                span=word,
+                message=f"Katakana loanword '{word}' was not converted to English.",
+                suggestion=f"Replace '{word}' with '{replacement}'.",
             )
+        )
 
     # 3. Detect jukujikun or kun'yomi wrongly annotated with Mandarin Pinyin (e.g., 今日(jīnrì), 部屋[bùwū])
     for m in _PINYIN_ANNO_RE.finditer(stripped):

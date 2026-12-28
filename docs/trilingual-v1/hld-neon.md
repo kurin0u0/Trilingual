@@ -20,7 +20,11 @@ flowchart LR
 ## 核心数据流
 
 1. **输入与词库加载**：`Lexicon.load()` 读取七份 JSON 词库并支持合并用户自定义 `--lexicon` 覆盖文件。
-2. **形态切分与语种判定（`segmenter.py`）**：按「标点 → 拉丁数字 → 外国当て字 → 片假名整段（拟声/原生表 → 英语词表 → DP 复合拆分 → 拟声启发 → 未登录标记）→ 多字词库最长匹配 → 汉字段（单字音读动词 → 送假名守卫 → 词库拆解 → 627 字常用汉字后备表）→ 平假名语法骨架」顺序生成 `list[Token]`。
+2. **形态切分与语种判定（`segmenter.py`）**：按「标点 → 拉丁数字 → 外国当て字 → 片假名整段（拟声/原生表 → 英语词表 → 拟声启发 → DP 复合拆分 → 未登录标记）→ 多字词库最长匹配 → 汉字段（单字音读动词 → 送假名守卫 → 词库拆解 → 627 字常用汉字后备表）→ 平假名语法骨架」顺序生成 `list[Token]`。
 3. **多视图渲染（`converter.py`）**：由同一份 `list[Token]` 无状态派生 `natural`、`ruby`、`spoken`、`breakdown`、`html`、`json` 六种视图与三语占比统计。
 4. **质检与语音（`linter.py` / `tts.py`）**：`lint()` 独立审核任意人类或 LLM 产出的三语文本；`to_tts_segments()` 与 `to_ssml()` 合并相邻同语种片段并输出标准多语 SSML。
 5. **双产物同步**：`tools/skill/sync_skill.py` 与 `tools/studio/build_studio.py` 保证仓库源码、独立 Skill 包和离线网页工作室始终同源、零漂移。
+
+## 安装后的资源
+
+[ADR 0004](../adr/0004-runtime-resources-astra.md) 说明 wheel 如何使用同源词库、评测、Studio 和可复制的 Skill。独立 Skill 脚本固定从自己的 `_bundle` 导入引擎。

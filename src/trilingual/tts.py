@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import re
 from xml.sax.saxutils import escape as xml_escape
 
-from .converter import convert
+from .segmenter import segment
 from .lexicon import Lexicon
-from .models import ConvertOptions, Stratum, Token, TtsSegment
+from .models import ConvertOptions, Token, TtsSegment
+
+_RATE = re.compile(r"(?:[+-]?[0-9]+(?:\.[0-9]+)?%|x-slow|slow|medium|fast|x-fast|default)")
+_INVALID_XML = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 
 _LANG_MAP = {
     "ja": "ja-JP",
@@ -18,24 +22,12 @@ _LANG_MAP = {
 def _flatten_for_tts(tokens: list[Token]) -> list[tuple[str, str]]:
     """Expand mixed-reading tokens into atomic (bucket, spoken_text) pairs."""
     pairs: list[tuple[str, str]] = []
-    for tok in tokens:
-        if tok.stratum == Stratum.MIXED_READING and tok.subtokens:
-            for st in tok.subtokens:
-                bucket = st.stratum.language_bucket
-                text = st.output if bucket == "zh" else (st.reading_ja or st.output)
-                pairs.append((bucket, text))
-            continue
-        bucket = tok.stratum.language_bucket
-        if bucket == "ja":
-            # Prefer kana reading for jukujikun/kun so Japanese TTS never guesses on'yomi
-            text = tok.reading_ja if tok.stratum == Stratum.JA_JUKUJIKUN and tok.reading_ja else tok.output
-            pairs.append(("ja", text))
-        elif bucket == "zh":
-            pairs.append(("zh", tok.zh_simp or tok.output))
-        elif bucket == "en":
-            pairs.append(("en", tok.en or tok.output))
-        else:
-            pairs.append(("punct", tok.output))
+    for token in tokens:
+        for part in token.subtokens or [token]:
+            bucket = part.stratum.language_bucket
+            # Voice input is independent of the display script.
+            reading = {"ja": part.reading_ja, "zh": part.zh_simp, "en": part.en}.get(bucket)
+            pairs.append((bucket, reading or part.output))
     return pairs
 
 
@@ -45,28 +37,25 @@ def to_tts_segments(
     lexicon: Lexicon | None = None,
 ) -> list[TtsSegment]:
     """Produce merged consecutive language-tagged spans ready for multi-voice TTS."""
-    result = convert(text, options=options, lexicon=lexicon)
-    raw_pairs = _flatten_for_tts(result.tokens)
-
+    opts = options or ConvertOptions()
+    opts.validate()
+    tokens = segment(text, options=opts, lexicon=lexicon)
     segments: list[TtsSegment] = []
-    for bucket, chunk in raw_pairs:
+    current = "ja"  # An opening quote may precede the first word.
+    pieces: list[str] = []
+    for bucket, chunk in _flatten_for_tts(tokens):
         if not chunk:
             continue
-        if bucket == "punct":
-            if segments:
-                segments[-1].text += chunk
-            else:
-                segments.append(TtsSegment(lang=_LANG_MAP["ja"], text=chunk, bucket="ja"))
-            continue
-
-        lang = _LANG_MAP[bucket]
-        if segments and segments[-1].bucket == bucket:
-            if bucket == "en" and not segments[-1].text.endswith(" ") and not chunk.startswith(" "):
-                segments[-1].text += " " + chunk
-            else:
-                segments[-1].text += chunk
-        else:
-            segments.append(TtsSegment(lang=lang, text=chunk, bucket=bucket))
+        if bucket != "punct" and bucket != current:
+            if pieces:
+                segments.append(TtsSegment(lang=_LANG_MAP[current], text="".join(pieces), bucket=current))
+                pieces.clear()
+            current = bucket
+        if bucket == "en" and pieces and not pieces[-1][-1].isspace() and not chunk[0].isspace():
+            pieces.append(" ")
+        pieces.append(chunk)
+    if pieces:
+        segments.append(TtsSegment(lang=_LANG_MAP[current], text="".join(pieces), bucket=current))
     return segments
 
 
@@ -77,14 +66,18 @@ def to_ssml(
     rate: str = "100%",
 ) -> str:
     """Export standards-compliant W3C SSML switching ja-JP, zh-CN, and en-US seamlessly."""
+    if not _RATE.fullmatch(rate):
+        raise ValueError("Invalid SSML rate. Use a percentage (95%) or a speed such as slow.")
     segments = to_tts_segments(text, options=options, lexicon=lexicon)
     inner_parts: list[str] = []
     for seg in segments:
+        if _INVALID_XML.search(seg.text):
+            raise ValueError("Speech text contains characters forbidden in XML 1.0.")
         escaped = xml_escape(seg.text)
         inner_parts.append(f'<lang xml:lang="{seg.lang}">{escaped}</lang>')
     body = "".join(inner_parts)
     if rate != "100%":
-        body = f'<prosody rate="{xml_escape(rate)}">{body}</prosody>'
+        body = f'<prosody rate="{rate}">{body}</prosody>'
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ja-JP">\n'

@@ -12,8 +12,14 @@
 | `ssml` | 导出 W3C SSML 或分段 JSON | `[text]`, `-f/--file`, `--false-friends`, `--script`, `--mixed`, `--wasei`, `--rate`, `--segments` | `0` 成功 |
 | `drill` | 输出分级三语练习 | `--level all\|basic\|intermediate\|tricky`, `--count N`, `--false-friends` | `0` 成功 |
 | `eval` | 运行黄金评测回归集 | `--path`, `--json` | `0` 全通过，`1` 有失败 |
-| `install-skill` | 安装 Agent Skill 到四大客户端 | `--target antigravity\|claude\|codex\|cursor\|all`, `--scope project\|user`, `--project-dir`, `--dry-run`, `--no-overwrite` | `0` 成功 |
+| `install-skill` | 安装 Agent Skill 到四大客户端 | `--target antigravity\|claude\|codex\|cursor\|all`, `--scope project\|user`, `--project-dir`, `--dry-run`, `--overwrite` 或 `--no-overwrite` | `0` 完成计划（含跳过），`2` 参数或文件错误 |
 | `serve` | 本地启动离线 Studio | `--host`（默认 `127.0.0.1`）, `--port`（默认 `8765`） | `0` 正常退出 |
+
+### 安装与更新
+
+- 已有文件或目录默认显示 `[skipped]`。`--no-overwrite` 保留兼容性。使用 `--overwrite` 只替换分发包内的同名文件，保留额外文件。请先备份对分发文件的本地修改。
+- `--dry-run` 执行同一套预检，显示 `[planned]` 或 `[skipped]`，不写磁盘。遇到目标路径中的符号链接或文件类型冲突时，跳过该目标。
+- `--scope project` 下 Antigravity 和 Codex 共用一份 Skill。`--scope user --target all` 安装到 Antigravity、Claude 和 Codex 的用户目录。Cursor 只有项目规则，显式请求 `--scope user --target cursor` 返回退出码 2。
 
 ## 2. Python 公共 API（`import trilingual`）
 
@@ -34,3 +40,4 @@
 
 - `to_tts_segments()` 返回 `[{"lang": "ja-JP"|"zh-CN"|"en-US", "text": "...", "bucket": "ja"|"zh"|"en"}]`。
 - `to_ssml()` 返回 UTF-8 XML 1.0 文档，根元素为 `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ja-JP">`，内部按 `<lang xml:lang="...">` 依次切换语种。
+- 朗读时日语优先使用标注假名，中文优先使用简体字，包括混合词中的每个语素。`rate` 支持百分比（如 `95%`、`+10%`）和 `x-slow`、`slow`、`medium`、`fast`、`x-fast`、`default`。无效速率或 XML 1.0 禁止的字符触发 `ValueError`，CLI 返回 2。

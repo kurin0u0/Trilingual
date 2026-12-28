@@ -44,12 +44,16 @@ All user stories and acceptance criteria live in the [PRD](docs/01-requirements/
 
 ## Quick start
 
+Run the examples from the repository root with Python 3.10 or later. To use the CLI anywhere, activate a virtual environment and run `python3 -m pip install .` here. You can then replace `PYTHONPATH=src python3 -m trilingual` with `trilingual`.
+
 **1. Install the Agent Skill into Antigravity, Claude Code, Codex, or Cursor:**
 
 ```bash
 PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project --dry-run
 PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project
 ```
+
+Existing installations are skipped. To update the files shipped with the Skill or Cursor rule, preview with `--overwrite --dry-run`, then run with `--overwrite`. Back up any edits to those files first. Extra files are kept. Cursor rules are project-only.
 
 **2. Convert, lint, or generate multi-voice SSML from the terminal:**
 

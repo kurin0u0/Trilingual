@@ -12,18 +12,14 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPO_SRC = HERE.parents[2] / "src"
 BUNDLE_SRC = HERE / "_bundle" / "src"
 
-if (REPO_SRC / "trilingual" / "__init__.py").is_file():
-    sys.path.insert(0, str(REPO_SRC))
-elif (BUNDLE_SRC / "trilingual" / "__init__.py").is_file():
-    sys.path.insert(0, str(BUNDLE_SRC))
-else:
+if not (BUNDLE_SRC / "trilingual" / "__init__.py").is_file():
     raise SystemExit(
-        "Could not find the trilingual runtime (neither repo src/ nor scripts/_bundle/src/). "
+        "Could not find the bundled trilingual runtime. "
         "Run `python3 tools/skill/sync_skill.py` from the repository root."
     )
+sys.path.insert(0, str(BUNDLE_SRC))
 
 from trilingual.cli import main  # noqa: E402
 

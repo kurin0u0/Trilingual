@@ -19,3 +19,4 @@
 - 新增：跨平台 `trilingual` Agent Skill 包（[`skills/trilingual/`](skills/trilingual/SKILL.md)）、[`.agents/skills.json`](.agents/skills.json) 自动发现清单、独立运行脚本同步器与校验器，以及 ChatGPT / Claude / Gemini / Cursor 即插即用预设（[`presets/`](presets/)）（节点 trilingual-v1）
 - 新增：离线交互式 Trilingual Studio 网页工作室（[`studio/index.html`](studio/index.html)），支持三色注音实时转换、浏览器多语种 Web Speech 朗读、三语 Linter、陷阱词库检索与提示词生成器（节点 trilingual-v1）
 - 新增：单元测试与 52 条黄金评测回归用例（[`tests/`](tests/)、[`eval/golden_cases.jsonl`](eval/golden_cases.jsonl)），以及仓库隐私检查、文档同步检查与 Skill 校验脚本（节点 trilingual-v1）
+- 修复：wheel 离开源码目录后缺少资源、重复安装误删用户文件、长串分词卡顿、复合外来词漏报与短句误判、Studio 取消后继续朗读及 SSML 导出错误。新增安装包与离线页面回归检查（节点 trilingual-v1）。

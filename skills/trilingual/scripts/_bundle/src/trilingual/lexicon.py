@@ -7,21 +7,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from .resources import resource_root
+
 
 def default_lexicon_dir() -> Path:
-    """Locate the bundled data/lexicons directory across repo and installed layouts."""
-    here = Path(__file__).resolve()
-    candidates = [
-        here.parents[2] / "data" / "lexicons",  # repo layout: src/trilingual/lexicon.py
-        here.parent / "data" / "lexicons",      # embedded package layout
-        Path.cwd() / "data" / "lexicons",
-    ]
-    for path in candidates:
-        if path.is_dir() and (path / "kango_onyomi.json").is_file():
-            return path
-    raise FileNotFoundError(
-        "Could not locate Trilingual lexicons directory (expected data/lexicons/kango_onyomi.json)."
-    )
+    return resource_root() / "data" / "lexicons"
 
 
 @dataclass

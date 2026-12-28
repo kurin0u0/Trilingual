@@ -44,12 +44,16 @@
 
 ## クイックスタート
 
+リポジトリのルートで Python 3.10 以降を使って実行してください。どのディレクトリからでも使うには、仮想環境を有効にして、ここで `python3 -m pip install .` を実行します。以降は例の `PYTHONPATH=src python3 -m trilingual` を `trilingual` に置き換えられます。
+
 **1. Antigravity / Claude Code / Codex / Cursor に Agent Skill を導入：**
 
 ```bash
 PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project --dry-run
 PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project
 ```
+
+インストール済みのものはスキップします。Skill や Cursor ルールの配布ファイルを編集している場合は、先にバックアップしてください。`--overwrite --dry-run` で確認してから、`--overwrite` で更新します。独自に追加したファイルは残ります。Cursor ルールはプロジェクト単位でのみ導入できます。
 
 **2. CLI で変換・チェック・SSML 出力・ドリルを実行：**
 

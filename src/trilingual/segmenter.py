@@ -10,7 +10,7 @@ from .models import ConvertOptions, Stratum, Token
 
 # Character range helpers
 _KANJI_RE = re.compile(r"[\u4E00-\u9FFF\u3400-\u4DBF々]")
-_KATA_RE = re.compile(r"[\u30A1-\u30FA\u30FC]")  # Katakana + prolonged sound mark ー
+KATA_RUN_RE = re.compile(r"[\u30A1-\u30FA\u30FC]+")  # Katakana + prolonged sound mark ー
 _HIRA_RE = re.compile(r"[\u3041-\u3096\u309D-\u309F]")
 _LATIN_NUM_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_./:+#'-]*")
 _SPACE_PUNCT_RE = re.compile(r"[\s、。，．！？!?,.;:：；「」『』（）()［］\[\]【】…—―・\-\"'’”“\n\r\t]+")
@@ -56,12 +56,6 @@ _GRAMMAR_FOLLOWERS = (
     "しか", "ほど", "など", "なら", "かも", "かな", "じゃん", "たい", "そう", "っぽい", "ごと",
 )
 
-# Hiragana verb inflections valid after katakana -ru verb stems (e.g. ググる, バグってる)
-_KATA_RU_INFLECTIONS = (
-    "ってる", "ってた", "って", "った", "っちゃう", "っちゃった",
-    "る", "らない", "ります", "り", "れば", "ろう", "られ", "らせ",
-)
-
 # Foreign ateji kanji that correspond to katakana loanwords
 _FOREIGN_ATEJI: dict[str, tuple[str, str]] = {
     "珈琲": ("coffee", "Ateji kanji for コーヒー (coffee)"),
@@ -74,10 +68,6 @@ _FOREIGN_ATEJI: dict[str, tuple[str, str]] = {
 
 def _is_kanji(ch: str) -> bool:
     return bool(_KANJI_RE.match(ch))
-
-
-def _is_kata(ch: str) -> bool:
-    return bool(_KATA_RE.match(ch))
 
 
 def _is_hira(ch: str) -> bool:
@@ -98,44 +88,46 @@ def _is_katakana_onomatopoeia(run: str) -> bool:
     return False
 
 
-def _starts_with_grammar_follower(rest: str) -> bool:
-    if not rest:
-        return True
-    ch = rest[0]
-    if not _is_hira(ch):
+def _starts_with_grammar_follower(text: str, start: int) -> bool:
+    if start == len(text) or not _is_hira(text[start]):
         return True
     # Reject verb okurigana sequences that happen to start with a particle character (e.g. 下がった, 変わった)
-    for okuri in (
+    okurigana = (
         "がった", "がって", "がる", "がり", "がらない", "がります", "がれ",
         "かった", "かって", "かる", "かり",
         "なった", "なって", "なる", "なり", "ならない", "なります",
         "まった", "まって", "まる", "まり",
         "わった", "わって", "わる", "わり",
         "った", "って", "てい", "てる",
-    ):
-        if rest.startswith(okuri):
-            return False
-    return any(rest.startswith(g) for g in _GRAMMAR_FOLLOWERS)
+    )
+    return not text.startswith(okurigana, start) and text.startswith(_GRAMMAR_FOLLOWERS, start)
 
 
 def _partition_katakana(run: str, lexicon: Lexicon) -> list[str] | None:
     """Partition a compound katakana run completely into >=2 lexicon entries."""
     n = len(run)
-    # DP storing best split (fewest pieces) for prefix run[:i]
-    dp: list[list[str] | None] = [None] * (n + 1)
-    dp[0] = []
+    # Store a predecessor per prefix, not a copy of the entire split.
+    counts = [n + 1] * (n + 1)
+    previous = [-1] * (n + 1)
+    counts[0] = 0
     for i in range(n):
-        if dp[i] is None:
+        if counts[i] > n:
             continue
-        for j in range(i + 2, n + 1):
-            piece = run[i:j]
-            if piece in lexicon.katakana_english:
-                cand = dp[i] + [piece]
-                if dp[j] is None or len(cand) < len(dp[j]):
-                    dp[j] = cand
-    if dp[n] is not None and len(dp[n]) >= 2:
-        return dp[n]
-    return None
+        for j in range(i + 2, min(n, i + lexicon.max_surface_len) + 1):
+            if counts[i] + 1 < counts[j] and run[i:j] in lexicon.katakana_english:
+                counts[j] = counts[i] + 1
+                previous[j] = i
+    if previous[n] <= 0:  # No complete split or the whole run is a single word.
+        return None
+
+    pieces: list[str] = []
+    end = n
+    while end:
+        start = previous[end]
+        pieces.append(run[start:end])
+        end = start
+    pieces.reverse()
+    return pieces
 
 
 def _make_katakana_token(surface: str, entry: dict[str, Any], options: ConvertOptions) -> Token:
@@ -166,6 +158,47 @@ def _make_katakana_token(surface: str, entry: dict[str, Any], options: ConvertOp
         en=en,
         note=note,
     )
+
+
+def segment_katakana(match: re.Match[str], lex: Lexicon, opts: ConvertOptions) -> list[Token]:
+    """Resolve one whole run for both conversion and linting, never a partial prefix."""
+    run = match.group()
+    # Some native expressions include trailing hiragana, e.g. サクッと.
+    for extra in (2, 1, 0):
+        word = match.string[match.start() : match.end() + extra]
+        if word in lex.katakana_keep_ja:
+            return [Token(
+                surface=word,
+                stratum=Stratum.JA_KATA_NATIVE,
+                output=word,
+                reading_ja=word,
+                note=lex.katakana_keep_ja[word].get("note", "Katakana native Japanese"),
+            )]
+
+    # Verb stems such as ググ are matched here. Their hiragana inflections stay Japanese.
+    if run in lex.katakana_english:
+        return [_make_katakana_token(run, lex.katakana_english[run], opts)]
+    if _is_katakana_onomatopoeia(run):
+        return [Token(
+            surface=run,
+            stratum=Stratum.JA_KATA_NATIVE,
+            output=run,
+            reading_ja=run,
+            note="Detected katakana onomatopoeia/mimetic (kept Japanese)",
+            confidence="heuristic",
+        )]
+    pieces = _partition_katakana(run, lex)
+    if pieces:
+        return [_make_katakana_token(piece, lex.katakana_english[piece], opts) for piece in pieces]
+    return [Token(
+        surface=run,
+        stratum=Stratum.EN_KATAKANA,
+        output=run,
+        reading_ja=run,
+        note="Unresolved katakana loanword: translate to English in Agent Skill or add to lexicon",
+        unresolved=True,
+        confidence="heuristic",
+    )]
 
 
 def _make_kango_token(surface: str, entry: dict[str, Any], options: ConvertOptions) -> Token:
@@ -255,6 +288,66 @@ def _make_mixed_token(surface: str, entry: dict[str, Any], options: ConvertOptio
     )
 
 
+def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) -> Token | None:
+    """Longest curated match of at least two characters, including mixed scripts."""
+    for length in range(min(lex.max_surface_len, len(text) - start), 1, -1):
+        word = text[start : start + length]
+        if word in lex.jukujikun_kun:
+            entry = lex.jukujikun_kun[word]
+            kind = entry.get("kind", "kun_compound")
+            return Token(
+                surface=word,
+                stratum=Stratum.JA_JUKUJIKUN if kind in ("jukujikun", "ateji") else Stratum.JA_KUN,
+                output=word,
+                reading_ja=entry.get("reading", ""),
+                note=entry.get("note", ""),
+            )
+        if word in lex.mixed_readings:
+            return _make_mixed_token(word, lex.mixed_readings[word], opts)
+        if word in lex.false_friends:
+            return _make_false_friend_token(word, lex.false_friends[word], opts)
+        if word in lex.kango_onyomi:
+            return _make_kango_token(word, lex.kango_onyomi[word], opts)
+    return None
+
+
+def _fallback_kanji(run: str, lex: Lexicon, opts: ConvertOptions) -> list[Token]:
+    """Within a compound, group the fully known suffix and handle earlier characters singly."""
+    suffix = len(run)
+    while suffix and run[suffix - 1] in lex.kanji_chars:
+        suffix -= 1
+
+    tokens: list[Token] = []
+    for i, ch in enumerate(run):
+        if i == len(run) - 1 and ch in lex.kango_onyomi:
+            tokens.append(_make_kango_token(ch, lex.kango_onyomi[ch], opts))
+        elif ch not in lex.kanji_chars:
+            tokens.append(Token(
+                surface=ch,
+                stratum=Stratum.JA_KUN,
+                output=ch,
+                unresolved=True,
+                confidence="heuristic",
+            ))
+        else:
+            word = run[i:] if i == suffix else ch
+            zh_simp = "".join(lex.kanji_chars[c][0] for c in word)
+            pinyin = "".join(lex.kanji_chars[c][1] for c in word)
+            tokens.append(Token(
+                surface=word,
+                stratum=Stratum.ZH_ONYOMI,
+                output=zh_simp if opts.script == "simplified" else word,
+                pinyin=pinyin,
+                zh_simp=zh_simp,
+                note=("On'yomi compound inferred via Joyo kanji character table" if len(word) > 1
+                      else "Single kanji inside compound inferred via character table"),
+                confidence="heuristic",
+            ))
+            if i == suffix:
+                break
+    return tokens
+
+
 def segment(
     text: str,
     options: ConvertOptions | None = None,
@@ -314,141 +407,19 @@ def segment(
             i += len(ateji_hit)
             continue
 
-        # 4. Contiguous Katakana run (handles whole-run lookup, -ru verbs, DP compound split, onomatopoeia)
-        if _is_kata(ch):
-            j = i
-            while j < n and _is_kata(text[j]):
-                j += 1
-            run = text[i:j]
-            rest = text[j:]
-
-            # Check if katakana + trailing hiragana is in katakana_keep_ja (e.g. サクッと, パッと)
-            matched_keep = None
-            for extra in (2, 1):
-                cand = text[i : min(n, j + extra)]
-                if cand in lex.katakana_keep_ja:
-                    matched_keep = cand
-                    break
-            if matched_keep:
-                entry = lex.katakana_keep_ja[matched_keep]
-                tokens.append(
-                    Token(
-                        surface=matched_keep,
-                        stratum=Stratum.JA_KATA_NATIVE,
-                        output=matched_keep,
-                        reading_ja=matched_keep,
-                        note=entry.get("note", "Katakana native Japanese"),
-                    )
-                )
-                i += len(matched_keep)
-                continue
-
-            # Exact whole-run katakana_keep_ja
-            if run in lex.katakana_keep_ja:
-                entry = lex.katakana_keep_ja[run]
-                tokens.append(
-                    Token(
-                        surface=run,
-                        stratum=Stratum.JA_KATA_NATIVE,
-                        output=run,
-                        reading_ja=run,
-                        note=entry.get("note", "Katakana native Japanese"),
-                    )
-                )
-                i = j
-                continue
-
-            # Exact whole-run katakana_english (including verb_ru stems like バグ, ググ, メモ)
-            if run in lex.katakana_english:
-                entry = lex.katakana_english[run]
-                tokens.append(_make_katakana_token(run, entry, opts))
-                i = j
-                continue
-
-            # Compound katakana split (e.g. プロジェクトマネージャー, テストケース, コードレビュー)
-            pieces = _partition_katakana(run, lex)
-            if pieces:
-                for piece in pieces:
-                    tokens.append(_make_katakana_token(piece, lex.katakana_english[piece], opts))
-                i = j
-                continue
-
-            # Heuristic unseen onomatopoeia (ABAB, AッBリ)
-            if _is_katakana_onomatopoeia(run):
-                tokens.append(
-                    Token(
-                        surface=run,
-                        stratum=Stratum.JA_KATA_NATIVE,
-                        output=run,
-                        reading_ja=run,
-                        note="Detected katakana onomatopoeia/mimetic (kept Japanese)",
-                        confidence="heuristic",
-                    )
-                )
-                i = j
-                continue
-
-            # Check verb_ru stem prefix only when immediately followed by valid Japanese verb inflection
-            verb_hit = None
-            if any(rest.startswith(end) for end in _KATA_RU_INFLECTIONS) and run in lex.katakana_english:
-                verb_hit = run
-            if verb_hit:
-                tokens.append(_make_katakana_token(verb_hit, lex.katakana_english[verb_hit], opts))
-                i = j
-                continue
-
-            # Unresolved katakana loanword (kept intact and flagged for LLM / custom lexicon)
-            tokens.append(
-                Token(
-                    surface=run,
-                    stratum=Stratum.EN_KATAKANA,
-                    output=run,
-                    reading_ja=run,
-                    note="Unresolved katakana loanword: translate to English in Agent Skill or add to lexicon",
-                    unresolved=True,
-                    confidence="heuristic",
-                )
-            )
-            i = j
+        # 4. Contiguous katakana run
+        m_kata = KATA_RUN_RE.match(text, i)
+        if m_kata:
+            parts = segment_katakana(m_kata, lex, opts)
+            tokens.extend(parts)
+            i += sum(len(part.surface) for part in parts)
             continue
 
-        # 5. Multi-script curated match (e.g., お土産, やり方, 新しい, 締め切り, 問い合わせ, 朝ご飯)
-        matched_multi = False
-        max_try = min(lex.max_surface_len, n - i)
-        for length in range(max_try, 1, -1):
-            cand = text[i : i + length]
-            if cand in lex.jukujikun_kun:
-                entry = lex.jukujikun_kun[cand]
-                kind = entry.get("kind", "kun_compound")
-                stratum = Stratum.JA_JUKUJIKUN if kind in ("jukujikun", "ateji") else Stratum.JA_KUN
-                tokens.append(
-                    Token(
-                        surface=cand,
-                        stratum=stratum,
-                        output=cand,
-                        reading_ja=entry.get("reading", ""),
-                        note=entry.get("note", ""),
-                    )
-                )
-                i += length
-                matched_multi = True
-                break
-            if cand in lex.mixed_readings:
-                tokens.append(_make_mixed_token(cand, lex.mixed_readings[cand], opts))
-                i += length
-                matched_multi = True
-                break
-            if cand in lex.false_friends:
-                tokens.append(_make_false_friend_token(cand, lex.false_friends[cand], opts))
-                i += length
-                matched_multi = True
-                break
-            if cand in lex.kango_onyomi:
-                tokens.append(_make_kango_token(cand, lex.kango_onyomi[cand], opts))
-                i += length
-                matched_multi = True
-                break
-        if matched_multi:
+        # 5. Multi-script curated match (e.g., お土産, やり方, 新しい)
+        matched = _match_curated(text, i, lex, opts)
+        if matched:
+            tokens.append(matched)
+            i += len(matched.surface)
             continue
 
         # 6. Kanji handling (single kanji & unseen multi-kanji runs)
@@ -457,12 +428,11 @@ def segment(
             while j < n and _is_kanji(text[j]):
                 j += 1
             run = text[i:j]
-            rest = text[j:]
 
             # 6a. Single kanji
             if len(run) == 1:
                 # 1-kanji on'yomi -じる / -ずる / -する verbs (e.g. 信じる, 感じる, 訳す, 関する)
-                if run in _ONE_KANJI_ONYOMI_VERB_STEMS and any(rest.startswith(e) for e in _ONYOMI_VERB_ENDINGS):
+                if run in _ONE_KANJI_ONYOMI_VERB_STEMS and text.startswith(_ONYOMI_VERB_ENDINGS, j):
                     zh_simp, py = _ONE_KANJI_ONYOMI_VERB_STEMS[run]
                     out = zh_simp if opts.script == "simplified" else run
                     tokens.append(
@@ -479,7 +449,7 @@ def segment(
                     continue
 
                 # Single kanji followed by okurigana (NOT a particle/copula) -> kun'yomi verb/adj stem
-                if rest and _is_hira(rest[0]) and not _starts_with_grammar_follower(rest):
+                if not _starts_with_grammar_follower(text, j):
                     tokens.append(
                         Token(
                             surface=run,
@@ -493,7 +463,7 @@ def segment(
                     continue
 
                 # Single kanji in curated kango_onyomi (e.g. 本, 駅, 線, 点, 的, 化) when followed by grammar/punct
-                if run in lex.kango_onyomi and _starts_with_grammar_follower(rest):
+                if run in lex.kango_onyomi:
                     tokens.append(_make_kango_token(run, lex.kango_onyomi[run], opts))
                     i = j
                     continue
@@ -501,12 +471,15 @@ def segment(
                 # Single kanji in jukujikun_kun (e.g. 私, 人, 心, 水, 時間-less 時)
                 if run in lex.jukujikun_kun:
                     entry = lex.jukujikun_kun[run]
+                    reading = entry.get("reading", "")
+                    if run == "何" and reading == "なに" and text.startswith(("です", "だ"), j):
+                        reading = "なん"
                     tokens.append(
                         Token(
                             surface=run,
                             stratum=Stratum.JA_KUN,
                             output=run,
-                            reading_ja=entry.get("reading", ""),
+                            reading_ja=reading,
                             note=entry.get("note", ""),
                         )
                     )
@@ -527,7 +500,7 @@ def segment(
 
             # 6b. Multi-kanji run not matched whole by step 5
             # Guard: compound kun'yomi verb stem followed by okurigana (e.g. 見直す, 思い出す, 書き込む)
-            if rest and _is_hira(rest[0]) and not _starts_with_grammar_follower(rest):
+            if not _starts_with_grammar_follower(text, j):
                 tokens.append(
                     Token(
                         surface=run,
@@ -540,108 +513,19 @@ def segment(
                 i = j
                 continue
 
-            # Try greedy decomposition inside the kanji run (e.g., 状態管理 -> 状態 + 管理, 達成感 -> 達成 + 感)
-            sub_idx = 0
-            run_len = len(run)
-            while sub_idx < run_len:
-                sub_matched = False
-                for sub_l in range(run_len - sub_idx, 1, -1):
-                    piece = run[sub_idx : sub_idx + sub_l]
-                    if piece in lex.jukujikun_kun:
-                        e = lex.jukujikun_kun[piece]
-                        st = Stratum.JA_JUKUJIKUN if e.get("kind") in ("jukujikun", "ateji") else Stratum.JA_KUN
-                        tokens.append(Token(surface=piece, stratum=st, output=piece, reading_ja=e.get("reading", ""), note=e.get("note", "")))
-                        sub_idx += sub_l
-                        sub_matched = True
-                        break
-                    if piece in lex.mixed_readings:
-                        tokens.append(_make_mixed_token(piece, lex.mixed_readings[piece], opts))
-                        sub_idx += sub_l
-                        sub_matched = True
-                        break
-                    if piece in lex.false_friends:
-                        tokens.append(_make_false_friend_token(piece, lex.false_friends[piece], opts))
-                        sub_idx += sub_l
-                        sub_matched = True
-                        break
-                    if piece in lex.kango_onyomi:
-                        tokens.append(_make_kango_token(piece, lex.kango_onyomi[piece], opts))
-                        sub_idx += sub_l
-                        sub_matched = True
-                        break
-                if sub_matched:
+            # Scan once, stopping each unmatched stretch at the next curated word.
+            start = 0
+            probe = 1  # Step 5 already checked the beginning of this run.
+            while probe < len(run):
+                matched = _match_curated(run, probe, lex, opts)
+                if not matched:
+                    probe += 1
                     continue
-
-                # Check remaining unmatched kanji slice, stopping before any later curated entry
-                next_curated = run_len
-                for probe in range(sub_idx + 1, run_len):
-                    found_later = False
-                    for pl in range(run_len - probe, 1, -1):
-                        cand_later = run[probe : probe + pl]
-                        if (
-                            cand_later in lex.jukujikun_kun
-                            or cand_later in lex.mixed_readings
-                            or cand_later in lex.false_friends
-                            or cand_later in lex.kango_onyomi
-                        ):
-                            found_later = True
-                            break
-                    if found_later:
-                        next_curated = probe
-                        break
-
-                rem = run[sub_idx:next_curated]
-                if len(rem) == 1 and rem in lex.kango_onyomi:
-                    tokens.append(_make_kango_token(rem, lex.kango_onyomi[rem], opts))
-                    sub_idx += 1
-                    continue
-
-                if len(rem) >= 2 and all(c in lex.kanji_chars for c in rem):
-                    zh_simp = "".join(lex.kanji_chars[c][0] for c in rem)
-                    pinyin = "".join(lex.kanji_chars[c][1] for c in rem)
-                    out = zh_simp if opts.script == "simplified" else rem
-                    tokens.append(
-                        Token(
-                            surface=rem,
-                            stratum=Stratum.ZH_ONYOMI,
-                            output=out,
-                            pinyin=pinyin,
-                            zh_simp=zh_simp,
-                            note="On'yomi compound inferred via Joyo kanji character table",
-                            confidence="heuristic",
-                        )
-                    )
-                    sub_idx = next_curated
-                    continue
-
-                # Fallback single char inside compound
-                c = run[sub_idx]
-                if c in lex.kanji_chars and run_len >= 2:
-                    zh_simp, py = lex.kanji_chars[c]
-                    out = zh_simp if opts.script == "simplified" else c
-                    tokens.append(
-                        Token(
-                            surface=c,
-                            stratum=Stratum.ZH_ONYOMI,
-                            output=out,
-                            pinyin=py,
-                            zh_simp=zh_simp,
-                            note="Single kanji inside compound inferred via character table",
-                            confidence="heuristic",
-                        )
-                    )
-                else:
-                    tokens.append(
-                        Token(
-                            surface=c,
-                            stratum=Stratum.JA_KUN,
-                            output=c,
-                            unresolved=True,
-                            confidence="heuristic",
-                        )
-                    )
-                sub_idx += 1
-
+                tokens.extend(_fallback_kanji(run[start:probe], lex, opts))
+                tokens.append(matched)
+                probe += len(matched.surface)
+                start = probe
+            tokens.extend(_fallback_kanji(run[start:], lex, opts))
             i = j
             continue
 

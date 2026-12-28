@@ -64,7 +64,7 @@ Match the format to what the user is trying to do (default: `natural`, `false_fr
   - `literal` *(default — faithful to "音読みは全部中国語")*: Read the exact on'yomi kanji in Mandarin (`勉強する` → `勉强[miǎnqiǎng]する`, `大丈夫` → `大丈夫[dàzhàngfu]`).
   - `semantic`: Swap to natural Chinese meaning (`勉強する` → `学习[xuéxí]する`, `大丈夫` → `没问题[méiwèntí]`).
 - **Kanji script (`--script`)**: `simplified` *(default)* vs `shinjitai` (`確認[quèrèn]`).
-- **Mixed readings (`--mixed`)**: `split` *(default, e.g. `職[zhí]場`)* vs `keep-ja` (`職場`).
+- **Mixed readings (`--mixed`)**: `split` *(default, `职[zhí]場`)*, `keep-ja` (`職場`), or `literal-on` (`职[zhí]场[chǎng]`). Kana such as `ご` stay Japanese in all three modes.
 - **Wasei-eigo (`--wasei`)**: `natural` *(default, `コンセント` → `power outlet`, `テンション` → `mood`)* vs `literal`.
 
 ## 4. Five Non-Negotiable Traps (Never Violate)

@@ -64,6 +64,8 @@ PYTHONPATH=src python3 -m trilingual ssml "部屋でコーヒーを飲みなが�
 PYTHONPATH=src python3 -m trilingual drill --level tricky
 ```
 
+For words with mixed readings, `--mixed split` reads `職場` as `zhí ば`. Use `--mixed keep-ja` for `しょくば` or `--mixed literal-on` for `zhí chǎng`. Kana such as `ご` in `朝ご飯` stay Japanese in every mode.
+
 **3. Open the Interactive Studio:**
 
 ```bash

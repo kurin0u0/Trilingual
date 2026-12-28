@@ -249,8 +249,12 @@ def _make_mixed_token(surface: str, entry: dict[str, Any], options: ConvertOptio
     subtokens: list[Token] = []
     parts_out: list[str] = []
     pinyin_parts: list[str] = []
-    for part in entry["parts"]:
-        if part["type"] == "on" or options.mixed == "literal-on":
+    literal = options.mixed == "literal-on"
+    parts = entry.get("literal_parts", entry["parts"]) if literal else entry["parts"]
+    for part in parts:
+        # Only switch a kun part when a Mandarin reading is available.
+        # Unannotated custom entries and kana like ご keep their Japanese voice.
+        if part["type"] == "on" or (literal and part["type"] == "kun" and part.get("pinyin") and part.get("zh_simp")):
             zh_simp = part.get("zh_simp", part["surface"])
             py = part.get("pinyin", "")
             p_out = zh_simp if options.script == "simplified" else part["surface"]

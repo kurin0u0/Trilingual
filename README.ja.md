@@ -64,6 +64,8 @@ PYTHONPATH=src python3 -m trilingual ssml "部屋でコーヒーを飲みなが�
 PYTHONPATH=src python3 -m trilingual drill --level tricky
 ```
 
+重箱読み・湯桶読みの語は、既定の `--mixed split` で「職場」を `zhí ば` と読みます。`--mixed keep-ja` なら `しょくば`、`--mixed literal-on` なら `zhí chǎng` です。「朝ご飯」の「ご」など、仮名はどのモードでも日本語のままです。
+
 **3. 対話 Studio を開く：**
 
 ```bash

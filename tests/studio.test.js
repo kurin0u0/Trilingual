@@ -105,3 +105,14 @@ test("speech follows language order and cancelled callbacks cannot restart a que
   ui.spoken[2].onend();
   assert.equal(ui.spoken.length, 3);
 });
+
+test("literal-on gives kanji Mandarin readings but leaves kana in Japanese", () => {
+  const ui = studio();
+  ui.optMixed.value = "literal-on";
+  ui.inputJa.set("職場の朝ご飯");
+  assert.match(ui.spokenOutput.textContent, /zhí chǎng の zhāo ご fàn/);
+  assert.match(ui.ssmlOutput.textContent, /zh-CN">职场<.*zh-CN">朝<.*ja-JP">ご<.*zh-CN">饭</);
+  ui.optMixed.value = "keep-ja";
+  ui.inputJa.set("職場の朝ご飯");
+  assert.match(ui.spokenOutput.textContent, /しょくばのあさごはん/);
+});

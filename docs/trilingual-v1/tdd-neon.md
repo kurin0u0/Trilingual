@@ -9,7 +9,7 @@
 | --- | --- | --- | --- |
 | 词库完整性 | `tests/test_lexicon.py` | JSON 结构、必填字段、零重复、零跨表冲突、自定义 `--lexicon` 覆盖 | `PYTHONPATH=src python3 -m unittest tests.test_lexicon` |
 | 分词与语种判定 | `tests/test_segmenter.py` | 熟字训、训读复合词、送假名动词（`下がった`/`飲みながら`/`見直す`）、单字音读动词（`信じる`/`感じる`）、重箱/汤桶、DP 片假名复合拆分、未知片假名不误截断、未知 `ABAB` 拟声词、外国当て字（`珈琲`） | `PYTHONPATH=src python3 -m unittest tests.test_segmenter` |
-| 多格式转换 | `tests/test_converter.py` | `natural`/`ruby`/`spoken`/`breakdown`/`html`/`json`、同形异义词 `literal`/`semantic`、`simplified`/`shinjitai`、`mixed` 三档、`wasei` 两档、带调拼音与全角标点空格规则 | `PYTHONPATH=src python3 -m unittest tests.test_converter` |
+| 多格式转换 | `tests/test_converter.py` | `natural`/`ruby`/`spoken`/`breakdown`/`html`/`json`、同形异义词 `literal`/`semantic`、`simplified`/`shinjitai`、遍历 28 个混读词，比较 `literal-on` 与 `split`，验证 `keep-ja`、假名语音段和旧词库回退、`wasei` 两档、带调拼音与全角标点空格规则 | `PYTHONPATH=src python3 -m unittest tests.test_converter` |
 | 三语 Linter | `tests/test_linter.py` | 缺失日语语法骨架、漏转片假名外来词、熟字训误标拼音、拟声词不误报、新字体提醒、分数边界 | `PYTHONPATH=src python3 -m unittest tests.test_linter` |
 | TTS 与 SSML | `tests/test_tts.py` | 同语种片段合并、标点归属、XML 合法性与特殊字符转义、`<prosody rate>` | `PYTHONPATH=src python3 -m unittest tests.test_tts` |
 | CLI 与安装器 | `tests/test_cli.py`、`tests/test_installer.py` | `convert`/`lint`/`lookup`/`ssml`/`drill`/`eval`/`install-skill --dry-run`、保留已有文件、显式升级、链接与目录冲突 | `PYTHONPATH=src python3 -m unittest tests.test_cli tests.test_installer` |

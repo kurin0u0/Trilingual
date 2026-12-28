@@ -36,6 +36,12 @@
 - 常用汉字后备表（`kanji_onyomi_chars.json`）：顶层包含 `chars: { "<kanji>": ["<zh_simp>", "<pinyin>"] }`。
 - 自定义覆盖文件（`--lexicon my_words.json`）：顶层可按需包含上述任意分类数组和 `kanji_chars` 对象，同名 `surface` 直接覆盖内置词库。
 
+### 混读词
+
+`--mixed split` 只转换音读语素，`keep-ja` 保留整词的日语读音，`literal-on` 将混读词中有中文标注的汉字都按中文读。三者对 `職場` 的口语输出分别是 `zhí ば`、`しょくば` 和 `zhí chǎng`。选用 `shinjitai` 只影响字形。
+
+`mixed_readings` 的 `parts` 可为 `kun` 语素补充 `zh_simp` 和 `pinyin`。只有 `literal-on` 使用这些标注。该模式还可选用 `literal_parts` 分离汉字与假名，如 `朝ご飯` 中的 `ご` 单独标为 `kana`，始终使用日语语音。未提供中文标注的自定义训读语素继续使用日语，无需迁移。
+
 ## 4. SSML 与 TTS 分段契约
 
 - `to_tts_segments()` 返回 `[{"lang": "ja-JP"|"zh-CN"|"en-US", "text": "...", "bucket": "ja"|"zh"|"en"}]`。

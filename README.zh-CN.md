@@ -64,6 +64,8 @@ PYTHONPATH=src python3 -m trilingual ssml "部屋でコーヒーを飲みなが�
 PYTHONPATH=src python3 -m trilingual drill --level tricky
 ```
 
+混读词默认按语素读，`--mixed split` 把 `職場` 读作 `zhí ば`。`--mixed keep-ja` 读作 `しょくば`，`--mixed literal-on` 读作 `zhí chǎng`。三种模式都保留 `朝ご飯` 中的日语假名 `ご`。
+
 **3. 打开本地交互工作室：**
 
 ```bash

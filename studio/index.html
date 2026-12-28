@@ -351,6 +351,7 @@
             <select id="optMixed">
               <option value="split" selected>Split (职[zhí]場)</option>
               <option value="keep-ja">Keep Japanese (職場)</option>
+              <option value="literal-on">All kanji in Mandarin (职场)</option>
             </select>
           </label>
           <label class="ctrl">Wasei-eigo
@@ -598,7 +599,9 @@
 
     const makeMixedTok = (surface, entry, opts) => {
       if (opts.mixed === "keep-ja") return { surface, stratum: "ja_kun", bucket: "ja", output: surface, reading_ja: entry.reading || "", note: `Mixed (${entry.pattern}) kept JA` };
-      const subtokens = entry.parts.map((p) => p.type === "on"
+      const literal = opts.mixed === "literal-on";
+      const parts = literal && entry.literal_parts ? entry.literal_parts : entry.parts;
+      const subtokens = parts.map((p) => p.type === "on" || (literal && p.type === "kun" && p.pinyin && p.zh_simp)
         ? { surface: p.surface, stratum: "zh_onyomi", bucket: "zh", output: opts.script === "simplified" ? (p.zh_simp || p.surface) : p.surface, reading_ja: p.reading || "", pinyin: p.pinyin || "", zh_simp: p.zh_simp || p.surface }
         : { surface: p.surface, stratum: "ja_kun", bucket: "ja", output: p.surface, reading_ja: p.reading || "" });
       return {

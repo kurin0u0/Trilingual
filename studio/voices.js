@@ -83,10 +83,10 @@ function speechChunks(segments) {
   const queue = [];
   for (const seg of segments) {
     const chars = Array.from(seg.text);
-    // Match each spoken code point to its token, including inserted English spaces.
+    // Space alone must not highlight a token across a chunk boundary.
     const ids = [];
     for (const piece of seg.pieces) {
-      for (const _ of piece.text) ids.push(piece.id);
+      for (const ch of piece.text) ids.push(/\s/.test(ch) ? null : piece.id);
     }
     for (let start = 0; start < chars.length;) {
       let end = Math.min(start + 80, chars.length);
@@ -97,7 +97,9 @@ function speechChunks(segments) {
       }
       const text = chars.slice(start, end).join("");
       if (/[\p{L}\p{N}]/u.test(text)) {
-        queue.push({ lang: seg.lang, text, indices: [...new Set(ids.slice(start, end))] });
+        const indices = new Set(ids.slice(start, end));
+        indices.delete(null);
+        queue.push({ lang: seg.lang, text, indices });
       }
       start = end;
     }

@@ -366,3 +366,15 @@ test("an inserted English space at a chunk boundary does not highlight the next 
   assert.equal(ui.highlights.size, 5);
   assert.ok(ui.highlights.has("11"));
 });
+
+test("an English identifier filling a whole chunk stops highlighting at the separator", () => {
+  const ui = studio();
+  ui.inputJa.set("x".repeat(80) + "コード");
+  ui.btnSpeak.click();
+  ui.spoken[0].onstart();
+  assert.deepEqual([...ui.highlights], ["0"]);
+  ui.spoken[0].onend();
+  ui.spoken[1].onstart();
+  assert.equal(ui.spoken[1].text.trim(), "code");
+  assert.deepEqual([...ui.highlights], ["1"]);
+});

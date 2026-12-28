@@ -1,0 +1,22 @@
+# Changelog
+
+一个需求从拍板到全量发布是一个开发节点（[规则 4](docs/00-workflow/agent-workflow.md#规则-4开发节点按需求算)）。每张单合并时在「未发布」末尾加一行；节点全量发布时，把属于它的行移到新的一节。不上线部署的节点（纯文档、流程或本地工具）合并时直接写在节点的标题下。格式：
+
+```text
+## 未发布
+- <新增/变更/修复/移除>：<一句话>（#PR，节点 <node>）
+
+## <日期> · <节点名> · <模型名>
+- 新增 / 变更 / 修复 / 移除：……
+- 节点文档：docs/<node>/
+```
+
+## 未发布
+
+- 新增：英/中/日三语 README、三语动画 Hero SVG、[PRD](docs/01-requirements/prd-neon.md)、[技术方案](docs/02-design/trilingual-v1-proposal-neon.md)、[v1 节点文档](docs/trilingual-v1/spec-neon.md)与三条 ADR、参考 [refiLLMe](https://github.com/kurin0u0/refiLLMe) 建立的多 Agent 协作流程、GitHub PR/Issue 模板与 CI 流水线（节点 trilingual-v1）
+- 新增：七份三语词库（[`data/lexicons/`](data/lexicons/)：熟字训/训读阻断表、重箱/汤桶混合读音表、中日同形异义词表、高频音读汉语词表、627 字常用汉字后备映射、片假名英语/和制英语词表、片假名拟声词与原生日语阻断表）（节点 trilingual-v1）
+- 新增：零依赖 Python 核心引擎与 CLI（[`src/trilingual/`](src/trilingual/)：形态分词与语种判定、6 种输出格式转换、三语 Linter 评分、多语 W3C SSML 导出、分级练习、黄金评测集运行器与多 Agent Skill 安装器）（节点 trilingual-v1）
+- 新增：跨平台 `trilingual` Agent Skill 包（[`skills/trilingual/`](skills/trilingual/SKILL.md)）、[`.agents/skills.json`](.agents/skills.json) 自动发现清单、独立运行脚本同步器与校验器，以及 ChatGPT / Claude / Gemini / Cursor 即插即用预设（[`presets/`](presets/)）（节点 trilingual-v1）
+- 新增：离线交互式 Trilingual Studio 网页工作室（[`studio/index.html`](studio/index.html)），支持三色注音实时转换、浏览器多语种 Web Speech 朗读、三语 Linter、陷阱词库检索与提示词生成器（节点 trilingual-v1）
+- 新增：单元测试与 52 条黄金评测回归用例（[`tests/`](tests/)、[`eval/golden_cases.jsonl`](eval/golden_cases.jsonl)），以及仓库隐私检查、文档同步检查与 Skill 校验脚本（节点 trilingual-v1）
+- 修复：wheel 离开源码目录后缺少资源、重复安装误删用户文件、长串分词卡顿、混读词 `literal-on` 缺失中文读音、复合外来词漏报与短句误判、日语动词词干及连续拟声词误读、Studio 误选远程音色、Studio 取消后继续朗读及 SSML 导出错误。新增安装包与离线页面回归检查（#2，节点 trilingual-v1）。

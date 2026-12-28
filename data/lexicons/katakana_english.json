@@ -1,0 +1,2065 @@
+{
+  "version": "1.0.0",
+  "description": "Curated katakana loanwords -> English mapping, including tech/AI, daily life, food, wasei-eigo, non-English loanwords, and katakana -ru verb stems.",
+  "entries": [
+    {
+      "surface": "トライリンガル",
+      "en": "trilingual",
+      "origin": "en"
+    },
+    {
+      "surface": "バイリンガル",
+      "en": "bilingual",
+      "origin": "en"
+    },
+    {
+      "surface": "モノリンガル",
+      "en": "monolingual",
+      "origin": "en"
+    },
+    {
+      "surface": "カタカナ",
+      "en": "katakana",
+      "origin": "ja_term",
+      "keep_ja_in_strict": true,
+      "note": "Keep as カタカナ or katakana"
+    },
+    {
+      "surface": "エージェント",
+      "en": "agent",
+      "origin": "en"
+    },
+    {
+      "surface": "スキル",
+      "en": "skill",
+      "origin": "en"
+    },
+    {
+      "surface": "プロンプト",
+      "en": "prompt",
+      "origin": "en"
+    },
+    {
+      "surface": "モデル",
+      "en": "model",
+      "origin": "en"
+    },
+    {
+      "surface": "トークン",
+      "en": "token",
+      "origin": "en"
+    },
+    {
+      "surface": "コンテキスト",
+      "en": "context",
+      "origin": "en"
+    },
+    {
+      "surface": "プラグイン",
+      "en": "plugin",
+      "origin": "en"
+    },
+    {
+      "surface": "ツール",
+      "en": "tool",
+      "origin": "en"
+    },
+    {
+      "surface": "ワークフロー",
+      "en": "workflow",
+      "origin": "en"
+    },
+    {
+      "surface": "パイプライン",
+      "en": "pipeline",
+      "origin": "en"
+    },
+    {
+      "surface": "ミーティング",
+      "en": "meeting",
+      "origin": "en"
+    },
+    {
+      "surface": "プロジェクト",
+      "en": "project",
+      "origin": "en"
+    },
+    {
+      "surface": "スケジュール",
+      "en": "schedule",
+      "origin": "en"
+    },
+    {
+      "surface": "レビュー",
+      "en": "review",
+      "origin": "en"
+    },
+    {
+      "surface": "デプロイ",
+      "en": "deploy",
+      "origin": "en"
+    },
+    {
+      "surface": "リリース",
+      "en": "release",
+      "origin": "en"
+    },
+    {
+      "surface": "バージョン",
+      "en": "version",
+      "origin": "en"
+    },
+    {
+      "surface": "リポジトリ",
+      "en": "repository",
+      "origin": "en"
+    },
+    {
+      "surface": "ブランチ",
+      "en": "branch",
+      "origin": "en"
+    },
+    {
+      "surface": "コミット",
+      "en": "commit",
+      "origin": "en"
+    },
+    {
+      "surface": "マージ",
+      "en": "merge",
+      "origin": "en"
+    },
+    {
+      "surface": "プルリクエスト",
+      "en": "pull request",
+      "origin": "en"
+    },
+    {
+      "surface": "イシュー",
+      "en": "issue",
+      "origin": "en"
+    },
+    {
+      "surface": "チケット",
+      "en": "ticket",
+      "origin": "en"
+    },
+    {
+      "surface": "タスク",
+      "en": "task",
+      "origin": "en"
+    },
+    {
+      "surface": "バグ",
+      "en": "bug",
+      "origin": "en",
+      "verb_ru": true
+    },
+    {
+      "surface": "デバッグ",
+      "en": "debug",
+      "origin": "en"
+    },
+    {
+      "surface": "テスト",
+      "en": "test",
+      "origin": "en"
+    },
+    {
+      "surface": "ベンチマーク",
+      "en": "benchmark",
+      "origin": "en"
+    },
+    {
+      "surface": "ビルド",
+      "en": "build",
+      "origin": "en"
+    },
+    {
+      "surface": "コード",
+      "en": "code",
+      "origin": "en"
+    },
+    {
+      "surface": "スクリプト",
+      "en": "script",
+      "origin": "en"
+    },
+    {
+      "surface": "コマンド",
+      "en": "command",
+      "origin": "en"
+    },
+    {
+      "surface": "ターミナル",
+      "en": "terminal",
+      "origin": "en"
+    },
+    {
+      "surface": "サーバー",
+      "en": "server",
+      "origin": "en"
+    },
+    {
+      "surface": "クライアント",
+      "en": "client",
+      "origin": "en"
+    },
+    {
+      "surface": "ブラウザ",
+      "en": "browser",
+      "origin": "en"
+    },
+    {
+      "surface": "システム",
+      "en": "system",
+      "origin": "en"
+    },
+    {
+      "surface": "データベース",
+      "en": "database",
+      "origin": "en"
+    },
+    {
+      "surface": "データ",
+      "en": "data",
+      "origin": "en"
+    },
+    {
+      "surface": "ネットワーク",
+      "en": "network",
+      "origin": "en"
+    },
+    {
+      "surface": "アルゴリズム",
+      "en": "algorithm",
+      "origin": "en"
+    },
+    {
+      "surface": "アーキテクチャ",
+      "en": "architecture",
+      "origin": "en"
+    },
+    {
+      "surface": "インターフェース",
+      "en": "interface",
+      "origin": "en"
+    },
+    {
+      "surface": "リファクタリング",
+      "en": "refactoring",
+      "origin": "en"
+    },
+    {
+      "surface": "パフォーマンス",
+      "en": "performance",
+      "origin": "en"
+    },
+    {
+      "surface": "セキュリティ",
+      "en": "security",
+      "origin": "en"
+    },
+    {
+      "surface": "プライバシー",
+      "en": "privacy",
+      "origin": "en"
+    },
+    {
+      "surface": "フィードバック",
+      "en": "feedback",
+      "origin": "en"
+    },
+    {
+      "surface": "パッケージ",
+      "en": "package",
+      "origin": "en"
+    },
+    {
+      "surface": "ライブラリ",
+      "en": "library",
+      "origin": "en"
+    },
+    {
+      "surface": "フレームワーク",
+      "en": "framework",
+      "origin": "en"
+    },
+    {
+      "surface": "モジュール",
+      "en": "module",
+      "origin": "en"
+    },
+    {
+      "surface": "コンポーネント",
+      "en": "component",
+      "origin": "en"
+    },
+    {
+      "surface": "コンテナ",
+      "en": "container",
+      "origin": "en"
+    },
+    {
+      "surface": "クラウド",
+      "en": "cloud",
+      "origin": "en"
+    },
+    {
+      "surface": "ローカル",
+      "en": "local",
+      "origin": "en"
+    },
+    {
+      "surface": "リモート",
+      "en": "remote",
+      "origin": "en"
+    },
+    {
+      "surface": "グローバル",
+      "en": "global",
+      "origin": "en"
+    },
+    {
+      "surface": "オンライン",
+      "en": "online",
+      "origin": "en"
+    },
+    {
+      "surface": "オフライン",
+      "en": "offline",
+      "origin": "en"
+    },
+    {
+      "surface": "バックエンド",
+      "en": "backend",
+      "origin": "en"
+    },
+    {
+      "surface": "フロントエンド",
+      "en": "frontend",
+      "origin": "en"
+    },
+    {
+      "surface": "フルスタック",
+      "en": "full-stack",
+      "origin": "en"
+    },
+    {
+      "surface": "ログ",
+      "en": "log",
+      "origin": "en"
+    },
+    {
+      "surface": "エラー",
+      "en": "error",
+      "origin": "en"
+    },
+    {
+      "surface": "キャッシュ",
+      "en": "cache",
+      "origin": "en"
+    },
+    {
+      "surface": "メモリ",
+      "en": "memory",
+      "origin": "en"
+    },
+    {
+      "surface": "プロセス",
+      "en": "process",
+      "origin": "en"
+    },
+    {
+      "surface": "スレッド",
+      "en": "thread",
+      "origin": "en"
+    },
+    {
+      "surface": "セッション",
+      "en": "session",
+      "origin": "en"
+    },
+    {
+      "surface": "ドキュメント",
+      "en": "document",
+      "origin": "en"
+    },
+    {
+      "surface": "テンプレート",
+      "en": "template",
+      "origin": "en"
+    },
+    {
+      "surface": "フォーマット",
+      "en": "format",
+      "origin": "en"
+    },
+    {
+      "surface": "テキスト",
+      "en": "text",
+      "origin": "en"
+    },
+    {
+      "surface": "ファイル",
+      "en": "file",
+      "origin": "en"
+    },
+    {
+      "surface": "フォルダ",
+      "en": "folder",
+      "origin": "en"
+    },
+    {
+      "surface": "ディレクトリ",
+      "en": "directory",
+      "origin": "en"
+    },
+    {
+      "surface": "パス",
+      "en": "path",
+      "origin": "en"
+    },
+    {
+      "surface": "リンク",
+      "en": "link",
+      "origin": "en"
+    },
+    {
+      "surface": "アプリ",
+      "en": "app",
+      "origin": "en"
+    },
+    {
+      "surface": "アプリケーション",
+      "en": "application",
+      "origin": "en"
+    },
+    {
+      "surface": "ソフトウェア",
+      "en": "software",
+      "origin": "en"
+    },
+    {
+      "surface": "ハードウェア",
+      "en": "hardware",
+      "origin": "en"
+    },
+    {
+      "surface": "デザイン",
+      "en": "design",
+      "origin": "en"
+    },
+    {
+      "surface": "レイアウト",
+      "en": "layout",
+      "origin": "en"
+    },
+    {
+      "surface": "スタイル",
+      "en": "style",
+      "origin": "en"
+    },
+    {
+      "surface": "フォント",
+      "en": "font",
+      "origin": "en"
+    },
+    {
+      "surface": "カラー",
+      "en": "color",
+      "origin": "en"
+    },
+    {
+      "surface": "サイズ",
+      "en": "size",
+      "origin": "en"
+    },
+    {
+      "surface": "アイコン",
+      "en": "icon",
+      "origin": "en"
+    },
+    {
+      "surface": "イメージ",
+      "en": "image",
+      "origin": "en"
+    },
+    {
+      "surface": "アニメーション",
+      "en": "animation",
+      "origin": "en"
+    },
+    {
+      "surface": "ボタン",
+      "en": "button",
+      "origin": "en"
+    },
+    {
+      "surface": "クリック",
+      "en": "click",
+      "origin": "en"
+    },
+    {
+      "surface": "スクロール",
+      "en": "scroll",
+      "origin": "en"
+    },
+    {
+      "surface": "メニュー",
+      "en": "menu",
+      "origin": "en"
+    },
+    {
+      "surface": "パネル",
+      "en": "panel",
+      "origin": "en"
+    },
+    {
+      "surface": "ウィンドウ",
+      "en": "window",
+      "origin": "en"
+    },
+    {
+      "surface": "スクリーン",
+      "en": "screen",
+      "origin": "en"
+    },
+    {
+      "surface": "タブ",
+      "en": "tab",
+      "origin": "en"
+    },
+    {
+      "surface": "フォーム",
+      "en": "form",
+      "origin": "en"
+    },
+    {
+      "surface": "ダッシュボード",
+      "en": "dashboard",
+      "origin": "en"
+    },
+    {
+      "surface": "ウィジェット",
+      "en": "widget",
+      "origin": "en"
+    },
+    {
+      "surface": "ユーザー",
+      "en": "user",
+      "origin": "en"
+    },
+    {
+      "surface": "アカウント",
+      "en": "account",
+      "origin": "en"
+    },
+    {
+      "surface": "ログイン",
+      "en": "login",
+      "origin": "en"
+    },
+    {
+      "surface": "ログアウト",
+      "en": "logout",
+      "origin": "en"
+    },
+    {
+      "surface": "パスワード",
+      "en": "password",
+      "origin": "en"
+    },
+    {
+      "surface": "アクセス",
+      "en": "access",
+      "origin": "en"
+    },
+    {
+      "surface": "リミット",
+      "en": "limit",
+      "origin": "en"
+    },
+    {
+      "surface": "リセット",
+      "en": "reset",
+      "origin": "en"
+    },
+    {
+      "surface": "チャット",
+      "en": "chat",
+      "origin": "en"
+    },
+    {
+      "surface": "メッセージ",
+      "en": "message",
+      "origin": "en"
+    },
+    {
+      "surface": "デフォルト",
+      "en": "default",
+      "origin": "en"
+    },
+    {
+      "surface": "オプション",
+      "en": "option",
+      "origin": "en"
+    },
+    {
+      "surface": "パラメータ",
+      "en": "parameter",
+      "origin": "en"
+    },
+    {
+      "surface": "ステータス",
+      "en": "status",
+      "origin": "en"
+    },
+    {
+      "surface": "レスポンス",
+      "en": "response",
+      "origin": "en"
+    },
+    {
+      "surface": "リクエスト",
+      "en": "request",
+      "origin": "en"
+    },
+    {
+      "surface": "サンプル",
+      "en": "sample",
+      "origin": "en"
+    },
+    {
+      "surface": "ケース",
+      "en": "case",
+      "origin": "en"
+    },
+    {
+      "surface": "チェック",
+      "en": "check",
+      "origin": "en"
+    },
+    {
+      "surface": "リスト",
+      "en": "list",
+      "origin": "en"
+    },
+    {
+      "surface": "テーブル",
+      "en": "table",
+      "origin": "en"
+    },
+    {
+      "surface": "グラフ",
+      "en": "graph",
+      "origin": "en"
+    },
+    {
+      "surface": "チャート",
+      "en": "chart",
+      "origin": "en"
+    },
+    {
+      "surface": "スピード",
+      "en": "speed",
+      "origin": "en"
+    },
+    {
+      "surface": "タイミング",
+      "en": "timing",
+      "origin": "en"
+    },
+    {
+      "surface": "レベル",
+      "en": "level",
+      "origin": "en"
+    },
+    {
+      "surface": "スコア",
+      "en": "score",
+      "origin": "en"
+    },
+    {
+      "surface": "ランク",
+      "en": "rank",
+      "origin": "en"
+    },
+    {
+      "surface": "ポイント",
+      "en": "point",
+      "origin": "en"
+    },
+    {
+      "surface": "ルール",
+      "en": "rule",
+      "origin": "en"
+    },
+    {
+      "surface": "ガイド",
+      "en": "guide",
+      "origin": "en"
+    },
+    {
+      "surface": "マニュアル",
+      "en": "manual",
+      "origin": "en"
+    },
+    {
+      "surface": "チュートリアル",
+      "en": "tutorial",
+      "origin": "en"
+    },
+    {
+      "surface": "デモ",
+      "en": "demo",
+      "origin": "en"
+    },
+    {
+      "surface": "プロトタイプ",
+      "en": "prototype",
+      "origin": "en"
+    },
+    {
+      "surface": "ロードマップ",
+      "en": "roadmap",
+      "origin": "en"
+    },
+    {
+      "surface": "マイルストーン",
+      "en": "milestone",
+      "origin": "en"
+    },
+    {
+      "surface": "モード",
+      "en": "mode",
+      "origin": "en"
+    },
+    {
+      "surface": "パターン",
+      "en": "pattern",
+      "origin": "en"
+    },
+    {
+      "surface": "フロー",
+      "en": "flow",
+      "origin": "en"
+    },
+    {
+      "surface": "スタジオ",
+      "en": "studio",
+      "origin": "en"
+    },
+    {
+      "surface": "プレイグラウンド",
+      "en": "playground",
+      "origin": "en"
+    },
+    {
+      "surface": "インストール",
+      "en": "install",
+      "origin": "en"
+    },
+    {
+      "surface": "アンインストール",
+      "en": "uninstall",
+      "origin": "en"
+    },
+    {
+      "surface": "アップデート",
+      "en": "update",
+      "origin": "en"
+    },
+    {
+      "surface": "アップグレード",
+      "en": "upgrade",
+      "origin": "en"
+    },
+    {
+      "surface": "ダウンロード",
+      "en": "download",
+      "origin": "en"
+    },
+    {
+      "surface": "アップロード",
+      "en": "upload",
+      "origin": "en"
+    },
+    {
+      "surface": "セットアップ",
+      "en": "setup",
+      "origin": "en"
+    },
+    {
+      "surface": "バックアップ",
+      "en": "backup",
+      "origin": "en"
+    },
+    {
+      "surface": "ロールバック",
+      "en": "rollback",
+      "origin": "en"
+    },
+    {
+      "surface": "フォールバック",
+      "en": "fallback",
+      "origin": "en"
+    },
+    {
+      "surface": "コピー",
+      "en": "copy",
+      "origin": "en"
+    },
+    {
+      "surface": "ペースト",
+      "en": "paste",
+      "origin": "en"
+    },
+    {
+      "surface": "セーブ",
+      "en": "save",
+      "origin": "en"
+    },
+    {
+      "surface": "ロード",
+      "en": "load",
+      "origin": "en"
+    },
+    {
+      "surface": "サーチ",
+      "en": "search",
+      "origin": "en"
+    },
+    {
+      "surface": "フィルター",
+      "en": "filter",
+      "origin": "en"
+    },
+    {
+      "surface": "ソート",
+      "en": "sort",
+      "origin": "en"
+    },
+    {
+      "surface": "プレビュー",
+      "en": "preview",
+      "origin": "en"
+    },
+    {
+      "surface": "エクスポート",
+      "en": "export",
+      "origin": "en"
+    },
+    {
+      "surface": "インポート",
+      "en": "import",
+      "origin": "en"
+    },
+    {
+      "surface": "リロード",
+      "en": "reload",
+      "origin": "en"
+    },
+    {
+      "surface": "リフレッシュ",
+      "en": "refresh",
+      "origin": "en"
+    },
+    {
+      "surface": "リスタート",
+      "en": "restart",
+      "origin": "en"
+    },
+    {
+      "surface": "スリープ",
+      "en": "sleep",
+      "origin": "en"
+    },
+    {
+      "surface": "ロック",
+      "en": "lock",
+      "origin": "en"
+    },
+    {
+      "surface": "シェア",
+      "en": "share",
+      "origin": "en"
+    },
+    {
+      "surface": "ブロック",
+      "en": "block",
+      "origin": "en"
+    },
+    {
+      "surface": "キャンセル",
+      "en": "cancel",
+      "origin": "en"
+    },
+    {
+      "surface": "リトライ",
+      "en": "retry",
+      "origin": "en"
+    },
+    {
+      "surface": "スキップ",
+      "en": "skip",
+      "origin": "en"
+    },
+    {
+      "surface": "スタート",
+      "en": "start",
+      "origin": "en"
+    },
+    {
+      "surface": "ストップ",
+      "en": "stop",
+      "origin": "en"
+    },
+    {
+      "surface": "クリア",
+      "en": "clear",
+      "origin": "en"
+    },
+    {
+      "surface": "スイッチ",
+      "en": "switch",
+      "origin": "en"
+    },
+    {
+      "surface": "トグル",
+      "en": "toggle",
+      "origin": "en"
+    },
+    {
+      "surface": "フォーカス",
+      "en": "focus",
+      "origin": "en"
+    },
+    {
+      "surface": "インプット",
+      "en": "input",
+      "origin": "en"
+    },
+    {
+      "surface": "アウトプット",
+      "en": "output",
+      "origin": "en"
+    },
+    {
+      "surface": "コーヒー",
+      "en": "coffee",
+      "origin": "en"
+    },
+    {
+      "surface": "カフェ",
+      "en": "cafe",
+      "origin": "fr"
+    },
+    {
+      "surface": "ランチ",
+      "en": "lunch",
+      "origin": "en"
+    },
+    {
+      "surface": "ディナー",
+      "en": "dinner",
+      "origin": "en"
+    },
+    {
+      "surface": "レストラン",
+      "en": "restaurant",
+      "origin": "en"
+    },
+    {
+      "surface": "ホテル",
+      "en": "hotel",
+      "origin": "en"
+    },
+    {
+      "surface": "バス",
+      "en": "bus",
+      "origin": "en"
+    },
+    {
+      "surface": "タクシー",
+      "en": "taxi",
+      "origin": "en"
+    },
+    {
+      "surface": "エレベーター",
+      "en": "elevator",
+      "origin": "en"
+    },
+    {
+      "surface": "エスカレーター",
+      "en": "escalator",
+      "origin": "en"
+    },
+    {
+      "surface": "スーパー",
+      "en": "supermarket",
+      "origin": "wasei",
+      "literal_en": "super"
+    },
+    {
+      "surface": "デパート",
+      "en": "department store",
+      "origin": "wasei",
+      "literal_en": "depart"
+    },
+    {
+      "surface": "ビル",
+      "en": "building",
+      "origin": "wasei",
+      "literal_en": "bill"
+    },
+    {
+      "surface": "ルーム",
+      "en": "room",
+      "origin": "en"
+    },
+    {
+      "surface": "ベッド",
+      "en": "bed",
+      "origin": "en"
+    },
+    {
+      "surface": "ソファ",
+      "en": "sofa",
+      "origin": "en"
+    },
+    {
+      "surface": "ドア",
+      "en": "door",
+      "origin": "en"
+    },
+    {
+      "surface": "キッチン",
+      "en": "kitchen",
+      "origin": "en"
+    },
+    {
+      "surface": "トイレ",
+      "en": "restroom",
+      "origin": "en",
+      "literal_en": "toilet"
+    },
+    {
+      "surface": "シャワー",
+      "en": "shower",
+      "origin": "en"
+    },
+    {
+      "surface": "タオル",
+      "en": "towel",
+      "origin": "en"
+    },
+    {
+      "surface": "シャツ",
+      "en": "shirt",
+      "origin": "en"
+    },
+    {
+      "surface": "ジャケット",
+      "en": "jacket",
+      "origin": "en"
+    },
+    {
+      "surface": "コート",
+      "en": "coat",
+      "origin": "en"
+    },
+    {
+      "surface": "スニーカー",
+      "en": "sneakers",
+      "origin": "en"
+    },
+    {
+      "surface": "バッグ",
+      "en": "bag",
+      "origin": "en"
+    },
+    {
+      "surface": "カメラ",
+      "en": "camera",
+      "origin": "en"
+    },
+    {
+      "surface": "ビデオ",
+      "en": "video",
+      "origin": "en"
+    },
+    {
+      "surface": "ミュージック",
+      "en": "music",
+      "origin": "en"
+    },
+    {
+      "surface": "ムービー",
+      "en": "movie",
+      "origin": "en"
+    },
+    {
+      "surface": "アニメ",
+      "en": "anime",
+      "origin": "wasei",
+      "literal_en": "anime"
+    },
+    {
+      "surface": "ドラマ",
+      "en": "drama",
+      "origin": "en"
+    },
+    {
+      "surface": "ゲーム",
+      "en": "game",
+      "origin": "en"
+    },
+    {
+      "surface": "スポーツ",
+      "en": "sports",
+      "origin": "en"
+    },
+    {
+      "surface": "サッカー",
+      "en": "soccer",
+      "origin": "en"
+    },
+    {
+      "surface": "テニス",
+      "en": "tennis",
+      "origin": "en"
+    },
+    {
+      "surface": "ジム",
+      "en": "gym",
+      "origin": "en"
+    },
+    {
+      "surface": "ヨガ",
+      "en": "yoga",
+      "origin": "en"
+    },
+    {
+      "surface": "ランニング",
+      "en": "running",
+      "origin": "en"
+    },
+    {
+      "surface": "ツアー",
+      "en": "tour",
+      "origin": "en"
+    },
+    {
+      "surface": "パスポート",
+      "en": "passport",
+      "origin": "en"
+    },
+    {
+      "surface": "ストレス",
+      "en": "stress",
+      "origin": "en"
+    },
+    {
+      "surface": "リラックス",
+      "en": "relax",
+      "origin": "en"
+    },
+    {
+      "surface": "バランス",
+      "en": "balance",
+      "origin": "en"
+    },
+    {
+      "surface": "チャンス",
+      "en": "chance",
+      "origin": "en"
+    },
+    {
+      "surface": "チャレンジ",
+      "en": "challenge",
+      "origin": "en"
+    },
+    {
+      "surface": "ゴール",
+      "en": "goal",
+      "origin": "en"
+    },
+    {
+      "surface": "チーム",
+      "en": "team",
+      "origin": "en"
+    },
+    {
+      "surface": "メンバー",
+      "en": "member",
+      "origin": "en"
+    },
+    {
+      "surface": "リーダー",
+      "en": "leader",
+      "origin": "en"
+    },
+    {
+      "surface": "マネージャー",
+      "en": "manager",
+      "origin": "en"
+    },
+    {
+      "surface": "スタッフ",
+      "en": "staff",
+      "origin": "en"
+    },
+    {
+      "surface": "パートナー",
+      "en": "partner",
+      "origin": "en"
+    },
+    {
+      "surface": "コミュニケーション",
+      "en": "communication",
+      "origin": "en"
+    },
+    {
+      "surface": "プレゼンテーション",
+      "en": "presentation",
+      "origin": "en"
+    },
+    {
+      "surface": "プレゼン",
+      "en": "presentation",
+      "origin": "wasei",
+      "literal_en": "presen"
+    },
+    {
+      "surface": "インタビュー",
+      "en": "interview",
+      "origin": "en"
+    },
+    {
+      "surface": "セミナー",
+      "en": "seminar",
+      "origin": "en"
+    },
+    {
+      "surface": "ワークショップ",
+      "en": "workshop",
+      "origin": "en"
+    },
+    {
+      "surface": "イベント",
+      "en": "event",
+      "origin": "en"
+    },
+    {
+      "surface": "パーティー",
+      "en": "party",
+      "origin": "en"
+    },
+    {
+      "surface": "ライブ",
+      "en": "live show",
+      "origin": "en",
+      "literal_en": "live"
+    },
+    {
+      "surface": "コンサート",
+      "en": "concert",
+      "origin": "en"
+    },
+    {
+      "surface": "ブログ",
+      "en": "blog",
+      "origin": "en"
+    },
+    {
+      "surface": "ニュース",
+      "en": "news",
+      "origin": "en"
+    },
+    {
+      "surface": "メディア",
+      "en": "media",
+      "origin": "en"
+    },
+    {
+      "surface": "ポッドキャスト",
+      "en": "podcast",
+      "origin": "en"
+    },
+    {
+      "surface": "チャンネル",
+      "en": "channel",
+      "origin": "en"
+    },
+    {
+      "surface": "コメント",
+      "en": "comment",
+      "origin": "en"
+    },
+    {
+      "surface": "フォロー",
+      "en": "follow",
+      "origin": "en"
+    },
+    {
+      "surface": "プロフィール",
+      "en": "profile",
+      "origin": "en"
+    },
+    {
+      "surface": "アイデア",
+      "en": "idea",
+      "origin": "en"
+    },
+    {
+      "surface": "ヒント",
+      "en": "hint",
+      "origin": "en"
+    },
+    {
+      "surface": "ニュアンス",
+      "en": "nuance",
+      "origin": "en"
+    },
+    {
+      "surface": "コンセプト",
+      "en": "concept",
+      "origin": "en"
+    },
+    {
+      "surface": "ストーリー",
+      "en": "story",
+      "origin": "en"
+    },
+    {
+      "surface": "キャラクター",
+      "en": "character",
+      "origin": "en"
+    },
+    {
+      "surface": "キャラ",
+      "en": "character",
+      "origin": "wasei",
+      "literal_en": "chara"
+    },
+    {
+      "surface": "タイトル",
+      "en": "title",
+      "origin": "en"
+    },
+    {
+      "surface": "シリーズ",
+      "en": "series",
+      "origin": "en"
+    },
+    {
+      "surface": "シーズン",
+      "en": "season",
+      "origin": "en"
+    },
+    {
+      "surface": "エピソード",
+      "en": "episode",
+      "origin": "en"
+    },
+    {
+      "surface": "サウンド",
+      "en": "sound",
+      "origin": "en"
+    },
+    {
+      "surface": "ボイス",
+      "en": "voice",
+      "origin": "en"
+    },
+    {
+      "surface": "オーディオ",
+      "en": "audio",
+      "origin": "en"
+    },
+    {
+      "surface": "スピーカー",
+      "en": "speaker",
+      "origin": "en"
+    },
+    {
+      "surface": "イヤホン",
+      "en": "earphones",
+      "origin": "en"
+    },
+    {
+      "surface": "ヘッドホン",
+      "en": "headphones",
+      "origin": "en"
+    },
+    {
+      "surface": "マイク",
+      "en": "mic",
+      "origin": "en"
+    },
+    {
+      "surface": "キーボード",
+      "en": "keyboard",
+      "origin": "en"
+    },
+    {
+      "surface": "マウス",
+      "en": "mouse",
+      "origin": "en"
+    },
+    {
+      "surface": "モニター",
+      "en": "monitor",
+      "origin": "en"
+    },
+    {
+      "surface": "ディスプレイ",
+      "en": "display",
+      "origin": "en"
+    },
+    {
+      "surface": "バッテリー",
+      "en": "battery",
+      "origin": "en"
+    },
+    {
+      "surface": "ケーブル",
+      "en": "cable",
+      "origin": "en"
+    },
+    {
+      "surface": "ワイヤレス",
+      "en": "wireless",
+      "origin": "en"
+    },
+    {
+      "surface": "インターネット",
+      "en": "internet",
+      "origin": "en"
+    },
+    {
+      "surface": "ウェブサイト",
+      "en": "website",
+      "origin": "en"
+    },
+    {
+      "surface": "ページ",
+      "en": "page",
+      "origin": "en"
+    },
+    {
+      "surface": "サイト",
+      "en": "site",
+      "origin": "en"
+    },
+    {
+      "surface": "メール",
+      "en": "email",
+      "origin": "en",
+      "literal_en": "mail"
+    },
+    {
+      "surface": "グループ",
+      "en": "group",
+      "origin": "en"
+    },
+    {
+      "surface": "ノート",
+      "en": "notebook",
+      "origin": "en",
+      "literal_en": "note"
+    },
+    {
+      "surface": "メモ",
+      "en": "memo",
+      "origin": "en",
+      "verb_ru": true
+    },
+    {
+      "surface": "カレンダー",
+      "en": "calendar",
+      "origin": "en"
+    },
+    {
+      "surface": "アラーム",
+      "en": "alarm",
+      "origin": "en"
+    },
+    {
+      "surface": "タイマー",
+      "en": "timer",
+      "origin": "en"
+    },
+    {
+      "surface": "リマインダー",
+      "en": "reminder",
+      "origin": "en"
+    },
+    {
+      "surface": "サラダ",
+      "en": "salad",
+      "origin": "en"
+    },
+    {
+      "surface": "パスタ",
+      "en": "pasta",
+      "origin": "it"
+    },
+    {
+      "surface": "ピザ",
+      "en": "pizza",
+      "origin": "it"
+    },
+    {
+      "surface": "ハンバーガー",
+      "en": "hamburger",
+      "origin": "en"
+    },
+    {
+      "surface": "サンドイッチ",
+      "en": "sandwich",
+      "origin": "en"
+    },
+    {
+      "surface": "ケーキ",
+      "en": "cake",
+      "origin": "en"
+    },
+    {
+      "surface": "チョコレート",
+      "en": "chocolate",
+      "origin": "en"
+    },
+    {
+      "surface": "アイスクリーム",
+      "en": "ice cream",
+      "origin": "en"
+    },
+    {
+      "surface": "アイス",
+      "en": "ice cream",
+      "origin": "wasei",
+      "literal_en": "ice"
+    },
+    {
+      "surface": "クリーム",
+      "en": "cream",
+      "origin": "en"
+    },
+    {
+      "surface": "ミルク",
+      "en": "milk",
+      "origin": "en"
+    },
+    {
+      "surface": "ティー",
+      "en": "tea",
+      "origin": "en"
+    },
+    {
+      "surface": "ジュース",
+      "en": "juice",
+      "origin": "en"
+    },
+    {
+      "surface": "ワイン",
+      "en": "wine",
+      "origin": "en"
+    },
+    {
+      "surface": "ビール",
+      "en": "beer",
+      "origin": "nl"
+    },
+    {
+      "surface": "チーズ",
+      "en": "cheese",
+      "origin": "en"
+    },
+    {
+      "surface": "バター",
+      "en": "butter",
+      "origin": "en"
+    },
+    {
+      "surface": "ステーキ",
+      "en": "steak",
+      "origin": "en"
+    },
+    {
+      "surface": "スープ",
+      "en": "soup",
+      "origin": "en"
+    },
+    {
+      "surface": "カレー",
+      "en": "curry",
+      "origin": "en"
+    },
+    {
+      "surface": "デザート",
+      "en": "dessert",
+      "origin": "en"
+    },
+    {
+      "surface": "スイーツ",
+      "en": "sweets",
+      "origin": "en"
+    },
+    {
+      "surface": "バナナ",
+      "en": "banana",
+      "origin": "en"
+    },
+    {
+      "surface": "オレンジ",
+      "en": "orange",
+      "origin": "en"
+    },
+    {
+      "surface": "レモン",
+      "en": "lemon",
+      "origin": "en"
+    },
+    {
+      "surface": "トマト",
+      "en": "tomato",
+      "origin": "en"
+    },
+    {
+      "surface": "ポテト",
+      "en": "potato",
+      "origin": "en"
+    },
+    {
+      "surface": "カップ",
+      "en": "cup",
+      "origin": "en"
+    },
+    {
+      "surface": "グラス",
+      "en": "glass",
+      "origin": "en"
+    },
+    {
+      "surface": "ボトル",
+      "en": "bottle",
+      "origin": "en"
+    },
+    {
+      "surface": "スマホ",
+      "en": "smartphone",
+      "origin": "wasei",
+      "literal_en": "smartphone",
+      "note": "Japanese abbreviation for smartphone"
+    },
+    {
+      "surface": "スマートフォン",
+      "en": "smartphone",
+      "origin": "en"
+    },
+    {
+      "surface": "ノートパソコン",
+      "en": "laptop",
+      "origin": "wasei",
+      "literal_en": "note PC",
+      "note": "Wasei-eigo for laptop"
+    },
+    {
+      "surface": "パソコン",
+      "en": "PC",
+      "origin": "wasei",
+      "literal_en": "personal computer",
+      "note": "Abbreviation of personal computer"
+    },
+    {
+      "surface": "コンビニ",
+      "en": "convenience store",
+      "origin": "wasei",
+      "literal_en": "conveni",
+      "note": "Japanese abbreviation for convenience store"
+    },
+    {
+      "surface": "エアコン",
+      "en": "air conditioner",
+      "origin": "wasei",
+      "literal_en": "AC"
+    },
+    {
+      "surface": "リモコン",
+      "en": "remote control",
+      "origin": "wasei",
+      "literal_en": "remote"
+    },
+    {
+      "surface": "アポ",
+      "en": "appointment",
+      "origin": "wasei",
+      "literal_en": "appo"
+    },
+    {
+      "surface": "テンション",
+      "en": "mood",
+      "origin": "wasei",
+      "literal_en": "tension",
+      "note": "Wasei-eigo: excitement/energy level, not stress tension"
+    },
+    {
+      "surface": "コンセント",
+      "en": "power outlet",
+      "origin": "wasei",
+      "literal_en": "concent",
+      "note": "Wasei-eigo for electrical outlet (not consent)"
+    },
+    {
+      "surface": "マンション",
+      "en": "apartment",
+      "origin": "wasei",
+      "literal_en": "mansion",
+      "note": "Wasei-eigo for condo/apartment building"
+    },
+    {
+      "surface": "アパート",
+      "en": "apartment",
+      "origin": "wasei",
+      "literal_en": "apart"
+    },
+    {
+      "surface": "サラリーマン",
+      "en": "office worker",
+      "origin": "wasei",
+      "literal_en": "salaryman"
+    },
+    {
+      "surface": "マイペース",
+      "en": "at my own pace",
+      "origin": "wasei",
+      "literal_en": "my pace"
+    },
+    {
+      "surface": "ドンマイ",
+      "en": "no worries",
+      "origin": "wasei",
+      "literal_en": "don't mind"
+    },
+    {
+      "surface": "リベンジ",
+      "en": "rematch",
+      "origin": "wasei",
+      "literal_en": "revenge",
+      "note": "In Japanese often means trying again after failing"
+    },
+    {
+      "surface": "ワンチャン",
+      "en": "maybe",
+      "origin": "wasei",
+      "literal_en": "one chance"
+    },
+    {
+      "surface": "アルバイト",
+      "en": "part-time job",
+      "origin": "de",
+      "literal_en": "Arbeit",
+      "note": "German loanword (Arbeit) -> English equivalent"
+    },
+    {
+      "surface": "バイト",
+      "en": "part-time job",
+      "origin": "de",
+      "literal_en": "part-time job",
+      "note": "Short for アルバイト"
+    },
+    {
+      "surface": "パン",
+      "en": "bread",
+      "origin": "pt",
+      "literal_en": "bread",
+      "note": "Portuguese loanword (pão) -> English bread"
+    },
+    {
+      "surface": "アンケート",
+      "en": "survey",
+      "origin": "fr",
+      "literal_en": "survey",
+      "note": "French loanword (enquête) -> English survey"
+    },
+    {
+      "surface": "テーマ",
+      "en": "theme",
+      "origin": "de",
+      "literal_en": "theme",
+      "note": "German loanword (Thema) -> English theme"
+    },
+    {
+      "surface": "エネルギー",
+      "en": "energy",
+      "origin": "de",
+      "literal_en": "energy",
+      "note": "German loanword (Energie) -> English energy"
+    },
+    {
+      "surface": "リュック",
+      "en": "backpack",
+      "origin": "de",
+      "literal_en": "rucksack",
+      "note": "German loanword (Rucksack) -> English backpack"
+    },
+    {
+      "surface": "カルテ",
+      "en": "medical chart",
+      "origin": "de",
+      "literal_en": "chart",
+      "note": "German loanword (Karte)"
+    },
+    {
+      "surface": "アレルギー",
+      "en": "allergy",
+      "origin": "de",
+      "literal_en": "allergy"
+    },
+    {
+      "surface": "ワクチン",
+      "en": "vaccine",
+      "origin": "de",
+      "literal_en": "vaccine"
+    },
+    {
+      "surface": "グルメ",
+      "en": "gourmet",
+      "origin": "fr",
+      "literal_en": "gourmet"
+    },
+    {
+      "surface": "ルーティン",
+      "en": "routine",
+      "origin": "en"
+    },
+    {
+      "surface": "モチベーション",
+      "en": "motivation",
+      "origin": "en"
+    },
+    {
+      "surface": "ポテンシャル",
+      "en": "potential",
+      "origin": "en"
+    },
+    {
+      "surface": "クオリティ",
+      "en": "quality",
+      "origin": "en"
+    },
+    {
+      "surface": "コスト",
+      "en": "cost",
+      "origin": "en"
+    },
+    {
+      "surface": "リスク",
+      "en": "risk",
+      "origin": "en"
+    },
+    {
+      "surface": "メリット",
+      "en": "benefit",
+      "origin": "en",
+      "literal_en": "merit"
+    },
+    {
+      "surface": "デメリット",
+      "en": "drawback",
+      "origin": "en",
+      "literal_en": "demerit"
+    },
+    {
+      "surface": "トレードオフ",
+      "en": "trade-off",
+      "origin": "en"
+    },
+    {
+      "surface": "ボトルネック",
+      "en": "bottleneck",
+      "origin": "en"
+    },
+    {
+      "surface": "シンプル",
+      "en": "simple",
+      "origin": "en"
+    },
+    {
+      "surface": "スマート",
+      "en": "smart",
+      "origin": "en"
+    },
+    {
+      "surface": "スムーズ",
+      "en": "smooth",
+      "origin": "en"
+    },
+    {
+      "surface": "ナチュラル",
+      "en": "natural",
+      "origin": "en"
+    },
+    {
+      "surface": "カジュアル",
+      "en": "casual",
+      "origin": "en"
+    },
+    {
+      "surface": "フォーマル",
+      "en": "formal",
+      "origin": "en"
+    },
+    {
+      "surface": "ネイティブ",
+      "en": "native",
+      "origin": "en"
+    },
+    {
+      "surface": "ユニーク",
+      "en": "unique",
+      "origin": "en"
+    },
+    {
+      "surface": "オリジナル",
+      "en": "original",
+      "origin": "en"
+    },
+    {
+      "surface": "リアル",
+      "en": "real",
+      "origin": "en"
+    },
+    {
+      "surface": "ベスト",
+      "en": "best",
+      "origin": "en"
+    },
+    {
+      "surface": "メイン",
+      "en": "main",
+      "origin": "en"
+    },
+    {
+      "surface": "コア",
+      "en": "core",
+      "origin": "en"
+    },
+    {
+      "surface": "ベース",
+      "en": "base",
+      "origin": "en"
+    },
+    {
+      "surface": "フリー",
+      "en": "free",
+      "origin": "en"
+    },
+    {
+      "surface": "フル",
+      "en": "full",
+      "origin": "en"
+    },
+    {
+      "surface": "オープンソース",
+      "en": "open-source",
+      "origin": "en"
+    },
+    {
+      "surface": "ググ",
+      "en": "google",
+      "origin": "en",
+      "verb_ru": true,
+      "note": "Katakana -ru verb stem: ググる -> googleする"
+    },
+    {
+      "surface": "サボ",
+      "en": "slack off",
+      "origin": "fr",
+      "literal_en": "sabotage",
+      "verb_ru": true,
+      "note": "Katakana -ru verb stem: サボる"
+    },
+    {
+      "surface": "ミス",
+      "en": "miss",
+      "origin": "en",
+      "verb_ru": true,
+      "note": "Can be noun or verb stem ミスる"
+    },
+    {
+      "surface": "バズ",
+      "en": "go viral",
+      "origin": "en",
+      "literal_en": "buzz",
+      "verb_ru": true,
+      "note": "Katakana -ru verb stem: バズる"
+    },
+    {
+      "surface": "コピペ",
+      "en": "copy-paste",
+      "origin": "wasei",
+      "literal_en": "copy-paste",
+      "verb_ru": true
+    },
+    {
+      "surface": "アメリカ",
+      "en": "America",
+      "origin": "en"
+    },
+    {
+      "surface": "イギリス",
+      "en": "UK",
+      "origin": "pt",
+      "literal_en": "Britain"
+    },
+    {
+      "surface": "オーストラリア",
+      "en": "Australia",
+      "origin": "en"
+    },
+    {
+      "surface": "カナダ",
+      "en": "Canada",
+      "origin": "en"
+    },
+    {
+      "surface": "ヨーロッパ",
+      "en": "Europe",
+      "origin": "pt"
+    },
+    {
+      "surface": "ニューヨーク",
+      "en": "New York",
+      "origin": "en"
+    },
+    {
+      "surface": "ロンドン",
+      "en": "London",
+      "origin": "en"
+    },
+    {
+      "surface": "シリコンバレー",
+      "en": "Silicon Valley",
+      "origin": "en"
+    },
+    {
+      "surface": "ラーメン",
+      "en": "ramen",
+      "origin": "zh",
+      "literal_en": "ramen"
+    },
+    {
+      "surface": "オッケー",
+      "en": "OK",
+      "origin": "en"
+    },
+    {
+      "surface": "オーケー",
+      "en": "OK",
+      "origin": "en"
+    }
+  ]
+}

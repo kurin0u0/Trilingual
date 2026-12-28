@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trilingual Studio · 三语并用工作室</title>
+  <style>
+    :root {
+      --bg: #f8f6f1;
+      --paper: #ffffff;
+      --ink: #1e2430;
+      --muted: #5c6578;
+      --border: #e4dfd5;
+      --ja: #27408b;
+      --ja-bg: #eef2ff;
+      --zh: #c83e37;
+      --zh-bg: #fef0ee;
+      --en: #0f766e;
+      --en-bg: #ebfaf7;
+      --ff: #b45309;
+      --ff-bg: #fef7e6;
+      --accent: #1e293b;
+      --radius: 14px;
+      --shadow: 0 8px 28px rgba(30, 36, 48, 0.06);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #11151d;
+        --paper: #191f2b;
+        --ink: #edf1f8;
+        --muted: #98a3b8;
+        --border: #2a3345;
+        --ja: #93b4ff;
+        --ja-bg: rgba(99, 132, 255, 0.14);
+        --zh: #ff8a80;
+        --zh-bg: rgba(255, 107, 97, 0.16);
+        --en: #5eead4;
+        --en-bg: rgba(45, 212, 191, 0.14);
+        --ff: #fbbf24;
+        --ff-bg: rgba(251, 191, 36, 0.14);
+        --accent: #e2e8f0;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "PingFang SC", "Noto Sans CJK JP", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 22px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .tri-pills {
+      display: inline-flex;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .pill-ja { color: var(--ja); background: var(--ja-bg); }
+    .pill-zh { color: var(--zh); background: var(--zh-bg); }
+    .pill-en { color: var(--en); background: var(--en-bg); }
+    .pill-ff { color: var(--ff); background: var(--ff-bg); }
+    .motto {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--muted);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .controls > *, .controls select, .controls input { max-width: 100%; min-width: 0; }
+    label.ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    select, input[type="text"], textarea {
+      font: inherit;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 112px;
+      padding: 13px 14px;
+      resize: vertical;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    .sample-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 0;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .chip:hover { color: var(--ink); border-color: var(--ink); }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--ink);
+      color: var(--paper);
+      border-color: var(--ink);
+    }
+    .btn:hover { opacity: 0.88; }
+    .output-box {
+      padding: 18px 18px 16px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 20px;
+      line-height: 2.25;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .tok-ja { color: var(--ja); }
+    .tok-zh {
+      color: var(--zh);
+      background: var(--zh-bg);
+      padding: 1px 4px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .tok-ff {
+      color: var(--ff);
+      background: var(--ff-bg);
+      border-bottom: 1.5px dashed var(--ff);
+      padding: 1px 4px;
+      border-radius: 6px;
+      font-weight: 600;
+    }
+    .tok-en {
+      color: var(--en);
+      background: var(--en-bg);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-family: ui-sans-serif, system-ui, sans-serif;
+    }
+    .tok-unresolved {
+      border-bottom: 2px dotted var(--zh);
+    }
+    ruby rt {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .speaking {
+      outline: 2px solid var(--zh);
+      border-radius: 6px;
+    }
+    .bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--border);
+      margin: 12px 0 8px;
+    }
+    .bar-ja { background: var(--ja); }
+    .bar-zh { background: var(--zh); }
+    .bar-en { background: var(--en); }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .sub-out {
+      margin-top: 12px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .issue {
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .issue.error { border-left: 4px solid var(--zh); background: var(--zh-bg); }
+    .issue.warning { border-left: 4px solid var(--ff); background: var(--ff-bg); }
+    .issue.info { border-left: 4px solid var(--ja); background: var(--ja-bg); }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+    .drill-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--bg);
+    }
+    .drill-card h3 { margin: 0 0 6px; font-size: 15px; }
+    .small { font-size: 12px; color: var(--muted); }
+    .status-toast {
+      font-size: 12px;
+      color: var(--en);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <h1>
+          Trilingual Studio
+          <span class="tri-pills">
+            <span class="pill pill-ja">JA 文法</span>
+            <span class="pill pill-zh">ZH 音读</span>
+            <span class="pill pill-en">EN 片假名</span>
+          </span>
+        </h1>
+        <p class="motto">日本語の文法はそのままで、音読みは全部中国語、カタカナ語は全部英語で読むやり方</p>
+      </div>
+      <div class="small" id="lexCount">Loading lexicons...</div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="converter">Converter &amp; Voice</button>
+      <button class="tab-btn" data-tab="linter">Trilingual Linter</button>
+      <button class="tab-btn" data-tab="drills">Drills &amp; Edge Cases</button>
+      <button class="tab-btn" data-tab="prompts">Agent Skill &amp; Prompts</button>
+    </nav>
+
+    <!-- TAB 1: CONVERTER -->
+    <section id="tab-converter" class="panel active">
+      <div class="card">
+        <div class="controls">
+          <label class="ctrl">False friends
+            <select id="optFF">
+              <option value="literal" selected>Literal on'yomi (勉強→勉强)</option>
+              <option value="semantic">Semantic CN (勉強→学习)</option>
+            </select>
+          </label>
+          <label class="ctrl">Script
+            <select id="optScript">
+              <option value="simplified" selected>Simplified Chinese</option>
+              <option value="shinjitai">Japanese Shinjitai</option>
+            </select>
+          </label>
+          <label class="ctrl">Mixed readings
+            <select id="optMixed">
+              <option value="split" selected>Split (职[zhí]場)</option>
+              <option value="keep-ja">Keep Japanese (職場)</option>
+              <option value="literal-on">All kanji in Mandarin (职场)</option>
+            </select>
+          </label>
+          <label class="ctrl">Wasei-eigo
+            <select id="optWasei">
+              <option value="natural" selected>Natural EN (mood / outlet)</option>
+              <option value="literal">Literal (tension / concent)</option>
+            </select>
+          </label>
+          <label class="ctrl">
+            <input type="checkbox" id="optRuby" checked /> Pinyin ruby
+          </label>
+        </div>
+
+        <textarea id="inputJa" placeholder="日本語を入力してください...">今日のミーティングで、新しいプロジェクトのスケジュールを確認して、重大なバグの解決方法を説明する予定です。ちょっとバタバタしてるけど、コーヒーを飲みながら準備すれば大丈夫かな。</textarea>
+        <div class="sample-row">
+          <button class="chip" data-sample="今日のミーティングで、新しいプロジェクトのスケジュールを確認して、重大なバグの解決方法を説明する予定です。ちょっとバタバタしてるけど、コーヒーを飲みながら準備すれば大丈夫かな。">Standup + Traps</button>
+          <button class="chip" data-sample="マジでドキドキしたけど、エラーをググってみたらアッサリ解決できてスッキリした！">Onomatopoeia + ググる</button>
+          <button class="chip" data-sample="部屋でコーヒーを飲みながら、日本語を勉強すれば大丈夫かな。">False Friends</button>
+          <button class="chip" data-sample="職場の場所を確認してから、手紙と荷物を準備して、コンビニでパンを買った。">Mixed Readings + パン</button>
+          <button class="chip" data-sample="残業でテンションが下がったから、遠慮しないで休憩しよう。明日のプレゼンは余裕だよ。">Wasei + Overtime</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="controls" style="justify-content: space-between;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-primary" id="btnSpeak">Speak (JA + ZH + EN)</button>
+            <button class="btn" id="btnStop">Stop</button>
+            <label class="ctrl">Rate
+              <input id="optRate" type="range" min="0.7" max="1.35" step="0.05" value="1.0" />
+              <span id="rateLabel">1.0x</span>
+            </label>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn" id="btnCopyNatural">Copy Natural</button>
+            <button class="btn" id="btnCopySpoken">Copy Spoken</button>
+            <button class="btn" id="btnCopySSML">Copy SSML</button>
+            <span class="status-toast" id="copyStatus"></span>
+          </div>
+        </div>
+
+        <div id="richOutput" class="output-box"></div>
+        <div class="bar" id="ratioBar"></div>
+        <div class="meta-row">
+          <span id="ratioText"></span>
+          <span class="tri-pills">
+            <span class="pill pill-ja">JA</span>
+            <span class="pill pill-zh">ZH On'yomi</span>
+            <span class="pill pill-ff">False Friend</span>
+            <span class="pill pill-en">EN Katakana</span>
+          </span>
+        </div>
+
+        <div class="sub-out" id="spokenOutput"></div>
+        <div class="sub-out" id="ssmlOutput" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 10px; font-size:15px;">Token Breakdown</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>Original</th><th>Stratum</th><th>Output</th><th>Reading / Pinyin</th><th>Note</th></tr>
+            </thead>
+            <tbody id="tokenRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: LINTER -->
+    <section id="tab-linter" class="panel">
+      <div class="card">
+        <h3 style="margin:0 0 8px; font-size:16px;">Audit Human or AI-Generated Trilingual Text</h3>
+        <p class="small" style="margin:0 0 12px;">Catches missing Japanese grammar, leaked katakana loanwords, wrongly Chinese-ified jukujikun, and unannotated Shinjitai kango.</p>
+        <textarea id="lintInput">今日の meeting で、新しい project の schedule を确认して、重大な bug の解决方法を说明する预定です。</textarea>
+        <div class="sample-row" style="margin-bottom:12px;">
+          <button class="chip lint-sample" data-sample="今日の meeting で、新しい project の schedule を确认して、重大な bug の解决方法を说明する预定です。">Valid Trilingual (100)</button>
+          <button class="chip lint-sample" data-sample="今日(jīnrì)のミーティングでプロジェクトを確認する。">Traps &amp; Leaks (Fail)</button>
+          <button class="chip lint-sample" data-sample="今天我们在 meeting 里面讨论了 project 的 schedule。">Drifted to Chinese (Fail)</button>
+        </div>
+        <div id="lintScoreBox" style="font-size:18px; font-weight:700; margin-bottom:10px;"></div>
+        <div id="lintIssues"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DRILLS & EDGE CASES -->
+    <section id="tab-drills" class="panel">
+      <div class="card">
+        <div class="controls" style="justify-content:space-between;">
+          <h3 style="margin:0; font-size:16px;">Interactive Edge-Case Explorer</h3>
+          <div class="controls" style="margin:0;">
+            <select id="edgeCategory">
+              <option value="false_friends">False Friends (同形異義語)</option>
+              <option value="jukujikun_kun">Jukujikun &amp; Kun'yomi (Keep JA)</option>
+              <option value="mixed_readings">Mixed Readings (重箱・湯桶)</option>
+              <option value="katakana_keep_ja">Katakana Onomatopoeia / Slang (Keep JA)</option>
+              <option value="wasei">Wasei-eigo &amp; Non-English Katakana</option>
+            </select>
+            <input id="edgeSearch" type="text" placeholder="Filter..." />
+          </div>
+        </div>
+        <div style="overflow-x:auto; max-height:420px;">
+          <table>
+            <thead><tr id="edgeHead"></tr></thead>
+            <tbody id="edgeBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PROMPTS & SKILL -->
+    <section id="tab-prompts" class="panel">
+      <div class="card">
+        <h3 style="margin:0 0 8px; font-size:16px;">Install as an Agent Skill</h3>
+        <div class="sub-out">python3 -m trilingual install-skill --target all --scope project</div>
+        <p class="small" style="margin:10px 0 0;">Supports Antigravity (<code>.agents/skills/trilingual</code>), Claude Code (<code>.claude/skills/trilingual</code>), Codex (<code>.agents/skills/trilingual</code>), and Cursor (<code>.cursor/rules/trilingual.mdc</code>).</p>
+      </div>
+      <div class="card">
+        <div class="controls" style="justify-content:space-between;">
+          <h3 style="margin:0; font-size:16px;">System Prompt Generator</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <select id="promptStyle">
+              <option value="chat">Casual Trilingual Chat</option>
+              <option value="tech">Engineering &amp; Code Review</option>
+              <option value="literal">Strict Literal False-Friend Mode</option>
+              <option value="semantic">Comprehension-First Semantic Mode</option>
+              <option value="coach">Speaking &amp; Shadowing Coach</option>
+            </select>
+            <button class="btn btn-primary" id="btnCopyPrompt">Copy Prompt</button>
+          </div>
+        </div>
+        <div class="sub-out" id="promptPreview"></div>
+      </div>
+    </section>
+  </div>
+
+  <script src="lexicon_bundle.js"></script>
+  <script>
+  (function () {
+    const LEX = window.TRILINGUAL_LEXICON || {
+      jukujikun_kun: [], mixed_readings: [], false_friends: [],
+      kango_onyomi: [], kanji_onyomi_chars: {}, katakana_english: [], katakana_keep_ja: []
+    };
+
+    const bySurface = (arr) => Object.fromEntries(arr.map((e) => [e.surface, e]));
+    const JUKU = bySurface(LEX.jukujikun_kun);
+    const MIXED = bySurface(LEX.mixed_readings);
+    const FF = bySurface(LEX.false_friends);
+    const KANGO = bySurface(LEX.kango_onyomi);
+    const CHARS = LEX.kanji_onyomi_chars || {};
+    const KATA_EN = bySurface(LEX.katakana_english);
+    const KATA_JA = bySurface(LEX.katakana_keep_ja);
+    const MAX_KATA_LEN = Math.max(1, ...[...Object.keys(KATA_EN), ...Object.keys(KATA_JA)].map(s => s.length));
+
+    const ALL_MULTI = new Set([...Object.keys(JUKU), ...Object.keys(MIXED), ...Object.keys(FF), ...Object.keys(KANGO)]);
+    const MAX_LEN = Math.max(1, ...[...ALL_MULTI].map((s) => s.length));
+
+    document.getElementById("lexCount").textContent =
+      `${Object.keys(KANGO).length} kango · ${Object.keys(KATA_EN).length} katakana→EN · ${Object.keys(JUKU).length} jukujikun/kun · ${Object.keys(FF).length} false friends`;
+
+    const KANJI_RE = /[\u4E00-\u9FFF\u3400-\u4DBF々]/;
+    const KATA_RE = /[\u30A1-\u30FA\u30FC]/;
+    const HIRA_RE = /[\u3041-\u3096\u309D-\u309F]/;
+    const LATIN_RE = /^[A-Za-z0-9][A-Za-z0-9_./:+#'-]*/;
+    const PUNCT_RE = /^[\s、。，．！？!?,.;:：；「」『』（）()［］\[\]【】…—―・\-"'’”“\n\r\t]+/;
+    const GRAMMAR_FOLLOWERS = ["は","が","を","に","で","と","も","の","へ","や","か","ね","よ","な","だ","です","ます","する","して","した","しない","します","され","させ","でき","すれば","じゃ","では","から","まで","より","けど","けれど","ので","のに","って","だけ","しか","さえ","ほど","など","なら","かも","かな","じゃん","たい","そう","っぽい","ごと"];
+    const OKURI_REJECT = ["がった","がって","がる","がり","がらない","がります","がれ","かった","かって","かる","かり","なった","なって","なる","なり","ならない","なります","まった","まって","まる","まり","わった","わって","わる","わり","った","って","てい","てる"];
+    const ONE_KANJI_VERBS = {
+      "信":["信","xìn"],"感":["感","gǎn"],"案":["案","àn"],"論":["论","lùn"],"演":["演","yǎn"],
+      "禁":["禁","jìn"],"通":["通","tōng"],"応":["应","yìng"],"生":["生","shēng"],"命":["命","mìng"],"訳":["译","yì"],
+      "関":["关","guān"],"対":["对","duì"],"属":["属","shǔ"],"達":["达","dá"],"要":["要","yào"],
+      "愛":["爱","ài"],"略":["略","lüè"],"察":["察","chá"],"発":["发","fā"],"接":["接","jiē"],"化":["化","huà"],"題":["题","tí"]
+    };
+    const KUN_S_STEMS = {"話": "はな", "通": "とお"};
+    function hasSVerbEnding(rest) {
+      if (rest.startsWith("しかけ") || rest.startsWith("しかか")) return true;
+      if (rest.startsWith("しか") || rest.startsWith("さえ")) return false;
+      return ["さ", "し", "す", "せ", "そう"].some(e => rest.startsWith(e));
+    }
+    const ON_VERB_ENDINGS = ["じる","じて","じた","じない","じます","じられ","じさせ","じよう","じれ","ずる","ぜず","する","して","した","しない","します","され","させ","しよう","すれば","せず","す"];
+    const FOREIGN_ATEJI = {"珈琲":["coffee","Ateji for コーヒー"],"煙草":["tobacco","Ateji for タバコ"],"倶楽部":["club","Ateji for クラブ"],"硝子":["glass","Ateji for ガラス"],"麦酒":["beer","Ateji for ビール"]};
+
+    const startsGrammar = (rest) => {
+      if (!rest || !HIRA_RE.test(rest[0])) return true;
+      if (OKURI_REJECT.some((p) => rest.startsWith(p))) return false;
+      return GRAMMAR_FOLLOWERS.some((g) => rest.startsWith(g));
+    };
+
+    const isOno = (run) => {
+      const n = run.length;
+      if (n === 4 && run.slice(0,2) === run.slice(2)) return true;
+      if (n === 6 && run.slice(0,3) === run.slice(3)) return true;
+      if (n === 4 && run[1] === "ッ" && (run[3] === "リ" || run[3] === "ト")) return true;
+      if (n === 3 && run[1] === "ッ" && run[2] === "ト") return true;
+      return false;
+    };
+
+    const partitionKata = (run, words) => {
+      const n = run.length;
+      // Keep the cheapest complete split without copying every candidate prefix.
+      const count = Array(n + 1).fill(Infinity);
+      const prev = Array(n + 1);
+      count[0] = 0;
+      for (let i = 0; i < n; i++) {
+        if (count[i] === Infinity) continue;
+        for (let j = i + 2; j <= Math.min(n, i + MAX_KATA_LEN); j++) {
+          if (count[i] + 1 < count[j] && words[run.slice(i, j)]) {
+            count[j] = count[i] + 1;
+            prev[j] = i;
+          }
+        }
+      }
+      if (count[n] === Infinity || count[n] < 2) return null;
+      const parts = [];
+      for (let i = n; i > 0; i = prev[i]) parts.push(run.slice(prev[i], i));
+      return parts.reverse();
+    };
+
+    const makeKataTok = (surface, entry, opts) => {
+      if (entry.keep_ja_in_strict) return { surface, stratum: "ja_kata_native", bucket: "ja", output: surface, reading_ja: surface, note: entry.note || "" };
+      const en = (opts.wasei === "literal" && entry.literal_en) ? entry.literal_en : entry.en;
+      const stratum = entry.origin && entry.origin !== "en" ? "en_wasei" : "en_katakana";
+      return { surface, stratum, bucket: "en", output: en, reading_ja: surface, en, note: entry.note || "" };
+    };
+
+    function katakanaTokens(run, tail, opts) {
+      for (let k = Math.min(2, tail.length); k >= 0; k--) {
+        const surface = run + tail.slice(0, k);
+        if (KATA_JA[surface]) return [{ surface, stratum: "ja_kata_native", bucket: "ja", output: surface, reading_ja: surface, note: KATA_JA[surface].note || "" }];
+      }
+      if (KATA_EN[run]) return [makeKataTok(run, KATA_EN[run], opts)];
+      if (isOno(run) || partitionKata(run, KATA_JA)) return [{ surface: run, stratum: "ja_kata_native", bucket: "ja", output: run, reading_ja: run, note: "Japanese katakana expression" }];
+      const parts = partitionKata(run, KATA_EN);
+      if (parts) return parts.map(p => makeKataTok(p, KATA_EN[p], opts));
+      return [{ surface: run, stratum: "en_katakana", bucket: "en", output: run, reading_ja: run, unresolved: true, note: "Unresolved katakana loanword" }];
+    }
+
+    const makeKangoTok = (surface, entry, opts) => ({
+      surface, stratum: "zh_onyomi", bucket: "zh",
+      output: opts.script === "simplified" ? entry.zh_simp : surface,
+      reading_ja: entry.reading || "", pinyin: entry.pinyin, zh_simp: entry.zh_simp, note: entry.note || ""
+    });
+
+    const makeFFTok = (surface, entry, opts) => {
+      if (opts.false_friends === "semantic") {
+        return { surface, stratum: "zh_false_friend", bucket: "zh", output: entry.semantic_zh, reading_ja: entry.reading || "", pinyin: entry.semantic_pinyin, zh_simp: entry.semantic_zh, note: `Semantic: JP '${entry.jp_meaning_en}' -> ${entry.semantic_zh} (literal: ${entry.literal_zh})` };
+      }
+      return { surface, stratum: "zh_false_friend", bucket: "zh", output: opts.script === "simplified" ? entry.literal_zh : surface, reading_ja: entry.reading || "", pinyin: entry.literal_pinyin, zh_simp: entry.literal_zh, note: `False friend (literal): JP means '${entry.jp_meaning_en}' (${entry.jp_meaning_zh})` };
+    };
+
+    const makeMixedTok = (surface, entry, opts) => {
+      if (opts.mixed === "keep-ja") return { surface, stratum: "ja_kun", bucket: "ja", output: surface, reading_ja: entry.reading || "", note: `Mixed (${entry.pattern}) kept JA` };
+      const literal = opts.mixed === "literal-on";
+      const parts = literal && entry.literal_parts ? entry.literal_parts : entry.parts;
+      const subtokens = parts.map((p) => p.type === "on" || (literal && p.type === "kun" && p.pinyin && p.zh_simp)
+        ? { surface: p.surface, stratum: "zh_onyomi", bucket: "zh", output: opts.script === "simplified" ? (p.zh_simp || p.surface) : p.surface, reading_ja: p.reading || "", pinyin: p.pinyin || "", zh_simp: p.zh_simp || p.surface }
+        : { surface: p.surface, stratum: "ja_kun", bucket: "ja", output: p.surface, reading_ja: p.reading || "" });
+      return {
+        surface, stratum: "mixed_reading", bucket: "mixed",
+        output: subtokens.map((s) => s.output).join(""),
+        reading_ja: entry.reading || "",
+        pinyin: subtokens.filter((s) => s.pinyin).map((s) => s.pinyin).join(" / "),
+        note: entry.note || `Mixed (${entry.pattern})`,
+        subtokens
+      };
+    };
+
+    function matchCurated(text, start, opts) {
+      for (let len = Math.min(MAX_LEN, text.length - start); len >= 2; len--) {
+        const surface = text.slice(start, start + len);
+        if (JUKU[surface]) {
+          const e = JUKU[surface];
+          const stratum = (e.kind === "jukujikun" || e.kind === "ateji") ? "ja_jukujikun" : "ja_kun";
+          return { surface, stratum, bucket: "ja", output: surface, reading_ja: e.reading || "", note: e.note || "" };
+        }
+        if (MIXED[surface]) return makeMixedTok(surface, MIXED[surface], opts);
+        if (FF[surface]) return makeFFTok(surface, FF[surface], opts);
+        if (KANGO[surface]) return makeKangoTok(surface, KANGO[surface], opts);
+      }
+    }
+
+    function appendFallback(tokens, run, opts) {
+      // The longest suffix covered by the character table can be read together.
+      let suffix = run.length;
+      while (suffix && CHARS[run[suffix - 1]]) suffix--;
+      for (let i = 0; i < run.length; i++) {
+        const c = run[i];
+        if (i === run.length - 1 && KANGO[c]) {
+          tokens.push(makeKangoTok(c, KANGO[c], opts));
+        } else if (i === suffix && run.length - i >= 2) {
+          const surface = run.slice(i);
+          const zh_simp = [...surface].map(ch => CHARS[ch][0]).join("");
+          const pinyin = [...surface].map(ch => CHARS[ch][1]).join("");
+          tokens.push(makeKangoTok(surface, {zh_simp, pinyin, note: "Inferred via Joyo kanji table"}, opts));
+          break;
+        } else if (CHARS[c]) {
+          tokens.push(makeKangoTok(c, {zh_simp: CHARS[c][0], pinyin: CHARS[c][1]}, opts));
+        } else {
+          tokens.push({ surface: c, stratum: "ja_kun", bucket: "ja", output: c, unresolved: true });
+        }
+      }
+    }
+
+    function segment(text, opts) {
+      const tokens = [];
+      let i = 0;
+      const n = text.length;
+      while (i < n) {
+        const restAll = text.slice(i);
+        const mp = restAll.match(PUNCT_RE);
+        if (mp) { tokens.push({ surface: mp[0], stratum: "punct", bucket: "punct", output: mp[0] }); i += mp[0].length; continue; }
+        const ml = restAll.match(LATIN_RE);
+        if (ml) { tokens.push({ surface: ml[0], stratum: "foreign_latin", bucket: "en", output: ml[0], en: ml[0] }); i += ml[0].length; continue; }
+
+        let atejiHit = null;
+        for (const k of Object.keys(FOREIGN_ATEJI)) if (text.startsWith(k, i)) { atejiHit = k; break; }
+        if (atejiHit) {
+          const [en, note] = FOREIGN_ATEJI[atejiHit];
+          tokens.push({ surface: atejiHit, stratum: "en_katakana", bucket: "en", output: en, en, note });
+          i += atejiHit.length; continue;
+        }
+
+        if (KATA_RE.test(text[i])) {
+          let j = i;
+          while (j < n && KATA_RE.test(text[j])) j++;
+          for (const tok of katakanaTokens(text.slice(i, j), text.slice(j, j + 2), opts)) {
+            tokens.push(tok);
+            i += tok.surface.length;
+          }
+          continue;
+        }
+
+        const word = matchCurated(text, i, opts);
+        if (word) {
+          tokens.push(word);
+          i += word.surface.length;
+          continue;
+        }
+
+        if (KANJI_RE.test(text[i])) {
+          let j = i;
+          while (j < n && KANJI_RE.test(text[j])) j++;
+          const run = text.slice(i, j);
+          const rest = text.slice(j);
+          if (KUN_S_STEMS[run] && hasSVerbEnding(rest)) {
+            tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, reading_ja: KUN_S_STEMS[run] });
+            i = j; continue;
+          }
+          if (run.length === 1) {
+            if (ONE_KANJI_VERBS[run] && (run === "訳" ? hasSVerbEnding(rest) : ON_VERB_ENDINGS.some(e => rest.startsWith(e)))) {
+              const [zh, py] = ONE_KANJI_VERBS[run];
+              tokens.push({ surface: run, stratum: "zh_onyomi", bucket: "zh", output: opts.script === "simplified" ? zh : run, pinyin: py, zh_simp: zh, note: "Single-kanji on'yomi verb stem" });
+              i = j; continue;
+            }
+            if (rest && HIRA_RE.test(rest[0]) && !startsGrammar(rest)) {
+              tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, note: "Kanji stem with okurigana (kun'yomi)" });
+              i = j; continue;
+            }
+            if (KANGO[run] && startsGrammar(rest)) { tokens.push(makeKangoTok(run, KANGO[run], opts)); i = j; continue; }
+            if (JUKU[run]) {
+              let reading = JUKU[run].reading || "";
+              if (run === "何" && reading === "なに" && (text.startsWith("です", j) || text.startsWith("だ", j))) reading = "なん";
+              tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, reading_ja: reading, note: JUKU[run].note || "" });
+              i = j; continue;
+            }
+            tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run });
+            i = j; continue;
+          }
+          if ((run === "見直" && rest.startsWith("そう")) || (rest && HIRA_RE.test(rest[0]) && !startsGrammar(rest))) {
+            tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, note: "Compound kun'yomi stem" });
+            i = j; continue;
+          }
+          // Look ahead once per position. Keep curated words intact after unknown kanji.
+          let start = 0;
+          for (let probe = 0; probe < run.length;) {
+            const known = matchCurated(run, probe, opts);
+            if (!known) { probe++; continue; }
+            appendFallback(tokens, run.slice(start, probe), opts);
+            tokens.push(known);
+            probe += known.surface.length;
+            start = probe;
+          }
+          appendFallback(tokens, run.slice(start), opts);
+          i = j; continue;
+        }
+
+        if (HIRA_RE.test(text[i])) {
+          let j = i;
+          while (j < n && HIRA_RE.test(text[j])) {
+            if (j > i) {
+              let stop = false;
+              for (let len = Math.min(MAX_LEN, n - j); len >= 2; len--) {
+                const cand = text.slice(j, j + len);
+                if (JUKU[cand] || MIXED[cand]) { stop = true; break; }
+              }
+              if (stop) break;
+            }
+            j++;
+          }
+          const span = text.slice(i, j);
+          tokens.push({ surface: span, stratum: "ja_grammar", bucket: "ja", output: span, reading_ja: span });
+          i = j; continue;
+        }
+
+        const symbol = String.fromCodePoint(text.codePointAt(i));
+        tokens.push({ surface: symbol, stratum: "punct", bucket: "punct", output: symbol });
+        i += symbol.length;
+      }
+      return tokens;
+    }
+
+    const LATIN_CHAR = /[A-Za-z0-9āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüĀÁǍÀĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛ]/;
+    const CJK_CHAR = /[\u3040-\u30FF\u3400-\u9FFF]/;
+    const CJK_PUNCT = "、。，．！？「」『』（）【】・：；";
+    const needsSpace = (prev, next) => {
+      if (!prev || !next) return false;
+      const a = prev[prev.length - 1], b = next[0];
+      if (/\s/.test(a) || /\s/.test(b) || CJK_PUNCT.includes(a) || CJK_PUNCT.includes(b)) return false;
+      const pl = LATIN_CHAR.test(a), nl = LATIN_CHAR.test(b), pc = CJK_CHAR.test(a), nc = CJK_CHAR.test(b);
+      return (pl && nl) || (pl && nc) || (pc && nl);
+    };
+    const joinSmart = pieces => pieces.map((p, i) => needsSpace(pieces[i - 1], p) ? " " + p : p).join("");
+    const esc = (s) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+
+    function buildTTS(tokens) {
+      const langMap = { ja: "ja-JP", zh: "zh-CN", en: "en-US" };
+      const segs = [];
+      tokens.forEach((token, idx) => {
+        for (const part of token.subtokens || [token]) {
+          const reading = { ja: part.reading_ja, zh: part.zh_simp, en: part.en }[part.bucket];
+          const text = reading || part.output;
+          if (!text) continue;
+          const last = segs[segs.length - 1];
+          const bucket = part.bucket === "punct" ? (last?.bucket || "ja") : part.bucket;
+          if (last && last.bucket === bucket) {
+            if (part.bucket === "en" && !/\s$/.test(last.pieces[last.pieces.length - 1]) && !/^\s/.test(text)) last.pieces.push(" ");
+            last.pieces.push(text);
+            last.indices.push(idx);
+          } else {
+            segs.push({ lang: langMap[bucket], bucket, pieces: [text], indices: [idx] });
+          }
+        }
+      });
+      return segs.map(({pieces, ...seg}) => ({...seg, text: pieces.join("")}));
+    }
+
+    let lastState = { natural: "", spoken: "", ssml: "", segs: [] };
+
+    const INVALID_XML = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ud800-\udfff\ufffe\uffff]/u;
+    function updateSSML() {
+      const box = document.getElementById("ssmlOutput");
+      if (lastState.segs.some(s => INVALID_XML.test(s.text))) {
+        lastState.ssml = null;
+        box.textContent = "Cannot export SSML. Remove characters forbidden in XML 1.0.";
+        return;
+      }
+      const rate = Math.round(Number(document.getElementById("optRate").value) * 100);
+      const spans = lastState.segs.map(s => `<lang xml:lang="${s.lang}">${esc(s.text)}</lang>`).join("");
+      const body = rate === 100 ? spans : `<prosody rate="${rate}%">${spans}</prosody>`;
+      lastState.ssml = `<?xml version="1.0" encoding="UTF-8"?>\n<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ja-JP">\n  ${body}\n</speak>`;
+      box.textContent = lastState.ssml;
+    }
+
+    function renderAll() {
+      stopSpeaking();
+      const text = document.getElementById("inputJa").value;
+      const opts = {
+        false_friends: document.getElementById("optFF").value,
+        script: document.getElementById("optScript").value,
+        mixed: document.getElementById("optMixed").value,
+        wasei: document.getElementById("optWasei").value,
+        showRuby: document.getElementById("optRuby").checked
+      };
+      const tokens = segment(text, opts);
+      let htmlParts = [], prevPlain = "";
+      let natPieces = [], spkPieces = [];
+      let ja = 0, zh = 0, en = 0;
+
+      tokens.forEach((tok, idx) => {
+        let frag = "", plain = "";
+        if (tok.subtokens) {
+          frag = `<span data-idx="${idx}" title="${esc(tok.note || "")}">` + tok.subtokens.map((st) => {
+            if (st.bucket === "zh") { zh++; natPieces.push(st.output); spkPieces.push(st.pinyin || st.output); return opts.showRuby && st.pinyin ? `<ruby class="tok-zh">${esc(st.output)}<rt>${esc(st.pinyin)}</rt></ruby>` : `<span class="tok-zh">${esc(st.output)}</span>`; }
+            ja++; natPieces.push(st.output); spkPieces.push(st.reading_ja || st.output);
+            return `<span class="tok-ja">${esc(st.output)}</span>`;
+          }).join("") + `</span>`;
+          plain = tok.output;
+        } else if (tok.bucket === "zh") {
+          zh++;
+          const cls = tok.stratum === "zh_false_friend" ? "tok-ff" : "tok-zh";
+          frag = opts.showRuby && tok.pinyin
+            ? `<ruby class="${cls}" data-idx="${idx}" title="${esc(tok.note || "")}">${esc(tok.output)}<rt>${esc(tok.pinyin)}</rt></ruby>`
+            : `<span class="${cls}" data-idx="${idx}" title="${esc(tok.note || "")}">${esc(tok.output)}</span>`;
+          plain = tok.output;
+          natPieces.push(tok.output);
+          spkPieces.push(tok.pinyin || tok.output);
+        } else if (tok.bucket === "en") {
+          en++;
+          const cls = tok.unresolved ? "tok-en tok-unresolved" : "tok-en";
+          frag = `<span class="${cls}" data-idx="${idx}" title="${esc(tok.note || "")}">${esc(tok.output)}</span>`;
+          plain = tok.output;
+          natPieces.push(tok.output);
+          spkPieces.push(tok.output);
+        } else if (tok.bucket === "punct") {
+          frag = `<span data-idx="${idx}">${esc(tok.output)}</span>`;
+          plain = tok.output;
+          natPieces.push(tok.output);
+          spkPieces.push(tok.output);
+        } else {
+          ja++;
+          frag = `<span class="tok-ja" data-idx="${idx}" title="${esc(tok.note || "")}">${esc(tok.output)}</span>`;
+          plain = tok.output;
+          natPieces.push(tok.output);
+          spkPieces.push((tok.stratum === "ja_jukujikun" || tok.stratum === "ja_kun") && tok.reading_ja ? tok.reading_ja : tok.output);
+        }
+        if (prevPlain && needsSpace(prevPlain, plain)) htmlParts.push(" ");
+        htmlParts.push(frag);
+        prevPlain = plain;
+      });
+
+      const total = ja + zh + en;
+      const pJa = total ? Math.round((ja / total) * 100) : 0;
+      const pZh = total ? Math.round((zh / total) * 100) : 0;
+      const pEn = total ? Math.max(0, 100 - pJa - pZh) : 0;
+
+      document.getElementById("richOutput").innerHTML = htmlParts.join("");
+      document.getElementById("ratioBar").innerHTML =
+        `<div class="bar-ja" style="width:${pJa}%"></div><div class="bar-zh" style="width:${pZh}%"></div><div class="bar-en" style="width:${pEn}%"></div>`;
+      document.getElementById("ratioText").textContent = `Balance: JA ${pJa}% (${ja}) · ZH ${pZh}% (${zh}) · EN ${pEn}% (${en})`;
+
+      const natural = joinSmart(natPieces);
+      const spoken = joinSmart(spkPieces);
+      const segs = buildTTS(tokens);
+      lastState = { natural, spoken, segs };
+      updateSSML();
+
+      document.getElementById("spokenOutput").textContent = "Spoken teleprompter:\n" + spoken;
+      document.getElementById("tokenRows").innerHTML = tokens
+        .filter((t) => !(t.bucket === "punct" && !t.surface.trim()))
+        .map((t) => `<tr><td>${esc(t.surface)}</td><td><code>${esc(t.stratum)}</code></td><td>${esc(t.output)}</td><td>${esc(t.pinyin || t.reading_ja || "—")}</td><td class="small">${esc(t.note || "—")}</td></tr>`)
+        .join("");
+    }
+
+    // Web Speech API multi-voice sequential playback
+    let activeUtterance = null;
+    function stopSpeaking() {
+      if (!activeUtterance) return;
+      // cancel() can asynchronously signal either end or error on the old utterance.
+      activeUtterance = null;
+      window.speechSynthesis.cancel();
+      document.querySelectorAll(".speaking").forEach((el) => el.classList.remove("speaking"));
+    }
+    function speakSegments() {
+      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
+        document.getElementById("copyStatus").textContent = "SpeechSynthesis not available in this browser";
+        return;
+      }
+      stopSpeaking();
+      document.getElementById("copyStatus").textContent = "";
+      const rate = parseFloat(document.getElementById("optRate").value) || 1.0;
+      const queue = lastState.segs;
+      // Validate the whole queue first. A browser default voice may send text off-device.
+      const local = window.speechSynthesis.getVoices().filter(v => v.localService === true);
+      const language = tag => tag.toLowerCase().split("-")[0];
+      const selected = new Map();
+      for (const {lang} of queue) {
+        if (selected.has(lang)) continue;
+        const voice = local.find(v => v.lang.toLowerCase() === lang.toLowerCase())
+          || local.find(v => language(v.lang) === language(lang));
+        if (!voice) {
+          document.getElementById("copyStatus").textContent =
+            `No local voice available for ${lang}. Load or install an offline voice and try again.`;
+          return;
+        }
+        selected.set(lang, voice);
+      }
+      let index = 0;
+      const next = () => {
+        document.querySelectorAll(".speaking").forEach((el) => el.classList.remove("speaking"));
+        const seg = queue[index++];
+        if (!seg) { activeUtterance = null; return; }
+        seg.indices.forEach((idx) => {
+          const el = document.querySelector(`#richOutput [data-idx="${idx}"]`);
+          if (el) el.classList.add("speaking");
+        });
+        const u = new SpeechSynthesisUtterance(seg.text);
+        u.voice = selected.get(seg.lang);
+        u.lang = u.voice.lang;
+        u.rate = rate;
+        activeUtterance = u;
+        u.onend = () => { if (activeUtterance === u) next(); };
+        u.onerror = event => {
+          if (activeUtterance !== u) return;
+          stopSpeaking();
+          document.getElementById("copyStatus").textContent = `Cannot speak ${seg.lang} (${event.error}). Check your browser's voices.`;
+        };
+        window.speechSynthesis.speak(u);
+      };
+      next();
+    }
+
+    // Linter
+    const JA_GRAM_RE = /(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない|だ|[\u3400-\u4DBF\u4E00-\u9FFF][うくぐすつぬぶむるいたて])/g;
+    const PINYIN_ANNO = /([\u4E00-\u9FFF]{1,4})\s*[\(\[（]([a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'\s]+)[\)\]）]/g;
+    // A kun character may be annotated inside a complete literal-on compound.
+    // Check the full annotation boundary so 朝 in 今朝 cannot start a match.
+    const mixedAnnotations = new Set();
+    for (const script of ["simplified", "shinjitai"]) {
+      for (const [surface, entry] of Object.entries(MIXED)) {
+        const parts = makeMixedTok(surface, entry, {script, mixed: "literal-on"}).subtokens;
+        if (parts.filter(p => p.pinyin).length < 2) continue;
+        for (const [left, right] of ["()", "[]"]) {
+          mixedAnnotations.add(parts.map(p => p.pinyin ? p.output + left + p.pinyin + right : p.output).join(""));
+        }
+      }
+    }
+    function runLint() {
+      const text = document.getElementById("lintInput").value.trim();
+      const issues = [];
+      if (!text) {
+        document.getElementById("lintScoreBox").textContent = "FAIL · Flow Score 0/100";
+        document.getElementById("lintIssues").innerHTML =
+          '<div class="issue error"><strong>[ERROR] EMPTY_INPUT</strong> Enter text to lint.</div>';
+        return;
+      }
+      const jaHits = (text.replace(PINYIN_ANNO, "$1").match(JA_GRAM_RE) || []).length;
+      const hiraCount = (text.match(/[\u3041-\u3096]/g) || []).length;
+      if (jaHits === 0 && hiraCount < 2) {
+        issues.push({ severity: "error", code: "MISSING_JA_BACKBONE", span: text.slice(0, 32), message: "No Japanese grammatical backbone detected. Keep Japanese particles and verb endings!" });
+      }
+      for (const m of text.matchAll(/[\u30A1-\u30FA\u30FC]+/g)) {
+        const w = m[0];
+        const end = m.index + w.length;
+        const tokens = katakanaTokens(w, text.slice(end, end + 2), {wasei: "natural"});
+        if (tokens.some(t => t.en)) {
+          const replacement = tokens.map(t => t.output).join(" ");
+          issues.push({ severity: "error", code: "LEAKED_KATAKANA_LOANWORD", span: w, message: `Katakana loanword '${w}' should switch to English '${replacement}'.` });
+        }
+      }
+      let mixedEnd = 0;
+      for (const m of text.matchAll(PINYIN_ANNO)) {
+        if (m.index < mixedEnd) continue;
+        for (const form of mixedAnnotations) {
+          if (text.startsWith(form, m.index)) {
+            mixedEnd = m.index + form.length;
+            break;
+          }
+        }
+        if (m.index < mixedEnd) continue;
+        const kw = m[1];
+        if (kw === "訳" && m[2].trim() === "yì" && hasSVerbEnding(text.slice(m.index + m[0].length))) continue;
+        if (JUKU[kw]) {
+          issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0], message: `'${kw}' is ${JUKU[kw].kind} (${JUKU[kw].reading}), not on'yomi — keep it Japanese!` });
+        }
+      }
+      for (const [surf, e] of Object.entries(KANGO)) {
+        if (surf.length >= 2 && surf !== e.zh_simp && text.includes(surf) && !new RegExp(surf + "\\s*[\\[\\(（<]").test(text)) {
+          issues.push({ severity: "warning", code: "SHINJITAI_UNANNOTATED_KANGO", span: surf, message: `'${surf}' appears in Japanese Shinjitai without Pinyin. Consider '${e.zh_simp}' or '${surf}[${e.pinyin}]'.` });
+        }
+      }
+      let score = 100;
+      issues.forEach((it) => { score -= it.severity === "error" ? 25 : it.severity === "warning" ? 8 : 0; });
+      score = Math.max(0, Math.min(100, score));
+      const passed = !issues.some((it) => it.severity === "error");
+      document.getElementById("lintScoreBox").innerHTML = `${passed ? "PASS" : "FAIL"} · Flow Score ${score}/100 <span class="small">(JA grammar hits: ${jaHits})</span>`;
+      document.getElementById("lintIssues").innerHTML = issues.length
+        ? issues.map((it) => `<div class="issue ${it.severity}"><strong>[${it.severity.toUpperCase()}] ${esc(it.code)}</strong> <code>${esc(it.span)}</code> — ${esc(it.message)}</div>`).join("")
+        : `<div class="issue info">No issues detected. Clean three-layer Trilingual flow!</div>`;
+    }
+
+    // Edge-case explorer
+    function renderEdgeTable() {
+      const cat = document.getElementById("edgeCategory").value;
+      const q = document.getElementById("edgeSearch").value.trim().toLowerCase();
+      const head = document.getElementById("edgeHead");
+      const body = document.getElementById("edgeBody");
+      let rows = [];
+      if (cat === "false_friends") {
+        head.innerHTML = "<th>Japanese</th><th>JP Meaning</th><th>Literal CN</th><th>Semantic CN</th><th>Note</th>";
+        rows = LEX.false_friends.filter((e) => !q || JSON.stringify(e).toLowerCase().includes(q))
+          .map((e) => `<tr><td>${esc(e.surface)} (${esc(e.reading)})</td><td>${esc(e.jp_meaning_en)}</td><td class="tok-ff">${esc(e.literal_zh)} [${esc(e.literal_pinyin)}]</td><td class="tok-zh">${esc(e.semantic_zh)} [${esc(e.semantic_pinyin)}]</td><td class="small">${esc(e.note || "")}</td></tr>`);
+      } else if (cat === "jukujikun_kun") {
+        head.innerHTML = "<th>Japanese</th><th>Reading</th><th>Kind</th><th>Note</th>";
+        rows = LEX.jukujikun_kun.filter((e) => !q || JSON.stringify(e).toLowerCase().includes(q))
+          .map((e) => `<tr><td class="tok-ja">${esc(e.surface)}</td><td>${esc(e.reading)}</td><td><code>${esc(e.kind)}</code></td><td class="small">${esc(e.note || "")}</td></tr>`);
+      } else if (cat === "mixed_readings") {
+        head.innerHTML = "<th>Word</th><th>Reading</th><th>Pattern</th><th>Split</th><th>Note</th>";
+        rows = LEX.mixed_readings.filter((e) => !q || JSON.stringify(e).toLowerCase().includes(q))
+          .map((e) => `<tr><td>${esc(e.surface)}</td><td>${esc(e.reading)}</td><td><code>${esc(e.pattern)}</code></td><td>${e.parts.map((p) => p.type === "on" ? `<span class="tok-zh">${esc(p.zh_simp || p.surface)}[${esc(p.pinyin)}]</span>` : `<span class="tok-ja">${esc(p.surface)}</span>`).join(" + ")}</td><td class="small">${esc(e.note || "")}</td></tr>`);
+      } else if (cat === "katakana_keep_ja") {
+        head.innerHTML = "<th>Katakana (Keep JA)</th><th>Kind</th><th>Meaning</th>";
+        rows = LEX.katakana_keep_ja.filter((e) => !q || JSON.stringify(e).toLowerCase().includes(q))
+          .map((e) => `<tr><td class="tok-ja">${esc(e.surface)}</td><td><code>${esc(e.kind)}</code></td><td class="small">${esc(e.note || "")}</td></tr>`);
+      } else {
+        head.innerHTML = "<th>Katakana</th><th>Natural EN</th><th>Origin</th><th>Note</th>";
+        rows = LEX.katakana_english.filter((e) => e.origin && e.origin !== "en")
+          .filter((e) => !q || JSON.stringify(e).toLowerCase().includes(q))
+          .map((e) => `<tr><td>${esc(e.surface)}</td><td class="tok-en">${esc(e.en)}</td><td><code>${esc(e.origin)}</code></td><td class="small">${esc(e.note || "")}</td></tr>`);
+      }
+      body.innerHTML = rows.join("") || `<tr><td colspan="5" class="small">No matches.</td></tr>`;
+    }
+
+    // Prompt generator
+    const PROMPTS = {
+      chat: "Let's chat in Trilingual mode (日本語の文法はそのままで、音読みは全部中国語、カタカナ語は全部英語で読むやり方):\n- Keep Japanese grammar, particles, verb inflections, jukujikun (今日/部屋/友達), and katakana onomatopoeia (ドキドキ/バタバタ/スッキリ) strictly in Japanese.\n- Render Sino-Japanese on'yomi in Simplified Chinese.\n- Render katakana loanwords in English with clean spacing.\nStay naturally in Trilingual flow without explaining rules unless asked.",
+      tech: "Act as my engineering pair programmer speaking in Trilingual mode:\n- Matrix language: casual Japanese workplace grammar (〜したほうがいいかも / 〜ですね).\n- Technical & abstract on'yomi (确认/设计/实装/影响/权限/验证) in Chinese.\n- Tech loanwords (bug, PR, branch, deploy, cache, refactoring, pipeline) in English.\nKeep katakana onomatopoeia and native Japanese verbs untouched.",
+      literal: "Write in STRICT LITERAL Trilingual mode (false_friends=literal):\n- Japanese grammar stays Japanese; jukujikun and katakana onomatopoeia stay Japanese.\n- Every Sino-Japanese on'yomi reads literally in Mandarin even when it is a false friend (勉強→勉强[miǎnqiǎng], 大丈夫→大丈夫[dàzhàngfu], 邪魔→邪魔[xiémó], 残業→残业[cányè]).\n- Every katakana loanword switches to English.",
+      semantic: "Write in SEMANTIC Trilingual mode (false_friends=semantic):\n- Keep Japanese grammar and native Japanese words intact.\n- Convert katakana loanwords to idiomatic English.\n- Convert on'yomi to Chinese, substituting false friends with natural Mandarin equivalents (勉強→学习, 大丈夫→没问题, 検討→评估).",
+      coach: "Be my Trilingual speaking & shadowing coach. Give me 5 short daily Japanese sentences, each followed by:\n1. Natural Trilingual\n2. Ruby (确认[quèrèn], **meeting**)\n3. Spoken teleprompter (hiragana + tone-marked Pinyin + English)\nInclude at least one jukujikun or katakana onomatopoeia trap per set."
+    };
+    const updatePrompt = () => { document.getElementById("promptPreview").textContent = PROMPTS[document.getElementById("promptStyle").value]; };
+
+    // Copy helper
+    const copyText = (text, label) => {
+      navigator.clipboard.writeText(text).then(() => {
+        const el = document.getElementById("copyStatus");
+        el.textContent = `Copied ${label}!`;
+        setTimeout(() => { el.textContent = ""; }, 1800);
+      });
+    };
+
+    // Wire events
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+    ["inputJa","optFF","optScript","optMixed","optWasei","optRuby"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderAll);
+      document.getElementById(id).addEventListener("change", renderAll);
+    });
+    document.querySelectorAll(".chip[data-sample]:not(.lint-sample)").forEach((btn) => {
+      btn.addEventListener("click", () => { document.getElementById("inputJa").value = btn.dataset.sample; renderAll(); });
+    });
+    document.querySelectorAll(".lint-sample").forEach((btn) => {
+      btn.addEventListener("click", () => { document.getElementById("lintInput").value = btn.dataset.sample; runLint(); });
+    });
+    document.getElementById("lintInput").addEventListener("input", runLint);
+    document.getElementById("btnSpeak").addEventListener("click", speakSegments);
+    document.getElementById("btnStop").addEventListener("click", stopSpeaking);
+    document.getElementById("optRate").addEventListener("input", (e) => {
+      updateSSML();
+      document.getElementById("rateLabel").textContent = parseFloat(e.target.value).toFixed(2).replace(/0$/, "") + "x";
+    });
+    document.getElementById("btnCopyNatural").addEventListener("click", () => copyText(lastState.natural, "Natural"));
+    document.getElementById("btnCopySpoken").addEventListener("click", () => copyText(lastState.spoken, "Spoken"));
+    document.getElementById("btnCopySSML").addEventListener("click", () => {
+      const box = document.getElementById("ssmlOutput");
+      box.style.display = "block";
+      if (lastState.ssml) copyText(lastState.ssml, "SSML");
+    });
+    document.getElementById("edgeCategory").addEventListener("change", renderEdgeTable);
+    document.getElementById("edgeSearch").addEventListener("input", renderEdgeTable);
+    document.getElementById("promptStyle").addEventListener("change", updatePrompt);
+    document.getElementById("btnCopyPrompt").addEventListener("click", () => copyText(document.getElementById("promptPreview").textContent, "Prompt"));
+
+    renderAll();
+    runLint();
+    renderEdgeTable();
+    updatePrompt();
+  })();
+  </script>
+</body>
+</html>

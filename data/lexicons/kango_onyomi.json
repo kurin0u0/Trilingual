@@ -1,0 +1,2521 @@
+{
+  "version": "1.0.0",
+  "description": "Curated high-frequency Sino-Japanese on'yomi vocabulary (kango) with Simplified Chinese and tone-marked Mandarin Pinyin.",
+  "entries": [
+    {
+      "surface": "日本語",
+      "reading": "にほんご",
+      "zh_simp": "日本语",
+      "pinyin": "Rìběnyǔ",
+      "pos": "noun"
+    },
+    {
+      "surface": "中国語",
+      "reading": "ちゅうごくご",
+      "zh_simp": "中国语",
+      "pinyin": "Zhōngguóyǔ",
+      "pos": "noun"
+    },
+    {
+      "surface": "英語",
+      "reading": "えいご",
+      "zh_simp": "英语",
+      "pinyin": "Yīngyǔ",
+      "pos": "noun"
+    },
+    {
+      "surface": "文法",
+      "reading": "ぶんぽう",
+      "zh_simp": "文法",
+      "pinyin": "wénfǎ",
+      "pos": "noun"
+    },
+    {
+      "surface": "音読み",
+      "reading": "おんよみ",
+      "zh_simp": "音读",
+      "pinyin": "yīndú",
+      "pos": "noun",
+      "note": "Technically on+kun (おん+よみ), commonly kept as a core linguistic term"
+    },
+    {
+      "surface": "訓読み",
+      "reading": "くんよみ",
+      "zh_simp": "训读",
+      "pinyin": "xùndú",
+      "pos": "noun",
+      "note": "Technically on+kun (くん+よみ), core linguistic term"
+    },
+    {
+      "surface": "漢字",
+      "reading": "かんじ",
+      "zh_simp": "汉字",
+      "pinyin": "hànzì",
+      "pos": "noun"
+    },
+    {
+      "surface": "漢語",
+      "reading": "かんご",
+      "zh_simp": "汉语",
+      "pinyin": "hànyǔ",
+      "pos": "noun"
+    },
+    {
+      "surface": "和語",
+      "reading": "わご",
+      "zh_simp": "和语",
+      "pinyin": "héyǔ",
+      "pos": "noun"
+    },
+    {
+      "surface": "外来語",
+      "reading": "がいらいご",
+      "zh_simp": "外来语",
+      "pinyin": "wàiláiyǔ",
+      "pos": "noun"
+    },
+    {
+      "surface": "言語",
+      "reading": "げんご",
+      "zh_simp": "言语",
+      "pinyin": "yányǔ",
+      "pos": "noun"
+    },
+    {
+      "surface": "語彙",
+      "reading": "ごい",
+      "zh_simp": "语汇",
+      "pinyin": "yǔhuì",
+      "pos": "noun"
+    },
+    {
+      "surface": "発音",
+      "reading": "はつおん",
+      "zh_simp": "发音",
+      "pinyin": "fāyīn",
+      "pos": "suru"
+    },
+    {
+      "surface": "翻訳",
+      "reading": "ほんやく",
+      "zh_simp": "翻译",
+      "pinyin": "fānyì",
+      "pos": "suru"
+    },
+    {
+      "surface": "変換",
+      "reading": "へんかん",
+      "zh_simp": "变换",
+      "pinyin": "biànhuàn",
+      "pos": "suru"
+    },
+    {
+      "surface": "表現",
+      "reading": "ひょうげん",
+      "zh_simp": "表现",
+      "pinyin": "biǎoxiàn",
+      "pos": "suru"
+    },
+    {
+      "surface": "文章",
+      "reading": "ぶんしょう",
+      "zh_simp": "文章",
+      "pinyin": "wénzhāng",
+      "pos": "noun"
+    },
+    {
+      "surface": "会話",
+      "reading": "かいわ",
+      "zh_simp": "会话",
+      "pinyin": "huìhuà",
+      "pos": "suru"
+    },
+    {
+      "surface": "状態",
+      "reading": "じょうたい",
+      "zh_simp": "状态",
+      "pinyin": "zhuàngtài",
+      "pos": "noun"
+    },
+    {
+      "surface": "状況",
+      "reading": "じょうきょう",
+      "zh_simp": "状况",
+      "pinyin": "zhuàngkuàng",
+      "pos": "noun"
+    },
+    {
+      "surface": "確認",
+      "reading": "かくにん",
+      "zh_simp": "确认",
+      "pinyin": "quèrèn",
+      "pos": "suru"
+    },
+    {
+      "surface": "説明",
+      "reading": "せつめい",
+      "zh_simp": "说明",
+      "pinyin": "shuōmíng",
+      "pos": "suru"
+    },
+    {
+      "surface": "準備",
+      "reading": "じゅんび",
+      "zh_simp": "准备",
+      "pinyin": "zhǔnbèi",
+      "pos": "suru"
+    },
+    {
+      "surface": "予定",
+      "reading": "よてい",
+      "zh_simp": "预定",
+      "pinyin": "yùdìng",
+      "pos": "suru"
+    },
+    {
+      "surface": "予約",
+      "reading": "よやく",
+      "zh_simp": "预约",
+      "pinyin": "yùyuē",
+      "pos": "suru"
+    },
+    {
+      "surface": "計画",
+      "reading": "けいかく",
+      "zh_simp": "计划",
+      "pinyin": "jìhuà",
+      "pos": "suru"
+    },
+    {
+      "surface": "会議",
+      "reading": "かいぎ",
+      "zh_simp": "会议",
+      "pinyin": "huìyì",
+      "pos": "noun"
+    },
+    {
+      "surface": "議論",
+      "reading": "ぎろん",
+      "zh_simp": "议论",
+      "pinyin": "yìlùn",
+      "pos": "suru"
+    },
+    {
+      "surface": "相談",
+      "reading": "そうだん",
+      "zh_simp": "商谈",
+      "pinyin": "shāngtán",
+      "pos": "suru"
+    },
+    {
+      "surface": "連絡",
+      "reading": "れんらく",
+      "zh_simp": "连络",
+      "pinyin": "liánluò",
+      "pos": "suru"
+    },
+    {
+      "surface": "報告",
+      "reading": "ほうこく",
+      "zh_simp": "报告",
+      "pinyin": "bàogào",
+      "pos": "suru"
+    },
+    {
+      "surface": "共有",
+      "reading": "きょうゆう",
+      "zh_simp": "共有",
+      "pinyin": "gòngyǒu",
+      "pos": "suru"
+    },
+    {
+      "surface": "発表",
+      "reading": "はっぴょう",
+      "zh_simp": "发表",
+      "pinyin": "fābiǎo",
+      "pos": "suru"
+    },
+    {
+      "surface": "提案",
+      "reading": "ていあん",
+      "zh_simp": "提案",
+      "pinyin": "tí'àn",
+      "pos": "suru"
+    },
+    {
+      "surface": "提出",
+      "reading": "ていしゅつ",
+      "zh_simp": "提出",
+      "pinyin": "tíchū",
+      "pos": "suru"
+    },
+    {
+      "surface": "承認",
+      "reading": "しょうにん",
+      "zh_simp": "承认",
+      "pinyin": "chéngrèn",
+      "pos": "suru"
+    },
+    {
+      "surface": "決定",
+      "reading": "けってい",
+      "zh_simp": "决定",
+      "pinyin": "juédìng",
+      "pos": "suru"
+    },
+    {
+      "surface": "判断",
+      "reading": "はんだん",
+      "zh_simp": "判断",
+      "pinyin": "pànduàn",
+      "pos": "suru"
+    },
+    {
+      "surface": "選択",
+      "reading": "せんたく",
+      "zh_simp": "选择",
+      "pinyin": "xuǎnzé",
+      "pos": "suru"
+    },
+    {
+      "surface": "解決方法",
+      "reading": "かいけつほうほう",
+      "zh_simp": "解决方法",
+      "pinyin": "jiějué fāngfǎ",
+      "pos": "noun"
+    },
+    {
+      "surface": "解決",
+      "reading": "かいけつ",
+      "zh_simp": "解决",
+      "pinyin": "jiějué",
+      "pos": "suru"
+    },
+    {
+      "surface": "方法",
+      "reading": "ほうほう",
+      "zh_simp": "方法",
+      "pinyin": "fāngfǎ",
+      "pos": "noun"
+    },
+    {
+      "surface": "手段",
+      "reading": "しゅだん",
+      "zh_simp": "手段",
+      "pinyin": "shǒuduàn",
+      "pos": "noun"
+    },
+    {
+      "surface": "問題",
+      "reading": "もんだい",
+      "zh_simp": "问题",
+      "pinyin": "wèntí",
+      "pos": "noun"
+    },
+    {
+      "surface": "課題",
+      "reading": "かだい",
+      "zh_simp": "课题",
+      "pinyin": "kètí",
+      "pos": "noun"
+    },
+    {
+      "surface": "原因",
+      "reading": "げんいん",
+      "zh_simp": "原因",
+      "pinyin": "yuányīn",
+      "pos": "noun"
+    },
+    {
+      "surface": "理由",
+      "reading": "りゆう",
+      "zh_simp": "理由",
+      "pinyin": "lǐyóu",
+      "pos": "noun"
+    },
+    {
+      "surface": "結果",
+      "reading": "けっか",
+      "zh_simp": "结果",
+      "pinyin": "jiéguǒ",
+      "pos": "noun"
+    },
+    {
+      "surface": "成果",
+      "reading": "せいか",
+      "zh_simp": "成果",
+      "pinyin": "chéngguǒ",
+      "pos": "noun"
+    },
+    {
+      "surface": "効果",
+      "reading": "こうか",
+      "zh_simp": "效果",
+      "pinyin": "xiàoguǒ",
+      "pos": "noun"
+    },
+    {
+      "surface": "影響",
+      "reading": "えいきょう",
+      "zh_simp": "影响",
+      "pinyin": "yǐngxiǎng",
+      "pos": "suru"
+    },
+    {
+      "surface": "関係",
+      "reading": "かんけい",
+      "zh_simp": "关系",
+      "pinyin": "guānxi",
+      "pos": "noun"
+    },
+    {
+      "surface": "関連",
+      "reading": "かんれん",
+      "zh_simp": "关联",
+      "pinyin": "guānlián",
+      "pos": "suru"
+    },
+    {
+      "surface": "重要",
+      "reading": "じゅうよう",
+      "zh_simp": "重要",
+      "pinyin": "zhòngyào",
+      "pos": "na"
+    },
+    {
+      "surface": "重大",
+      "reading": "じゅうだい",
+      "zh_simp": "重大",
+      "pinyin": "zhòngdà",
+      "pos": "na"
+    },
+    {
+      "surface": "必要",
+      "reading": "ひつよう",
+      "zh_simp": "必要",
+      "pinyin": "bìyào",
+      "pos": "na"
+    },
+    {
+      "surface": "不要",
+      "reading": "ふよう",
+      "zh_simp": "不要",
+      "pinyin": "bùyào",
+      "pos": "na"
+    },
+    {
+      "surface": "必須",
+      "reading": "ひっす",
+      "zh_simp": "必须",
+      "pinyin": "bìxū",
+      "pos": "noun"
+    },
+    {
+      "surface": "基本",
+      "reading": "きほん",
+      "zh_simp": "基本",
+      "pinyin": "jīběn",
+      "pos": "noun"
+    },
+    {
+      "surface": "原則",
+      "reading": "げんそく",
+      "zh_simp": "原则",
+      "pinyin": "yuánzé",
+      "pos": "noun"
+    },
+    {
+      "surface": "標準",
+      "reading": "ひょうじゅん",
+      "zh_simp": "标准",
+      "pinyin": "biāozhǔn",
+      "pos": "noun"
+    },
+    {
+      "surface": "基準",
+      "reading": "きじゅん",
+      "zh_simp": "基准",
+      "pinyin": "jīzhǔn",
+      "pos": "noun"
+    },
+    {
+      "surface": "規則",
+      "reading": "きそく",
+      "zh_simp": "规则",
+      "pinyin": "guīzé",
+      "pos": "noun"
+    },
+    {
+      "surface": "規定",
+      "reading": "きてい",
+      "zh_simp": "规定",
+      "pinyin": "guīdìng",
+      "pos": "suru"
+    },
+    {
+      "surface": "仕様",
+      "reading": "しよう",
+      "zh_simp": "仕样",
+      "pinyin": "shìyàng",
+      "pos": "noun"
+    },
+    {
+      "surface": "設計",
+      "reading": "せっけい",
+      "zh_simp": "设计",
+      "pinyin": "shèjì",
+      "pos": "suru"
+    },
+    {
+      "surface": "実装",
+      "reading": "じっそう",
+      "zh_simp": "实装",
+      "pinyin": "shízhuāng",
+      "pos": "suru"
+    },
+    {
+      "surface": "開発中",
+      "reading": "かいはつちゅう",
+      "zh_simp": "开发中",
+      "pinyin": "kāifāzhōng",
+      "pos": "noun"
+    },
+    {
+      "surface": "開発",
+      "reading": "かいはつ",
+      "zh_simp": "开发",
+      "pinyin": "kāifā",
+      "pos": "suru"
+    },
+    {
+      "surface": "構築",
+      "reading": "こうちく",
+      "zh_simp": "构筑",
+      "pinyin": "gòuzhù",
+      "pos": "suru"
+    },
+    {
+      "surface": "構成",
+      "reading": "こうせい",
+      "zh_simp": "构成",
+      "pinyin": "gòuchéng",
+      "pos": "suru"
+    },
+    {
+      "surface": "構造",
+      "reading": "こうぞう",
+      "zh_simp": "构造",
+      "pinyin": "gòuzào",
+      "pos": "noun"
+    },
+    {
+      "surface": "環境",
+      "reading": "かんきょう",
+      "zh_simp": "环境",
+      "pinyin": "huánjìng",
+      "pos": "noun"
+    },
+    {
+      "surface": "設定",
+      "reading": "せってい",
+      "zh_simp": "设定",
+      "pinyin": "shèdìng",
+      "pos": "suru"
+    },
+    {
+      "surface": "変更",
+      "reading": "へんこう",
+      "zh_simp": "变更",
+      "pinyin": "biàngēng",
+      "pos": "suru"
+    },
+    {
+      "surface": "修正",
+      "reading": "しゅうせい",
+      "zh_simp": "修正",
+      "pinyin": "xiūzhèng",
+      "pos": "suru"
+    },
+    {
+      "surface": "改善",
+      "reading": "かいぜん",
+      "zh_simp": "改善",
+      "pinyin": "gǎishàn",
+      "pos": "suru"
+    },
+    {
+      "surface": "最適化",
+      "reading": "さいてきか",
+      "zh_simp": "最适化",
+      "pinyin": "zuìshìhuà",
+      "pos": "suru"
+    },
+    {
+      "surface": "更新",
+      "reading": "こうしん",
+      "zh_simp": "更新",
+      "pinyin": "gēngxīn",
+      "pos": "suru"
+    },
+    {
+      "surface": "追加",
+      "reading": "ついか",
+      "zh_simp": "追加",
+      "pinyin": "zhuījiā",
+      "pos": "suru"
+    },
+    {
+      "surface": "削除",
+      "reading": "さくじょ",
+      "zh_simp": "削除",
+      "pinyin": "xuēchú",
+      "pos": "suru"
+    },
+    {
+      "surface": "保存",
+      "reading": "ほぞん",
+      "zh_simp": "保存",
+      "pinyin": "bǎocún",
+      "pos": "suru"
+    },
+    {
+      "surface": "記録",
+      "reading": "きろく",
+      "zh_simp": "记录",
+      "pinyin": "jìlù",
+      "pos": "suru"
+    },
+    {
+      "surface": "管理",
+      "reading": "かんり",
+      "zh_simp": "管理",
+      "pinyin": "guǎnlǐ",
+      "pos": "suru"
+    },
+    {
+      "surface": "運用",
+      "reading": "うんよう",
+      "zh_simp": "运用",
+      "pinyin": "yùnyòng",
+      "pos": "suru"
+    },
+    {
+      "surface": "実行",
+      "reading": "じっこう",
+      "zh_simp": "实行",
+      "pinyin": "shíxíng",
+      "pos": "suru"
+    },
+    {
+      "surface": "処理",
+      "reading": "しょり",
+      "zh_simp": "处理",
+      "pinyin": "chǔlǐ",
+      "pos": "suru"
+    },
+    {
+      "surface": "解析",
+      "reading": "かいせき",
+      "zh_simp": "解析",
+      "pinyin": "jiěxī",
+      "pos": "suru"
+    },
+    {
+      "surface": "分析",
+      "reading": "ぶんせき",
+      "zh_simp": "分析",
+      "pinyin": "fēnxī",
+      "pos": "suru"
+    },
+    {
+      "surface": "調査",
+      "reading": "ちょうさ",
+      "zh_simp": "调查",
+      "pinyin": "diàochá",
+      "pos": "suru"
+    },
+    {
+      "surface": "検索",
+      "reading": "けんさく",
+      "zh_simp": "检索",
+      "pinyin": "jiǎnsuǒ",
+      "pos": "suru"
+    },
+    {
+      "surface": "検証",
+      "reading": "けんしょう",
+      "zh_simp": "验证",
+      "pinyin": "yànzhèng",
+      "pos": "suru"
+    },
+    {
+      "surface": "評価",
+      "reading": "ひょうか",
+      "zh_simp": "评价",
+      "pinyin": "píngjià",
+      "pos": "suru"
+    },
+    {
+      "surface": "比較",
+      "reading": "ひかく",
+      "zh_simp": "比较",
+      "pinyin": "bǐjiào",
+      "pos": "suru"
+    },
+    {
+      "surface": "対応",
+      "reading": "たいおう",
+      "zh_simp": "对应",
+      "pinyin": "duìyìng",
+      "pos": "suru"
+    },
+    {
+      "surface": "対処",
+      "reading": "たいしょ",
+      "zh_simp": "对处",
+      "pinyin": "duìchǔ",
+      "pos": "suru"
+    },
+    {
+      "surface": "対策",
+      "reading": "たいさく",
+      "zh_simp": "对策",
+      "pinyin": "duìcè",
+      "pos": "noun"
+    },
+    {
+      "surface": "生成",
+      "reading": "せいせい",
+      "zh_simp": "生成",
+      "pinyin": "shēngchéng",
+      "pos": "suru"
+    },
+    {
+      "surface": "作成",
+      "reading": "さくせい",
+      "zh_simp": "作成",
+      "pinyin": "zuòchéng",
+      "pos": "suru"
+    },
+    {
+      "surface": "制作",
+      "reading": "せいさく",
+      "zh_simp": "制作",
+      "pinyin": "zhìzuò",
+      "pos": "suru"
+    },
+    {
+      "surface": "創造",
+      "reading": "そうぞう",
+      "zh_simp": "创造",
+      "pinyin": "chuàngzào",
+      "pos": "suru"
+    },
+    {
+      "surface": "想像",
+      "reading": "そうぞう",
+      "zh_simp": "想像",
+      "pinyin": "xiǎngxiàng",
+      "pos": "suru"
+    },
+    {
+      "surface": "自動",
+      "reading": "じどう",
+      "zh_simp": "自动",
+      "pinyin": "zìdòng",
+      "pos": "noun"
+    },
+    {
+      "surface": "自動化",
+      "reading": "じどうか",
+      "zh_simp": "自动化",
+      "pinyin": "zìdònghuà",
+      "pos": "suru"
+    },
+    {
+      "surface": "手動",
+      "reading": "しゅどう",
+      "zh_simp": "手动",
+      "pinyin": "shǒudòng",
+      "pos": "noun"
+    },
+    {
+      "surface": "同期",
+      "reading": "どうき",
+      "zh_simp": "同期",
+      "pinyin": "tóngqī",
+      "pos": "suru"
+    },
+    {
+      "surface": "非同期",
+      "reading": "ひどうき",
+      "zh_simp": "非同期",
+      "pinyin": "fēitóngqī",
+      "pos": "noun"
+    },
+    {
+      "surface": "並列",
+      "reading": "へいれつ",
+      "zh_simp": "并列",
+      "pinyin": "bìngliè",
+      "pos": "noun"
+    },
+    {
+      "surface": "接続",
+      "reading": "せつぞく",
+      "zh_simp": "接续",
+      "pinyin": "jiēxù",
+      "pos": "suru"
+    },
+    {
+      "surface": "通信",
+      "reading": "つうしん",
+      "zh_simp": "通信",
+      "pinyin": "tōngxìn",
+      "pos": "suru"
+    },
+    {
+      "surface": "送信",
+      "reading": "そうしん",
+      "zh_simp": "送信",
+      "pinyin": "sòngxìn",
+      "pos": "suru"
+    },
+    {
+      "surface": "受信",
+      "reading": "じゅしん",
+      "zh_simp": "受信",
+      "pinyin": "shòuxìn",
+      "pos": "suru"
+    },
+    {
+      "surface": "通知",
+      "reading": "つうち",
+      "zh_simp": "通知",
+      "pinyin": "tōngzhī",
+      "pos": "suru"
+    },
+    {
+      "surface": "表示",
+      "reading": "ひょうじ",
+      "zh_simp": "表示",
+      "pinyin": "biǎoshì",
+      "pos": "suru"
+    },
+    {
+      "surface": "入力",
+      "reading": "にゅうりょく",
+      "zh_simp": "入力",
+      "pinyin": "rùlì",
+      "pos": "suru"
+    },
+    {
+      "surface": "出力",
+      "reading": "しゅつりょく",
+      "zh_simp": "出力",
+      "pinyin": "chūlì",
+      "pos": "suru"
+    },
+    {
+      "surface": "起動",
+      "reading": "きどう",
+      "zh_simp": "起动",
+      "pinyin": "qǐdòng",
+      "pos": "suru"
+    },
+    {
+      "surface": "停止",
+      "reading": "ていし",
+      "zh_simp": "停止",
+      "pinyin": "tíngzhǐ",
+      "pos": "suru"
+    },
+    {
+      "surface": "中断",
+      "reading": "ちゅうだん",
+      "zh_simp": "中断",
+      "pinyin": "zhōngduàn",
+      "pos": "suru"
+    },
+    {
+      "surface": "再開",
+      "reading": "さいかい",
+      "zh_simp": "再开",
+      "pinyin": "zàikāi",
+      "pos": "suru"
+    },
+    {
+      "surface": "継続",
+      "reading": "けいぞく",
+      "zh_simp": "继续",
+      "pinyin": "jìxù",
+      "pos": "suru"
+    },
+    {
+      "surface": "完了",
+      "reading": "かんりょう",
+      "zh_simp": "完了",
+      "pinyin": "wánliǎo",
+      "pos": "suru"
+    },
+    {
+      "surface": "完成",
+      "reading": "かんせい",
+      "zh_simp": "完成",
+      "pinyin": "wánchéng",
+      "pos": "suru"
+    },
+    {
+      "surface": "成功",
+      "reading": "せいこう",
+      "zh_simp": "成功",
+      "pinyin": "chénggōng",
+      "pos": "suru"
+    },
+    {
+      "surface": "失敗",
+      "reading": "しっぱい",
+      "zh_simp": "失败",
+      "pinyin": "shībài",
+      "pos": "suru"
+    },
+    {
+      "surface": "異常",
+      "reading": "いじょう",
+      "zh_simp": "异常",
+      "pinyin": "yìcháng",
+      "pos": "na"
+    },
+    {
+      "surface": "正常",
+      "reading": "せいじょう",
+      "zh_simp": "正常",
+      "pinyin": "zhèngcháng",
+      "pos": "na"
+    },
+    {
+      "surface": "安全",
+      "reading": "あんぜん",
+      "zh_simp": "安全",
+      "pinyin": "ānquán",
+      "pos": "na"
+    },
+    {
+      "surface": "危険",
+      "reading": "きけん",
+      "zh_simp": "危险",
+      "pinyin": "wēixiǎn",
+      "pos": "na"
+    },
+    {
+      "surface": "権限",
+      "reading": "けんげん",
+      "zh_simp": "权限",
+      "pinyin": "quánxiàn",
+      "pos": "noun"
+    },
+    {
+      "surface": "認証",
+      "reading": "にんしょう",
+      "zh_simp": "认证",
+      "pinyin": "rènzhèng",
+      "pos": "suru"
+    },
+    {
+      "surface": "暗号",
+      "reading": "あんごう",
+      "zh_simp": "暗号",
+      "pinyin": "ànhào",
+      "pos": "noun"
+    },
+    {
+      "surface": "情報",
+      "reading": "じょうほう",
+      "zh_simp": "情报",
+      "pinyin": "qíngbào",
+      "pos": "noun"
+    },
+    {
+      "surface": "知識",
+      "reading": "ちしき",
+      "zh_simp": "知识",
+      "pinyin": "zhīshi",
+      "pos": "noun"
+    },
+    {
+      "surface": "経験",
+      "reading": "けいけん",
+      "zh_simp": "经验",
+      "pinyin": "jīngyàn",
+      "pos": "suru"
+    },
+    {
+      "surface": "技術",
+      "reading": "ぎじゅつ",
+      "zh_simp": "技术",
+      "pinyin": "jìshù",
+      "pos": "noun"
+    },
+    {
+      "surface": "機能",
+      "reading": "きのう",
+      "zh_simp": "机能",
+      "pinyin": "jīnéng",
+      "pos": "noun"
+    },
+    {
+      "surface": "性能",
+      "reading": "せいのう",
+      "zh_simp": "性能",
+      "pinyin": "xìngnéng",
+      "pos": "noun"
+    },
+    {
+      "surface": "効率",
+      "reading": "こうりつ",
+      "zh_simp": "效率",
+      "pinyin": "xiàolǜ",
+      "pos": "noun"
+    },
+    {
+      "surface": "品質",
+      "reading": "ひんしつ",
+      "zh_simp": "品质",
+      "pinyin": "pǐnzhì",
+      "pos": "noun"
+    },
+    {
+      "surface": "精度",
+      "reading": "せいど",
+      "zh_simp": "精度",
+      "pinyin": "jīngdù",
+      "pos": "noun"
+    },
+    {
+      "surface": "速度",
+      "reading": "そくど",
+      "zh_simp": "速度",
+      "pinyin": "sùdù",
+      "pos": "noun"
+    },
+    {
+      "surface": "頻度",
+      "reading": "ひんど",
+      "zh_simp": "频度",
+      "pinyin": "píndù",
+      "pos": "noun"
+    },
+    {
+      "surface": "時間",
+      "reading": "じかん",
+      "zh_simp": "时间",
+      "pinyin": "shíjiān",
+      "pos": "noun"
+    },
+    {
+      "surface": "期間",
+      "reading": "きかん",
+      "zh_simp": "期间",
+      "pinyin": "qījiān",
+      "pos": "noun"
+    },
+    {
+      "surface": "瞬間",
+      "reading": "しゅんかん",
+      "zh_simp": "瞬间",
+      "pinyin": "shùnjiān",
+      "pos": "noun"
+    },
+    {
+      "surface": "空間",
+      "reading": "くうかん",
+      "zh_simp": "空间",
+      "pinyin": "kōngjiān",
+      "pos": "noun"
+    },
+    {
+      "surface": "週末",
+      "reading": "しゅうまつ",
+      "zh_simp": "周末",
+      "pinyin": "zhōumò",
+      "pos": "noun"
+    },
+    {
+      "surface": "平日",
+      "reading": "へいじつ",
+      "zh_simp": "平日",
+      "pinyin": "píngrì",
+      "pos": "noun"
+    },
+    {
+      "surface": "休日",
+      "reading": "きゅうじつ",
+      "zh_simp": "休日",
+      "pinyin": "xiūrì",
+      "pos": "noun"
+    },
+    {
+      "surface": "最近",
+      "reading": "さいきん",
+      "zh_simp": "最近",
+      "pinyin": "zuìjìn",
+      "pos": "noun"
+    },
+    {
+      "surface": "現在",
+      "reading": "げんざい",
+      "zh_simp": "现在",
+      "pinyin": "xiànzài",
+      "pos": "noun"
+    },
+    {
+      "surface": "将来",
+      "reading": "しょうらい",
+      "zh_simp": "将来",
+      "pinyin": "jiānglái",
+      "pos": "noun"
+    },
+    {
+      "surface": "未来",
+      "reading": "みらい",
+      "zh_simp": "未来",
+      "pinyin": "wèilái",
+      "pos": "noun"
+    },
+    {
+      "surface": "過去",
+      "reading": "かこ",
+      "zh_simp": "过去",
+      "pinyin": "guòqù",
+      "pos": "noun"
+    },
+    {
+      "surface": "最初",
+      "reading": "さいしょ",
+      "zh_simp": "最初",
+      "pinyin": "zuìchū",
+      "pos": "noun"
+    },
+    {
+      "surface": "最後",
+      "reading": "さいご",
+      "zh_simp": "最后",
+      "pinyin": "zuìhòu",
+      "pos": "noun"
+    },
+    {
+      "surface": "最新",
+      "reading": "さいしん",
+      "zh_simp": "最新",
+      "pinyin": "zuìxīn",
+      "pos": "noun"
+    },
+    {
+      "surface": "最高",
+      "reading": "さいこう",
+      "zh_simp": "最高",
+      "pinyin": "zuìgāo",
+      "pos": "noun"
+    },
+    {
+      "surface": "最低",
+      "reading": "さいてい",
+      "zh_simp": "最低",
+      "pinyin": "zuìdī",
+      "pos": "noun"
+    },
+    {
+      "surface": "最大",
+      "reading": "さいだい",
+      "zh_simp": "最大",
+      "pinyin": "zuìdà",
+      "pos": "noun"
+    },
+    {
+      "surface": "最小",
+      "reading": "さいしょう",
+      "zh_simp": "最小",
+      "pinyin": "zuìxiǎo",
+      "pos": "noun"
+    },
+    {
+      "surface": "最適",
+      "reading": "さいてき",
+      "zh_simp": "最适",
+      "pinyin": "zuìshì",
+      "pos": "na"
+    },
+    {
+      "surface": "簡単",
+      "reading": "かんたん",
+      "zh_simp": "简单",
+      "pinyin": "jiǎndān",
+      "pos": "na"
+    },
+    {
+      "surface": "複雑",
+      "reading": "ふくざつ",
+      "zh_simp": "复杂",
+      "pinyin": "fùzá",
+      "pos": "na"
+    },
+    {
+      "surface": "便利",
+      "reading": "べんり",
+      "zh_simp": "便利",
+      "pinyin": "biànlì",
+      "pos": "na"
+    },
+    {
+      "surface": "不便",
+      "reading": "ふべん",
+      "zh_simp": "不便",
+      "pinyin": "bùbiàn",
+      "pos": "na"
+    },
+    {
+      "surface": "快適",
+      "reading": "かいてき",
+      "zh_simp": "快适",
+      "pinyin": "kuàishì",
+      "pos": "na"
+    },
+    {
+      "surface": "自然",
+      "reading": "しぜん",
+      "zh_simp": "自然",
+      "pinyin": "zìrán",
+      "pos": "na"
+    },
+    {
+      "surface": "不自然",
+      "reading": "ふしぜん",
+      "zh_simp": "不自然",
+      "pinyin": "bùzìrán",
+      "pos": "na"
+    },
+    {
+      "surface": "特別",
+      "reading": "とくべつ",
+      "zh_simp": "特别",
+      "pinyin": "tèbié",
+      "pos": "na"
+    },
+    {
+      "surface": "普通",
+      "reading": "ふつう",
+      "zh_simp": "普通",
+      "pinyin": "pǔtōng",
+      "pos": "na"
+    },
+    {
+      "surface": "一般",
+      "reading": "いっぱん",
+      "zh_simp": "一般",
+      "pinyin": "yībān",
+      "pos": "noun"
+    },
+    {
+      "surface": "具体",
+      "reading": "ぐたい",
+      "zh_simp": "具体",
+      "pinyin": "jùtǐ",
+      "pos": "noun"
+    },
+    {
+      "surface": "抽象",
+      "reading": "ちゅうしょう",
+      "zh_simp": "抽象",
+      "pinyin": "chōuxiàng",
+      "pos": "noun"
+    },
+    {
+      "surface": "明確",
+      "reading": "めいかく",
+      "zh_simp": "明确",
+      "pinyin": "míngquè",
+      "pos": "na"
+    },
+    {
+      "surface": "正確",
+      "reading": "せいかく",
+      "zh_simp": "正确",
+      "pinyin": "zhèngquè",
+      "pos": "na"
+    },
+    {
+      "surface": "厳密",
+      "reading": "げんみつ",
+      "zh_simp": "严密",
+      "pinyin": "yánmì",
+      "pos": "na"
+    },
+    {
+      "surface": "完全",
+      "reading": "かんぜん",
+      "zh_simp": "完全",
+      "pinyin": "wánquán",
+      "pos": "na"
+    },
+    {
+      "surface": "完璧",
+      "reading": "かんぺき",
+      "zh_simp": "完璧",
+      "pinyin": "wánbì",
+      "pos": "na"
+    },
+    {
+      "surface": "可能",
+      "reading": "かのう",
+      "zh_simp": "可能",
+      "pinyin": "kěnéng",
+      "pos": "na"
+    },
+    {
+      "surface": "不可能",
+      "reading": "ふかのう",
+      "zh_simp": "不可能",
+      "pinyin": "bùkěnéng",
+      "pos": "na"
+    },
+    {
+      "surface": "有効",
+      "reading": "ゆうこう",
+      "zh_simp": "有效",
+      "pinyin": "yǒuxiào",
+      "pos": "na"
+    },
+    {
+      "surface": "無効",
+      "reading": "むこう",
+      "zh_simp": "无效",
+      "pinyin": "wúxiào",
+      "pos": "na"
+    },
+    {
+      "surface": "自由",
+      "reading": "じゆう",
+      "zh_simp": "自由",
+      "pinyin": "zìyóu",
+      "pos": "na"
+    },
+    {
+      "surface": "柔軟",
+      "reading": "じゅうなん",
+      "zh_simp": "柔软",
+      "pinyin": "róuruǎn",
+      "pos": "na"
+    },
+    {
+      "surface": "安定",
+      "reading": "あんてい",
+      "zh_simp": "安定",
+      "pinyin": "āndìng",
+      "pos": "suru"
+    },
+    {
+      "surface": "不安定",
+      "reading": "ふあんてい",
+      "zh_simp": "不安定",
+      "pinyin": "bù'āndìng",
+      "pos": "na"
+    },
+    {
+      "surface": "集中",
+      "reading": "しゅうちゅう",
+      "zh_simp": "集中",
+      "pinyin": "jízhōng",
+      "pos": "suru"
+    },
+    {
+      "surface": "注意",
+      "reading": "ちゅうい",
+      "zh_simp": "注意",
+      "pinyin": "zhùyì",
+      "pos": "suru"
+    },
+    {
+      "surface": "意識",
+      "reading": "いしき",
+      "zh_simp": "意识",
+      "pinyin": "yìshí",
+      "pos": "suru"
+    },
+    {
+      "surface": "理解",
+      "reading": "りかい",
+      "zh_simp": "理解",
+      "pinyin": "lǐjiě",
+      "pos": "suru"
+    },
+    {
+      "surface": "誤解",
+      "reading": "ごかい",
+      "zh_simp": "误解",
+      "pinyin": "wùjiě",
+      "pos": "suru"
+    },
+    {
+      "surface": "記憶",
+      "reading": "きおく",
+      "zh_simp": "记忆",
+      "pinyin": "jìyì",
+      "pos": "suru"
+    },
+    {
+      "surface": "思考",
+      "reading": "しこう",
+      "zh_simp": "思考",
+      "pinyin": "sīkǎo",
+      "pos": "suru"
+    },
+    {
+      "surface": "学習",
+      "reading": "がくしゅう",
+      "zh_simp": "学习",
+      "pinyin": "xuéxí",
+      "pos": "suru"
+    },
+    {
+      "surface": "練習",
+      "reading": "れんしゅう",
+      "zh_simp": "练习",
+      "pinyin": "liànxí",
+      "pos": "suru"
+    },
+    {
+      "surface": "復習",
+      "reading": "ふくしゅう",
+      "zh_simp": "复习",
+      "pinyin": "fùxí",
+      "pos": "suru"
+    },
+    {
+      "surface": "予習",
+      "reading": "よしゅう",
+      "zh_simp": "预习",
+      "pinyin": "yùxí",
+      "pos": "suru"
+    },
+    {
+      "surface": "訓練",
+      "reading": "くんれん",
+      "zh_simp": "训练",
+      "pinyin": "xùnliàn",
+      "pos": "suru"
+    },
+    {
+      "surface": "実践",
+      "reading": "じっせん",
+      "zh_simp": "实践",
+      "pinyin": "shíjiàn",
+      "pos": "suru"
+    },
+    {
+      "surface": "実験",
+      "reading": "じっけん",
+      "zh_simp": "实验",
+      "pinyin": "shíyàn",
+      "pos": "suru"
+    },
+    {
+      "surface": "研究",
+      "reading": "けんきゅう",
+      "zh_simp": "研究",
+      "pinyin": "yánjiū",
+      "pos": "suru"
+    },
+    {
+      "surface": "発見",
+      "reading": "はっけん",
+      "zh_simp": "发现",
+      "pinyin": "fāxiàn",
+      "pos": "suru"
+    },
+    {
+      "surface": "発明",
+      "reading": "はつめい",
+      "zh_simp": "发明",
+      "pinyin": "fāmíng",
+      "pos": "suru"
+    },
+    {
+      "surface": "意味",
+      "reading": "いみ",
+      "zh_simp": "意味",
+      "pinyin": "yìwèi",
+      "pos": "noun"
+    },
+    {
+      "surface": "意見",
+      "reading": "いけん",
+      "zh_simp": "意见",
+      "pinyin": "yìjiàn",
+      "pos": "noun"
+    },
+    {
+      "surface": "感想",
+      "reading": "かんそう",
+      "zh_simp": "感想",
+      "pinyin": "gǎnxiǎng",
+      "pos": "noun"
+    },
+    {
+      "surface": "印象",
+      "reading": "いんしょう",
+      "zh_simp": "印象",
+      "pinyin": "yìnxiàng",
+      "pos": "noun"
+    },
+    {
+      "surface": "感覚",
+      "reading": "かんかく",
+      "zh_simp": "感觉",
+      "pinyin": "gǎnjué",
+      "pos": "noun"
+    },
+    {
+      "surface": "感情",
+      "reading": "かんじょう",
+      "zh_simp": "感情",
+      "pinyin": "gǎnqíng",
+      "pos": "noun"
+    },
+    {
+      "surface": "緊張",
+      "reading": "きんちょう",
+      "zh_simp": "紧张",
+      "pinyin": "jǐnzhāng",
+      "pos": "suru"
+    },
+    {
+      "surface": "不安",
+      "reading": "ふあん",
+      "zh_simp": "不安",
+      "pinyin": "bù'ān",
+      "pos": "na"
+    },
+    {
+      "surface": "満足",
+      "reading": "まんぞく",
+      "zh_simp": "满足",
+      "pinyin": "mǎnzú",
+      "pos": "suru"
+    },
+    {
+      "surface": "不満",
+      "reading": "ふまん",
+      "zh_simp": "不满",
+      "pinyin": "bùmǎn",
+      "pos": "noun"
+    },
+    {
+      "surface": "感謝",
+      "reading": "かんしゃ",
+      "zh_simp": "感谢",
+      "pinyin": "gǎnxiè",
+      "pos": "suru"
+    },
+    {
+      "surface": "感動",
+      "reading": "かんどう",
+      "zh_simp": "感动",
+      "pinyin": "gǎndòng",
+      "pos": "suru"
+    },
+    {
+      "surface": "興奮",
+      "reading": "こうふん",
+      "zh_simp": "兴奋",
+      "pinyin": "xīngfèn",
+      "pos": "suru"
+    },
+    {
+      "surface": "元気",
+      "reading": "げんき",
+      "zh_simp": "元气",
+      "pinyin": "yuánqì",
+      "pos": "na"
+    },
+    {
+      "surface": "健康",
+      "reading": "けんこう",
+      "zh_simp": "健康",
+      "pinyin": "jiànkāng",
+      "pos": "na"
+    },
+    {
+      "surface": "病気",
+      "reading": "びょうき",
+      "zh_simp": "病气",
+      "pinyin": "bìngqì",
+      "pos": "noun"
+    },
+    {
+      "surface": "運動",
+      "reading": "うんどう",
+      "zh_simp": "运动",
+      "pinyin": "yùndòng",
+      "pos": "suru"
+    },
+    {
+      "surface": "睡眠",
+      "reading": "すいみん",
+      "zh_simp": "睡眠",
+      "pinyin": "shuìmián",
+      "pos": "noun"
+    },
+    {
+      "surface": "食事",
+      "reading": "しょくじ",
+      "zh_simp": "食事",
+      "pinyin": "shíshì",
+      "pos": "suru"
+    },
+    {
+      "surface": "生活",
+      "reading": "せいかつ",
+      "zh_simp": "生活",
+      "pinyin": "shēnghuó",
+      "pos": "suru"
+    },
+    {
+      "surface": "日常",
+      "reading": "にちじょう",
+      "zh_simp": "日常",
+      "pinyin": "rìcháng",
+      "pos": "noun"
+    },
+    {
+      "surface": "習慣",
+      "reading": "しゅうかん",
+      "zh_simp": "习惯",
+      "pinyin": "xíguàn",
+      "pos": "noun"
+    },
+    {
+      "surface": "旅行",
+      "reading": "りょこう",
+      "zh_simp": "旅行",
+      "pinyin": "lǚxíng",
+      "pos": "suru"
+    },
+    {
+      "surface": "観光",
+      "reading": "かんこう",
+      "zh_simp": "观光",
+      "pinyin": "guānguāng",
+      "pos": "suru"
+    },
+    {
+      "surface": "移動",
+      "reading": "いどう",
+      "zh_simp": "移动",
+      "pinyin": "yídòng",
+      "pos": "suru"
+    },
+    {
+      "surface": "到着",
+      "reading": "とうちゃく",
+      "zh_simp": "到着",
+      "pinyin": "dàozhuó",
+      "pos": "suru"
+    },
+    {
+      "surface": "出発",
+      "reading": "しゅっぱつ",
+      "zh_simp": "出发",
+      "pinyin": "chūfā",
+      "pos": "suru"
+    },
+    {
+      "surface": "電車",
+      "reading": "でんしゃ",
+      "zh_simp": "电车",
+      "pinyin": "diànchē",
+      "pos": "noun"
+    },
+    {
+      "surface": "新幹線",
+      "reading": "しんかんせん",
+      "zh_simp": "新干线",
+      "pinyin": "Xīngànxiàn",
+      "pos": "noun"
+    },
+    {
+      "surface": "空港",
+      "reading": "くうこう",
+      "zh_simp": "空港",
+      "pinyin": "kōnggǎng",
+      "pos": "noun"
+    },
+    {
+      "surface": "天気",
+      "reading": "てんき",
+      "zh_simp": "天气",
+      "pinyin": "tiānqì",
+      "pos": "noun"
+    },
+    {
+      "surface": "気温",
+      "reading": "きおん",
+      "zh_simp": "气温",
+      "pinyin": "qìwēn",
+      "pos": "noun"
+    },
+    {
+      "surface": "季節",
+      "reading": "きせつ",
+      "zh_simp": "季节",
+      "pinyin": "jìjié",
+      "pos": "noun"
+    },
+    {
+      "surface": "社会",
+      "reading": "しゃかい",
+      "zh_simp": "社会",
+      "pinyin": "shèhuì",
+      "pos": "noun"
+    },
+    {
+      "surface": "世界",
+      "reading": "せかい",
+      "zh_simp": "世界",
+      "pinyin": "shìjiè",
+      "pos": "noun"
+    },
+    {
+      "surface": "文化",
+      "reading": "ぶんか",
+      "zh_simp": "文化",
+      "pinyin": "wénhuà",
+      "pos": "noun"
+    },
+    {
+      "surface": "歴史",
+      "reading": "れきし",
+      "zh_simp": "历史",
+      "pinyin": "lìshǐ",
+      "pos": "noun"
+    },
+    {
+      "surface": "経済",
+      "reading": "けいざい",
+      "zh_simp": "经济",
+      "pinyin": "jīngjì",
+      "pos": "noun"
+    },
+    {
+      "surface": "政治",
+      "reading": "せいじ",
+      "zh_simp": "政治",
+      "pinyin": "zhèngzhì",
+      "pos": "noun"
+    },
+    {
+      "surface": "教育",
+      "reading": "きょういく",
+      "zh_simp": "教育",
+      "pinyin": "jiàoyù",
+      "pos": "noun"
+    },
+    {
+      "surface": "大学",
+      "reading": "だいがく",
+      "zh_simp": "大学",
+      "pinyin": "dàxué",
+      "pos": "noun"
+    },
+    {
+      "surface": "学校",
+      "reading": "がっこう",
+      "zh_simp": "学校",
+      "pinyin": "xuéxiào",
+      "pos": "noun"
+    },
+    {
+      "surface": "学生",
+      "reading": "がくせい",
+      "zh_simp": "学生",
+      "pinyin": "xuéshēng",
+      "pos": "noun"
+    },
+    {
+      "surface": "家族",
+      "reading": "かぞく",
+      "zh_simp": "家族",
+      "pinyin": "jiāzú",
+      "pos": "noun"
+    },
+    {
+      "surface": "両親",
+      "reading": "りょうしん",
+      "zh_simp": "两亲",
+      "pinyin": "liǎngqīn",
+      "pos": "noun"
+    },
+    {
+      "surface": "映画",
+      "reading": "えいが",
+      "zh_simp": "映画",
+      "pinyin": "yìnghuà",
+      "pos": "noun"
+    },
+    {
+      "surface": "音楽",
+      "reading": "おんがく",
+      "zh_simp": "音乐",
+      "pinyin": "yīnyuè",
+      "pos": "noun"
+    },
+    {
+      "surface": "写真",
+      "reading": "しゃしん",
+      "zh_simp": "写真",
+      "pinyin": "xiězhēn",
+      "pos": "noun"
+    },
+    {
+      "surface": "読書",
+      "reading": "どくしょ",
+      "zh_simp": "读书",
+      "pinyin": "dúshū",
+      "pos": "suru"
+    },
+    {
+      "surface": "趣味",
+      "reading": "しゅみ",
+      "zh_simp": "趣味",
+      "pinyin": "qùwèi",
+      "pos": "noun"
+    },
+    {
+      "surface": "目標",
+      "reading": "もくひょう",
+      "zh_simp": "目标",
+      "pinyin": "mùbiāo",
+      "pos": "noun"
+    },
+    {
+      "surface": "目的",
+      "reading": "もくてき",
+      "zh_simp": "目的",
+      "pinyin": "mùdì",
+      "pos": "noun"
+    },
+    {
+      "surface": "方針",
+      "reading": "ほうしん",
+      "zh_simp": "方针",
+      "pinyin": "fāngzhēn",
+      "pos": "noun"
+    },
+    {
+      "surface": "戦略",
+      "reading": "せんりゃく",
+      "zh_simp": "战略",
+      "pinyin": "zhànlüè",
+      "pos": "noun"
+    },
+    {
+      "surface": "優先",
+      "reading": "ゆうせん",
+      "zh_simp": "优先",
+      "pinyin": "yōuxiān",
+      "pos": "suru"
+    },
+    {
+      "surface": "順位",
+      "reading": "じゅんい",
+      "zh_simp": "顺位",
+      "pinyin": "shùnwèi",
+      "pos": "noun"
+    },
+    {
+      "surface": "進捗",
+      "reading": "しんちょく",
+      "zh_simp": "进捗",
+      "pinyin": "jìnzhì",
+      "pos": "noun"
+    },
+    {
+      "surface": "範囲",
+      "reading": "はんい",
+      "zh_simp": "范围",
+      "pinyin": "fànwéi",
+      "pos": "noun"
+    },
+    {
+      "surface": "条件",
+      "reading": "じょうけん",
+      "zh_simp": "条件",
+      "pinyin": "tiáojiàn",
+      "pos": "noun"
+    },
+    {
+      "surface": "要件",
+      "reading": "ようけん",
+      "zh_simp": "要件",
+      "pinyin": "yàojiàn",
+      "pos": "noun"
+    },
+    {
+      "surface": "制限",
+      "reading": "せいげん",
+      "zh_simp": "制限",
+      "pinyin": "zhìxiàn",
+      "pos": "suru"
+    },
+    {
+      "surface": "上限",
+      "reading": "じょうげん",
+      "zh_simp": "上限",
+      "pinyin": "shàngxiàn",
+      "pos": "noun"
+    },
+    {
+      "surface": "下限",
+      "reading": "かげん",
+      "zh_simp": "下限",
+      "pinyin": "xiàxiàn",
+      "pos": "noun"
+    },
+    {
+      "surface": "全体",
+      "reading": "ぜんたい",
+      "zh_simp": "全体",
+      "pinyin": "quántǐ",
+      "pos": "noun"
+    },
+    {
+      "surface": "部分",
+      "reading": "ぶぶん",
+      "zh_simp": "部分",
+      "pinyin": "bùfen",
+      "pos": "noun"
+    },
+    {
+      "surface": "内容",
+      "reading": "ないよう",
+      "zh_simp": "内容",
+      "pinyin": "nèiróng",
+      "pos": "noun"
+    },
+    {
+      "surface": "詳細",
+      "reading": "しょうさい",
+      "zh_simp": "详细",
+      "pinyin": "xiángxì",
+      "pos": "na"
+    },
+    {
+      "surface": "概要",
+      "reading": "がいよう",
+      "zh_simp": "概要",
+      "pinyin": "gàiyào",
+      "pos": "noun"
+    },
+    {
+      "surface": "要約",
+      "reading": "ようやく",
+      "zh_simp": "要约",
+      "pinyin": "yàoyuē",
+      "pos": "suru"
+    },
+    {
+      "surface": "整理",
+      "reading": "せいり",
+      "zh_simp": "整理",
+      "pinyin": "zhěnglǐ",
+      "pos": "suru"
+    },
+    {
+      "surface": "分類",
+      "reading": "ぶんるい",
+      "zh_simp": "分类",
+      "pinyin": "fēnlèi",
+      "pos": "suru"
+    },
+    {
+      "surface": "統一",
+      "reading": "とういつ",
+      "zh_simp": "统一",
+      "pinyin": "tǒngyī",
+      "pos": "suru"
+    },
+    {
+      "surface": "統合",
+      "reading": "とうごう",
+      "zh_simp": "统合",
+      "pinyin": "tǒnghé",
+      "pos": "suru"
+    },
+    {
+      "surface": "分離",
+      "reading": "ぶんり",
+      "zh_simp": "分离",
+      "pinyin": "fēnlí",
+      "pos": "suru"
+    },
+    {
+      "surface": "独立",
+      "reading": "どくりつ",
+      "zh_simp": "独立",
+      "pinyin": "dúlì",
+      "pos": "suru"
+    },
+    {
+      "surface": "依存",
+      "reading": "いぞん",
+      "zh_simp": "依存",
+      "pinyin": "yīcún",
+      "pos": "suru"
+    },
+    {
+      "surface": "協力",
+      "reading": "きょうりょく",
+      "zh_simp": "协力",
+      "pinyin": "xiélì",
+      "pos": "suru"
+    },
+    {
+      "surface": "連携",
+      "reading": "れんけい",
+      "zh_simp": "连携",
+      "pinyin": "liánxié",
+      "pos": "suru"
+    },
+    {
+      "surface": "参加",
+      "reading": "さんか",
+      "zh_simp": "参加",
+      "pinyin": "cānjiā",
+      "pos": "suru"
+    },
+    {
+      "surface": "利用",
+      "reading": "りよう",
+      "zh_simp": "利用",
+      "pinyin": "lìyòng",
+      "pos": "suru"
+    },
+    {
+      "surface": "使用",
+      "reading": "しよう",
+      "zh_simp": "使用",
+      "pinyin": "shǐyòng",
+      "pos": "suru"
+    },
+    {
+      "surface": "活用",
+      "reading": "かつよう",
+      "zh_simp": "活用",
+      "pinyin": "huóyòng",
+      "pos": "suru"
+    },
+    {
+      "surface": "採用",
+      "reading": "さいよう",
+      "zh_simp": "采用",
+      "pinyin": "cǎiyòng",
+      "pos": "suru"
+    },
+    {
+      "surface": "導入",
+      "reading": "どうにゅう",
+      "zh_simp": "导入",
+      "pinyin": "dǎorù",
+      "pos": "suru"
+    },
+    {
+      "surface": "適用",
+      "reading": "てきよう",
+      "zh_simp": "适用",
+      "pinyin": "shìyòng",
+      "pos": "suru"
+    },
+    {
+      "surface": "調整",
+      "reading": "ちょうせい",
+      "zh_simp": "调整",
+      "pinyin": "tiáozhěng",
+      "pos": "suru"
+    },
+    {
+      "surface": "維持",
+      "reading": "いじ",
+      "zh_simp": "维持",
+      "pinyin": "wéichí",
+      "pos": "suru"
+    },
+    {
+      "surface": "保護",
+      "reading": "ほご",
+      "zh_simp": "保护",
+      "pinyin": "bǎohù",
+      "pos": "suru"
+    },
+    {
+      "surface": "保証",
+      "reading": "ほしょう",
+      "zh_simp": "保证",
+      "pinyin": "bǎozhèng",
+      "pos": "suru"
+    },
+    {
+      "surface": "公開",
+      "reading": "こうかい",
+      "zh_simp": "公开",
+      "pinyin": "gōngkāi",
+      "pos": "suru"
+    },
+    {
+      "surface": "非公開",
+      "reading": "ひこうかい",
+      "zh_simp": "非公开",
+      "pinyin": "fēigōngkāi",
+      "pos": "noun"
+    },
+    {
+      "surface": "専用",
+      "reading": "せんよう",
+      "zh_simp": "专用",
+      "pinyin": "zhuānyòng",
+      "pos": "noun"
+    },
+    {
+      "surface": "汎用",
+      "reading": "はんよう",
+      "zh_simp": "泛用",
+      "pinyin": "fànyòng",
+      "pos": "noun"
+    },
+    {
+      "surface": "専門",
+      "reading": "せんもん",
+      "zh_simp": "专门",
+      "pinyin": "zhuānmén",
+      "pos": "noun"
+    },
+    {
+      "surface": "独自",
+      "reading": "どくじ",
+      "zh_simp": "独自",
+      "pinyin": "dúzì",
+      "pos": "noun"
+    },
+    {
+      "surface": "共通",
+      "reading": "きょうつう",
+      "zh_simp": "共通",
+      "pinyin": "gòngtōng",
+      "pos": "suru"
+    },
+    {
+      "surface": "相互",
+      "reading": "そうご",
+      "zh_simp": "相互",
+      "pinyin": "xiānghù",
+      "pos": "noun"
+    },
+    {
+      "surface": "直接",
+      "reading": "ちょくせつ",
+      "zh_simp": "直接",
+      "pinyin": "zhíjiē",
+      "pos": "adv"
+    },
+    {
+      "surface": "間接",
+      "reading": "かんせつ",
+      "zh_simp": "间接",
+      "pinyin": "jiànjiē",
+      "pos": "noun"
+    },
+    {
+      "surface": "同時",
+      "reading": "どうじ",
+      "zh_simp": "同时",
+      "pinyin": "tóngshí",
+      "pos": "noun"
+    },
+    {
+      "surface": "実際",
+      "reading": "じっさい",
+      "zh_simp": "实际",
+      "pinyin": "shíjì",
+      "pos": "noun"
+    },
+    {
+      "surface": "本当",
+      "reading": "ほんとう",
+      "zh_simp": "本当",
+      "pinyin": "běndāng",
+      "pos": "noun"
+    },
+    {
+      "surface": "絶対",
+      "reading": "ぜったい",
+      "zh_simp": "绝对",
+      "pinyin": "juéduì",
+      "pos": "adv"
+    },
+    {
+      "surface": "当然",
+      "reading": "とうぜん",
+      "zh_simp": "当然",
+      "pinyin": "dāngrán",
+      "pos": "adv"
+    },
+    {
+      "surface": "突然",
+      "reading": "とつぜん",
+      "zh_simp": "突然",
+      "pinyin": "tūrán",
+      "pos": "adv"
+    },
+    {
+      "surface": "偶然",
+      "reading": "ぐうぜん",
+      "zh_simp": "偶然",
+      "pinyin": "ǒurán",
+      "pos": "adv"
+    },
+    {
+      "surface": "全然",
+      "reading": "ぜんぜん",
+      "zh_simp": "全然",
+      "pinyin": "quánrán",
+      "pos": "adv"
+    },
+    {
+      "surface": "大変",
+      "reading": "たいへん",
+      "zh_simp": "大変",
+      "pinyin": "dàbiàn",
+      "pos": "na"
+    },
+    {
+      "surface": "一番",
+      "reading": "いちばん",
+      "zh_simp": "一番",
+      "pinyin": "yīfān",
+      "pos": "adv"
+    },
+    {
+      "surface": "一応",
+      "reading": "いちおう",
+      "zh_simp": "一应",
+      "pinyin": "yīyīng",
+      "pos": "adv"
+    },
+    {
+      "surface": "一度",
+      "reading": "いちど",
+      "zh_simp": "一度",
+      "pinyin": "yīdù",
+      "pos": "adv"
+    },
+    {
+      "surface": "一緒",
+      "reading": "いっしょ",
+      "zh_simp": "一绪",
+      "pinyin": "yīxù",
+      "pos": "noun"
+    },
+    {
+      "surface": "一瞬",
+      "reading": "いっしゅん",
+      "zh_simp": "一瞬",
+      "pinyin": "yīshùn",
+      "pos": "noun"
+    },
+    {
+      "surface": "一生懸命",
+      "reading": "いっしょうけんめい",
+      "zh_simp": "一生悬命",
+      "pinyin": "yīshēng xuánmìng",
+      "pos": "na"
+    },
+    {
+      "surface": "人工知能",
+      "reading": "じんこうちのう",
+      "zh_simp": "人工知能",
+      "pinyin": "réngōng zhīnéng",
+      "pos": "noun"
+    },
+    {
+      "surface": "機械学習",
+      "reading": "きかいがくしゅう",
+      "zh_simp": "机械学习",
+      "pinyin": "jīxiè xuéxí",
+      "pos": "noun"
+    },
+    {
+      "surface": "自然言語処理",
+      "reading": "しぜんげんごしょり",
+      "zh_simp": "自然言语处理",
+      "pinyin": "zìrán yányǔ chǔlǐ",
+      "pos": "noun"
+    },
+    {
+      "surface": "音声合成",
+      "reading": "おんせいごうせい",
+      "zh_simp": "音声合成",
+      "pinyin": "yīnshēng héchéng",
+      "pos": "noun"
+    },
+    {
+      "surface": "形態素解析",
+      "reading": "けいたいそかいせき",
+      "zh_simp": "形态素解析",
+      "pinyin": "xíngtàisù jiěxī",
+      "pos": "noun"
+    },
+    {
+      "surface": "三語併用",
+      "reading": "さんごへいよう",
+      "zh_simp": "三语并用",
+      "pinyin": "sānyǔ bìngyòng",
+      "pos": "noun"
+    },
+    {
+      "surface": "三語",
+      "reading": "さんご",
+      "zh_simp": "三语",
+      "pinyin": "sānyǔ",
+      "pos": "noun"
+    },
+    {
+      "surface": "併用",
+      "reading": "へいよう",
+      "zh_simp": "并用",
+      "pinyin": "bìngyòng",
+      "pos": "suru"
+    },
+    {
+      "surface": "例外",
+      "reading": "れいがい",
+      "zh_simp": "例外",
+      "pinyin": "lìwài",
+      "pos": "noun"
+    },
+    {
+      "surface": "参考",
+      "reading": "さんこう",
+      "zh_simp": "参考",
+      "pinyin": "cānkǎo",
+      "pos": "suru"
+    },
+    {
+      "surface": "資料",
+      "reading": "しりょう",
+      "zh_simp": "资料",
+      "pinyin": "zīliào",
+      "pos": "noun"
+    },
+    {
+      "surface": "文書",
+      "reading": "ぶんしょ",
+      "zh_simp": "文书",
+      "pinyin": "wénshū",
+      "pos": "noun"
+    },
+    {
+      "surface": "履歴",
+      "reading": "りれき",
+      "zh_simp": "履历",
+      "pinyin": "lǚlì",
+      "pos": "noun"
+    },
+    {
+      "surface": "辞書",
+      "reading": "じしょ",
+      "zh_simp": "辞书",
+      "pinyin": "císhū",
+      "pos": "noun"
+    },
+    {
+      "surface": "単語",
+      "reading": "たんご",
+      "zh_simp": "单语",
+      "pinyin": "dānyǔ",
+      "pos": "noun"
+    },
+    {
+      "surface": "熟語",
+      "reading": "じゅくご",
+      "zh_simp": "熟语",
+      "pinyin": "shúyǔ",
+      "pos": "noun"
+    },
+    {
+      "surface": "熟字訓",
+      "reading": "じゅくじくん",
+      "zh_simp": "熟字训",
+      "pinyin": "shúzìxùn",
+      "pos": "noun"
+    },
+    {
+      "surface": "同形異義語",
+      "reading": "どうけいいぎご",
+      "zh_simp": "同形异义语",
+      "pinyin": "tóngxíng yìyìyǔ",
+      "pos": "noun"
+    },
+    {
+      "surface": "和製英語",
+      "reading": "わせいえいご",
+      "zh_simp": "和制英语",
+      "pinyin": "hézhì Yīngyǔ",
+      "pos": "noun"
+    },
+    {
+      "surface": "感覚的",
+      "reading": "かんかくてき",
+      "zh_simp": "感觉的",
+      "pinyin": "gǎnjuéde",
+      "pos": "na"
+    },
+    {
+      "surface": "基本的",
+      "reading": "きほんてき",
+      "zh_simp": "基本的",
+      "pinyin": "jīběnde",
+      "pos": "na"
+    },
+    {
+      "surface": "具体的",
+      "reading": "ぐたいてき",
+      "zh_simp": "具体的",
+      "pinyin": "jùtǐde",
+      "pos": "na"
+    },
+    {
+      "surface": "自動的",
+      "reading": "じどうてき",
+      "zh_simp": "自动的",
+      "pinyin": "zìdòngde",
+      "pos": "na"
+    },
+    {
+      "surface": "効率的",
+      "reading": "こうりつてき",
+      "zh_simp": "效率的",
+      "pinyin": "xiàolǜde",
+      "pos": "na"
+    },
+    {
+      "surface": "実践的",
+      "reading": "じっせんてき",
+      "zh_simp": "实践的",
+      "pinyin": "shíjiànde",
+      "pos": "na"
+    },
+    {
+      "surface": "本質的",
+      "reading": "ほんしつてき",
+      "zh_simp": "本质的",
+      "pinyin": "běnzhìde",
+      "pos": "na"
+    },
+    {
+      "surface": "直感的",
+      "reading": "ちょっかんてき",
+      "zh_simp": "直观的",
+      "pinyin": "zhíguānde",
+      "pos": "na"
+    },
+    {
+      "surface": "本",
+      "reading": "ほん",
+      "zh_simp": "本",
+      "pinyin": "běn",
+      "pos": "noun"
+    },
+    {
+      "surface": "駅",
+      "reading": "えき",
+      "zh_simp": "驿",
+      "pinyin": "yì",
+      "pos": "noun"
+    },
+    {
+      "surface": "線",
+      "reading": "せん",
+      "zh_simp": "线",
+      "pinyin": "xiàn",
+      "pos": "noun"
+    },
+    {
+      "surface": "点",
+      "reading": "てん",
+      "zh_simp": "点",
+      "pinyin": "diǎn",
+      "pos": "noun"
+    },
+    {
+      "surface": "版",
+      "reading": "ばん",
+      "zh_simp": "版",
+      "pinyin": "bǎn",
+      "pos": "noun"
+    },
+    {
+      "surface": "例",
+      "reading": "れい",
+      "zh_simp": "例",
+      "pinyin": "lì",
+      "pos": "noun"
+    },
+    {
+      "surface": "案",
+      "reading": "あん",
+      "zh_simp": "案",
+      "pinyin": "àn",
+      "pos": "noun"
+    },
+    {
+      "surface": "感",
+      "reading": "かん",
+      "zh_simp": "感",
+      "pinyin": "gǎn",
+      "pos": "suffix"
+    },
+    {
+      "surface": "化",
+      "reading": "か",
+      "zh_simp": "化",
+      "pinyin": "huà",
+      "pos": "suffix"
+    },
+    {
+      "surface": "性",
+      "reading": "せい",
+      "zh_simp": "性",
+      "pinyin": "xìng",
+      "pos": "suffix"
+    },
+    {
+      "surface": "度",
+      "reading": "ど",
+      "zh_simp": "度",
+      "pinyin": "dù",
+      "pos": "suffix"
+    },
+    {
+      "surface": "率",
+      "reading": "りつ",
+      "zh_simp": "率",
+      "pinyin": "lǜ",
+      "pos": "suffix"
+    },
+    {
+      "surface": "的",
+      "reading": "てき",
+      "zh_simp": "的",
+      "pinyin": "de",
+      "pos": "suffix"
+    }
+  ]
+}

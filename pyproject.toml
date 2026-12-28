@@ -1,0 +1,89 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trilingual"
+version = "0.1.0"
+description = "Keep Japanese grammar intact; read on'yomi in Chinese and katakana loanwords in English — Agent Skill, converter, linter, SSML exporter, and Studio."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [{name = "kurin0u0"}]
+keywords = ["japanese", "chinese", "english", "trilingual", "agent-skill", "linguistics", "nlp", "tts"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: Japanese",
+    "Natural Language :: Chinese (Simplified)",
+    "Natural Language :: English",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+[project.urls]
+Homepage = "https://github.com/kurin0u0/Trilingual"
+Repository = "https://github.com/kurin0u0/Trilingual"
+Issues = "https://github.com/kurin0u0/Trilingual/issues"
+
+[project.scripts]
+trilingual = "trilingual.cli:main"
+
+# Map the same files used in the checkout into the wheel. Explicit patterns
+# keep local state, caches and unrelated presets out of the distribution.
+[tool.setuptools]
+include-package-data = false
+packages = ["trilingual", "trilingual.data", "trilingual.eval", "trilingual.studio", "trilingual.skills", "trilingual.presets"]
+
+[tool.setuptools.package-dir]
+trilingual = "src/trilingual"
+"trilingual.data" = "data"
+"trilingual.eval" = "eval"
+"trilingual.studio" = "studio"
+"trilingual.skills" = "skills"
+"trilingual.presets" = "presets"
+
+[tool.setuptools.package-data]
+"trilingual.data" = [
+    "lexicons/false_friends.json",
+    "lexicons/jukujikun_kun.json",
+    "lexicons/kango_onyomi.json",
+    "lexicons/kanji_onyomi_chars.json",
+    "lexicons/katakana_english.json",
+    "lexicons/katakana_keep_ja.json",
+    "lexicons/mixed_readings.json",
+]
+"trilingual.eval" = ["golden_cases.jsonl"]
+"trilingual.studio" = ["index.html", "lexicon_bundle.js"]
+"trilingual.presets" = ["cursor-rule.mdc"]
+"trilingual.skills" = [
+    "trilingual/SKILL.md",
+    "trilingual/examples/dialogues.md",
+    "trilingual/references/edge-cases.md",
+    "trilingual/references/grammar-spec.md",
+    "trilingual/references/prompt-recipes.md",
+    "trilingual/scripts/_bundle/data/lexicons/false_friends.json",
+    "trilingual/scripts/_bundle/data/lexicons/jukujikun_kun.json",
+    "trilingual/scripts/_bundle/data/lexicons/kango_onyomi.json",
+    "trilingual/scripts/_bundle/data/lexicons/kanji_onyomi_chars.json",
+    "trilingual/scripts/_bundle/data/lexicons/katakana_english.json",
+    "trilingual/scripts/_bundle/data/lexicons/katakana_keep_ja.json",
+    "trilingual/scripts/_bundle/data/lexicons/mixed_readings.json",
+    "trilingual/scripts/_bundle/src/trilingual/__init__.py",
+    "trilingual/scripts/_bundle/src/trilingual/__main__.py",
+    "trilingual/scripts/_bundle/src/trilingual/cli.py",
+    "trilingual/scripts/_bundle/src/trilingual/converter.py",
+    "trilingual/scripts/_bundle/src/trilingual/drills.py",
+    "trilingual/scripts/_bundle/src/trilingual/evaluator.py",
+    "trilingual/scripts/_bundle/src/trilingual/installer.py",
+    "trilingual/scripts/_bundle/src/trilingual/lexicon.py",
+    "trilingual/scripts/_bundle/src/trilingual/linter.py",
+    "trilingual/scripts/_bundle/src/trilingual/models.py",
+    "trilingual/scripts/_bundle/src/trilingual/resources.py",
+    "trilingual/scripts/_bundle/src/trilingual/segmenter.py",
+    "trilingual/scripts/_bundle/src/trilingual/tts.py",
+    "trilingual/scripts/trilingual_tool.py",
+]

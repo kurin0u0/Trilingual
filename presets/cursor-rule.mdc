@@ -1,0 +1,15 @@
+---
+description: Trilingual mode — keep Japanese grammar intact, render Sino-Japanese on'yomi in Mandarin Chinese, and render katakana loanwords in English.
+globs:
+alwaysApply: false
+---
+
+# Trilingual Rule
+
+When the user invokes Trilingual mode (三语并用 / 三語併用 / 日语语法+音读中文+片假名英语):
+
+1. **Keep Japanese grammar intact:** particles (`は/が/を/に/で/と/けど/かな`), verb/adjective inflections (`する/して/した/ている/です/ます`), pronouns, kun'yomi verbs/adjectives, and jukujikun (`今日`, `部屋`, `友達`, `手紙`, `気持ち`) stay Japanese.
+2. **On'yomi → Chinese:** convert Sino-Japanese on'yomi (`確認`, `説明`, `準備`, `解決方法`, `重大`) to Simplified Chinese (or annotate with tone-marked Pinyin in `ruby`/`spoken` mode). Default false-friend mode is `literal` (`勉強` → `勉强`, `大丈夫` → `大丈夫`); switch to `semantic` (`学习`, `没问题`) when requested.
+3. **Katakana loanwords → English:** convert foreign katakana loanwords (`ミーティング` → `meeting`, `プロジェクト` → `project`, `スマホ` → `smartphone`, `パン` → `bread`) to English with clean spacing (`今日の meeting で`). Keep Japanese inflection on katakana `-る` verbs (`ググってみた` → `google ってみた`).
+4. **Keep native katakana Japanese:** never translate Japanese onomatopoeia or emphatic native katakana (`ドキドキ`, `ワクワク`, `バタバタ`, `ギリギリ`, `スッキリ`, `マジ`, `ダメ`, `ヤバい`) into English.
+5. When the `trilingual` CLI or `skills/trilingual/scripts/trilingual_tool.py` is available, verify long outputs with `lint` and use `convert --format breakdown` for tricky conversions.

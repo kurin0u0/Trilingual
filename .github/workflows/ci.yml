@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  # Also check fixes proposed against an open feature branch.
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repo-hygiene:
+    name: repo-hygiene
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Keep logs, credentials and personal details out
+        run: python3 tools/repo/check_private.py
+
+      - name: Check trilingual READMEs, docs links, workflow docs and templates
+        run: |
+          python3 -m pip install pyyaml==6.0.3
+          python3 tools/docs/check_docs.py
+
+      - name: Check Agent Skill structure and standalone bundle sync
+        run: python3 tools/skill/check_skill.py
+
+      - name: Check Studio lexicon bundle sync
+        run: python3 tools/studio/build_studio.py --check
+
+  core-and-eval:
+    name: core-and-eval
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit, contract, CLI and standalone skill tests
+        run: PYTHONPATH=src python3 -m unittest discover -s tests -v
+
+      - name: Run golden Trilingual evaluation regression suite
+        run: PYTHONPATH=src python3 -m trilingual eval
+
+      - name: Run offline Studio tests
+        run: |
+          node --check studio/lexicon_bundle.js
+          node --test tests/studio.test.js
+
+      - name: Install and exercise the wheel outside the checkout
+        run: |
+          python3 -m pip wheel --no-deps . -w "$RUNNER_TEMP/dist"
+          python3 -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          cd "$RUNNER_TEMP"
+          python3 -m pip install --no-index --no-deps dist/*.whl
+          trilingual eval
+          trilingual install-skill --target all --project-dir project
+          test -s project/.cursor/rules/trilingual.mdc
+          diff -r --exclude=__pycache__ "$GITHUB_WORKSPACE/skills/trilingual" project/.agents/skills/trilingual
+          python3 -I project/.agents/skills/trilingual/scripts/trilingual_tool.py convert '今日のミーティング' | grep -Fx '今日の meeting'
+          python3 -I -c 'from trilingual.resources import resource_root; studio = resource_root() / "studio"; assert all((studio / f).is_file() for f in ("index.html", "lexicon_bundle.js"))'

@@ -47,15 +47,43 @@ trilingual = "src/trilingual"
 "trilingual.presets" = "presets"
 
 [tool.setuptools.package-data]
-"trilingual.data" = ["lexicons/*.json"]
+"trilingual.data" = [
+    "lexicons/false_friends.json",
+    "lexicons/jukujikun_kun.json",
+    "lexicons/kango_onyomi.json",
+    "lexicons/kanji_onyomi_chars.json",
+    "lexicons/katakana_english.json",
+    "lexicons/katakana_keep_ja.json",
+    "lexicons/mixed_readings.json",
+]
 "trilingual.eval" = ["golden_cases.jsonl"]
 "trilingual.studio" = ["index.html", "lexicon_bundle.js"]
 "trilingual.presets" = ["cursor-rule.mdc"]
 "trilingual.skills" = [
     "trilingual/SKILL.md",
-    "trilingual/examples/*.md",
-    "trilingual/references/*.md",
+    "trilingual/examples/dialogues.md",
+    "trilingual/references/edge-cases.md",
+    "trilingual/references/grammar-spec.md",
+    "trilingual/references/prompt-recipes.md",
+    "trilingual/scripts/_bundle/data/lexicons/false_friends.json",
+    "trilingual/scripts/_bundle/data/lexicons/jukujikun_kun.json",
+    "trilingual/scripts/_bundle/data/lexicons/kango_onyomi.json",
+    "trilingual/scripts/_bundle/data/lexicons/kanji_onyomi_chars.json",
+    "trilingual/scripts/_bundle/data/lexicons/katakana_english.json",
+    "trilingual/scripts/_bundle/data/lexicons/katakana_keep_ja.json",
+    "trilingual/scripts/_bundle/data/lexicons/mixed_readings.json",
+    "trilingual/scripts/_bundle/src/trilingual/__init__.py",
+    "trilingual/scripts/_bundle/src/trilingual/__main__.py",
+    "trilingual/scripts/_bundle/src/trilingual/cli.py",
+    "trilingual/scripts/_bundle/src/trilingual/converter.py",
+    "trilingual/scripts/_bundle/src/trilingual/drills.py",
+    "trilingual/scripts/_bundle/src/trilingual/evaluator.py",
+    "trilingual/scripts/_bundle/src/trilingual/installer.py",
+    "trilingual/scripts/_bundle/src/trilingual/lexicon.py",
+    "trilingual/scripts/_bundle/src/trilingual/linter.py",
+    "trilingual/scripts/_bundle/src/trilingual/models.py",
+    "trilingual/scripts/_bundle/src/trilingual/resources.py",
+    "trilingual/scripts/_bundle/src/trilingual/segmenter.py",
+    "trilingual/scripts/_bundle/src/trilingual/tts.py",
     "trilingual/scripts/trilingual_tool.py",
-    "trilingual/scripts/_bundle/src/trilingual/*.py",
-    "trilingual/scripts/_bundle/data/lexicons/*.json",
 ]

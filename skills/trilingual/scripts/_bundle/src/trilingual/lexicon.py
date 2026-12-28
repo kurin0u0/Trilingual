@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 from dataclasses import dataclass
+from functools import cached_property
+from itertools import chain
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +29,22 @@ class Lexicon:
     katakana_keep_ja: dict[str, dict[str, Any]]
     max_surface_len: int
     all_surfaces: dict[str, str]
+
+    @cached_property
+    def simplified_kango(self) -> dict[str, dict[str, Any]]:
+        """Recognize pasted Mandarin spellings without shadowing Japanese entries."""
+        aliases = {}
+        seen = set(self.all_surfaces)
+        for source, entry in chain(self.kango_onyomi.items(), self.false_friends.items()):
+            spelling = entry.get("zh_simp") or entry.get("literal_zh", "")
+            if len(spelling) < 2 or len(spelling) != len(source):
+                continue
+            if spelling in seen:
+                aliases.pop(spelling, None)  # A collision is not a reliable reading.
+            else:
+                aliases[spelling] = entry
+                seen.add(spelling)
+        return aliases
 
     @classmethod
     def load(

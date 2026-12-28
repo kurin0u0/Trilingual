@@ -11,21 +11,35 @@ from .resources import resource_root
 
 # A checkout can contain private, untracked files. Only ship the Skill itself.
 # The wheel smoke test compares an installed Skill with a clean checkout.
+# Keep this tuple literal so sync_skill.py can read it without importing the runtime.
 _SKILL_FILES = (
+    "LICENSE",
     "SKILL.md",
     "examples/dialogues.md",
     "references/edge-cases.md",
     "references/grammar-spec.md",
     "references/prompt-recipes.md",
     "scripts/trilingual_tool.py",
-    *(f"scripts/_bundle/src/trilingual/{name}.py" for name in (
-        "__init__", "__main__", "cli", "converter", "drills", "evaluator", "installer",
-        "lexicon", "linter", "models", "resources", "segmenter", "tts",
-    )),
-    *(f"scripts/_bundle/data/lexicons/{name}.json" for name in (
-        "false_friends", "jukujikun_kun", "kango_onyomi", "kanji_onyomi_chars",
-        "katakana_english", "katakana_keep_ja", "mixed_readings",
-    )),
+    "scripts/_bundle/src/trilingual/__init__.py",
+    "scripts/_bundle/src/trilingual/__main__.py",
+    "scripts/_bundle/src/trilingual/cli.py",
+    "scripts/_bundle/src/trilingual/converter.py",
+    "scripts/_bundle/src/trilingual/drills.py",
+    "scripts/_bundle/src/trilingual/evaluator.py",
+    "scripts/_bundle/src/trilingual/installer.py",
+    "scripts/_bundle/src/trilingual/lexicon.py",
+    "scripts/_bundle/src/trilingual/linter.py",
+    "scripts/_bundle/src/trilingual/models.py",
+    "scripts/_bundle/src/trilingual/resources.py",
+    "scripts/_bundle/src/trilingual/segmenter.py",
+    "scripts/_bundle/src/trilingual/tts.py",
+    "scripts/_bundle/data/lexicons/false_friends.json",
+    "scripts/_bundle/data/lexicons/jukujikun_kun.json",
+    "scripts/_bundle/data/lexicons/kango_onyomi.json",
+    "scripts/_bundle/data/lexicons/kanji_onyomi_chars.json",
+    "scripts/_bundle/data/lexicons/katakana_english.json",
+    "scripts/_bundle/data/lexicons/katakana_keep_ja.json",
+    "scripts/_bundle/data/lexicons/mixed_readings.json",
 )
 
 

@@ -15,7 +15,7 @@ Modern Japanese already lives across three vocabulary strata: native Japanese wo
 > 今日の meeting で、新しい project の schedule を确认して、重大な bug の解决方法を说明する预定です。ちょっとバタバタしてるけど、coffee を飲みながら准备すれば大丈夫かな。
 >
 > **Trilingual (Spoken teleprompter):**
-> きょうの meeting で、あたらしい project の schedule を quèrèn して、zhòngdà な bug の jiějué fāngfǎ を shuōmíng する yùdìng です。ちょっとバタバタしてるけど、coffee を飲みながら zhǔnbèi すれば dàzhàngfu かな。
+> きょうの meeting で、あたらしい project の schedule を quèrèn して、zhòngdà な bug の jiějué fāngfǎ を shuōmíng する yùdìng です。ちょっとバタバタしてるけど、coffee をのみながら zhǔnbèi すれば dàzhàngfu かな。
 
 ## What it includes
 
@@ -73,7 +73,9 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 # Or open studio/index.html directly in your browser
 ```
 
-Playback uses only voices the browser identifies as local. If a required voice is missing, install an offline voice for that language or use the SSML export.
+Choose **Test voices** to hear 「今日のミーティングで確認する。」 without replacing your text. The browser must identify every required voice as local. **Offline voices** lists missing languages. Install Japanese, Mandarin and English voices on your device, then reload.
+
+If device voices are unavailable, use **Offline voices** to download the optional [eSpeak NG 0.3.5 package](https://registry.npmjs.org/@echogarden/espeak-ng-emscripten/-/espeak-ng-emscripten-0.3.5.tgz) once. Select the original `.tgz` in Studio and try **Test voices** again. Studio verifies the package before running it in this tab. Your text stays on the device. This synthetic voice needs kana for Japanese words without a known reading. Use a current browser on localhost or export SSML.
 
 ## Roadmap
 

@@ -11,7 +11,7 @@ flowchart LR
     CORE --> SYNC_S
     SYNC_S --> SKILL["skills/trilingual/<br/>SKILL.md + references + _bundle"]
     LEX --> SYNC_W["tools/studio/build_studio.py"]
-    SYNC_W --> STUDIO["studio/index.html + lexicon_bundle.js<br/>离线交互工作室"]
+    SYNC_W --> STUDIO["studio/index.html + lexicon_bundle.js + voices.js<br/>离线交互工作室"]
     CORE --> EVAL["eval/golden_cases.jsonl<br/>52 条黄金评测"]
     SKILL --> AGENTS["Antigravity · Claude Code · Codex · Cursor"]
     CORE --> TTS["W3C SSML / TTS Segments<br/>ja-JP · zh-CN · en-US"]
@@ -28,3 +28,5 @@ flowchart LR
 ## 安装后的资源
 
 [ADR 0004](../adr/0004-runtime-resources-astra.md) 说明 wheel 如何使用同源词库、评测、Studio 和可复制的 Skill。独立 Skill 脚本固定从自己的 `_bundle` 导入引擎。
+
+Studio 用同一份分段生成 SSML 和朗读队列。[ADR 0005](../adr/0005-offline-voices-astra.md) 说明设备语音和可选合成器如何在浏览器内播放。Python 服务只提供静态文件。

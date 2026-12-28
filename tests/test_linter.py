@@ -90,6 +90,41 @@ class LinterTests(unittest.TestCase):
         wrong = [i for i in rep.issues if i.code == "WRONG_JUKUJIKUN_PINYIN"]
         self.assertEqual(len(wrong), 2)
 
+    def test_annotated_kango_cover_nested_words(self) -> None:
+        opts = ConvertOptions(script="shinjitai", pinyin="inline", format="html")
+        for surface in ("開発中", "自然言語処理"):
+            result = convert(f"この app は{surface}です。", opts)
+            for text in (result.natural, result.ruby, result.rendered):
+                with self.subTest(text=text):
+                    self.assertNotIn("SHINJITAI_UNANNOTATED_KANGO", {i.code for i in lint(text).issues})
+
+    def test_kango_annotations_only_cover_their_own_occurrence(self) -> None:
+        for text in ("開発と開発[kāifā]です。", "開発会議[huìyì]です。", "開発中 （kāifāzhōng）と開発です。"):
+            with self.subTest(text=text):
+                warnings = [i.span for i in lint(text).issues if i.code == "SHINJITAI_UNANNOTATED_KANGO"]
+                self.assertEqual(warnings, ["開発"])
+
+    def test_long_kango_only_deduct_once(self) -> None:
+        for word in ("会議中", "開発中", "自然言語処理"):
+            with self.subTest(word=word):
+                report = lint(f"{word}です。")
+                self.assertEqual(report.score, 92)
+                self.assertEqual([i.span for i in report.issues], [word])
+        report = lint("会議中止です。")
+        self.assertEqual([i.span for i in report.issues], ["会議"])
+        report = lint("会議中と会議です。")
+        self.assertCountEqual([i.span for i in report.issues], ["会議中", "会議"])
+        self.assertEqual(report.score, 84)
+
+    def test_false_friend_notes_ignore_nested_words_in_both_scripts(self) -> None:
+        for word in ("勉強", "勉强", "検討", "检讨"):
+            with self.subTest(word=word):
+                report = lint(f"{word}中です。")
+                self.assertEqual([i.span for i in report.issues if i.code == "FALSE_FRIEND_NOTE"], [word + "中"])
+                report = lint(f"{word}中と{word}です。")
+                notes = [i.span for i in report.issues if i.code == "FALSE_FRIEND_NOTE"]
+                self.assertCountEqual(notes, [word + "中", word])
+
 
 if __name__ == "__main__":
     unittest.main()

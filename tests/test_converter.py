@@ -42,6 +42,38 @@ class ConverterTests(unittest.TestCase):
         self.assertNotIn("meeting 、", res.natural)
         self.assertNotIn("quèrèn ！", res.spoken)
 
+    def test_japanese_verb_readings_in_studio_examples(self) -> None:
+        for source, reading in [
+            ("を飲みながら、", "をのみながら、"),
+            ("を買った。", "をかった。"),
+            ("飲み物と買い物", "のみものとかいもの"),
+        ]:
+            with self.subTest(source=source):
+                result = convert(source)
+                self.assertEqual(result.natural, source)
+                self.assertEqual(result.spoken, reading)
+                self.assertEqual([(s.bucket, s.text) for s in to_tts_segments(source)], [("ja", reading)])
+
+    def test_curated_chuu_compounds_preserve_false_friend_modes(self) -> None:
+        for source, mode, chinese, pinyin, japanese in [
+            ("会議中", "literal", "会议中", "huìyìzhōng", "かいぎちゅう"),
+            ("勉強中", "literal", "勉强中", "miǎnqiǎngzhōng", "べんきょうちゅう"),
+            ("勉強中", "semantic", "学习中", "xuéxízhōng", "べんきょうちゅう"),
+            ("検討中", "literal", "检讨中", "jiǎntǎozhōng", "けんとうちゅう"),
+            ("検討中", "semantic", "评估中", "pínggūzhōng", "けんとうちゅう"),
+        ]:
+            with self.subTest(source=source, mode=mode):
+                opts = ConvertOptions(false_friends=mode)
+                result = convert(source, opts)
+                self.assertEqual((result.natural, result.spoken), (chinese, pinyin))
+                self.assertEqual(result.tokens[0].reading_ja, japanese)
+                self.assertEqual(
+                    [(s.bucket, s.text) for s in to_tts_segments(source + "です。", opts)],
+                    [("zh", chinese), ("ja", "です。")],
+                )
+
+        self.assertEqual(convert("部屋の中に").spoken, "へやのなかに")
+
     def test_literal_on_mixed_readings(self) -> None:
         opts = ConvertOptions(mixed="literal-on")
         word = convert("職場", opts)

@@ -142,7 +142,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser(*, standalone: bool = False) -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="trilingual",
         description="Trilingual toolkit: Japanese grammar + Chinese on'yomi + English katakana.",
@@ -196,6 +196,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_drill.add_argument("--false-friends", choices=["literal", "semantic"], default="literal")
     p_drill.set_defaults(func=_cmd_drill)
 
+    if standalone:
+        return parser  # The standalone Skill has no Studio, presets or golden cases.
+
     p_eval = sub.add_parser("eval", help="Run the golden Trilingual evaluation suite")
     p_eval.add_argument("--path", help="Custom path to golden_cases.jsonl")
     p_eval.add_argument("--json", action="store_true", help="Emit machine-readable JSON")
@@ -224,8 +227,8 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = build_parser()
+def main(argv: list[str] | None = None, *, standalone: bool = False) -> int:
+    parser = build_parser(standalone=standalone)
     args = parser.parse_args(argv)
     try:
         return int(args.func(args))

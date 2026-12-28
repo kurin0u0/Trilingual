@@ -41,20 +41,21 @@ def to_tts_segments(
     opts.validate()
     tokens = segment(text, options=opts, lexicon=lexicon)
     segments: list[TtsSegment] = []
-    current = "ja"  # An opening quote may precede the first word.
+    current = None  # Give opening quotes and spaces to the first spoken language.
     pieces: list[str] = []
     for bucket, chunk in _flatten_for_tts(tokens):
         if not chunk:
             continue
         if bucket != "punct" and bucket != current:
-            if pieces:
+            if current and pieces:
                 segments.append(TtsSegment(lang=_LANG_MAP[current], text="".join(pieces), bucket=current))
                 pieces.clear()
             current = bucket
-        if bucket == "en" and pieces and not pieces[-1][-1].isspace() and not chunk[0].isspace():
+        elif bucket == "en" and pieces and not pieces[-1][-1].isspace() and not chunk[0].isspace():
             pieces.append(" ")
         pieces.append(chunk)
     if pieces:
+        current = current or "ja"
         segments.append(TtsSegment(lang=_LANG_MAP[current], text="".join(pieces), bucket=current))
     return segments
 

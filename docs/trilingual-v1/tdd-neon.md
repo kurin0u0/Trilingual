@@ -18,3 +18,9 @@
 | 安装包 | [CI](../../.github/workflows/ci.yml) | 构建 wheel，在仓库外用空白虚拟环境运行评测、安装 Skill 与 Cursor 规则、执行独立转换并检查 Studio 资源 | `core-and-eval` 最后一步 |
 | 黄金评测回归 | `tests/test_eval_regression.py` + `eval/golden_cases.jsonl` | 52 条覆盖五大陷阱与 Linter 正负例的端到端回归，要求 ≥95%（目标 100%）通过 | `PYTHONPATH=src python3 -m trilingual eval` |
 | 仓库卫生 | `tools/repo/check_private.py`、`tools/docs/check_docs.py`、`tools/skill/check_skill.py`、`tools/studio/build_studio.py --check` | 隐私泄露、断链/锚点失效、三语 README 漂移、流程文本缺失、模板字段缺失、独立包与 Studio 词库漂移 | 见 `CONTRIBUTING.md` 第 6 节 |
+
+## 可选的浏览器音频验收
+
+1. 安装 Python Playwright 和 Chromium。用 `npm pack --ignore-scripts @echogarden/espeak-ng-emscripten@0.3.5` 取得原始压缩包，放在仓库外。也可以使用 Studio 里的手动下载链接。
+2. 运行 `python3 tools/studio/test_audio.py /path/to/pack.tgz --output /path/to/test.webm`。可用 `--studio` 指向解压的 Studio 或 wheel 安装目录里的 `studio`。脚本拦截外部请求，检测固定例句的五个 Web Audio 音源，检查每段峰值、混读高亮和停止后的状态。录回只采集本页输出，不使用麦克风。
+3. 在目标设备点 **Test voices**，应依次听到「きょうの」「meeting」「で」「确认」「する」。缺音色时检查是否在首段之前给出提示。导入原始语音包后重试，损坏的包应被拒绝。手机上再测试改文、切换标签、调速和停止。录回只能验证浏览器音频输出，实体扬声器和发音自然度需另行试听。

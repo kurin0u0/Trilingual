@@ -187,6 +187,13 @@
       "pos": "suru"
     },
     {
+      "surface": "会議中",
+      "reading": "かいぎちゅう",
+      "zh_simp": "会议中",
+      "pinyin": "huìyìzhōng",
+      "pos": "noun"
+    },
+    {
       "surface": "会議",
       "reading": "かいぎ",
       "zh_simp": "会议",

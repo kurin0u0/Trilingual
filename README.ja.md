@@ -15,7 +15,7 @@
 > 今日の meeting で、新しい project の schedule を确认して、重大な bug の解决方法を说明する预定です。ちょっとバタバタしてるけど、coffee を飲みながら准备すれば大丈夫かな。
 >
 > **Trilingual（Spoken 読み上げ用）：**
-> きょうの meeting で、あたらしい project の schedule を quèrèn して、zhòngdà な bug の jiějué fāngfǎ を shuōmíng する yùdìng です。ちょっとバタバタしてるけど、coffee を飲みながら zhǔnbèi すれば dàzhàngfu かな。
+> きょうの meeting で、あたらしい project の schedule を quèrèn して、zhòngdà な bug の jiějué fāngfǎ を shuōmíng する yùdìng です。ちょっとバタバタしてるけど、coffee をのみながら zhǔnbèi すれば dàzhàngfu かな。
 
 ## 含まれるもの
 
@@ -73,7 +73,9 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 # または studio/index.html をブラウザで直接開く
 ```
 
-読み上げには、ブラウザがローカルと判定した音声のみを使います。必要な言語の音声がない場合は、オフライン音声をインストールするか、SSML を書き出してください。
+**Test voices** を押すと、入力を変えずに「今日のミーティングで確認する。」を試聴できます。ブラウザがローカルと判定した音声だけを使います。**Offline voices** で不足している言語を確認し、日本語・中国語（標準中国語）・英語のオフライン音声を端末に追加して再読み込みしてください。
+
+端末の音声が使えない場合は、**Offline voices** から任意の [eSpeak NG 0.3.5 パッケージ](https://registry.npmjs.org/@echogarden/espeak-ng-emscripten/-/espeak-ng-emscripten-0.3.5.tgz) を一度ダウンロードしてください。展開せずに `.tgz` を選び、もう一度 **Test voices** を押します。Studio はファイルを検証し、現在のタブ内で音声を合成します。入力文は端末の外に送信されません。合成音は機械的で、辞書に読みがない日本語の漢字には仮名が必要です。最新のブラウザでローカルサーバーを利用するか、SSML を書き出してください。
 
 ## ロードマップ
 

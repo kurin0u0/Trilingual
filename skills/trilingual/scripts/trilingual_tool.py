@@ -24,4 +24,4 @@ sys.path.insert(0, str(BUNDLE_SRC))
 from trilingual.cli import main  # noqa: E402
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(standalone=True))

@@ -19,6 +19,37 @@ class TtsTests(unittest.TestCase):
         self.assertTrue(segs[0].text.startswith("きょう"))
         self.assertEqual(to_tts_segments("A\nB")[0].text, "A\nB")
 
+    def test_opening_punctuation_follows_the_first_spoken_language(self) -> None:
+        for src, lang, text in [
+            ("「確認」", "zh-CN", "「确认」"), ("   ミーティング", "en-US", "   meeting"),
+            ("「コードレビュー」", "en-US", "「code review」"), ("「」", "ja-JP", "「」"),
+        ]:
+            self.assertEqual([(s.lang, s.text) for s in to_tts_segments(src)], [(lang, text)])
+            self.assertEqual(ET.fromstring(to_ssml(src))[0].text, text)
+
+    def test_pasted_simplified_kango_keep_their_mandarin_voice(self) -> None:
+        for src in ("今日のミーティングで確認します。", "手紙で問題を解決します。"):
+            natural = convert(src).natural
+            self.assertEqual(convert(natural).natural, natural)
+            self.assertEqual(
+                [(s.lang, s.text.strip()) for s in to_tts_segments(natural)],
+                [(s.lang, s.text.strip()) for s in to_tts_segments(src)],
+            )
+
+    def test_chuu_does_not_consume_the_next_compound(self) -> None:
+        for stem, cn in [("会議", "会议"), ("開発", "开发"), ("検討", "检讨"), ("勉強", "勉强")]:
+            for form in (stem, cn):
+                for word in ("中断", "中止", "中心", "中継"):
+                    with self.subTest(form=form, word=word):
+                        text = form + word + "です。"
+                        segs = to_tts_segments(text)
+                        self.assertEqual([t.surface for t in convert(text).tokens][:2], [form, word])
+                        self.assertEqual([(s.bucket, s.text) for s in segs],
+                                         [("zh", cn + word.replace("継", "继")), ("ja", "です。")])
+                self.assertEqual(to_tts_segments(form + "中です。")[0].text, cn + "中")
+        self.assertEqual(convert("集中力").tokens[0].surface, "集中")
+        self.assertEqual(convert("部屋の中に").spoken, "へやのなかに")
+
     def test_ssml_is_valid_xml_with_escaping_and_rate(self) -> None:
         xml_str = to_ssml("A & B のバグを確認する。", rate="95%")
         root = ET.fromstring(xml_str)

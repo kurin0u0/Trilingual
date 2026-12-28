@@ -322,10 +322,20 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
             )
         if word in lex.mixed_readings:
             return make_mixed_token(word, lex.mixed_readings[word], opts)
+        # In 会議中止, 中 starts the next compound. Keep the suffix in 会議中です.
+        if (length >= 3 and word.endswith("中") and _KANJI_RE.match(text, start + length)
+                and (word[:-1] in lex.kango_onyomi or word[:-1] in lex.false_friends
+                     or word[:-1] in lex.simplified_kango)):
+            continue
         if word in lex.false_friends:
             return _make_false_friend_token(word, lex.false_friends[word], opts)
         if word in lex.kango_onyomi:
             return _make_kango_token(word, lex.kango_onyomi[word], opts)
+        if word in lex.simplified_kango:
+            entry = lex.simplified_kango[word]
+            if "literal_zh" in entry:
+                return _make_false_friend_token(word, entry, opts)
+            return _make_kango_token(word, entry, opts)
     return None
 
 

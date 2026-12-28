@@ -47,3 +47,7 @@
 - `to_tts_segments()` 返回 `[{"lang": "ja-JP"|"zh-CN"|"en-US", "text": "...", "bucket": "ja"|"zh"|"en"}]`。
 - `to_ssml()` 返回 UTF-8 XML 1.0 文档，根元素为 `<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ja-JP">`，内部按 `<lang xml:lang="...">` 依次切换语种。
 - 朗读时日语优先使用标注假名，中文优先使用简体字，包括混合词中的每个语素。`rate` 支持百分比（如 `95%`、`+10%`）和 `x-slow`、`slow`、`medium`、`fast`、`x-fast`、`default`。无效速率或 XML 1.0 禁止的字符触发 `ValueError`，CLI 返回 2。
+
+开头连续标点和空格归入第一个有声语种。全标点输入在 SSML 中原样保留，播放器跳过。已转换的等长简体音读词（普通音读表的 `zh_simp` 与同形异义表的 `literal_zh`）可以再次朗读，要求匹配唯一且不覆盖已有词条。
+
+独立 Skill 中的 `scripts/trilingual_tool.py` 只提供 `convert`、`lint`、`lookup`、`ssml` 和 `drill`。需要 `serve`、`eval` 或 `install-skill` 时使用完整 CLI。

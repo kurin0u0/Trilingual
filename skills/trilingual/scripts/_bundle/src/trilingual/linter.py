@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Collection, Iterator
 
 from .lexicon import Lexicon, get_default_lexicon
 from .models import ConvertOptions, LintIssue, LintReport
@@ -19,6 +20,7 @@ _JA_GRAMMAR_RE = re.compile(
 _PINYIN_ANNO_RE = re.compile(
     r"([\u4E00-\u9FFF]{1,4})\s*[\(\[（]([a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'\s]+)[\)\]）]"
 )
+_ANNOTATION_START_RE = re.compile(r"\s*[(\[（<]")
 
 
 def _mixed_annotations(text: str, lex: Lexicon) -> set[str]:
@@ -39,6 +41,17 @@ def _mixed_annotations(text: str, lex: Lexicon) -> set[str]:
                 )
                 forms.add(word)
     return forms
+
+
+def _longest_matches(text: str, words: Collection[str]) -> Iterator[re.Match[str]]:
+    """Match whole entries left to right, preferring 会議中 over its prefix 会議."""
+    present = sorted((w for w in words if w and w in text), key=len, reverse=True)
+    if present:
+        patterns = []
+        for word in present:
+            suffix = len(word) >= 3 and word.endswith("中") and word[:-1] in words
+            patterns.append(re.escape(word) + (r"(?![\u3400-\u4DBF\u4E00-\u9FFF々])" if suffix else ""))
+        yield from re.finditer("|".join(patterns), text)
 
 
 def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
@@ -119,13 +132,13 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
                 )
             )
 
-    # 4. Detect Japanese Shinjitai kango that has a distinct Simplified Chinese form left unconverted
-    # Only flag as a gentle warning when Simplified Chinese is clearly being used elsewhere
+    # 4. Warn once per unannotated Shinjitai kango with a distinct Simplified form.
+    unannotated = {
+        m.group() for m in _longest_matches(stripped, lex.kango_onyomi)
+        if not _ANNOTATION_START_RE.match(stripped, m.end())
+    }
     for surface, entry in lex.kango_onyomi.items():
-        if len(surface) >= 2 and surface != entry["zh_simp"] and surface in stripped:
-            # Skip if explicitly annotated with pinyin (valid ruby/shinjitai mode!)
-            if re.search(re.escape(surface) + r"\s*[\(\[（<]", stripped):
-                continue
+        if len(surface) >= 2 and surface != entry["zh_simp"] and surface in unannotated:
             issues.append(
                 LintIssue(
                     code="SHINJITAI_UNANNOTATED_KANGO",
@@ -137,11 +150,12 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
             )
 
     # 5. Gentle info notes on false friends present in literal mode
+    forms = lex.false_friends.keys() | {entry["literal_zh"] for entry in lex.false_friends.values()}
+    matched = {m.group() for m in _longest_matches(stripped, forms)}
     for surface, entry in lex.false_friends.items():
         lit = entry["literal_zh"]
-        if (lit in stripped or surface in stripped) and lit != entry["semantic_zh"]:
-            # Avoid noisy duplicates if already caught by shinjitai
-            span = lit if lit in stripped else surface
+        if (lit in matched or surface in matched) and lit != entry["semantic_zh"]:
+            span = lit if lit in matched else surface
             issues.append(
                 LintIssue(
                     code="FALSE_FRIEND_NOTE",

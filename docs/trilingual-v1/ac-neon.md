@@ -5,7 +5,7 @@
 - **单元**：`PYTHONPATH=src python3 -m unittest discover -s tests -v`。
 - **评测**：`PYTHONPATH=src python3 -m trilingual eval`。
 - **卫生**：`check_private.py`、`check_docs.py`、`check_skill.py`、`build_studio.py --check`。
-- **Owner 验收**：Owner 在本地打开 Studio、在 Agent 中实测 Skill。
+- **Owner 验收**：本次朗读按云机真实合成和浏览器播放录回验收。Skill 在隔离项目安装并执行独立脚本。见[发布验收报告](../05-delivery/releases/2026-12-28-trilingual-0.1.0-astra.md)。
 
 | AC | 要验证的 | 怎么验证 | 结果 |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@
 | 5.1 | 相邻同语种 TTS 片段正确合并、标点归属自然 | 单元 (`test_tts.py`) | 已通过 |
 | 5.2 | W3C SSML 合法 XML，含 `ja-JP`/`zh-CN`/`en-US` 与 `--rate` | 单元 (`test_tts.py`) | 已通过 |
 | 6.1 | `studio/index.html` 离线可用，JS 语法通过 | `node --test tests/studio.test.js`、wheel 隔离安装 | 已通过 |
-| 6.2 | Studio 覆盖转换、多语朗读、Linter、陷阱检索与提示词生成 | Node 设备音色回调、Chromium 离线合成录回及设备试听 | 五个示例均播放完毕，三语自测五段均有信号。尚未核验实体扬声器 |
+| 6.2 | Studio 覆盖转换、多语朗读、Linter、陷阱检索与提示词生成 | Node 设备音色回调、Chromium 离线合成录回 | 本轮验收通过，67 段示例完成，三语自测五段均有信号。未测实体扬声器 |
 | 6.3 | `studio/lexicon_bundle.js` 与 `data/lexicons/` 零漂移 | 卫生 (`build_studio.py --check`) | 已通过 |
 | 7.1 | `trilingual drill` 三档练习可用 | 单元 (`test_cli.py`) | 已通过 |
 | 7.2 | `presets/` 三份非 Skill 模板完整 | 卫生 (`check_docs.py`) | 已通过 |

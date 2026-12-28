@@ -76,4 +76,13 @@ jobs:
           test -s project/.cursor/rules/trilingual.mdc
           diff -r --exclude=__pycache__ "$GITHUB_WORKSPACE/skills/trilingual" project/.agents/skills/trilingual
           python3 -I project/.agents/skills/trilingual/scripts/trilingual_tool.py convert '今日のミーティング' | grep -Fx '今日の meeting'
-          python3 -I -c 'from trilingual.resources import resource_root; studio = resource_root() / "studio"; assert all((studio / f).is_file() for f in ("index.html", "lexicon_bundle.js"))'
+          python3 -I -c 'from trilingual.resources import resource_root; studio = resource_root() / "studio"; assert all((studio / f).is_file() for f in ("index.html", "lexicon_bundle.js", "voices.js"))'
+          python3 -ISB project/.agents/skills/trilingual/scripts/trilingual_tool.py doctor
+
+      - name: Exercise stdio tools in the installed wheel and the copied Skill
+        run: |
+          source "$RUNNER_TEMP/venv/bin/activate"
+          cd "$RUNNER_TEMP"
+          python3 -m pip install "mcp>=1.26,<2"
+          python3 -I "$GITHUB_WORKSPACE/tools/skill/test_mcp.py" --wheel
+          python3 -I "$GITHUB_WORKSPACE/tools/skill/test_mcp.py" --skill project/.agents/skills/trilingual

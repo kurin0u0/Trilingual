@@ -17,6 +17,25 @@
 > **Trilingual（Spoken 読み上げ用）：**
 > きょうの meeting で、あたらしい project の schedule を quèrèn して、zhòngdà な bug の jiějué fāngfǎ を shuōmíng する yùdìng です。ちょっとバタバタしてるけど、coffee をのみながら zhǔnbèi すれば dàzhàngfu かな。
 
+## AI から呼び出す
+
+> `$trilingual` で「今日のミーティングで確認します。」を三語併用にして、自然な表記と読み方を教えて。
+
+```text
+今日の meeting で确认します。
+きょうの meeting で quèrèn します。
+```
+
+**チャットのみ**　[短い指示文](presets/system-prompt.trilingual.md) を会話またはカスタム指示に貼り付け、上の依頼を送ります。ツールは不要です。「これから三語併用で」と伝えるとその会話内で継続し、「普通に戻して」で解除できます。
+
+**Skill 対応エージェント**　対象プロジェクトで次のコマンドを実行し、クライアントを選択します。Node.js 22.20 以上が必要です。[Skill ZIP](https://github.com/kurin0u0/Trilingual/releases/latest) を展開して `trilingual/` フォルダーごとクライアントの Skills ディレクトリに置く方法もあります。再読み込み後に Codex では `$trilingual`、Claude Code では `/trilingual`、自然言語では「三語併用で」と指定します。
+
+```sh
+npx skills@1.12.2 add kurin0u0/Trilingual --skill trilingual
+```
+
+**ローカル MCP 対応クライアント**　Python 3.10 以上の仮想環境で、リポジトリのルートから `python3 -m pip install ".[mcp]"` を実行します。コマンドにはインストール先の `trilingual` の絶対パス、引数には `["mcp"]` を指定します。変換、チェック、辞書検索、音声用の分割、練習の 5 つを呼び出せます。[設定と使用例](skills/trilingual/references/agent-tools.md) を参照してください。音声ツールは分割結果と SSML を返します。再生には Studio を使います。
+
 ## 含まれるもの
 
 - **クロスエージェント Skill（[`skills/trilingual/`](skills/trilingual/SKILL.md)）。** Antigravity・Claude Code・Codex・Cursor が三語併用状態で思考・会話・変換・自己チェックできるよう設計。文法仕様・例外集・スタンドアロン実行スクリプトを同梱。
@@ -46,7 +65,7 @@
 
 リポジトリのルートで Python 3.10 以降を使って実行してください。どのディレクトリからでも使うには、仮想環境を有効にして、ここで `python3 -m pip install .` を実行します。以降は例の `PYTHONPATH=src python3 -m trilingual` を `trilingual` に置き換えられます。
 
-**1. Antigravity / Claude Code / Codex / Cursor に Agent Skill を導入：**
+**1. 付属のインストーラーで Antigravity、Claude Code、Codex、Cursor に導入**
 
 ```bash
 PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project --dry-run
@@ -54,6 +73,8 @@ PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project
 ```
 
 インストール済みのものはスキップします。Skill や Cursor ルールの配布ファイルを編集している場合は、先にバックアップしてください。`--overwrite --dry-run` で確認してから、`--overwrite` で更新します。独自に追加したファイルは残ります。Cursor ルールはプロジェクト単位でのみ導入できます。
+
+Gemini CLI には `all` の代わりに `gemini`、Cursor のネイティブ Skill には `cursor-skill` を指定します。両方とも個別に導入します。`all` の対象は従来の 4 種類です。Codex と Antigravity はプロジェクト内のコピーを共有します。プロジェクトのルートで `python3 -I .agents/skills/trilingual/scripts/trilingual_tool.py doctor` を実行すると動作を確認できます。
 
 **2. CLI で変換・チェック・SSML 出力・ドリルを実行：**
 

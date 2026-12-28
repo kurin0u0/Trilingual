@@ -255,7 +255,8 @@ def convert(
     elif opts.format == "breakdown":
         rendered = _render_breakdown(text, natural, ruby, spoken, tokens, stats, warnings)
     else:
-        rendered = ""
+        # The embedded JSON field is a human-readable result, never a recursive payload.
+        rendered = natural
 
     result = ConvertResult(
         source=text,

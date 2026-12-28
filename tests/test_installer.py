@@ -51,6 +51,48 @@ class InstallerTests(unittest.TestCase):
                 self.assertEqual(path.read_bytes(), expected.read_bytes())
                 self.assertEqual(custom.read_text(), "private notes")
 
+    def test_native_gemini_and_cursor_skills_are_opt_in(self) -> None:
+        home = self.project / "user home"
+        project = self.project / "sample project"
+        with patch.object(Path, "home", return_value=home):
+            for scope, base in (("project", project), ("user", home)):
+                with self.subTest(scope=scope):
+                    actions = install_skill("all", scope=scope, project_dir=project)
+                    self.assertEqual(len(actions), 3)
+                    self.assertFalse((base / ".gemini" / "skills").exists())
+                    self.assertFalse((base / ".cursor" / "skills").exists())
+            self.assertTrue((project / ".cursor" / "rules" / "trilingual.mdc").is_file())
+            self.assertTrue((home / ".gemini" / "config" / "skills" / "trilingual" / "SKILL.md").is_file())
+
+    def test_explicit_native_skill_targets_in_both_scopes(self) -> None:
+        home = self.project / "user home"
+        project = self.project / "sample project"
+        with patch.object(Path, "home", return_value=home):
+            for target, folder in (("gemini", ".gemini"), ("cursor-skill", ".cursor")):
+                for scope, base in (("project", project), ("user", home)):
+                    with self.subTest(target=target, scope=scope):
+                        dest = base / folder / "skills" / "trilingual"
+                        args = [
+                            "install-skill", "--target", target, "--scope", scope,
+                            "--project-dir", str(project),
+                        ]
+                        with redirect_stdout(io.StringIO()) as out:
+                            self.assertEqual(main([*args, "--dry-run"]), 0)
+                        self.assertIn(f"[planned] {target} (skill_dir): {dest}", out.getvalue())
+                        self.assertFalse((base / folder).exists())
+                        with redirect_stdout(io.StringIO()) as out:
+                            self.assertEqual(main(args), 0)
+                        self.assertIn(f"[installed] {target} (skill_dir): {dest}", out.getvalue())
+                        self.assertTrue((dest / "SKILL.md").is_file())
+                        scripts = dest / "scripts"
+                        self.assertTrue((scripts / "trilingual_tool.py").is_file())
+                        self.assertTrue((scripts / "_bundle" / "src" / "trilingual" / "cli.py").is_file())
+                        (retry,) = install_skill(target, scope=scope, project_dir=project)
+                        self.assertEqual(retry.status, "skipped")
+            for base in (project, home):
+                self.assertFalse((base / ".cursor" / "rules").exists())
+                self.assertFalse((base / ".gemini" / "config").exists())
+
     def test_user_scope_never_writes_cursor_project_rules(self) -> None:
         home = self.project / "home"
         with patch.object(Path, "home", return_value=home):

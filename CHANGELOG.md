@@ -13,6 +13,12 @@
 
 ## 未发布
 
+## 2026-12-28 · trilingual-v1 · v0.2.0 · Astra
+
+- 新增：按需启动的跨平台 Skill、Codex 入口、纯文本指令卡、Gemini CLI 和 Cursor 原生 Skill 安装目标、本地 `doctor` 及五个可选 MCP 工具。
+- 修复：在项目根目录找不到安装脚本、命令示例直接插入用户文本、JSON 转换字段为空和简体别名查词未命中。保留原有默认安装范围。
+- 节点文档：[跨端调用](docs/adr/0006-portable-agent-tools-astra.md) · [验收报告](docs/05-delivery/releases/2026-12-28-trilingual-0.2.0-astra.md)。
+
 ## 2026-12-28 · trilingual-v1 · v0.1.0 · Astra
 
 - 新增：英/中/日三语 README、三语动画 Hero SVG、[PRD](docs/01-requirements/prd-neon.md)、[技术方案](docs/02-design/trilingual-v1-proposal-neon.md)、[v1 节点文档](docs/trilingual-v1/spec-neon.md)与三条 ADR、参考 [refiLLMe](https://github.com/kurin0u0/refiLLMe) 建立的多 Agent 协作流程、GitHub PR/Issue 模板与 CI 流水线（节点 trilingual-v1）

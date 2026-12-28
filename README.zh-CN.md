@@ -17,6 +17,25 @@
 > **三语口语提词版（Spoken）：**
 > きょうの meeting で、あたらしい project の schedule を quèrèn して、zhòngdà な bug の jiějué fāngfǎ を shuōmíng する yùdìng です。ちょっとバタバタしてるけど、coffee をのみながら zhǔnbèi すれば dàzhàngfu かな。
 
+## 让 AI 直接使用
+
+> 用 $trilingual 把「今日のミーティングで確認します。」改成三语并用，给自然版和跟读版。
+
+```text
+今日の meeting で确认します。
+きょうの meeting で quèrèn します。
+```
+
+**普通聊天**　复制[通用指令卡](presets/system-prompt.trilingual.md)到对话或自定义指令，再发上面的请求。没有工具也能用。说「以后都用三语并用」可在当前对话持续开启，说「退出三语模式」恢复。
+
+**支持 Skill 的 Agent**　在目标项目里运行下方命令，按提示选择客户端。需要 Node.js 22.20+。也可下载 [Skill ZIP](https://github.com/kurin0u0/Trilingual/releases/latest)，将完整的 `trilingual/` 目录放进客户端的 Skills 目录。重新加载客户端后，在 Codex 用 `$trilingual`，在 Claude Code 用 `/trilingual`，也可以直接说「用三语并用」。
+
+```sh
+npx skills@1.12.2 add kurin0u0/Trilingual --skill trilingual
+```
+
+**支持本地 MCP 的客户端**　在仓库根目录的 Python 3.10+ 虚拟环境里运行 `python3 -m pip install ".[mcp]"`。将已安装的 `trilingual` 可执行文件的绝对路径设为命令，参数为 `["mcp"]`。可按需调用转换、质检、查词、朗读分段和练习。见[工具参数与配置示例](skills/trilingual/references/agent-tools.md)。朗读工具只返回分段和 SSML，实际试听使用 Studio。
+
 ## 包含什么
 
 - **跨平台 Agent Skill（[`skills/trilingual/`](skills/trilingual/SKILL.md)）。** 让 Antigravity、Claude Code、Codex、Cursor 直接以三语并用状态思考、对话、转换和自检，自带渐进式披露语法规范、避坑表和可独立运行的辅助脚本。
@@ -46,7 +65,7 @@
 
 在仓库根目录使用 Python 3.10 或更高版本运行下方示例。要在任意目录使用命令行工具，激活虚拟环境后在这里运行 `python3 -m pip install .`。安装后可将示例中的 `PYTHONPATH=src python3 -m trilingual` 换成 `trilingual`。
 
-**1. 一键安装 Agent Skill 到 Antigravity、Claude Code、Codex 或 Cursor：**
+**1. 用自带安装器配置 Antigravity、Claude Code、Codex 或 Cursor**
 
 ```bash
 PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project --dry-run
@@ -54,6 +73,8 @@ PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project
 ```
 
 默认跳过已有安装。更新 Skill 或 Cursor 规则前，先备份对随包文件所做的修改，用 `--overwrite --dry-run` 预览，再用 `--overwrite` 更新。自己添加的文件会保留。Cursor 规则仅支持项目级安装。
+
+将 `all` 换成 `gemini` 可安装 Gemini CLI 原生 Skill，换成 `cursor-skill` 可安装 Cursor 原生 Skill。这两个目录单独启用，`all` 沿用原来的四个目标。项目内 Codex 和 Antigravity 共用一份 Skill。可在项目根运行 `python3 -I .agents/skills/trilingual/scripts/trilingual_tool.py doctor` 自检。
 
 **2. 在终端里转换、质检或导出多语 SSML：**
 

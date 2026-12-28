@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "trilingual"
-version = "0.1.0"
+version = "0.2.0"
 description = "Keep Japanese grammar intact; read on'yomi in Chinese and katakana loanwords in English — Agent Skill, converter, linter, SSML exporter, and Studio."
 readme = "README.md"
 license = {text = "MIT"}
@@ -23,6 +23,9 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
 ]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.26,<2"]
 
 [project.urls]
 Homepage = "https://github.com/kurin0u0/Trilingual"
@@ -62,7 +65,9 @@ trilingual = "src/trilingual"
 "trilingual.skills" = [
     "trilingual/LICENSE",
     "trilingual/SKILL.md",
+    "trilingual/agents/openai.yaml",
     "trilingual/examples/dialogues.md",
+    "trilingual/references/agent-tools.md",
     "trilingual/references/edge-cases.md",
     "trilingual/references/grammar-spec.md",
     "trilingual/references/prompt-recipes.md",
@@ -75,6 +80,7 @@ trilingual = "src/trilingual"
     "trilingual/scripts/_bundle/data/lexicons/mixed_readings.json",
     "trilingual/scripts/_bundle/src/trilingual/__init__.py",
     "trilingual/scripts/_bundle/src/trilingual/__main__.py",
+    "trilingual/scripts/_bundle/src/trilingual/agent_tools.py",
     "trilingual/scripts/_bundle/src/trilingual/cli.py",
     "trilingual/scripts/_bundle/src/trilingual/converter.py",
     "trilingual/scripts/_bundle/src/trilingual/drills.py",

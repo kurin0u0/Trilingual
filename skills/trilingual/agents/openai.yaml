@@ -1,0 +1,7 @@
+interface:
+  display_name: "Trilingual · 三语并用"
+  short_description: "Japanese grammar, Mandarin readings and English loanwords"
+  default_prompt: "用 $trilingual 把「今日のミーティングで確認します。」改成三语并用，给我自然版和跟读版。"
+
+policy:
+  allow_implicit_invocation: true

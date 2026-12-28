@@ -78,5 +78,5 @@ Convert to English:
 The Japanese backbone determines the social register:
 
 - **Casual / Friendly (タメ口):** `今日の meeting、ちょっとバタバタしたけど、bug の原因を确认できてスッキリしたよ！`
-- **Polite / Workplace (です・ます):** `本日の meeting で、新しい project の schedule を确认して、解決方法を说明する予定です。`
+- **Polite / Workplace (です・ます):** `本日の meeting で、新しい project の schedule を确认して、解决方法を说明する预定です。`
 - **Technical / Academic (だ・である):** `本 system は、日本语の文法を维持したまま、音读を中国语へ、loanword を English へ变换する构造である。`

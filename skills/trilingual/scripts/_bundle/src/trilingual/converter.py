@@ -233,6 +233,8 @@ def convert(
     stats = _compute_stats(tokens)
 
     warnings: list[str] = []
+    if text.strip() == "一日":
+        warnings.append("Ambiguous 一日: ついたち (first of the month) or いちにち (one day). Confirm the context.")
     for tok in tokens:
         if tok.unresolved:
             warnings.append(f"Unresolved token '{tok.surface}' ({tok.stratum.value}): {tok.note or 'add to lexicon or resolve with LLM'}")
@@ -255,7 +257,8 @@ def convert(
     elif opts.format == "breakdown":
         rendered = _render_breakdown(text, natural, ruby, spoken, tokens, stats, warnings)
     else:
-        rendered = ""
+        # The embedded JSON field is a human-readable result, never a recursive payload.
+        rendered = natural
 
     result = ConvertResult(
         source=text,

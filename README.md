@@ -17,6 +17,25 @@ Modern Japanese already lives across three vocabulary strata: native Japanese wo
 > **Trilingual (Spoken teleprompter):**
 > きょうの meeting で、あたらしい project の schedule を quèrèn して、zhòngdà な bug の jiějué fāngfǎ を shuōmíng する yùdìng です。ちょっとバタバタしてるけど、coffee をのみながら zhǔnbèi すれば dàzhàngfu かな。
 
+## Use it with your AI
+
+> Use $trilingual to convert 「今日のミーティングで確認します。」. Give me the natural and spoken versions.
+
+```text
+今日の meeting で确认します。
+きょうの meeting で quèrèn します。
+```
+
+**Chat only** — Paste the [short prompt](presets/system-prompt.trilingual.md) into a chat or custom instructions, then try the request above. No tools required. Say “Keep using Trilingual” for this chat and “Exit Trilingual mode” to stop.
+
+**Agents with Skills** — Run the command below in your target project and choose clients when prompted. It needs Node.js 22.20+. Alternatively, download the [Skill ZIP](https://github.com/kurin0u0/Trilingual/releases/latest) and put the whole `trilingual/` folder in the client’s skills directory. Reload the client, then use `$trilingual` in Codex, `/trilingual` in Claude Code, or ask for “Trilingual mode”.
+
+```sh
+npx skills@1.12.2 add kurin0u0/Trilingual --skill trilingual
+```
+
+**Local MCP clients** — From the checkout in a Python 3.10+ virtual environment, run `python3 -m pip install ".[mcp]"`. Set the command to the absolute path of the installed `trilingual` executable and arguments to `["mcp"]`. Five tools cover conversion, review, lookup, speech planning and exercises. See the [configuration and examples](skills/trilingual/references/agent-tools.md). Speech returns segments and SSML. Use Studio for playback.
+
 ## What it includes
 
 - **Cross-agent Skill ([`skills/trilingual/`](skills/trilingual/SKILL.md)).** Teaches Antigravity, Claude Code, Codex, and Cursor to think, converse, convert, and self-audit directly in the Trilingual state, bundled with progressive-disclosure grammar references, edge-case tables, and a standalone helper script.
@@ -46,7 +65,7 @@ All user stories and acceptance criteria live in the [PRD](docs/01-requirements/
 
 Run the examples from the repository root with Python 3.10 or later. To use the CLI anywhere, activate a virtual environment and run `python3 -m pip install .` here. You can then replace `PYTHONPATH=src python3 -m trilingual` with `trilingual`.
 
-**1. Install the Agent Skill into Antigravity, Claude Code, Codex, or Cursor:**
+**1. Use the bundled installer for Antigravity, Claude Code, Codex or Cursor**
 
 ```bash
 PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project --dry-run
@@ -54,6 +73,8 @@ PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project
 ```
 
 Existing installations are skipped. To update the files shipped with the Skill or Cursor rule, preview with `--overwrite --dry-run`, then run with `--overwrite`. Back up any edits to those files first. Extra files are kept. Cursor rules are project-only.
+
+Replace `all` with `gemini` for Gemini CLI or `cursor-skill` for native Cursor Skills. Both are opt-in. The existing four targets remain the default. Codex and Antigravity share the project copy. Check it from the target project with `python3 -I .agents/skills/trilingual/scripts/trilingual_tool.py doctor`.
 
 **2. Convert, lint, or generate multi-voice SSML from the terminal:**
 

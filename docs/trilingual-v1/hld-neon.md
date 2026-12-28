@@ -30,3 +30,7 @@ flowchart LR
 [ADR 0004](../adr/0004-runtime-resources-astra.md) 说明 wheel 如何使用同源词库、评测、Studio 和可复制的 Skill。独立 Skill 脚本固定从自己的 `_bundle` 导入引擎。
 
 Studio 用同一份分段生成 SSML 和朗读队列。[ADR 0005](../adr/0005-offline-voices-astra.md) 说明设备语音和可选合成器如何在浏览器内播放。Python 服务只提供静态文件。
+
+## 0.2.0 客户端边界
+
+[ADR 0006](../adr/0006-portable-agent-tools-astra.md) 约定 Skill、本地 stdio MCP 和纯文本入口。前两者共用 `src/trilingual/`，普通聊天依靠独立指令卡。五个工具均不接收文件路径，不负责安装、网络监听或播放。

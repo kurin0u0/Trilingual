@@ -672,6 +672,8 @@
           return { surface, stratum, bucket: "ja", output: surface, reading_ja: e.reading || "", note: e.note || "" };
         }
         if (MIXED[surface]) return makeMixedTok(surface, MIXED[surface], opts);
+        // Keep the date 一日 after a month, even in 四月一日中に or 四月一日中止.
+        if (surface === "一日中" && text[start - 1] === "月") continue;
         // 中 starts a new compound in 会議中止, but ends a suffix in 会議中です.
         if (len >= 3 && surface.endsWith("中") && KANJI_RE.test(text[start + len])) {
           const stem = surface.slice(0, -1);

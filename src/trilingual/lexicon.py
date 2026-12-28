@@ -122,6 +122,10 @@ class Lexicon:
             return {"found": True, "category": "false_friends", "entry": self.false_friends[word]}
         if word in self.kango_onyomi:
             return {"found": True, "category": "kango_onyomi", "entry": self.kango_onyomi[word]}
+        if word in self.simplified_kango:
+            entry = self.simplified_kango[word]
+            category = "false_friends" if "literal_zh" in entry else "kango_onyomi"
+            return {"found": True, "category": category, "entry": entry}
         if word in self.katakana_keep_ja:
             return {"found": True, "category": "katakana_keep_ja", "entry": self.katakana_keep_ja[word]}
         if word in self.katakana_english:

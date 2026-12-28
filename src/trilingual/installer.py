@@ -9,19 +9,27 @@ from pathlib import Path
 
 from .resources import resource_root
 
+# Keep "all" on its original destinations. Native Gemini CLI and Cursor Skills
+# are opt-in so upgrades never write to additional project or user directories.
+_DEFAULT_TARGETS = ("antigravity", "claude", "codex", "cursor")
+INSTALL_TARGETS = (*_DEFAULT_TARGETS, "gemini", "cursor-skill", "all")
+
 # A checkout can contain private, untracked files. Only ship the Skill itself.
 # The wheel smoke test compares an installed Skill with a clean checkout.
 # Keep this tuple literal so sync_skill.py can read it without importing the runtime.
 _SKILL_FILES = (
     "LICENSE",
     "SKILL.md",
+    "agents/openai.yaml",
     "examples/dialogues.md",
+    "references/agent-tools.md",
     "references/edge-cases.md",
     "references/grammar-spec.md",
     "references/prompt-recipes.md",
     "scripts/trilingual_tool.py",
     "scripts/_bundle/src/trilingual/__init__.py",
     "scripts/_bundle/src/trilingual/__main__.py",
+    "scripts/_bundle/src/trilingual/agent_tools.py",
     "scripts/_bundle/src/trilingual/cli.py",
     "scripts/_bundle/src/trilingual/converter.py",
     "scripts/_bundle/src/trilingual/drills.py",
@@ -74,16 +82,18 @@ def resolve_destinations(
         ),
         "claude": ("skill_dir", base / ".claude" / "skills" / "trilingual"),
         "codex": ("skill_dir", base / ".agents" / "skills" / "trilingual"),
+        "gemini": ("skill_dir", base / ".gemini" / "skills" / "trilingual"),
+        "cursor-skill": ("skill_dir", base / ".cursor" / "skills" / "trilingual"),
     }
     if scope == "project":
         mapping["cursor"] = ("rule_file", base / ".cursor" / "rules" / "trilingual.mdc")
 
     if target == "all":
-        selected = list(mapping)
+        selected = [name for name in _DEFAULT_TARGETS if name in mapping]
     elif target in mapping:
         selected = [target]
     else:
-        raise ValueError(f"Unsupported target: {target!r}. Choose from antigravity, claude, codex, cursor, all.")
+        raise ValueError(f"Unsupported target: {target!r}. Choose from {', '.join(INSTALL_TARGETS)}.")
 
     # Deduplicate identical destination paths (e.g. antigravity & codex share .agents/skills/trilingual in project scope)
     seen: set[Path] = set()

@@ -35,3 +35,9 @@
 | 8.1 | `check_private.py` 拦截私人信息 | 卫生 (`check_private.py`) | 已通过 |
 | 8.2 | `check_docs.py` 校验链接、三语 README、流程文档与模板 | 卫生 (`check_docs.py`) | 已通过 |
 | 8.3 | CI 覆盖卫生检查、单元测试与黄金评测 | GitHub Actions CI | [基线已通过](https://github.com/kurin0u0/Trilingual/actions/runs/52068729452) |
+
+## 0.2.0 跨客户端补充验收
+
+- 1.1 已验证 Codex 客户端发现 Skill、读取显示名和默认示例。普通聊天按需启用并区分多语分别翻译。
+- 1.2 已验证含空格和日文路径、独立 Gemini CLI 和 Cursor Skill 目标以及原有安装范围。
+- 1.3 已验证隔离脚本、五个 MCP 工具在两个入口的真实调用、失败后恢复及语音分段。详见[验收报告](../05-delivery/releases/2026-12-28-trilingual-0.2.0-astra.md)。

@@ -7,7 +7,7 @@ from .models import ConvertOptions, ConvertResult, LintIssue, LintReport, Stratu
 from .segmenter import segment
 from .tts import to_ssml, to_tts_segments
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
     "__version__",

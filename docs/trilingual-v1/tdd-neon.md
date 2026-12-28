@@ -24,3 +24,9 @@
 1. 安装 Python Playwright 和 Chromium。用 `npm pack --ignore-scripts @echogarden/espeak-ng-emscripten@0.3.5` 取得原始压缩包，放在仓库外。也可以使用 Studio 里的手动下载链接。
 2. 运行 `python3 tools/studio/test_audio.py /path/to/pack.tgz --output /path/to/test.webm`。可用 `--studio` 指向解压的 Studio 或 wheel 安装目录里的 `studio`。脚本拦截外部请求，检测固定例句的五个 Web Audio 音源，检查每段峰值、混读高亮和停止后的状态。录回只采集本页输出，不使用麦克风。
 3. 在目标设备点 **Test voices**，应依次听到「きょうの」「meeting」「で」「确认」「する」。缺音色时检查是否在首段之前给出提示。导入原始语音包后重试，损坏的包应被拒绝。手机上再测试改文、切换标签、调速和停止。录回只能验证浏览器音频输出，实体扬声器和发音自然度需另行试听。
+
+## 0.2.0 Agent 验证
+
+- `tests/test_agent_tools.py` 比对通用指令卡、Skill 示例和引擎，覆盖含空格的安装路径、标准输入、查词、教学与无 SDK 提示。安装器测试覆盖两个新目标、项目与用户范围、跳过、预检和更新。
+- 在安装了 MCP extra 的虚拟环境中，运行 `python3 tools/skill/test_mcp.py --wheel` 和 `python3 tools/skill/test_mcp.py --skill /path/to/trilingual`。官方客户端启动本地进程，检查五个工具的发现与结构化返回、正常的未命中和负面质检、错误参数及随后成功的请求。
+- 另在空白项目中安装后重新加载客户端，验证 Codex 的 Skill 列表、默认示例和 `doctor`。只有聊天能力时粘贴通用指令，分别尝试一次性转换、继续、退出和普通翻译。

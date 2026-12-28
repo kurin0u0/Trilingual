@@ -13,7 +13,7 @@ from . import __version__
 from .converter import convert
 from .drills import format_drills
 from .evaluator import run_eval
-from .installer import install_skill
+from .installer import INSTALL_TARGETS, install_skill
 from .lexicon import Lexicon, get_default_lexicon
 from .linter import lint
 from .models import ConvertOptions
@@ -95,6 +95,29 @@ def _cmd_drill(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_mcp(args: argparse.Namespace) -> int:
+    from .agent_tools import run_mcp
+
+    run_mcp()
+    return 0
+
+
+def _cmd_doctor(args: argparse.Namespace) -> int:
+    """Smoke-test the same runtime an agent will actually call."""
+    sample = "今日のミーティングで確認します。"
+    result = convert(sample)
+    checks = {
+        "convert": result.natural == "今日の meeting で确认します。",
+        "lookup": get_default_lexicon().lookup("今日")["category"] == "jukujikun_kun",
+        "lint": lint(result.natural).passed and not lint("今日(jīnrì)です。").passed,
+        "speech": [s.lang for s in to_tts_segments(sample)] == ["ja-JP", "en-US", "ja-JP", "zh-CN", "ja-JP"],
+        "drill": "[B1]" in format_drills(level="basic", count=1),
+    }
+    passed = all(checks.values())
+    print(json.dumps({"version": __version__, "passed": passed, "checks": checks}, ensure_ascii=False))
+    return 0 if passed else 1
+
+
 def _cmd_eval(args: argparse.Namespace) -> int:
     summary = run_eval(eval_path=args.path)
     if args.json:
@@ -122,7 +145,10 @@ def _cmd_install_skill(args: argparse.Namespace) -> int:
         overwrite=args.overwrite,
     )
     for act in actions:
-        print(f"[{act.status}] {act.target} ({act.kind}): {act.destination}")
+        label = act.target
+        if args.scope == "project" and args.target == "all" and label == "antigravity":
+            label = "antigravity + codex"
+        print(f"[{act.status}] {label} ({act.kind}): {act.destination}")
     return 0
 
 
@@ -196,6 +222,9 @@ def build_parser(*, standalone: bool = False) -> argparse.ArgumentParser:
     p_drill.add_argument("--false-friends", choices=["literal", "semantic"], default="literal")
     p_drill.set_defaults(func=_cmd_drill)
 
+    sub.add_parser("doctor", help="Verify the local runtime and print JSON").set_defaults(func=_cmd_doctor)
+    sub.add_parser("mcp", help="Start the optional read-only MCP tools over stdio").set_defaults(func=_cmd_mcp)
+
     if standalone:
         return parser  # The standalone Skill has no Studio, presets or golden cases.
 
@@ -207,7 +236,7 @@ def build_parser(*, standalone: bool = False) -> argparse.ArgumentParser:
     p_inst = sub.add_parser("install-skill", help="Install the Trilingual Agent Skill into AI agents")
     p_inst.add_argument(
         "--target",
-        choices=["antigravity", "claude", "codex", "cursor", "all"],
+        choices=INSTALL_TARGETS,
         default="all",
     )
     p_inst.add_argument("--scope", choices=["project", "user"], default="project")

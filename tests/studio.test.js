@@ -351,3 +351,18 @@ test("long English utterances only highlight tokens in the current chunk", () =>
   ui.spoken[1].onend();
   assert.equal(ui.highlights.size, 0);
 });
+
+test("an inserted English space at a chunk boundary does not highlight the next loanword", () => {
+  const ui = studio();
+  ui.inputJa.set("コーヒー".repeat(15) + "コード");
+  ui.btnSpeak.click();
+  ui.spoken[0].onstart();
+  assert.equal(ui.spoken[0].text, "coffee ".repeat(11));
+  assert.equal(ui.highlights.size, 11);
+  assert.ok(!ui.highlights.has("11"));
+  ui.spoken[0].onend();
+  ui.spoken[1].onstart();
+  assert.equal(ui.spoken[1].text, "coffee ".repeat(4) + "code");
+  assert.equal(ui.highlights.size, 5);
+  assert.ok(ui.highlights.has("11"));
+});

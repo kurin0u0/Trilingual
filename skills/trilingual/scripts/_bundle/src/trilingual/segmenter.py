@@ -44,7 +44,17 @@ _ONE_KANJI_ONYOMI_VERB_STEMS: dict[str, tuple[str, str]] = {
 
 # Distinguish s-row godan inflections (通す) from the on'yomi verb 通じる.
 _KUN_S_STEMS = {"話": "はな", "通": "とお"}
-S_VERB_ENDINGS = ("さ", "し", "す", "せ", "そう")
+
+
+def has_s_verb_ending(text: str, start: int) -> bool:
+    """Keep nominal しか and さえ, but recognize continuations such as 話しかけた."""
+    if text.startswith(("しかけ", "しかか"), start):
+        return True
+    if text.startswith(("しか", "さえ"), start):
+        return False
+    return text.startswith(("さ", "し", "す", "せ", "そう"), start)
+
+
 
 _ONYOMI_VERB_ENDINGS = (
     "じる", "じて", "じた", "じない", "じます", "じられ", "じさせ", "じよう", "じれ",
@@ -57,7 +67,7 @@ _GRAMMAR_FOLLOWERS = (
     "は", "が", "を", "に", "で", "と", "も", "の", "へ", "や", "か", "ね", "よ", "な", "だ",
     "です", "ます", "する", "して", "した", "しない", "します", "され", "させ", "でき", "すれば",
     "じゃ", "では", "から", "まで", "より", "けど", "けれど", "ので", "のに", "って", "だけ",
-    "しか", "ほど", "など", "なら", "かも", "かな", "じゃん", "たい", "そう", "っぽい", "ごと",
+    "しか", "さえ", "ほど", "など", "なら", "かも", "かな", "じゃん", "たい", "そう", "っぽい", "ごと",
 )
 
 # Foreign ateji kanji that correspond to katakana loanwords
@@ -437,7 +447,7 @@ def segment(
                 j += 1
             run = text[i:j]
 
-            if run in _KUN_S_STEMS and text.startswith(S_VERB_ENDINGS, j):
+            if run in _KUN_S_STEMS and has_s_verb_ending(text, j):
                 tokens.append(Token(surface=run, stratum=Stratum.JA_KUN, output=run, reading_ja=_KUN_S_STEMS[run]))
                 i = j
                 continue
@@ -445,8 +455,9 @@ def segment(
             # 6a. Single kanji
             if len(run) == 1:
                 # 1-kanji on'yomi -じる / -ずる / -する verbs (e.g. 信じる, 感じる, 訳す, 関する)
-                endings = S_VERB_ENDINGS if run == "訳" else _ONYOMI_VERB_ENDINGS
-                if run in _ONE_KANJI_ONYOMI_VERB_STEMS and text.startswith(endings, j):
+                if run in _ONE_KANJI_ONYOMI_VERB_STEMS and (
+                    has_s_verb_ending(text, j) if run == "訳" else text.startswith(_ONYOMI_VERB_ENDINGS, j)
+                ):
                     zh_simp, py = _ONE_KANJI_ONYOMI_VERB_STEMS[run]
                     out = zh_simp if opts.script == "simplified" else run
                     tokens.append(

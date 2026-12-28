@@ -518,7 +518,7 @@
     const HIRA_RE = /[\u3041-\u3096\u309D-\u309F]/;
     const LATIN_RE = /^[A-Za-z0-9][A-Za-z0-9_./:+#'-]*/;
     const PUNCT_RE = /^[\s、。，．！？!?,.;:：；「」『』（）()［］\[\]【】…—―・\-"'’”“\n\r\t]+/;
-    const GRAMMAR_FOLLOWERS = ["は","が","を","に","で","と","も","の","へ","や","か","ね","よ","な","だ","です","ます","する","して","した","しない","します","され","させ","でき","すれば","じゃ","では","から","まで","より","けど","けれど","ので","のに","って","だけ","しか","ほど","など","なら","かも","かな","じゃん","たい","そう","っぽい","ごと"];
+    const GRAMMAR_FOLLOWERS = ["は","が","を","に","で","と","も","の","へ","や","か","ね","よ","な","だ","です","ます","する","して","した","しない","します","され","させ","でき","すれば","じゃ","では","から","まで","より","けど","けれど","ので","のに","って","だけ","しか","さえ","ほど","など","なら","かも","かな","じゃん","たい","そう","っぽい","ごと"];
     const OKURI_REJECT = ["がった","がって","がる","がり","がらない","がります","がれ","かった","かって","かる","かり","なった","なって","なる","なり","ならない","なります","まった","まって","まる","まり","わった","わって","わる","わり","った","って","てい","てる"];
     const ONE_KANJI_VERBS = {
       "信":["信","xìn"],"感":["感","gǎn"],"案":["案","àn"],"論":["论","lùn"],"演":["演","yǎn"],
@@ -527,7 +527,11 @@
       "愛":["爱","ài"],"略":["略","lüè"],"察":["察","chá"],"発":["发","fā"],"接":["接","jiē"],"化":["化","huà"],"題":["题","tí"]
     };
     const KUN_S_STEMS = {"話": "はな", "通": "とお"};
-    const S_VERB_ENDINGS = ["さ", "し", "す", "せ", "そう"];
+    function hasSVerbEnding(rest) {
+      if (rest.startsWith("しかけ") || rest.startsWith("しかか")) return true;
+      if (rest.startsWith("しか") || rest.startsWith("さえ")) return false;
+      return ["さ", "し", "す", "せ", "そう"].some(e => rest.startsWith(e));
+    }
     const ON_VERB_ENDINGS = ["じる","じて","じた","じない","じます","じられ","じさせ","じよう","じれ","ずる","ぜず","する","して","した","しない","します","され","させ","しよう","すれば","せず","す"];
     const FOREIGN_ATEJI = {"珈琲":["coffee","Ateji for コーヒー"],"煙草":["tobacco","Ateji for タバコ"],"倶楽部":["club","Ateji for クラブ"],"硝子":["glass","Ateji for ガラス"],"麦酒":["beer","Ateji for ビール"]};
 
@@ -693,13 +697,12 @@
           while (j < n && KANJI_RE.test(text[j])) j++;
           const run = text.slice(i, j);
           const rest = text.slice(j);
-          if (KUN_S_STEMS[run] && S_VERB_ENDINGS.some(e => rest.startsWith(e))) {
+          if (KUN_S_STEMS[run] && hasSVerbEnding(rest)) {
             tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, reading_ja: KUN_S_STEMS[run] });
             i = j; continue;
           }
           if (run.length === 1) {
-            const endings = run === "訳" ? S_VERB_ENDINGS : ON_VERB_ENDINGS;
-            if (ONE_KANJI_VERBS[run] && endings.some((e) => rest.startsWith(e))) {
+            if (ONE_KANJI_VERBS[run] && (run === "訳" ? hasSVerbEnding(rest) : ON_VERB_ENDINGS.some(e => rest.startsWith(e)))) {
               const [zh, py] = ONE_KANJI_VERBS[run];
               tokens.push({ surface: run, stratum: "zh_onyomi", bucket: "zh", output: opts.script === "simplified" ? zh : run, pinyin: py, zh_simp: zh, note: "Single-kanji on'yomi verb stem" });
               i = j; continue;
@@ -1000,7 +1003,7 @@
         }
         if (m.index < mixedEnd) continue;
         const kw = m[1];
-        if (kw === "訳" && m[2].trim() === "yì" && S_VERB_ENDINGS.some(e => text.startsWith(e, m.index + m[0].length))) continue;
+        if (kw === "訳" && m[2].trim() === "yì" && hasSVerbEnding(text.slice(m.index + m[0].length))) continue;
         if (JUKU[kw]) {
           issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0], message: `'${kw}' is ${JUKU[kw].kind} (${JUKU[kw].reading}), not on'yomi — keep it Japanese!` });
         }

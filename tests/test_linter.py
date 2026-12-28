@@ -81,7 +81,7 @@ class LinterTests(unittest.TestCase):
                 result = convert(surface, opts)
                 for annotated in (result.natural, result.ruby):
                     self.assertTrue(lint(annotated).passed, annotated)
-        for text in ("訳[yì]がある。", "訳[yī]す。"):
+        for text in ("訳[yì]がある。", "訳[yī]す。", "その訳[yì]しか知らない。", "訳(yì)さえ分からない。"):
             self.assertIn("WRONG_JUKUJIKUN_PINYIN", {i.code for i in lint(text).issues})
 
     def test_wrong_jukujikun_pinyin_fails(self) -> None:

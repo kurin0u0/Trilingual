@@ -158,6 +158,10 @@ test("native verbs, nouns, suffixes and adjacent Japanese expressions keep their
   const ui = studio();
   for (const [input, reading] of [
     ["話します。", "はなします。"], ["話した", "はなした"], ["話して", "はなして"],
+    ["その話しか知らない。", "そのはなししか知らない。"],
+    ["その訳さえ分からない。", "そのわけさえ分からない。"],
+    ["その訳しか知らない。", "そのわけしか知らない。"],
+    ["話しかけた。", "はなしかけた。"],
     ["話をした", "はなしをした"], ["中に入る", "なかに入る"], ["見直そう", "見直そう"],
     ["目を通してください。", "めをとおしてください。"],
     ["ドキドキワクワクする。", "ドキドキワクワクする。"], ["マジダメだ。", "マジダメだ。"],
@@ -179,7 +183,7 @@ test("annotated 訳す is a verb, while 訳がある uses the Japanese noun", ()
     ui.lintInput.set(text);
     assert.match(ui.lintScoreBox.innerHTML, /^PASS/, text);
   }
-  for (const text of ["訳[yì]がある。", "訳[yī]す。"]) {
+  for (const text of ["訳[yì]がある。", "訳[yī]す。", "訳[yì]しか知らない。", "その訳(yì)さえ分からない。"]) {
     ui.lintInput.set(text);
     assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
   }

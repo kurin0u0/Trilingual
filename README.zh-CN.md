@@ -44,12 +44,16 @@
 
 ## 快速开始
 
+在仓库根目录使用 Python 3.10 或更高版本运行下方示例。要在任意目录使用命令行工具，激活虚拟环境后在这里运行 `python3 -m pip install .`。安装后可将示例中的 `PYTHONPATH=src python3 -m trilingual` 换成 `trilingual`。
+
 **1. 一键安装 Agent Skill 到 Antigravity、Claude Code、Codex 或 Cursor：**
 
 ```bash
 PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project --dry-run
 PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project
 ```
+
+默认跳过已有安装。更新 Skill 或 Cursor 规则前，先备份对随包文件所做的修改，用 `--overwrite --dry-run` 预览，再用 `--overwrite` 更新。自己添加的文件会保留。Cursor 规则仅支持项目级安装。
 
 **2. 在终端里转换、质检或导出多语 SSML：**
 
@@ -60,12 +64,16 @@ PYTHONPATH=src python3 -m trilingual ssml "部屋でコーヒーを飲みなが�
 PYTHONPATH=src python3 -m trilingual drill --level tricky
 ```
 
+混读词默认按语素读，`--mixed split` 把 `職場` 读作 `zhí ば`。`--mixed keep-ja` 读作 `しょくば`，`--mixed literal-on` 读作 `zhí chǎng`。三种模式都保留 `朝ご飯` 中的日语假名 `ご`。
+
 **3. 打开本地交互工作室：**
 
 ```bash
 PYTHONPATH=src python3 -m trilingual serve --port 8765
 # 也可以直接用浏览器打开 studio/index.html
 ```
+
+朗读只使用浏览器标记为本地的语音。如果缺少某种语言的音色，可先安装对应的离线语音，或导出 SSML。
 
 ## 进度
 

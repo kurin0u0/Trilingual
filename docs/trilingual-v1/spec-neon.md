@@ -33,3 +33,7 @@
 | `.github/workflows/`、`tools/skill/`、`tools/studio/`、`pyproject.toml` | CI 与同步校验脚本 | Grok（接入前由 Gemini 做） |
 
 本节点初始基线由 Gemini (`-neon`) 一次性构建完整骨架与实现，后续按派活单分工演进。
+
+## 安装边界
+
+从仓库构建的 wheel 应可在源码目录外完成转换、质检、评测、启动 Studio 和安装 Skill。重复安装默认保留已有目标，更新需显式指定。见 [安装与更新](api-neon.md#安装与更新) 和 [ADR 0004](../adr/0004-runtime-resources-astra.md)。

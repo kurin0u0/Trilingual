@@ -44,12 +44,16 @@
 
 ## クイックスタート
 
+リポジトリのルートで Python 3.10 以降を使って実行してください。どのディレクトリからでも使うには、仮想環境を有効にして、ここで `python3 -m pip install .` を実行します。以降は例の `PYTHONPATH=src python3 -m trilingual` を `trilingual` に置き換えられます。
+
 **1. Antigravity / Claude Code / Codex / Cursor に Agent Skill を導入：**
 
 ```bash
 PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project --dry-run
 PYTHONPATH=src python3 -m trilingual install-skill --target all --scope project
 ```
+
+インストール済みのものはスキップします。Skill や Cursor ルールの配布ファイルを編集している場合は、先にバックアップしてください。`--overwrite --dry-run` で確認してから、`--overwrite` で更新します。独自に追加したファイルは残ります。Cursor ルールはプロジェクト単位でのみ導入できます。
 
 **2. CLI で変換・チェック・SSML 出力・ドリルを実行：**
 
@@ -60,12 +64,16 @@ PYTHONPATH=src python3 -m trilingual ssml "部屋でコーヒーを飲みなが�
 PYTHONPATH=src python3 -m trilingual drill --level tricky
 ```
 
+重箱読み・湯桶読みの語は、既定の `--mixed split` で「職場」を `zhí ば` と読みます。`--mixed keep-ja` なら `しょくば`、`--mixed literal-on` なら `zhí chǎng` です。「朝ご飯」の「ご」など、仮名はどのモードでも日本語のままです。
+
 **3. 対話 Studio を開く：**
 
 ```bash
 PYTHONPATH=src python3 -m trilingual serve --port 8765
 # または studio/index.html をブラウザで直接開く
 ```
+
+読み上げには、ブラウザがローカルと判定した音声のみを使います。必要な言語の音声がない場合は、オフライン音声をインストールするか、SSML を書き出してください。
 
 ## ロードマップ
 

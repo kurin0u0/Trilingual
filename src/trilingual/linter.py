@@ -5,19 +5,40 @@ from __future__ import annotations
 import re
 
 from .lexicon import Lexicon, get_default_lexicon
-from .models import LintIssue, LintReport
+from .models import ConvertOptions, LintIssue, LintReport
+from .segmenter import KATA_RUN_RE, has_s_verb_ending, make_mixed_token, segment_katakana
 
-_KATA_RUN_RE = re.compile(r"[\u30A1-\u30FA\u30FC]{2,}")
 _HIRA_RE = re.compile(r"[\u3041-\u3096]")
 _CJK_RE = re.compile(r"[\u4E00-\u9FFF]")
 _LATIN_WORD_RE = re.compile(r"\b[A-Za-z][A-Za-z'-]{1,}\b")
 _JA_GRAMMAR_RE = re.compile(
-    r"(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない)"
+    r"(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない|だ"
+    r"|(?<=[\u3400-\u4DBF\u4E00-\u9FFF])[うくぐすつぬぶむるいたて])"
 )
 # Pattern matching explicit pinyin annotations like 今日(jīnrì) or 部屋[bùwū]
 _PINYIN_ANNO_RE = re.compile(
     r"([\u4E00-\u9FFF]{1,4})\s*[\(\[（]([a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'\s]+)[\)\]）]"
 )
+
+
+def _mixed_annotations(text: str, lex: Lexicon) -> set[str]:
+    """Recognize exact, fully annotated compounds in either display script."""
+    forms: set[str] = set()
+    for left, right in ("()", "[]"):
+        if text.count(left) < 2:
+            continue
+        for script in ("simplified", "shinjitai"):
+            opts = ConvertOptions(script=script, mixed="literal-on")
+            for surface, entry in lex.mixed_readings.items():
+                parts = make_mixed_token(surface, entry, opts).subtokens
+                if sum(bool(p.pinyin) for p in parts) < 2:
+                    continue
+                word = "".join(
+                    f"{p.output}{left}{p.pinyin}{right}" if p.pinyin else p.output
+                    for p in parts
+                )
+                forms.add(word)
+    return forms
 
 
 def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
@@ -38,7 +59,8 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         )
 
     # 1. Check Japanese grammatical backbone (Rule #1: 日本語の文法はそのままで)
-    ja_grammar_matches = _JA_GRAMMAR_RE.findall(stripped)
+    grammar_text = _PINYIN_ANNO_RE.sub(r"\1", stripped)
+    ja_grammar_matches = _JA_GRAMMAR_RE.findall(grammar_text)
     hira_count = len(_HIRA_RE.findall(stripped))
     ja_hits = len(ja_grammar_matches)
     if ja_hits == 0 and hira_count < 2:
@@ -53,27 +75,38 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         )
 
     # 2. Detect leaked katakana loanwords that should have been converted to English
-    for m in _KATA_RUN_RE.finditer(stripped):
-        word = m.group(0)
-        if word in lex.katakana_keep_ja:
+    options = ConvertOptions()
+    for m in KATA_RUN_RE.finditer(stripped):
+        parts = segment_katakana(m, lex, options)
+        if not any(part.en for part in parts):
             continue
-        if word in lex.katakana_english:
-            entry = lex.katakana_english[word]
-            if entry.get("keep_ja_in_strict"):
-                continue
-            issues.append(
-                LintIssue(
-                    code="LEAKED_KATAKANA_LOANWORD",
-                    severity="error",
-                    span=word,
-                    message=f"Katakana loanword '{word}' was not converted to English.",
-                    suggestion=f"Replace '{word}' with '{entry['en']}'.",
-                )
+        word = m.group()
+        replacement = " ".join(part.output for part in parts)
+        issues.append(
+            LintIssue(
+                code="LEAKED_KATAKANA_LOANWORD",
+                severity="error",
+                span=word,
+                message=f"Katakana loanword '{word}' was not converted to English.",
+                suggestion=f"Replace '{word}' with '{replacement}'.",
             )
+        )
 
     # 3. Detect jukujikun or kun'yomi wrongly annotated with Mandarin Pinyin (e.g., 今日(jīnrì), 部屋[bùwū])
+    forms = _mixed_annotations(stripped, lex)
+    mixed_end = 0
     for m in _PINYIN_ANNO_RE.finditer(stripped):
+        if m.start() < mixed_end:
+            continue
+        # Match only at the start of a complete annotation. For example, 朝
+        # inside 今朝[zhāo] must not hide an incorrect reading of 今朝.
+        form = next((word for word in forms if stripped.startswith(word, m.start())), None)
+        if form:
+            mixed_end = m.start() + len(form)
+            continue
         kanji_word, anno = m.group(1), m.group(2).strip()
+        if kanji_word == "訳" and anno == "yì" and has_s_verb_ending(stripped, m.end()):
+            continue
         if kanji_word in lex.jukujikun_kun:
             entry = lex.jukujikun_kun[kanji_word]
             issues.append(

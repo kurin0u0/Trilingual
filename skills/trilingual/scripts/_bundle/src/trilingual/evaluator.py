@@ -10,6 +10,7 @@ from typing import Any
 from .converter import convert
 from .linter import lint
 from .models import ConvertOptions
+from .resources import resource_root
 
 
 @dataclass
@@ -44,15 +45,7 @@ class EvalSummary:
 
 
 def default_eval_path() -> Path:
-    here = Path(__file__).resolve()
-    candidates = [
-        here.parents[2] / "eval" / "golden_cases.jsonl",
-        Path.cwd() / "eval" / "golden_cases.jsonl",
-    ]
-    for path in candidates:
-        if path.is_file():
-            return path
-    raise FileNotFoundError("Could not locate eval/golden_cases.jsonl")
+    return resource_root() / "eval" / "golden_cases.jsonl"
 
 
 def run_eval(eval_path: Path | str | None = None) -> EvalSummary:

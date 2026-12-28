@@ -44,10 +44,33 @@ class SegmenterTests(unittest.TestCase):
         self.assertTrue(kata.unresolved)
         self.assertEqual(kata.output, "バスケットボール")
 
+    def test_long_runs_preserve_word_boundaries(self) -> None:
+        compound = "コードレビュー" * 200
+        self.assertEqual([t.output for t in segment(compound)], ["code", "review"] * 200)
+        unknown = segment(compound + "ズ")
+        self.assertEqual(len(unknown), 1)
+        self.assertTrue(unknown[0].unresolved)
+
+        text = "龘" * 500 + "今日部屋確認"
+        tokens = segment(text)
+        self.assertEqual("".join(t.surface for t in tokens), text)
+        self.assertTrue(all(t.unresolved for t in tokens[:-3]))
+        self.assertEqual([t.surface for t in tokens[-3:]], ["今日", "部屋", "確認"])
+        self.assertEqual(tokens[-3].stratum, Stratum.JA_JUKUJIKUN)
+        self.assertEqual(tokens[-1].stratum, Stratum.ZH_ONYOMI)
+
+    def test_unmatched_kanji_stop_at_curated_boundary(self) -> None:
+        tokens = segment("東龘日月今日")
+        self.assertEqual([t.surface for t in tokens], ["東", "龘", "日月", "今日"])
+        self.assertEqual(tokens[0].output, "东")
+        self.assertTrue(tokens[1].unresolved)
+        self.assertEqual(tokens[2].pinyin, "rìyuè")
+        self.assertEqual(tokens[3].reading_ja, "きょう")
+
     def test_katakana_onomatopoeia_known_and_unseen(self) -> None:
-        toks = segment("バタバタしてるけどモフモフのネコでスッキリ！")
+        toks = segment("バタバタしてるけどモフモフのネコがフルフルでスッキリ！")
         by_surf = {t.surface: t for t in toks}
-        for word in ("バタバタ", "モフモフ", "ネコ", "スッキリ"):
+        for word in ("バタバタ", "モフモフ", "フルフル", "ネコ", "スッキリ"):
             self.assertEqual(by_surf[word].stratum, Stratum.JA_KATA_NATIVE)
             self.assertFalse(by_surf[word].unresolved)
 

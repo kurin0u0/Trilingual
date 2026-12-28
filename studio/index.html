@@ -131,6 +131,7 @@
       align-items: center;
       margin-bottom: 14px;
     }
+    .controls > *, .controls select, .controls input { max-width: 100%; min-width: 0; }
     label.ctrl {
       display: inline-flex;
       align-items: center;
@@ -196,6 +197,7 @@
       font-size: 20px;
       line-height: 2.25;
       word-break: break-word;
+      white-space: pre-wrap;
     }
     .tok-ja { color: var(--ja); }
     .tok-zh {
@@ -349,6 +351,7 @@
             <select id="optMixed">
               <option value="split" selected>Split (职[zhí]場)</option>
               <option value="keep-ja">Keep Japanese (職場)</option>
+              <option value="literal-on">All kanji in Mandarin (职场)</option>
             </select>
           </label>
           <label class="ctrl">Wasei-eigo
@@ -502,6 +505,7 @@
     const CHARS = LEX.kanji_onyomi_chars || {};
     const KATA_EN = bySurface(LEX.katakana_english);
     const KATA_JA = bySurface(LEX.katakana_keep_ja);
+    const MAX_KATA_LEN = Math.max(1, ...[...Object.keys(KATA_EN), ...Object.keys(KATA_JA)].map(s => s.length));
 
     const ALL_MULTI = new Set([...Object.keys(JUKU), ...Object.keys(MIXED), ...Object.keys(FF), ...Object.keys(KANGO)]);
     const MAX_LEN = Math.max(1, ...[...ALL_MULTI].map((s) => s.length));
@@ -514,15 +518,21 @@
     const HIRA_RE = /[\u3041-\u3096\u309D-\u309F]/;
     const LATIN_RE = /^[A-Za-z0-9][A-Za-z0-9_./:+#'-]*/;
     const PUNCT_RE = /^[\s、。，．！？!?,.;:：；「」『』（）()［］\[\]【】…—―・\-"'’”“\n\r\t]+/;
-    const GRAMMAR_FOLLOWERS = ["は","が","を","に","で","と","も","の","へ","や","か","ね","よ","な","だ","です","ます","する","して","した","しない","します","され","させ","でき","すれば","じゃ","では","から","まで","より","けど","けれど","ので","のに","って","だけ","しか","ほど","など","なら","かも","かな","じゃん","たい","そう","っぽい","ごと"];
+    const GRAMMAR_FOLLOWERS = ["は","が","を","に","で","と","も","の","へ","や","か","ね","よ","な","だ","です","ます","する","して","した","しない","します","され","させ","でき","すれば","じゃ","では","から","まで","より","けど","けれど","ので","のに","って","だけ","しか","さえ","ほど","など","なら","かも","かな","じゃん","たい","そう","っぽい","ごと"];
     const OKURI_REJECT = ["がった","がって","がる","がり","がらない","がります","がれ","かった","かって","かる","かり","なった","なって","なる","なり","ならない","なります","まった","まって","まる","まり","わった","わって","わる","わり","った","って","てい","てる"];
     const ONE_KANJI_VERBS = {
       "信":["信","xìn"],"感":["感","gǎn"],"案":["案","àn"],"論":["论","lùn"],"演":["演","yǎn"],
-      "禁":["禁","jìn"],"通":["通","tōng"],"応":["应","yìng"],"生":["生","shēng"],"訳":["译","yì"],
+      "禁":["禁","jìn"],"通":["通","tōng"],"応":["应","yìng"],"生":["生","shēng"],"命":["命","mìng"],"訳":["译","yì"],
       "関":["关","guān"],"対":["对","duì"],"属":["属","shǔ"],"達":["达","dá"],"要":["要","yào"],
-      "愛":["爱","ài"],"略":["略","lüè"],"察":["察","chá"],"発":["发","fā"],"接":["接","jiē"],"化":["化","huà"]
+      "愛":["爱","ài"],"略":["略","lüè"],"察":["察","chá"],"発":["发","fā"],"接":["接","jiē"],"化":["化","huà"],"題":["题","tí"]
     };
-    const ON_VERB_ENDINGS = ["じる","じて","じた","じない","じます","じられ","ずる","する","して","した","しない","します","され","させ","すれば","せず","す"];
+    const KUN_S_STEMS = {"話": "はな", "通": "とお"};
+    function hasSVerbEnding(rest) {
+      if (rest.startsWith("しかけ") || rest.startsWith("しかか")) return true;
+      if (rest.startsWith("しか") || rest.startsWith("さえ")) return false;
+      return ["さ", "し", "す", "せ", "そう"].some(e => rest.startsWith(e));
+    }
+    const ON_VERB_ENDINGS = ["じる","じて","じた","じない","じます","じられ","じさせ","じよう","じれ","ずる","ぜず","する","して","した","しない","します","され","させ","しよう","すれば","せず","す"];
     const FOREIGN_ATEJI = {"珈琲":["coffee","Ateji for コーヒー"],"煙草":["tobacco","Ateji for タバコ"],"倶楽部":["club","Ateji for クラブ"],"硝子":["glass","Ateji for ガラス"],"麦酒":["beer","Ateji for ビール"]};
 
     const startsGrammar = (rest) => {
@@ -536,24 +546,29 @@
       if (n === 4 && run.slice(0,2) === run.slice(2)) return true;
       if (n === 6 && run.slice(0,3) === run.slice(3)) return true;
       if (n === 4 && run[1] === "ッ" && (run[3] === "リ" || run[3] === "ト")) return true;
+      if (n === 3 && run[1] === "ッ" && run[2] === "ト") return true;
       return false;
     };
 
-    const partitionKata = (run) => {
+    const partitionKata = (run, words) => {
       const n = run.length;
-      const dp = Array(n + 1).fill(null);
-      dp[0] = [];
+      // Keep the cheapest complete split without copying every candidate prefix.
+      const count = Array(n + 1).fill(Infinity);
+      const prev = Array(n + 1);
+      count[0] = 0;
       for (let i = 0; i < n; i++) {
-        if (!dp[i]) continue;
-        for (let j = i + 2; j <= n; j++) {
-          const piece = run.slice(i, j);
-          if (KATA_EN[piece]) {
-            const cand = [...dp[i], piece];
-            if (!dp[j] || cand.length < dp[j].length) dp[j] = cand;
+        if (count[i] === Infinity) continue;
+        for (let j = i + 2; j <= Math.min(n, i + MAX_KATA_LEN); j++) {
+          if (count[i] + 1 < count[j] && words[run.slice(i, j)]) {
+            count[j] = count[i] + 1;
+            prev[j] = i;
           }
         }
       }
-      return dp[n] && dp[n].length >= 2 ? dp[n] : null;
+      if (count[n] === Infinity || count[n] < 2) return null;
+      const parts = [];
+      for (let i = n; i > 0; i = prev[i]) parts.push(run.slice(prev[i], i));
+      return parts.reverse();
     };
 
     const makeKataTok = (surface, entry, opts) => {
@@ -562,6 +577,18 @@
       const stratum = entry.origin && entry.origin !== "en" ? "en_wasei" : "en_katakana";
       return { surface, stratum, bucket: "en", output: en, reading_ja: surface, en, note: entry.note || "" };
     };
+
+    function katakanaTokens(run, tail, opts) {
+      for (let k = Math.min(2, tail.length); k >= 0; k--) {
+        const surface = run + tail.slice(0, k);
+        if (KATA_JA[surface]) return [{ surface, stratum: "ja_kata_native", bucket: "ja", output: surface, reading_ja: surface, note: KATA_JA[surface].note || "" }];
+      }
+      if (KATA_EN[run]) return [makeKataTok(run, KATA_EN[run], opts)];
+      if (isOno(run) || partitionKata(run, KATA_JA)) return [{ surface: run, stratum: "ja_kata_native", bucket: "ja", output: run, reading_ja: run, note: "Japanese katakana expression" }];
+      const parts = partitionKata(run, KATA_EN);
+      if (parts) return parts.map(p => makeKataTok(p, KATA_EN[p], opts));
+      return [{ surface: run, stratum: "en_katakana", bucket: "en", output: run, reading_ja: run, unresolved: true, note: "Unresolved katakana loanword" }];
+    }
 
     const makeKangoTok = (surface, entry, opts) => ({
       surface, stratum: "zh_onyomi", bucket: "zh",
@@ -578,7 +605,9 @@
 
     const makeMixedTok = (surface, entry, opts) => {
       if (opts.mixed === "keep-ja") return { surface, stratum: "ja_kun", bucket: "ja", output: surface, reading_ja: entry.reading || "", note: `Mixed (${entry.pattern}) kept JA` };
-      const subtokens = entry.parts.map((p) => p.type === "on"
+      const literal = opts.mixed === "literal-on";
+      const parts = literal && entry.literal_parts ? entry.literal_parts : entry.parts;
+      const subtokens = parts.map((p) => p.type === "on" || (literal && p.type === "kun" && p.pinyin && p.zh_simp)
         ? { surface: p.surface, stratum: "zh_onyomi", bucket: "zh", output: opts.script === "simplified" ? (p.zh_simp || p.surface) : p.surface, reading_ja: p.reading || "", pinyin: p.pinyin || "", zh_simp: p.zh_simp || p.surface }
         : { surface: p.surface, stratum: "ja_kun", bucket: "ja", output: p.surface, reading_ja: p.reading || "" });
       return {
@@ -590,6 +619,42 @@
         subtokens
       };
     };
+
+    function matchCurated(text, start, opts) {
+      for (let len = Math.min(MAX_LEN, text.length - start); len >= 2; len--) {
+        const surface = text.slice(start, start + len);
+        if (JUKU[surface]) {
+          const e = JUKU[surface];
+          const stratum = (e.kind === "jukujikun" || e.kind === "ateji") ? "ja_jukujikun" : "ja_kun";
+          return { surface, stratum, bucket: "ja", output: surface, reading_ja: e.reading || "", note: e.note || "" };
+        }
+        if (MIXED[surface]) return makeMixedTok(surface, MIXED[surface], opts);
+        if (FF[surface]) return makeFFTok(surface, FF[surface], opts);
+        if (KANGO[surface]) return makeKangoTok(surface, KANGO[surface], opts);
+      }
+    }
+
+    function appendFallback(tokens, run, opts) {
+      // The longest suffix covered by the character table can be read together.
+      let suffix = run.length;
+      while (suffix && CHARS[run[suffix - 1]]) suffix--;
+      for (let i = 0; i < run.length; i++) {
+        const c = run[i];
+        if (i === run.length - 1 && KANGO[c]) {
+          tokens.push(makeKangoTok(c, KANGO[c], opts));
+        } else if (i === suffix && run.length - i >= 2) {
+          const surface = run.slice(i);
+          const zh_simp = [...surface].map(ch => CHARS[ch][0]).join("");
+          const pinyin = [...surface].map(ch => CHARS[ch][1]).join("");
+          tokens.push(makeKangoTok(surface, {zh_simp, pinyin, note: "Inferred via Joyo kanji table"}, opts));
+          break;
+        } else if (CHARS[c]) {
+          tokens.push(makeKangoTok(c, {zh_simp: CHARS[c][0], pinyin: CHARS[c][1]}, opts));
+        } else {
+          tokens.push({ surface: c, stratum: "ja_kun", bucket: "ja", output: c, unresolved: true });
+        }
+      }
+    }
 
     function segment(text, opts) {
       const tokens = [];
@@ -613,44 +678,31 @@
         if (KATA_RE.test(text[i])) {
           let j = i;
           while (j < n && KATA_RE.test(text[j])) j++;
-          const run = text.slice(i, j);
-          let keepExtra = null;
-          for (const ex of [2, 1]) {
-            const cand = text.slice(i, Math.min(n, j + ex));
-            if (KATA_JA[cand]) { keepExtra = cand; break; }
+          for (const tok of katakanaTokens(text.slice(i, j), text.slice(j, j + 2), opts)) {
+            tokens.push(tok);
+            i += tok.surface.length;
           }
-          if (keepExtra) { tokens.push({ surface: keepExtra, stratum: "ja_kata_native", bucket: "ja", output: keepExtra, reading_ja: keepExtra, note: KATA_JA[keepExtra].note || "" }); i += keepExtra.length; continue; }
-          if (KATA_JA[run]) { tokens.push({ surface: run, stratum: "ja_kata_native", bucket: "ja", output: run, reading_ja: run, note: KATA_JA[run].note || "" }); i = j; continue; }
-          if (KATA_EN[run]) { tokens.push(makeKataTok(run, KATA_EN[run], opts)); i = j; continue; }
-          const parts = partitionKata(run);
-          if (parts) { parts.forEach((p) => tokens.push(makeKataTok(p, KATA_EN[p], opts))); i = j; continue; }
-          if (isOno(run)) { tokens.push({ surface: run, stratum: "ja_kata_native", bucket: "ja", output: run, reading_ja: run, note: "Detected katakana onomatopoeia" }); i = j; continue; }
-          tokens.push({ surface: run, stratum: "en_katakana", bucket: "en", output: run, reading_ja: run, unresolved: true, note: "Unresolved katakana loanword" });
-          i = j; continue;
+          continue;
         }
 
-        let matched = false;
-        const maxTry = Math.min(MAX_LEN, n - i);
-        for (let len = maxTry; len >= 2; len--) {
-          const cand = text.slice(i, i + len);
-          if (JUKU[cand]) {
-            const e = JUKU[cand];
-            tokens.push({ surface: cand, stratum: (e.kind === "jukujikun" || e.kind === "ateji") ? "ja_jukujikun" : "ja_kun", bucket: "ja", output: cand, reading_ja: e.reading || "", note: e.note || "" });
-            i += len; matched = true; break;
-          }
-          if (MIXED[cand]) { tokens.push(makeMixedTok(cand, MIXED[cand], opts)); i += len; matched = true; break; }
-          if (FF[cand]) { tokens.push(makeFFTok(cand, FF[cand], opts)); i += len; matched = true; break; }
-          if (KANGO[cand]) { tokens.push(makeKangoTok(cand, KANGO[cand], opts)); i += len; matched = true; break; }
+        const word = matchCurated(text, i, opts);
+        if (word) {
+          tokens.push(word);
+          i += word.surface.length;
+          continue;
         }
-        if (matched) continue;
 
         if (KANJI_RE.test(text[i])) {
           let j = i;
           while (j < n && KANJI_RE.test(text[j])) j++;
           const run = text.slice(i, j);
           const rest = text.slice(j);
+          if (KUN_S_STEMS[run] && hasSVerbEnding(rest)) {
+            tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, reading_ja: KUN_S_STEMS[run] });
+            i = j; continue;
+          }
           if (run.length === 1) {
-            if (ONE_KANJI_VERBS[run] && ON_VERB_ENDINGS.some((e) => rest.startsWith(e))) {
+            if (ONE_KANJI_VERBS[run] && (run === "訳" ? hasSVerbEnding(rest) : ON_VERB_ENDINGS.some(e => rest.startsWith(e)))) {
               const [zh, py] = ONE_KANJI_VERBS[run];
               tokens.push({ surface: run, stratum: "zh_onyomi", bucket: "zh", output: opts.script === "simplified" ? zh : run, pinyin: py, zh_simp: zh, note: "Single-kanji on'yomi verb stem" });
               i = j; continue;
@@ -660,50 +712,30 @@
               i = j; continue;
             }
             if (KANGO[run] && startsGrammar(rest)) { tokens.push(makeKangoTok(run, KANGO[run], opts)); i = j; continue; }
-            if (JUKU[run]) { tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, reading_ja: JUKU[run].reading || "", note: JUKU[run].note || "" }); i = j; continue; }
+            if (JUKU[run]) {
+              let reading = JUKU[run].reading || "";
+              if (run === "何" && reading === "なに" && (text.startsWith("です", j) || text.startsWith("だ", j))) reading = "なん";
+              tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, reading_ja: reading, note: JUKU[run].note || "" });
+              i = j; continue;
+            }
             tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run });
             i = j; continue;
           }
-          if (rest && HIRA_RE.test(rest[0]) && !startsGrammar(rest)) {
+          if ((run === "見直" && rest.startsWith("そう")) || (rest && HIRA_RE.test(rest[0]) && !startsGrammar(rest))) {
             tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, note: "Compound kun'yomi stem" });
             i = j; continue;
           }
-          let s = 0;
-          while (s < run.length) {
-            let subOk = false;
-            for (let sl = run.length - s; sl >= 2; sl--) {
-              const p = run.slice(s, s + sl);
-              if (JUKU[p]) { tokens.push({ surface: p, stratum: "ja_kun", bucket: "ja", output: p, reading_ja: JUKU[p].reading || "" }); s += sl; subOk = true; break; }
-              if (MIXED[p]) { tokens.push(makeMixedTok(p, MIXED[p], opts)); s += sl; subOk = true; break; }
-              if (FF[p]) { tokens.push(makeFFTok(p, FF[p], opts)); s += sl; subOk = true; break; }
-              if (KANGO[p]) { tokens.push(makeKangoTok(p, KANGO[p], opts)); s += sl; subOk = true; break; }
-            }
-            if (subOk) continue;
-            let nextCur = run.length;
-            for (let probe = s + 1; probe < run.length; probe++) {
-              let later = false;
-              for (let pl = run.length - probe; pl >= 2; pl--) {
-                const cl = run.slice(probe, probe + pl);
-                if (JUKU[cl] || MIXED[cl] || FF[cl] || KANGO[cl]) { later = true; break; }
-              }
-              if (later) { nextCur = probe; break; }
-            }
-            const rem = run.slice(s, nextCur);
-            if (rem.length === 1 && KANGO[rem]) { tokens.push(makeKangoTok(rem, KANGO[rem], opts)); s++; continue; }
-            if (rem.length >= 2 && [...rem].every((c) => CHARS[c])) {
-              const zh = [...rem].map((c) => CHARS[c][0]).join("");
-              const py = [...rem].map((c) => CHARS[c][1]).join("");
-              tokens.push({ surface: rem, stratum: "zh_onyomi", bucket: "zh", output: opts.script === "simplified" ? zh : rem, pinyin: py, zh_simp: zh, note: "Inferred via Joyo kanji table" });
-              s = nextCur; continue;
-            }
-            const c = run[s];
-            if (CHARS[c]) {
-              tokens.push({ surface: c, stratum: "zh_onyomi", bucket: "zh", output: opts.script === "simplified" ? CHARS[c][0] : c, pinyin: CHARS[c][1], zh_simp: CHARS[c][0] });
-            } else {
-              tokens.push({ surface: c, stratum: "ja_kun", bucket: "ja", output: c, unresolved: true });
-            }
-            s++;
+          // Look ahead once per position. Keep curated words intact after unknown kanji.
+          let start = 0;
+          for (let probe = 0; probe < run.length;) {
+            const known = matchCurated(run, probe, opts);
+            if (!known) { probe++; continue; }
+            appendFallback(tokens, run.slice(start, probe), opts);
+            tokens.push(known);
+            probe += known.surface.length;
+            start = probe;
           }
+          appendFallback(tokens, run.slice(start), opts);
           i = j; continue;
         }
 
@@ -725,8 +757,9 @@
           i = j; continue;
         }
 
-        tokens.push({ surface: text[i], stratum: "punct", bucket: "punct", output: text[i] });
-        i++;
+        const symbol = String.fromCodePoint(text.codePointAt(i));
+        tokens.push({ surface: symbol, stratum: "punct", bucket: "punct", output: symbol });
+        i += symbol.length;
       }
       return tokens;
     }
@@ -741,46 +774,50 @@
       const pl = LATIN_CHAR.test(a), nl = LATIN_CHAR.test(b), pc = CJK_CHAR.test(a), nc = CJK_CHAR.test(b);
       return (pl && nl) || (pl && nc) || (pc && nl);
     };
-    const joinSmart = (arr) => arr.reduce((acc, p) => !p ? acc : (needsSpace(acc, p) ? acc + " " + p : acc + p), "");
+    const joinSmart = pieces => pieces.map((p, i) => needsSpace(pieces[i - 1], p) ? " " + p : p).join("");
     const esc = (s) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
     function buildTTS(tokens) {
       const langMap = { ja: "ja-JP", zh: "zh-CN", en: "en-US" };
-      const flat = [];
-      tokens.forEach((t, idx) => {
-        if (t.subtokens) {
-          t.subtokens.forEach((st) => flat.push({ bucket: st.bucket, text: st.bucket === "zh" ? (st.zh_simp || st.output) : (st.reading_ja || st.output), tokIdx: idx }));
-        } else if (t.bucket === "ja") {
-          flat.push({ bucket: "ja", text: (t.stratum === "ja_jukujikun" && t.reading_ja) ? t.reading_ja : t.output, tokIdx: idx });
-        } else if (t.bucket === "zh") {
-          flat.push({ bucket: "zh", text: t.zh_simp || t.output, tokIdx: idx });
-        } else if (t.bucket === "en") {
-          flat.push({ bucket: "en", text: t.en || t.output, tokIdx: idx });
-        } else {
-          flat.push({ bucket: "punct", text: t.output, tokIdx: idx });
+      const segs = [];
+      tokens.forEach((token, idx) => {
+        for (const part of token.subtokens || [token]) {
+          const reading = { ja: part.reading_ja, zh: part.zh_simp, en: part.en }[part.bucket];
+          const text = reading || part.output;
+          if (!text) continue;
+          const last = segs[segs.length - 1];
+          const bucket = part.bucket === "punct" ? (last?.bucket || "ja") : part.bucket;
+          if (last && last.bucket === bucket) {
+            if (part.bucket === "en" && !/\s$/.test(last.pieces[last.pieces.length - 1]) && !/^\s/.test(text)) last.pieces.push(" ");
+            last.pieces.push(text);
+            last.indices.push(idx);
+          } else {
+            segs.push({ lang: langMap[bucket], bucket, pieces: [text], indices: [idx] });
+          }
         }
       });
-      const segs = [];
-      for (const item of flat) {
-        if (!item.text) continue;
-        if (item.bucket === "punct") {
-          if (segs.length) { segs[segs.length - 1].text += item.text; segs[segs.length - 1].indices.push(item.tokIdx); }
-          continue;
-        }
-        const last = segs[segs.length - 1];
-        if (last && last.bucket === item.bucket) {
-          last.text += (item.bucket === "en" ? " " : "") + item.text;
-          last.indices.push(item.tokIdx);
-        } else {
-          segs.push({ lang: langMap[item.bucket], bucket: item.bucket, text: item.text, indices: [item.tokIdx] });
-        }
-      }
-      return segs;
+      return segs.map(({pieces, ...seg}) => ({...seg, text: pieces.join("")}));
     }
 
     let lastState = { natural: "", spoken: "", ssml: "", segs: [] };
 
+    const INVALID_XML = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\ud800-\udfff\ufffe\uffff]/u;
+    function updateSSML() {
+      const box = document.getElementById("ssmlOutput");
+      if (lastState.segs.some(s => INVALID_XML.test(s.text))) {
+        lastState.ssml = null;
+        box.textContent = "Cannot export SSML. Remove characters forbidden in XML 1.0.";
+        return;
+      }
+      const rate = Math.round(Number(document.getElementById("optRate").value) * 100);
+      const spans = lastState.segs.map(s => `<lang xml:lang="${s.lang}">${esc(s.text)}</lang>`).join("");
+      const body = rate === 100 ? spans : `<prosody rate="${rate}%">${spans}</prosody>`;
+      lastState.ssml = `<?xml version="1.0" encoding="UTF-8"?>\n<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ja-JP">\n  ${body}\n</speak>`;
+      box.textContent = lastState.ssml;
+    }
+
     function renderAll() {
+      stopSpeaking();
       const text = document.getElementById("inputJa").value;
       const opts = {
         false_friends: document.getElementById("optFF").value,
@@ -849,9 +886,8 @@
       const natural = joinSmart(natPieces);
       const spoken = joinSmart(spkPieces);
       const segs = buildTTS(tokens);
-      const ssml = `<?xml version="1.0" encoding="UTF-8"?>\n<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="ja-JP">\n  ` +
-        segs.map((s) => `<lang xml:lang="${s.lang}">${esc(s.text)}</lang>`).join("") + `\n</speak>`;
-      lastState = { natural, spoken, ssml, segs };
+      lastState = { natural, spoken, segs };
+      updateSSML();
 
       document.getElementById("spokenOutput").textContent = "Spoken teleprompter:\n" + spoken;
       document.getElementById("tokenRows").innerHTML = tokens
@@ -861,65 +897,113 @@
     }
 
     // Web Speech API multi-voice sequential playback
+    let activeUtterance = null;
     function stopSpeaking() {
-      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (!activeUtterance) return;
+      // cancel() can asynchronously signal either end or error on the old utterance.
+      activeUtterance = null;
+      window.speechSynthesis.cancel();
       document.querySelectorAll(".speaking").forEach((el) => el.classList.remove("speaking"));
     }
     function speakSegments() {
-      if (!("speechSynthesis" in window)) {
+      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
         document.getElementById("copyStatus").textContent = "SpeechSynthesis not available in this browser";
         return;
       }
       stopSpeaking();
+      document.getElementById("copyStatus").textContent = "";
       const rate = parseFloat(document.getElementById("optRate").value) || 1.0;
-      const voices = window.speechSynthesis.getVoices();
-      const pickVoice = (lang) => voices.find((v) => v.lang.toLowerCase().startsWith(lang.slice(0,2).toLowerCase()));
-      const queue = [...lastState.segs];
+      const queue = lastState.segs;
+      // Validate the whole queue first. A browser default voice may send text off-device.
+      const local = window.speechSynthesis.getVoices().filter(v => v.localService === true);
+      const language = tag => tag.toLowerCase().split("-")[0];
+      const selected = new Map();
+      for (const {lang} of queue) {
+        if (selected.has(lang)) continue;
+        const voice = local.find(v => v.lang.toLowerCase() === lang.toLowerCase())
+          || local.find(v => language(v.lang) === language(lang));
+        if (!voice) {
+          document.getElementById("copyStatus").textContent =
+            `No local voice available for ${lang}. Load or install an offline voice and try again.`;
+          return;
+        }
+        selected.set(lang, voice);
+      }
+      let index = 0;
       const next = () => {
         document.querySelectorAll(".speaking").forEach((el) => el.classList.remove("speaking"));
-        const seg = queue.shift();
-        if (!seg) return;
+        const seg = queue[index++];
+        if (!seg) { activeUtterance = null; return; }
         seg.indices.forEach((idx) => {
           const el = document.querySelector(`#richOutput [data-idx="${idx}"]`);
           if (el) el.classList.add("speaking");
         });
         const u = new SpeechSynthesisUtterance(seg.text);
-        u.lang = seg.lang;
+        u.voice = selected.get(seg.lang);
+        u.lang = u.voice.lang;
         u.rate = rate;
-        const v = pickVoice(seg.lang);
-        if (v) u.voice = v;
-        u.onend = next;
-        u.onerror = next;
+        activeUtterance = u;
+        u.onend = () => { if (activeUtterance === u) next(); };
+        u.onerror = event => {
+          if (activeUtterance !== u) return;
+          stopSpeaking();
+          document.getElementById("copyStatus").textContent = `Cannot speak ${seg.lang} (${event.error}). Check your browser's voices.`;
+        };
         window.speechSynthesis.speak(u);
       };
       next();
     }
 
     // Linter
-    const JA_GRAM_RE = /(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|ながら|すれば|なら|ない)/g;
+    const JA_GRAM_RE = /(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない|だ|[\u3400-\u4DBF\u4E00-\u9FFF][うくぐすつぬぶむるいたて])/g;
     const PINYIN_ANNO = /([\u4E00-\u9FFF]{1,4})\s*[\(\[（]([a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'\s]+)[\)\]）]/g;
+    // A kun character may be annotated inside a complete literal-on compound.
+    // Check the full annotation boundary so 朝 in 今朝 cannot start a match.
+    const mixedAnnotations = new Set();
+    for (const script of ["simplified", "shinjitai"]) {
+      for (const [surface, entry] of Object.entries(MIXED)) {
+        const parts = makeMixedTok(surface, entry, {script, mixed: "literal-on"}).subtokens;
+        if (parts.filter(p => p.pinyin).length < 2) continue;
+        for (const [left, right] of ["()", "[]"]) {
+          mixedAnnotations.add(parts.map(p => p.pinyin ? p.output + left + p.pinyin + right : p.output).join(""));
+        }
+      }
+    }
     function runLint() {
       const text = document.getElementById("lintInput").value.trim();
       const issues = [];
       if (!text) {
-        document.getElementById("lintScoreBox").textContent = "Enter text to lint.";
-        document.getElementById("lintIssues").innerHTML = "";
+        document.getElementById("lintScoreBox").textContent = "FAIL · Flow Score 0/100";
+        document.getElementById("lintIssues").innerHTML =
+          '<div class="issue error"><strong>[ERROR] EMPTY_INPUT</strong> Enter text to lint.</div>';
         return;
       }
-      const jaHits = (text.match(JA_GRAM_RE) || []).length;
+      const jaHits = (text.replace(PINYIN_ANNO, "$1").match(JA_GRAM_RE) || []).length;
       const hiraCount = (text.match(/[\u3041-\u3096]/g) || []).length;
       if (jaHits === 0 && hiraCount < 2) {
         issues.push({ severity: "error", code: "MISSING_JA_BACKBONE", span: text.slice(0, 32), message: "No Japanese grammatical backbone detected. Keep Japanese particles and verb endings!" });
       }
-      for (const m of text.matchAll(/[\u30A1-\u30FA\u30FC]{2,}/g)) {
+      for (const m of text.matchAll(/[\u30A1-\u30FA\u30FC]+/g)) {
         const w = m[0];
-        if (KATA_JA[w]) continue;
-        if (KATA_EN[w] && !KATA_EN[w].keep_ja_in_strict) {
-          issues.push({ severity: "error", code: "LEAKED_KATAKANA_LOANWORD", span: w, message: `Katakana loanword '${w}' should switch to English '${KATA_EN[w].en}'.` });
+        const end = m.index + w.length;
+        const tokens = katakanaTokens(w, text.slice(end, end + 2), {wasei: "natural"});
+        if (tokens.some(t => t.en)) {
+          const replacement = tokens.map(t => t.output).join(" ");
+          issues.push({ severity: "error", code: "LEAKED_KATAKANA_LOANWORD", span: w, message: `Katakana loanword '${w}' should switch to English '${replacement}'.` });
         }
       }
+      let mixedEnd = 0;
       for (const m of text.matchAll(PINYIN_ANNO)) {
+        if (m.index < mixedEnd) continue;
+        for (const form of mixedAnnotations) {
+          if (text.startsWith(form, m.index)) {
+            mixedEnd = m.index + form.length;
+            break;
+          }
+        }
+        if (m.index < mixedEnd) continue;
         const kw = m[1];
+        if (kw === "訳" && m[2].trim() === "yì" && hasSVerbEnding(text.slice(m.index + m[0].length))) continue;
         if (JUKU[kw]) {
           issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0], message: `'${kw}' is ${JUKU[kw].kind} (${JUKU[kw].reading}), not on'yomi — keep it Japanese!` });
         }
@@ -1013,6 +1097,7 @@
     document.getElementById("btnSpeak").addEventListener("click", speakSegments);
     document.getElementById("btnStop").addEventListener("click", stopSpeaking);
     document.getElementById("optRate").addEventListener("input", (e) => {
+      updateSSML();
       document.getElementById("rateLabel").textContent = parseFloat(e.target.value).toFixed(2).replace(/0$/, "") + "x";
     });
     document.getElementById("btnCopyNatural").addEventListener("click", () => copyText(lastState.natural, "Natural"));
@@ -1020,8 +1105,7 @@
     document.getElementById("btnCopySSML").addEventListener("click", () => {
       const box = document.getElementById("ssmlOutput");
       box.style.display = "block";
-      box.textContent = lastState.ssml;
-      copyText(lastState.ssml, "SSML");
+      if (lastState.ssml) copyText(lastState.ssml, "SSML");
     });
     document.getElementById("edgeCategory").addEventListener("change", renderEdgeTable);
     document.getElementById("edgeSearch").addEventListener("input", renderEdgeTable);

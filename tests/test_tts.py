@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 import xml.etree.ElementTree as ET
 
-from trilingual.tts import to_ssml, to_tts_segments
+from trilingual import ConvertOptions, convert, to_ssml, to_tts_segments
 
 
 class TtsTests(unittest.TestCase):
@@ -17,6 +17,7 @@ class TtsTests(unittest.TestCase):
         self.assertIn("zh-CN", langs)
         # Jukujikun 今日 should expand to kana きょう for Japanese TTS
         self.assertTrue(segs[0].text.startswith("きょう"))
+        self.assertEqual(to_tts_segments("A\nB")[0].text, "A\nB")
 
     def test_ssml_is_valid_xml_with_escaping_and_rate(self) -> None:
         xml_str = to_ssml("A & B のバグを確認する。", rate="95%")
@@ -24,6 +25,49 @@ class TtsTests(unittest.TestCase):
         self.assertTrue(root.tag.endswith("speak"))
         self.assertIn('rate="95%"', xml_str)
         self.assertIn("A &amp; B", xml_str)
+
+    def test_readings_and_mixed_words_follow_the_voice_language(self) -> None:
+        opts = ConvertOptions(script="shinjitai")
+        segments = to_tts_segments("「手紙を職場で」", options=opts)
+        self.assertEqual(
+            [(s.bucket, s.text) for s in segments],
+            [("ja", "「てがみを"), ("zh", "职"), ("ja", "ばで」")],
+        )
+        kept = to_tts_segments("職場", options=ConvertOptions(mixed="keep-ja"))
+        self.assertEqual(kept[0].text, "しょくば")
+        self.assertEqual(to_tts_segments("何ですか。何が何だ。")[0].text, "なんですか。なにがなんだ。")
+
+    def test_inflected_stems_nouns_and_sino_japanese_suffixes(self) -> None:
+        for source, spoken in [
+            ("話します。", "はなします。"), ("話した", "はなした"), ("話して", "はなして"),
+            ("その話しか知らない。", "そのはなししか知らない。"),
+            ("その訳さえ分からない。", "そのわけさえ分からない。"),
+            ("その訳しか知らない。", "そのわけしか知らない。"),
+            ("話しかけた。", "はなしかけた。"),
+            ("話をした", "はなしをした"), ("中に入る", "なかに入る"), ("見直そう", "見直そう"),
+            ("目を通してください。", "めをとおしてください。"),
+            ("ドキドキワクワクする。", "ドキドキワクワクする。"), ("マジダメだ。", "マジダメだ。"),
+        ]:
+            with self.subTest(source=source):
+                self.assertEqual(convert(source).spoken, spoken)
+                segs = to_tts_segments(source)
+                self.assertEqual([(s.bucket, s.text) for s in segs], [("ja", spoken)])
+                self.assertEqual(ET.fromstring(to_ssml(source))[0].text, spoken)
+        self.assertEqual(to_tts_segments("日本語で話します。")[-1].text, "ではなします。")
+        self.assertEqual(to_tts_segments("通じる")[0].bucket, "zh")
+        self.assertEqual(convert("開発中").spoken, "kāifāzhōng")
+        self.assertEqual(ET.fromstring(to_ssml("開発中のアプリです。"))[0].text, "开发中")
+        self.assertTrue(convert("マジダメズ").tokens[0].unresolved)
+
+    def test_rate_and_xml_character_validation(self) -> None:
+        for rate in ("slow", "+10%", "99.5%"):
+            root = ET.fromstring(to_ssml("今日", rate=rate))
+            self.assertEqual(root[0].attrib["rate"], rate)
+        for rate in ('95"%', "quick", "100%\n"):
+            with self.assertRaisesRegex(ValueError, "rate"):
+                to_ssml("今日", rate=rate)
+        with self.assertRaisesRegex(ValueError, "XML"):
+            to_ssml("きょう\x00です")
 
 
 if __name__ == "__main__":

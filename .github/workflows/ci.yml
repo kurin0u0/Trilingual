@@ -1,8 +1,8 @@
 name: CI
 
 on:
+  # Also check fixes proposed against an open feature branch.
   pull_request:
-    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
@@ -59,7 +59,21 @@ jobs:
       - name: Run golden Trilingual evaluation regression suite
         run: PYTHONPATH=src python3 -m trilingual eval
 
-      - name: Verify Studio inline JS syntax
+      - name: Run offline Studio tests
         run: |
           node --check studio/lexicon_bundle.js
-          python3 -c 'import re, subprocess, tempfile, pathlib; html = pathlib.Path("studio/index.html").read_text(encoding="utf-8"); code = re.findall(r"<script>(.*?)</script>", html, re.S)[0]; tf = tempfile.NamedTemporaryFile("w", suffix=".js", delete=False); tf.write(code); tf.close(); subprocess.run(["node", "--check", tf.name], check=True); pathlib.Path(tf.name).unlink()'
+          node --test tests/studio.test.js
+
+      - name: Install and exercise the wheel outside the checkout
+        run: |
+          python3 -m pip wheel --no-deps . -w "$RUNNER_TEMP/dist"
+          python3 -m venv "$RUNNER_TEMP/venv"
+          source "$RUNNER_TEMP/venv/bin/activate"
+          cd "$RUNNER_TEMP"
+          python3 -m pip install --no-index --no-deps dist/*.whl
+          trilingual eval
+          trilingual install-skill --target all --project-dir project
+          test -s project/.cursor/rules/trilingual.mdc
+          diff -r --exclude=__pycache__ "$GITHUB_WORKSPACE/skills/trilingual" project/.agents/skills/trilingual
+          python3 -I project/.agents/skills/trilingual/scripts/trilingual_tool.py convert '今日のミーティング' | grep -Fx '今日の meeting'
+          python3 -I -c 'from trilingual.resources import resource_root; studio = resource_root() / "studio"; assert all((studio / f).is_file() for f in ("index.html", "lexicon_bundle.js"))'

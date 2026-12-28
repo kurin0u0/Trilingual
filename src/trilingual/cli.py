@@ -17,6 +17,7 @@ from .installer import install_skill
 from .lexicon import Lexicon, get_default_lexicon
 from .linter import lint
 from .models import ConvertOptions
+from .resources import resource_root
 from .tts import to_ssml, to_tts_segments
 
 
@@ -118,7 +119,7 @@ def _cmd_install_skill(args: argparse.Namespace) -> int:
         scope=args.scope,
         project_dir=project_dir,
         dry_run=args.dry_run,
-        overwrite=not args.no_overwrite,
+        overwrite=args.overwrite,
     )
     for act in actions:
         print(f"[{act.status}] {act.target} ({act.kind}): {act.destination}")
@@ -126,9 +127,7 @@ def _cmd_install_skill(args: argparse.Namespace) -> int:
 
 
 def _cmd_serve(args: argparse.Namespace) -> int:
-    studio_dir = Path(__file__).resolve().parents[2] / "studio"
-    if not studio_dir.is_dir():
-        studio_dir = Path.cwd() / "studio"
+    studio_dir = resource_root() / "studio"
     if not (studio_dir / "index.html").is_file():
         raise SystemExit(f"Studio directory not found at {studio_dir}")
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(studio_dir))
@@ -211,7 +210,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_inst.add_argument("--scope", choices=["project", "user"], default="project")
     p_inst.add_argument("--project-dir", help="Target project root when --scope=project")
     p_inst.add_argument("--dry-run", action="store_true", help="Show target paths without writing files")
-    p_inst.add_argument("--no-overwrite", action="store_true", help="Skip existing destinations")
+    policy = p_inst.add_mutually_exclusive_group()
+    policy.add_argument("--overwrite", action="store_true", help="Update distributed files, keeping extra files")
+    policy.add_argument("--no-overwrite", action="store_false", dest="overwrite", help="Skip existing destinations (default)")
+    p_inst.set_defaults(overwrite=False)
     p_inst.set_defaults(func=_cmd_install_skill)
 
     p_serve = sub.add_parser("serve", help="Serve the local interactive Trilingual Studio")
@@ -225,7 +227,10 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    return int(args.func(args))
+    try:
+        return int(args.func(args))
+    except (ValueError, OSError) as exc:
+        parser.error(str(exc))
 
 
 if __name__ == "__main__":

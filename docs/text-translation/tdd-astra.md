@@ -29,4 +29,13 @@ PYTHONPATH=src python3 -m unittest discover -s tests -p test_translation.py -v
 
 以上样本中观察到的整段漏译、误答原文问题、误切换和技术片段被改写均为 0 次。样本量小，未测其他客户端的自动发现、超长文档续译或真人听写，不据此估计通用准确率。
 
-全量回归通过 Python 81 项、Studio 29 项、黄金用例 52 条。另在源码目录外安装 wheel，逐文件比对 Skill 与 Cursor 规则，运行 `doctor` 和 wheel、独立包的 MCP 测试。两套测试均通过五个工具，现有 MCP 依赖在本机提示 `lifespan` 类型标注警告。Owner 验收另计。
+初次全量回归通过 Python 81 项、Studio 29 项、黄金用例 52 条。同步主线的 [#27](https://github.com/kurin0u0/Trilingual/pull/27) 后，Python 测试增加至 87 项，三组复测全部通过。另在源码目录外安装 wheel，逐文件比对 Skill 与 Cursor 规则，运行 `doctor` 和 wheel、独立包的 MCP 测试。两套测试均通过五个工具，现有 MCP 依赖在本机提示 `lifespan` 类型标注警告。Owner 验收另计。
+
+## 短指令复测
+
+针对[审阅意见](https://github.com/kurin0u0/Trilingual/pull/26#issuecomment-8190036966)，将「上下文不足且影响译意时才澄清」同步到短指令、Claude 命令和 Cursor 规则。短指令共 1392 个字符。用两个新的无工具会话分别检查歧义与对照句。
+
+- 单独输入 `I saw her duck.` 时，先问是看见她低头还是看见她的鸭子。
+- 原句加上 `to avoid the ball` 时，直接译出俯身躲球的动作。第二组另外九项复核了条件与否定、问句、嵌入命令、分别翻译、注音、混排、范围外正文、缺文与列表，结果符合预期。
+
+在临时项目用 Codex 客户端的 `skills/list` 确认唯一启用的同名 Skill 带有翻译描述。此项只检查发现与加载。

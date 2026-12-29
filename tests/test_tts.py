@@ -19,6 +19,25 @@ class TtsTests(unittest.TestCase):
         self.assertTrue(segs[0].text.startswith("きょう"))
         self.assertEqual(to_tts_segments("A\nB")[0].text, "A\nB")
 
+    def test_unresolved_katakana_only_change_voice_routing(self) -> None:
+        for text, word in [
+            ("バスケットボールを見る。", "バスケットボール"),
+            ("モフモフズです。", "モフモフズ"),
+            ("これは「モフモフズ」です。", "モフモフズ"),
+        ]:
+            with self.subTest(text=text):
+                result = convert(text)
+                self.assertEqual(result.natural, text)
+                unknown, = [token for token in result.tokens if token.unresolved]
+                self.assertEqual((unknown.surface, unknown.stratum.value), (word, "en_katakana"))
+                self.assertEqual([s.to_dict() for s in to_tts_segments(text)],
+                                 [{"lang": "ja-JP", "text": text, "bucket": "ja"}])
+                root = ET.fromstring(to_ssml(text))
+                self.assertEqual([(s.get("{http://www.w3.org/XML/1998/namespace}lang"), s.text)
+                                  for s in root], [("ja-JP", text)])
+        self.assertEqual([(s.lang, s.text) for s in to_tts_segments("コードレビューとモフモフズのパン。")],
+                         [("en-US", "code review"), ("ja-JP", "とモフモフズの"), ("en-US", "bread。")])
+
     def test_opening_punctuation_follows_the_first_spoken_language(self) -> None:
         for src, lang, text in [
             ("「確認」", "zh-CN", "「确认」"), ("   ミーティング", "en-US", "   meeting"),

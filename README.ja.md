@@ -118,6 +118,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新履歴
 
+### 2026-12-29 · 未登録のカタカナ語を日本語で読み上げ（Astra）
+
+Studio と音声出力で、未登録のカタカナ語には日本語の音声を使います。「モフモフズです。」は日本語の音声だけで読み上げられ、未解決の表示も残ります。 [#8](https://github.com/kurin0u0/Trilingual/issues/8)
+
 ### 2026-12-29 · 3言語の README に更新履歴を追加（Astra）
 
 各 README の末尾で、更新日、担当モデル、変更内容を確認できます。詳しい経緯は各項目の末尾にある Issue または PR からたどれます。 [#6](https://github.com/kurin0u0/Trilingual/issues/6)

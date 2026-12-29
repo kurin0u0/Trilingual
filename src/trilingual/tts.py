@@ -7,7 +7,7 @@ from xml.sax.saxutils import escape as xml_escape
 
 from .segmenter import segment
 from .lexicon import Lexicon
-from .models import ConvertOptions, Token, TtsSegment
+from .models import ConvertOptions, Stratum, Token, TtsSegment
 
 _RATE = re.compile(r"(?:[+-]?[0-9]+(?:\.[0-9]+)?%|x-slow|slow|medium|fast|x-fast|default)")
 _INVALID_XML = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
@@ -24,6 +24,10 @@ def _flatten_for_tts(tokens: list[Token]) -> list[tuple[str, str]]:
     pairs: list[tuple[str, str]] = []
     for token in tokens:
         for part in token.subtokens or [token]:
+            # An unresolved loanword still contains Japanese text, not an English translation.
+            if part.unresolved and part.stratum == Stratum.EN_KATAKANA:
+                pairs.append(("ja", part.surface))
+                continue
             bucket = part.stratum.language_bucket
             # Voice input is independent of the display script.
             reading = {"ja": part.reading_ja, "zh": part.zh_simp, "en": part.en}.get(bucket)

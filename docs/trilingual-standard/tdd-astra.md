@@ -75,7 +75,17 @@ printf '%s' 'バスケットボールを見る。' | python3 -m trilingual ssml 
 printf '%s' '一日' | python3 -m trilingual convert --format json
 ```
 
-当前 C17 首段为 `en-US`，后段为 `ja-JP`。建议修正后应合成一个日语段。C14 的 JSON 有两种读法的显式警告，Studio 词条备注含 `ichinichi`，跟读区仅给默认读法。先写这两项的失败断言，再改实现。
+在 0.2.0 中，C17 首段为 `en-US`，后段为 `ja-JP`。建议修正后应合成一个日语段。C14 的 JSON 有两种读法的显式警告，Studio 词条备注含 `ichinichi`，跟读区仅给默认读法。先写这两项的失败断言，再改实现。
+
+## 修正后的回归证据
+
+**#8 · T7**　改动前，C17 和合成词先被分配给英语，夹在日语中的未知词还会把一个日语段拆成三段。修正后两项短句均为一段日语。以下测试分别约束分段与 XML、只有日语音色时的播放和停止、独立包的协议返回。界面测试使用模拟的本地音色。
+
+```sh
+PYTHONPATH=src python3 -m unittest tests.test_tts.TtsTests.test_unresolved_katakana_only_change_voice_routing
+node --test --test-name-pattern='unresolved katakana' tests/studio.test.js
+python3 -I tools/skill/test_mcp.py
+```
 
 ## 回归命令与实测
 

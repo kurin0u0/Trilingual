@@ -392,3 +392,25 @@ test("an English identifier filling a whole chunk stops highlighting at the sepa
   assert.equal(ui.spoken[1].text.trim(), "code");
   assert.deepEqual([...ui.highlights], ["1"]);
 });
+
+test("unresolved katakana use the Japanese voice without changing conversion or highlighting", () => {
+  const ui = studio([localVoice("ja-JP")]);
+  for (const text of ["バスケットボールを見る。", "モフモフズです。", "これは「モフモフズ」です。"]) {
+    ui.inputJa.set(text);
+    assert.match(ui.richOutput.innerHTML, /tok-unresolved/);
+    assert.match(ui.tokenRows.innerHTML, /en_katakana/);
+    assert.equal(ui.spokenOutput.textContent.split("\n")[1], text);
+    assert.ok(ui.ssmlOutput.textContent.includes('<lang xml:lang="ja-JP">' + text + '</lang>'));
+    assert.doesNotMatch(ui.ssmlOutput.textContent, /en-US/);
+    ui.btnSpeak.click();
+    const utterance = ui.spoken.at(-1);
+    assert.equal(utterance.lang, "ja-JP");
+    assert.equal(utterance.text, text);
+    utterance.onstart();
+    assert.ok(ui.highlights.size >= 2);
+    ui.btnStop.click();
+    assert.equal(ui.highlights.size, 0);
+  }
+  ui.inputJa.set("コードレビューとモフモフズのパン。");
+  assert.match(ui.ssmlOutput.textContent, /en-US">code review<.*ja-JP">とモフモフズの<.*en-US">bread。/);
+});

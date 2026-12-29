@@ -126,7 +126,9 @@ python3 tools/voice/blind.py make "$MANIFEST" ../blind4
 ```sh
 .venv/bin/python -m pip install sherpa-onnx==2.0.4
 .venv/bin/python tools/voice/check_english.py "$MANIFEST" --models "$SENSEVOICE" > ../english4.json
-.venv/bin/python tools/voice/measure_speaker.py "$MANIFEST" --model "$CAMPPLUS" > ../speaker4.json
+.venv/bin/python tools/voice/measure_speaker.py "$MANIFEST" --model "$CAMPPLUS" --by-language > ../speaker4.json
 ```
 
 两项检查也支持第三阶段的配对清单。英文检查只接受每句至多一段英文，按完整词序列匹配。整句用自动语种，局部按原时标、前后多取 55/50 ms、两侧多取 100 ms 各测一次，每种局部片段再各补 150 ms 静音，指定英语。否定词仅作复听提示。音色工具比较同一版本内不同整句的向量，不能直接测出一句中间有没有换人感。参见[实验记录](../../docs/voice-output/clarity-astra.md)。
+
+加入 `--by-language` 时还按时间标记将每种语言的所有片段串接，分别比较各语言之间的余弦值。只适用于短句小样本，所有片段会留在内存。日语结果与截音误差请结合原声检查。

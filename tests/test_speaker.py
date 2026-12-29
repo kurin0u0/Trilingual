@@ -46,6 +46,22 @@ class SpeakerTests(unittest.TestCase):
                          dict(pairs=2, before=0, after=1, after_minus_before=1))
         extractor.create_stream.return_value.accept_waveform.assert_called_with(24000, [0.5] * 240)
 
+    def test_pooled_languages_exclude_separators_and_compare_within_version(self):
+        for item in self.items:
+            for version in speaker.VERSIONS:
+                item[version]["segments"] = [
+                    dict(lang="zh-CN", phonemes="x", start_ms=0, end_ms=4),
+                    dict(lang="en-US", phonemes="y", start_ms=6, end_ms=10)]
+        extractor = Mock()
+        x, y = [2] + [0] * 191, [0, 3] + [0] * 190
+        extractor.compute.side_effect = [x, y, y, y]
+        report = speaker.pool_languages(self.manifest.parent, self.items, extractor)
+        self.assertEqual(report["seconds"]["after"], {"zh-CN": 0.012, "en-US": 0.012})
+        self.assertEqual(report["cosine"], [dict(languages=["en-US", "zh-CN"], before=0, after=1)])
+        self.items[0]["after"]["segments"][0]["end_ms"] = 7
+        with self.assertRaisesRegex(ValueError, "offsets"):
+            speaker.pool_languages(self.manifest.parent, self.items, extractor)
+
     def test_reject_reused_id_or_file(self):
         self.items[1]["id"] = self.items[0]["id"]
         with self.assertRaises(ValueError):

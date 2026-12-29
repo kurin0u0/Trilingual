@@ -1,6 +1,7 @@
 """Compare whole-utterance CAM++ embeddings. Requires sherpa-onnx==2.0.4."""
 
 import argparse
+from array import array
 from collections import Counter, defaultdict
 import hashlib
 from itertools import combinations
@@ -53,7 +54,39 @@ def summarize(pairs):
     return dict(pairs=len(pairs), before=before, after=after, after_minus_before=after - before)
 
 
-def measure(manifest, extractor):
+def pool_languages(folder, items, extractor):
+    """Exploratory only. Concatenate all spans per language in the original order."""
+    pools = {v: defaultdict(lambda: array("h")) for v in VERSIONS}
+    for item in items:
+        reference = None
+        for v in VERSIONS:
+            clip = item[v]
+            sequence = [(s["lang"], s["phonemes"]) for s in clip["segments"]]
+            if not sequence or (reference is not None and sequence != reference):
+                raise ValueError("Expected matching language and phoneme plans.")
+            reference = sequence
+            samples = read_audio(folder, clip["file"])
+            last = 0
+            for span in clip["segments"]:
+                a, b = span["start_ms"], span["end_ms"]
+                if type(a) is not int or type(b) is not int or not last <= a < b <= (len(samples) + 23) // 24:
+                    raise ValueError("Invalid language span offsets.")
+                pools[v][span["lang"]].extend(samples[a*24:b*24])
+                last = b
+    langs = sorted(pools["before"])
+    if len(langs) < 2:
+        raise ValueError("At least two languages are required.")
+    vectors = {v: {lang: embed(extractor, pcm) for lang, pcm in pools[v].items()} for v in VERSIONS}
+    pairs = []
+    for a, b in combinations(langs, 2):
+        scores = {v: fsum(x * y for x, y in zip(vectors[v][a], vectors[v][b])) for v in VERSIONS}
+        pairs.append(dict(languages=[a, b], **scores))
+    return dict(metric="One concatenation per language. Sensitive to cuts, content and language bias.",
+                seconds={v: {lang: len(pcm) / 24000 for lang, pcm in pools[v].items()} for v in VERSIONS},
+                cosine=pairs)
+
+
+def measure(manifest, extractor, *, by_language=False):
     folder = manifest.resolve().parent
     items = json.loads(manifest.read_text(encoding="utf-8"))["items"]
     ids = [item["id"] for item in items]
@@ -74,22 +107,26 @@ def measure(manifest, extractor):
         by_group[groups].append(scores)
         (within if groups[0] == groups[1] else across).append(scores)
 
-    return dict(metric="Mean whole-utterance cosine, a proxy only. The zh/en model is unvalidated for Japanese.",
-                category_counts=Counter(categories), whole_wav_count=len(files),
-                all_pairs=summarize(within + across), across_categories=summarize(across),
-                within_categories=summarize(within),
-                by_category_pair=[dict(categories=group, cosine=summarize(pairs))
-                                  for group, pairs in sorted(by_group.items())])
+    result = dict(metric="Mean whole-utterance cosine, a proxy only. The zh/en model is unvalidated for Japanese.",
+                  category_counts=Counter(categories), whole_wav_count=len(files),
+                  all_pairs=summarize(within + across), across_categories=summarize(across),
+                  within_categories=summarize(within),
+                  by_category_pair=[dict(categories=group, cosine=summarize(pairs))
+                                    for group, pairs in sorted(by_group.items())])
+    if by_language:
+        result["pooled_languages"] = pool_languages(folder, items, extractor)
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("manifest", type=Path)
     parser.add_argument("--model", type=Path, required=True, help=f"Trusted local {MODEL}")
+    parser.add_argument("--by-language", action="store_true", help="Also compare pooled language spans")
     args = parser.parse_args()
     try:
         extractor, version = load_extractor(args.model)
-        result = measure(args.manifest, extractor)
+        result = measure(args.manifest, extractor, by_language=args.by_language)
         result.update(model=MODEL, model_sha256=SHA256, sherpa_onnx=version)
         print(json.dumps(result, ensure_ascii=False, indent=2))
     except (OSError, ImportError, KeyError, TypeError, ValueError, RuntimeError, wave.Error, EOFError) as error:

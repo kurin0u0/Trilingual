@@ -23,6 +23,8 @@
 | A8 · R8 | 查词未命中后仍可正常请求。练习工具先隐藏答案，再按需揭晓。安装预检不写盘。独立 Skill 自检通过，wheel 脱离仓库后可用，两个入口都能调用五个只读 MCP 工具 | T8 | 本地通过。未修改真实用户配置，未重验各宿主的自动发现 |
 | A9 · R9 | 能从 R1–R9 追到 AC、测试、责任目录和差异处理。核对节点九项、自查、独立审阅、CI、合入与 Owner 确认状态 | T9 | 本地文档检查已完成。作者自查、bot 回执与远端 CI 见[派活单 #6](https://github.com/kurin0u0/Trilingual/issues/6)所关联的 PR。产品变更另行验收 |
 
+**A9 补充验收**　[派活单 #19](https://github.com/kurin0u0/Trilingual/issues/19) 的团队 PR 在 Antigravity 不可用时应记录原因和两个独立会话的结论。按 [T9](tdd-astra.md#t9-独立双会话) 逐项核对。两位均批准当前版本、所有意见已解决且当前 CI 通过后，作者自行合并，无需 Owner 转达。可对照 [#16 的两份审阅](https://github.com/kurin0u0/Trilingual/pull/16) 和 [#18 的修改与复审](https://github.com/kurin0u0/Trilingual/pull/18)。
+
 ## 修正验收
 
 | 单 | 复现操作 | 合格条件 | 结果 |

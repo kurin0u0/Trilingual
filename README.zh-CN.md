@@ -120,6 +120,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新记录
 
+### 2026-12-29 · 独立双审（Astra）
+
+Antigravity 不可用时，提交改动的 Agent 会自动开启两个独立会话审阅。你可以在团队的 PR 里查看两份结论和后续修正。 [#19](https://github.com/kurin0u0/Trilingual/issues/19)
+
 ### 2026-12-29 · 文本翻译方案（Astra）
 
 计划支持把中文、英文、日文原文译成一份三语并用文本。原文里的提问会保留为问句。 [#21](https://github.com/kurin0u0/Trilingual/issues/21)

@@ -115,3 +115,29 @@ Want to contribute code, lexicons, or eval cases? Start with [CONTRIBUTING](CONT
 ## License
 
 MIT License — see [LICENSE](LICENSE).
+
+## Update history
+
+### 2026-12-29 · A shared update history (Astra)
+
+All three READMEs now list the date, model and changes for each update. Follow the issue or pull request at the end of an entry for details. [#6](https://github.com/kurin0u0/Trilingual/issues/6)
+
+### 2026-12-29 · Comparing five ways to use Trilingual (Astra)
+
+The [draft specification](docs/trilingual-standard/spec-astra.md) includes [20 examples](docs/trilingual-standard/lld-astra.md) you can try with Python, the CLI, the standalone Skill, MCP and Studio. Natural and spoken text matched across all five. The [test notes](docs/trilingual-standard/tdd-astra.md) show where scores and voice selection still need work. [#5](https://github.com/kurin0u0/Trilingual/issues/5)
+
+### 2026-12-28 · On-demand Skill and five MCP tools (Astra)
+
+Use Trilingual for a single reply or keep it on for a conversation. Five local tools handle conversion, linting, lookup, speech planning and practice. Version 0.2.0 also distinguishes the date in `四月一日` from the duration in `一日中`. [#4](https://github.com/kurin0u0/Trilingual/pull/4)
+
+### 2026-12-28 · Offline speech in Studio (Astra)
+
+Version 0.1.0 added a three-language voice check, optional local eSpeak NG playback and highlighting that follows the current phrase. The Skill, Studio and CLI are available as separate packages. [#3](https://github.com/kurin0u0/Trilingual/pull/3)
+
+### 2026-12-28 · Safer installs and mixed readings (Astra)
+
+Reinstalling skips existing Skills by default. The Python package works outside the source tree, and mixed readings such as `職場` follow the selected policy in text and speech. [#2](https://github.com/kurin0u0/Trilingual/pull/2)
+
+### 2026-12-27 · The first Trilingual toolkit (Neon)
+
+The first version brought together the Agent Skill, seven lexicons, a Python engine, the CLI and offline Studio. It included 52 regression cases for tricky readings, loanwords and grammar. [#1](https://github.com/kurin0u0/Trilingual/pull/1)

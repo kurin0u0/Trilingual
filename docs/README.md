@@ -35,7 +35,7 @@
 
 ## Trilingual 统一规格（草案）
 
-从 [Spec](trilingual-standard/spec-astra.md) 开始，按同一句话核对各入口的转换、质检和朗读。基线为 0.2.0，本轮仅做作者自查。
+从 [Spec](trilingual-standard/spec-astra.md) 开始，按同一句话核对各入口的转换、质检和朗读。基线为 0.2.0，草案与三语更新记录的交付见[派活单 #6](https://github.com/kurin0u0/Trilingual/issues/6)。
 
 - [20 组例句与详细设计](trilingual-standard/lld-astra.md) · [验收表](trilingual-standard/ac-astra.md) · [测试设计与复现命令](trilingual-standard/tdd-astra.md)
 - [概要设计与拆单建议](trilingual-standard/hld-astra.md) · [接口边界](trilingual-standard/api-astra.md) · [ADR 0007 提案](adr/0007-cross-client-conformance-astra.md)

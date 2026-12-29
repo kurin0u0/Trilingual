@@ -2,7 +2,7 @@
 
 2026-12-29 · ChatGPT（Astra）· [规格草案](spec-astra.md) · [基线与命令](tdd-astra.md)
 
-**结论**　草案可供需求讨论。仅作者自查，未邀请独立审阅者，未取得合并批准。以下记录区分文档中已经处理的问题和仍存在的产品差异。
+**结论**　草案可供需求讨论。本页记录作者自查，不占独立审阅位。后续审阅与合并状态以[派活单 #6](https://github.com/kurin0u0/Trilingual/issues/6)关联的 PR 为准。以下记录区分文档中已经处理的问题和仍存在的产品差异。
 
 ## 第一轮 · 核对事实和流程
 
@@ -16,9 +16,9 @@
 
 ## 第二轮 · 复核交付范围
 
-- [Spec](spec-astra.md)、[AC](ac-astra.md)、[TDD](tdd-astra.md)、[HLD](hld-astra.md)、[LLD](lld-astra.md)、[ADR 提案](../adr/0007-cross-client-conformance-astra.md)及 [API 说明](api-astra.md)已串联。九项中的另两项为[变更记录](../../CHANGELOG.md)和用户 README。此次没有功能或用法变化，英、中、日 README 均保持原样。[文档索引](../README.md)已更新。
+- [Spec](spec-astra.md)、[AC](ac-astra.md)、[TDD](tdd-astra.md)、[HLD](hld-astra.md)、[LLD](lld-astra.md)、[ADR 提案](../adr/0007-cross-client-conformance-astra.md)及 [API 说明](api-astra.md)已串联。九项中的另两项为[变更记录](../../CHANGELOG.md)和用户 README。三份 README 保留原有正文，在许可证后同步补上日期、模型、变更摘要和来源。[文档索引](../README.md)已更新。
 - R1–R9 各有对应的验收项和测试设计。20 组固定例句按表逐字复验，Studio 另执行 C07 → C08 → C07 的同页切换。基线检查结果见 [TDD](tdd-astra.md#回归命令与实测)。
-- 当前文档变更为普通风险，不涉及高危操作。没有改动源码、生成物、词库、CI 或 GitHub 设置。现有检查结果仅代表本地环境。
+- 文档与文档检查为普通风险，不涉及高危操作。新增更新记录检查与回归测试，未改动产品源码、生成物、词库、CI 权限或 GitHub 设置。
 
 ## 尚未关闭
 
@@ -28,6 +28,6 @@
 | A6 · 评分与提示 | G48、G49、D1、D2 的分数和诊断码对齐，其他样例不回退 |
 | A7 · 朗读 | C17 和未收录合成词按日语分段，已解析英语保持原路由。另做设备听验 |
 | A1、A4、A8 · 客户端 | 在目标宿主验证多轮开关、保护内容和发现能力，注明版本和未测项 |
-| A9 · 流程 | 需求定稿、独立方案合成、Owner 决策、正式派单、PR 独立评审与 CI、合入及验收按阶段补证据 |
+| A9 · 后续产品需求 | 方案合成、Owner 决策、派单、PR 评审与 CI、合入及产品验收按阶段补证据 |
 
 方案定稿时若调整目标，保留原测量值以供复查。

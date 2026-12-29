@@ -91,6 +91,7 @@ node --check studio/lexicon_bundle.js
 node --test tests/studio.test.js
 ```
 
-- Python 62/62，黄金集 52/52，Studio 22/22。文档、隐私、Skill 和 Studio 同步检查通过。
+- 0.2.0 基线 Python 62/62，黄金集 52/52，Studio 22/22。文档、隐私、Skill 和 Studio 同步检查通过。
 - 从当前源码构建 wheel，在仓库外虚拟环境安装。复用环境里已安装的 MCP SDK。wheel 评测 52/52，项目级安装副本与原包一致，独立脚本在禁用第三方包时 `doctor` 五项通过。用 [MCP 测试脚本](../../tools/skill/test_mcp.py)分别对 wheel 和安装后的 Skill 完成五个只读工具及异常恢复验证。依赖库对 `lifespan` 类型标注发出警告，调用成功。
-- 本次未验证宿主内的多轮触发、真实音频、实体设备或远端 CI。上述指标不覆盖这些项目。
+- [更新记录测试](../../tests/test_readme_history.py)另覆盖同日多条、日期倒序、空摘要和三语来源不一致等情况。远端 CI 结果以当前 PR 为准。
+- 本次基线测试未验证宿主内的多轮触发、真实音频或实体设备。

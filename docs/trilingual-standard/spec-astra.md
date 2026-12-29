@@ -2,7 +2,7 @@
 
 **规格草案 v0.1 · 2026-12-29 · ChatGPT（Astra）**
 
-候选节点 `trilingual-standard`，基线为 [Trilingual 0.2.0 · 97dbc11](https://github.com/kurin0u0/Trilingual/tree/97dbc1177c7e7e91ebf6737e4ee797137d2df04f)。本轮仅做规格和作者自查。正式需求的优先级、范围与排期尚未确定，未进入正式合并或发布。
+候选节点 `trilingual-standard`，基线为 [Trilingual 0.2.0 · 97dbc11](https://github.com/kurin0u0/Trilingual/tree/97dbc1177c7e7e91ebf6737e4ee797137d2df04f)。[需求 #5](https://github.com/kurin0u0/Trilingual/issues/5) 和[派活单 #6](https://github.com/kurin0u0/Trilingual/issues/6) 记录草案、三语 README 更新区及自查和机器人审阅流程。后续产品改动的范围和排期待定。
 
 **从这句话开始验收**
 
@@ -21,12 +21,12 @@
 
 ## 1. 需求与范围
 
-按[需求模板](../../.github/ISSUE_TEMPLATE/1-requirement.yml)整理，供正式需求定稿时使用。
+按[需求模板](../../.github/ISSUE_TEMPLATE/1-requirement.yml)整理。文档入库和产品功能验收分别记录。
 
 - **用户**包括在日语环境中写作、交流、跟读的三语使用者，以及接入 Skill、MCP、CLI 或 Studio 的开发者和维护词库的贡献者。
 - **问题**是同一句话可能在转换、质检、朗读三个环节得到不同结论。v1 已有八个用户故事和分端测试，缺少可按同一输入、同一组选项逐项比较的标准。
 - **目标**是把「保留日语语法、音读用普通话、外来词用英语」写成可查、可复验的行为要求。每条反馈都能定位到例句、规则、负责目录和验收方式。
-- **交付范围**为这套文档及基线验证。沿用 [v1 PRD](../01-requirements/prd-neon.md)、[0.2.0 发布报告](../05-delivery/releases/2026-12-28-trilingual-0.2.0-astra.md)和[语言规则](../../skills/trilingual/references/grammar-spec.md)。本稿补充跨端比较和交付步骤，现行约定仍有效。
+- **交付范围**包括本套文档、基线验证、三语 README 末尾的更新记录及文档检查。沿用 [v1 PRD](../01-requirements/prd-neon.md)、[0.2.0 发布报告](../05-delivery/releases/2026-12-28-trilingual-0.2.0-astra.md)和[语言规则](../../skills/trilingual/references/grammar-spec.md)。本稿补充跨端比较和交付步骤，现行约定仍有效。
 - **范围之外**包括改动运行代码、词库、评测口径和客户端配置，接入新模型或云服务，发布新版本，以及配置 GitHub App、看板和规则集。已发现的差异列作候选实现单。
 
 ## 2. 用户场景与行为要求
@@ -68,8 +68,8 @@
 | 需求池 | Owner 提需求，Claude 整理用户、问题、AC 和指标。缺语料时按[数据单](../../.github/ISSUE_TEMPLATE/2-data-request.yml)交 Gemini 核来源授权、脱敏、标注、抽检和报告 | Owner 定稿，需求标题标 P0–P3。缺失的必要数据已验收 |
 | 方案中 | Claude、Gemini 独立提案，ChatGPT 给[可行性与工作量](../02-design/trilingual-standard-feasibility-astra.md)。三方推送原稿前互不看，Claude 保留各自提交，逐项列采纳来源与舍弃原因 | 三份齐备并合成，Owner 决定范围和排期 |
 | 待开发 | Claude 出设计、定接口与目录分工，Gemini 审交互文案。用[派活单](../../.github/ISSUE_TEMPLATE/3-work-ticket.yml)标明依赖和风险 | 契约单先合。Spec、AC、TDD、HLD、LLD、ADR、API、变更记录与 README 按规则 4 核对，生成物留给实现单 |
-| 开发中 | 目录负责人从含契约的最新 main 切短分支，一单一分支，先写失败用例。DeepSeek 接手沿用原分支，写过代码就退出该单审阅位 | 逐条对照 AC，更新受影响文档和变更记录，作者按 [PR 模板](../../.github/pull_request_template.md)提交证据，只关联关闭派活单 |
-| 审阅中 | 按本仓库 §6.3 选两位独立审阅者，排除参与编写者。收到 CR 后逐条修改、复查。分歧由 Claude 裁决，若涉己或拿不准交 Owner | 冲突由作者 rebase 并重测。满足本库审批条件、自动检查全绿后，作者用 merge commit 合入并清理分支 |
+| 开发中 | 目录负责人从含契约的最新 main 切短分支，一单一分支，先写失败用例。DeepSeek 接手沿用原分支，写过代码就退出该单审阅位 | 逐条对照 AC，更新受影响文档和变更记录，作者按 [PR 模板](../../.github/pull_request_template.md)提交证据，在三语 README 末尾登记更新，PR 只关联关闭派活单 |
+| 审阅中 | 作者在 PR 记录自查，按 §6.5 核对机器人回执。按本仓库 §6.3 选两位独立审阅者，排除参与编写者。收到 CR 后逐条修改、复查。分歧由 Claude 裁决，若涉己或拿不准交 Owner | 冲突由作者 rebase 并重测。满足本库审批条件、自动检查全绿后，作者用 merge commit 合入并清理分支 |
 | 已完成 | 纯文档节点核对九项、合入 main、Owner 确认。产品节点另走隔离安装、冒烟、高危操作审批、Owner 验收、预发布、全量、核实与报告 | 记录未执行项。异常时停发或回退到前一稳定版本，修复重审。发布后由 Gemini 分析、Claude 复盘、Owner 定下一轮 |
 
 **审阅规则的差异**
@@ -82,4 +82,4 @@
 
 **建议先确定共同输出和验收口径。** 实现时优先处理 C17 的语音路由，再对齐质检和歧义提示。取舍依据见 [ADR 0007](../adr/0007-cross-client-conformance-astra.md)。[拆单建议](hld-astra.md#建议拆单)列出依赖、目录、风险和复测条件。
 
-本轮有一份可行性稿和配套规格草案，已完成[作者自查](review-resolution-astra.md)。尚未进行三方合成、Owner 拍板或独立 CR。没有创建远端 Issue、PR 或发布记录。正式立项时由 Owner 先定需求和优先级。三份方案合成后，再由 Owner 确认跨端一致范围和排期，进入契约阶段。
+本轮有一份可行性稿和配套规格草案，已完成[作者自查](review-resolution-astra.md)。文档与检查的交付状态以[派活单 #6](https://github.com/kurin0u0/Trilingual/issues/6)关联的 PR 为准。后续产品需求立项时由 Owner 先定需求和优先级。三份方案合成后，再由 Owner 确认跨端一致范围和排期，进入契约阶段。

@@ -3,6 +3,7 @@
 
 ## 关联
 
+- 需求 Issue（仅引用，不自动关闭）：
 - 派活单：Closes #<派活单号>（只填派活单，不要填需求 Issue，以免合并时把整个需求关掉；没有派活单写“无”）
 - 节点：`docs/<node>/`（不属于任何需求的小单写“无”）
 
@@ -37,7 +38,7 @@
 - [ ] Spec、AC、TDD、HLD、LLD、API 中受影响的部分已更新
 - [ ] 新的技术决策已写 ADR
 - [ ] `CHANGELOG.md` 的「未发布」已加一条
-- [ ] 英/中/日三语 README 已一起更新（改了功能或用法时）
+- [ ] 三语 README 已在底部同步登记日期、模型、变更摘要和来源，涉及用法时已改正文
 - [ ] 已运行 `sync_skill.py` 与 `build_studio.py` 同步打包产物
 
 ## 审阅
@@ -48,6 +49,9 @@
 - 审阅方二（普通的单暂时叫不到，就写“待补审”并加上同名标签）：
 
 ## 自查
+
+- [ ] 作者已在 PR 记录当前提交、自查结论、检查范围和未测项
+- [ ] 已按[流程 6.5](https://github.com/kurin0u0/Trilingual/blob/main/docs/00-workflow/collaboration-process-neon.md#65-怎样叫到审阅方)核对当前提交的 Codex bot 回执并处理反馈
 
 - [ ] 分支名、PR 标题和每条 commit 都以自己的模型后缀结尾
 - [ ] 新增的 `docs/` 文档文件名以 `-<模型名>` 结尾

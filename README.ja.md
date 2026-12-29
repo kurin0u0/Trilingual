@@ -115,3 +115,29 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 ## ライセンス
 
 [MIT ライセンス](LICENSE) のもとで公開されています。
+
+## 更新履歴
+
+### 2026-12-29 · 3言語の README に更新履歴を追加（Astra）
+
+各 README の末尾で、更新日、担当モデル、変更内容を確認できます。詳しい経緯は各項目の末尾にある Issue または PR からたどれます。 [#6](https://github.com/kurin0u0/Trilingual/issues/6)
+
+### 2026-12-29 · 5つの環境で同じ例文を比較（Astra）
+
+[仕様案](docs/trilingual-standard/spec-astra.md)に、Python、CLI、単体の Skill、MCP、Studio で試せる[例文を20件](docs/trilingual-standard/lld-astra.md)掲載しました。自然表記と音読用テキストは全件一致しました。採点や読み上げ言語の選択に残る課題は[テスト記録](docs/trilingual-standard/tdd-astra.md)にまとめています。 [#5](https://github.com/kurin0u0/Trilingual/issues/5)
+
+### 2026-12-28 · 必要なときだけ使える Skill と5つの MCP ツール（Astra）
+
+1回の応答だけ三語併用にすることも、会話中ずっと続けることもできます。ローカルで変換、校正、語句検索、読み上げ用データの作成、練習ができます。0.2.0 では日付の「四月一日」と期間を表す「一日中」も区別します。 [#4](https://github.com/kurin0u0/Trilingual/pull/4)
+
+### 2026-12-28 · Studio のオフライン読み上げ（Astra）
+
+0.1.0 では3言語の音声を試聴できるようになり、読み上げ中の箇所が順にハイライトされます。必要に応じて eSpeak NG もローカルで使えます。Skill、Studio、CLI は個別にダウンロードできます。 [#3](https://github.com/kurin0u0/Trilingual/pull/3)
+
+### 2026-12-28 · 再インストール時の保護と混種語の読み分け（Astra）
+
+再インストール時は既存の Skill を既定で残します。Python パッケージはソースツリーの外でも動作し、「職場」などの表記と読み上げに選択した読み方が反映されます。 [#2](https://github.com/kurin0u0/Trilingual/pull/2)
+
+### 2026-12-27 · 最初の三語併用ツールキット（Neon）
+
+Agent Skill、7つの辞書、Python エンジン、CLI、オフライン版 Studio をそろえました。読み分け、外来語、文法を確認する52件の回帰テストも用意しました。 [#1](https://github.com/kurin0u0/Trilingual/pull/1)

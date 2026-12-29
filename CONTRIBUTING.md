@@ -41,7 +41,7 @@ flowchart LR
 - **作者开 PR，作者合并**：审阅方都批准、自动检查全绿以后，由作者自己合进 `main` 并删除分支。
 
 ### 开发节点
-- 一个需求从 Owner 拍板到全量发布算一个开发节点。Spec、AC、TDD、HLD、LLD、ADR、API doc 在契约单里建好，之后每张单只更新受影响的部分，`CHANGELOG.md` 每张单追加一条，三语 README 在改了功能或用法时同步更新。详见[规则 4](docs/00-workflow/agent-workflow.md#规则-4开发节点按需求算)。
+- 一个需求从 Owner 拍板到全量发布算一个开发节点。Spec、AC、TDD、HLD、LLD、ADR、API doc 在契约单里建好，之后每张单只更新受影响的部分，`CHANGELOG.md` 每张单追加一条，每次更新同步写入三语 README 底部，涉及功能或用法的还要改对应说明。详见[规则 4](docs/00-workflow/agent-workflow.md#规则-4开发节点按需求算)。
 
 ## 2. 分支命名与生命周期
 
@@ -78,8 +78,9 @@ flowchart LR
 常用 `type`：`feat`、`fix`、`docs`、`test`、`ci`、`refactor`、`chore`。
 
 ### PR
+- 先开或关联本仓库的需求和派活 Issue。从短分支开 PR，正文只用 `Closes` 指向派活单。作者自查后在 PR 留下提交号、检查结果和已知缺口，再按[流程 6.5](docs/00-workflow/collaboration-process-neon.md#65-怎样叫到审阅方)核对 GitHub 上的 Codex bot 审阅。
 - 按 [PR 模板](.github/pull_request_template.md)写清：关联的单、改了什么、怎么测的（命令和结果）、风险等级、高危操作、功能开关、更新了哪些节点文档。
-- 审阅结论写成 PR 评论，第一行是 `审阅结论：批准` 或 `审阅结论：需修改（CR）`，末尾署名角色、后缀和审阅位。所有 PR 都由同一个 GitHub 账号开，没法点 Approve，以这条评论为准。Codex 在 GitHub 上的自动审阅以 👍 为准，见[协作流程 6.5](docs/00-workflow/collaboration-process-neon.md#65-怎样叫到审阅方)。
+- 审阅结论写成 PR 评论，第一行是 `审阅结论：批准` 或 `审阅结论：需修改（CR）`，末尾署名角色、后缀和审阅位。所有 PR 都由同一个 GitHub 账号开，没法点 Approve，以这条评论为准。Codex 在 GitHub 上的自动审阅要核对当前提交和机器人结论，见[协作流程 6.5](docs/00-workflow/collaboration-process-neon.md#65-怎样叫到审阅方)。
 - 外面的人提的 PR 由 Claude 审，审完告诉 Owner 要不要收，Owner 点头后再合。
 
 ### 合并方式
@@ -99,7 +100,7 @@ flowchart LR
 7. **只改写自己的分支**：和 `main` 冲突时作者 rebase，之后只能对自己的单分支用 `git push --force-with-lease`。
 8. **不审自己写的代码**：每个改动都由审阅方一和审阅方二各审一遍，高风险要两位都批准才能合；写过代码的人不能占审阅位。
 9. **高危操作要 Owner 批**：改库、动防火墙、删数据，必须 Owner 手动批准，不能跳过。
-10. **三语 README 一起改**，见[规则 5](docs/00-workflow/agent-workflow.md#规则-5三语-readme-一起改)。
+10. **每次更新在三语 README 底部同步登记日期、主题、模型、摘要及 Issue 或 PR 链接**，见[规则 5](docs/00-workflow/agent-workflow.md#规则-5三语-readme-一起改)。
 
 ## 5. GitHub 仓库设置（一次性配置）
 

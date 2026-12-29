@@ -172,11 +172,17 @@ flowchart TD
 
 ### 6.5 怎样叫到审阅方
 
-审阅要能自己开始，不靠 Owner 去叫。
+作者先对 PR 的最新提交自查，在 PR 中给出提交号、检查范围、结论与未测项。自查不能作为独立批准。审阅由作者发起，无需 Owner 转达。
+
+**Codex bot 与邮件通知**
+
+1. 作者核对当前 PR 的提交号。如果 Codex 已在审该提交或已有完整回执，不重复触发。否则在 PR 的「Conversation」下单独评论 `@codex review`，可另起一行写明范围。不要把触发命令只放在模板、代码块或提交信息里。
+2. 查验评论来自 `chatgpt-codex-connector[bot]`，核对审阅的提交号。运行中、额度不足、权限错误、旧提交的回执都不能当作本轮通过。按意见修正后，对新的提交重新自查并复审。机器人回执与作者自查分别记录，审阅位仍按 6.3 分配。
+3. GitHub 根据 PR 订阅和账号的[通知设置](https://github.com/settings/notifications)发送评论或审阅通知。收件人可在 Gmail 按仓库和 PR 号检索。未收到时先核实 PR 有机器人回执，再查订阅、参与讨论的邮件通知和收件路由。项目不存收件地址、邮箱密码或邮件正文，也不自建发信服务。
 
 | 角色 | 怎样开审 | 现在 |
 | --- | --- | --- |
-| ChatGPT | Codex 连上仓库后在 PR 里评论 `@codex review` 开审，没有问题点 👍 算批准 | 可用 |
+| ChatGPT | 在 PR 评论 `@codex review` 开审，按上文核对当前提交的回执和审阅资格 | 可用 |
 | Claude | 在 Claude 项目里跟着 PR 审 | 可用 |
 | Gemini | 在 Antigravity 里开对话审 | 可用 |
 | DeepSeek | 还没接入 | 不能用 |
@@ -286,4 +292,4 @@ flowchart TD
 2. **自动检查一次配齐五类**：CI 的 `repo-hygiene` 和 `core-and-eval` 直接覆盖文档/Skill/Studio 同步校验、单元测试、契约测试、隐私扫描与 52 条黄金评测集回归（6.4）。
 3. **社区反馈表单**：将 `0-limit-report.yml` 替换为 `0-edge-case-report.yml`，用于收集熟字训、训读、同形异义词、拟声词和片假名外来词的边界用例。
 4. **发布与高危操作定义**：按开源 Agent Skill + Python 包 + 离线网页工具解释预发、灰度、全量、回滚与高危操作（第 7 节）。
-5. **三语 README 同步**：规则 5 从中英双语扩展为英 / 简中 / 日三语同步，并由 `tools/docs/check_docs.py` 自动校验（[Agent 规则 5](agent-workflow.md#规则-5三语-readme-一起改)）。
+5. **三语 README 同步**：规则 5 从中英双语扩展为英 / 简中 / 日三语同步，每次更新在底部登记日期、模型、内容和来源，并由 `tools/docs/check_docs.py` 自动校验（[Agent 规则 5](agent-workflow.md#规则-5三语-readme-一起改)）。

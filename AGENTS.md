@@ -21,7 +21,9 @@ Owner 只说“领单”或者没说具体做什么时，按这个顺序找活�
 2. **每条 commit subject 末尾加 `-模型名`**：`<type>: <summary>-<模型名>`，PR 标题同理。
 3. **一单一个短分支，作者开 PR、作者合并，不问 Owner**：每张单从最新 `main` 切出 `<type>/<topic>-<模型名>` 分支，一两天内合，没做完的功能藏在开关后面。审阅方都批准、自动检查全绿以后由作者合并。
 4. **开发节点按需求算**：一个需求从拍板到全量发布是一个节点，Spec、AC、TDD（测试设计）、HLD、LLD、ADR、API doc 在契约单里建好，之后每张单更新受影响的部分；`CHANGELOG.md` 每张单加一条。位置与命名见规则文档的规则 4。
-5. **三语 README 一起改**：`README.md`（英文）、`README.zh-CN.md`（简体中文）、`README.ja.md`（日语）给使用者看，结构一一对应，工作记录写进 `CHANGELOG.md`。开头的名字和标语由 Owner 定。
+5. **三语 README 一起改**：`README.md`（英文）、`README.zh-CN.md`（简体中文）、`README.ja.md`（日语）给使用者看。每次更新在三份 README 的末尾更新区顶部加上日期、主题、模型、摘要和 Issue 或 PR 链接，详见[规则 5](docs/00-workflow/agent-workflow.md#规则-5三语-readme-一起改)。工程细节写进 `CHANGELOG.md`。开头的名字和标语由 Owner 定。
+
+团队内的变更先查找或开对应 Issue，再从短分支开 PR。作者对最新提交自查，在 PR 记录结果，并按[流程 6.5](docs/00-workflow/collaboration-process-neon.md#65-怎样叫到审阅方)核对 Codex bot 的审阅和 GitHub 通知。自查不占独立审阅位。
 
 每张单的合并闭环：和 `main` 冲突就由作者 rebase；每个改动都由两位审，各看整个 PR，高风险（接口、数据、权限、算法）要两位都批准才能合；不审自己写的代码；意见打架由 Claude 裁决，拿不准或是当事方时交 Owner。改库、动防火墙、删数据这类高危操作必须 Owner 手动批准，不能跳过。
 

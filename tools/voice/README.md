@@ -76,3 +76,34 @@ PYTHONPATH=src TRILINGUAL_KOKORO_DIR="$MODELS" .venv/bin/python -m unittest disc
 [第一阶段脚本](compare.py)在新目录中生成四条 WAV 和一份 `manifest.json`。A、B 固定中文发音、标点、语速、模型与音色，只改变 `code review`。C 从日语转换，D 使用脚本内指定读法的混说稿。全部是编写的例句。见[可行性报告](../../docs/02-design/voice-output-feasibility-astra.md)。
 
 原型只处理短句。标准输入上限 16 KiB，每次最多 510 个 Kokoro 符号。请在句末拆开长文。缺少引擎、语种冲突、符号不受支持、时间数据缺失或整段静音会报错。核心读音计划只需标准库。合成器和模型保持可选，Studio、Skill 和 MCP 的默认朗读行为不变。
+
+## 第三阶段的音色、语调和停顿
+
+默认沿用第二阶段。加 `--prosody` 可试验跨语言韵律控制，需要上面列出的 ONNX 文件。程序先校验模型文件哈希，在内存中加载时长与基频预测和整句解码两个会话。需要额外内存和启动时间。已实测 Python 3.12、Linux CPU。首次尝试可用下面的命令。
+
+```sh
+.venv/bin/python -m pip install -r tools/voice/requirements-prosody.txt
+printf '%s' '今日のテストは完了しました。' | .venv/bin/python tools/voice/synthesize.py \
+  --prosody --models "$MODELS" --output prosody.wav
+```
+
+### 复现 30 组对比
+
+每次为录音和盲听页面指定新的目录。两版共享读音，实验开启前后只改韵律处理。固定测试集按文件摘要检查，请保留其原始换行。合成波形与每次盲听的顺序可以不同。
+
+```sh
+.venv/bin/python tools/voice/compare_prosody.py --models "$MODELS" --out ../recordings
+python3 tools/voice/blind.py make ../recordings/manifest.json ../blind
+.venv/bin/python -m pip install praat-parselmouth==0.4.6
+.venv/bin/python tools/voice/measure_prosody.py ../recordings/manifest.json > ../acoustics.json
+```
+
+### 主持一次盲听
+
+把 `listen-1.html` 与 `listen-2.html` 分别给两名听者，每个人只看一份。保管好对应的 `key.json`，听之前不要看原稿、文件名或答案。离线页面无需安装依赖。听者按音色、语调、停顿和整体偏好进行选择，必要时记下听见的内容。浏览器可能禁止本地保存，结束前请点「导出答卷」。答卷和语音保存在本机。
+
+```sh
+python3 tools/voice/blind.py score ../blind/key.json answers.json > scored.json
+```
+
+逐份统计四项偏好，平局、听不准和缺答各自计数。评分文件里的 `manual_review` 列出两种条件的听写和参考读法，供人工核对目标词、助词与否定。评测结果见[第三阶段记录](../../docs/voice-output/prosody-astra.md)。

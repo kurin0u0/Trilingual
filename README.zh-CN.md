@@ -122,6 +122,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新记录
 
+### 2026-12-29 · 跨语言衔接盲听（Astra）
+
+[本地合成工具](tools/voice/README.md)可以在语言切换处调整音色参数、语调和停顿，并生成 30 组离线盲听题。局部复听沿用 [#28](https://github.com/kurin0u0/Trilingual/issues/28)
+
 ### 2026-12-29 · 短句自动选读音（Astra）
 
 [本地合成实验](tools/voice/README.md)现在直接用词库里的整词读音，能拼读常见英文缩写，也会结合前后文处理日语助词。可从原文生成六组样音对比。「一日」的两种读法沿用 [#10](https://github.com/kurin0u0/Trilingual/issues/10)

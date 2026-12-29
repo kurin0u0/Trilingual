@@ -44,6 +44,8 @@
 
 ## 三语短句自动读音
 
+[第三阶段实验结果与限制](voice-output/prosody-astra.md) · [韵律控制决策](adr/0013-speech-prosody-astra.md) · [生成盲听卷](../tools/voice/README.md)
+
 [Spec](voice-output/spec-astra.md) · [验收](voice-output/ac-astra.md) · [测试设计](voice-output/tdd-astra.md) · [概要设计](voice-output/hld-astra.md) · [详细设计](voice-output/lld-astra.md) · [接口](voice-output/api-astra.md) · [ADR 0012](adr/0012-voice-readings-astra.md)
 
 ## 中英日文本翻译

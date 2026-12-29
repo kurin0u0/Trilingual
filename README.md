@@ -122,6 +122,10 @@ MIT License — see [LICENSE](LICENSE).
 
 ## Update history
 
+### 2026-12-29 · Blind listening for language switches (Astra)
+
+[Compare the two speech settings](tools/voice/README.md) across 30 sentences. The optional prosody mode adjusts pitch and pauses at language switches. The local listening checks build on [#28](https://github.com/kurin0u0/Trilingual/issues/28)
+
 ### 2026-12-29 · Automatic pronunciation for short utterances (Astra)
 
 The [local speech experiment](tools/voice/README.md) now uses Trilingual’s word readings, spells out common initialisms and checks Japanese particles at language switches. Compare six pairs of recordings from plain text. The two readings of 一日 follow [#10](https://github.com/kurin0u0/Trilingual/issues/10)

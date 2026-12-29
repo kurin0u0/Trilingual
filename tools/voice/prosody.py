@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import hashlib
 from pathlib import Path
 import re
+
+if __package__:
+    from .speech_edges import guarded_bounds
+else:
+    from speech_edges import guarded_bounds
 
 _MODEL_SHA256 = "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a"
 _MARKS = tuple(".,!?;:…。！？、，；：．")
@@ -104,7 +109,7 @@ def duration_caps(length: int, joins: list[Boundary], speed: float):
     return caps
 
 
-def english_floor(parts: list[dict], duration, speed: float):
+def english_floor(parts: list[dict], duration, speed: float, *, balanced: bool = False):
     """Give the onset, stressed vowel and release of each English word room to sound."""
     import numpy as np
 
@@ -125,7 +130,7 @@ def english_floor(parts: list[dict], duration, speed: float):
                 for i in ids:
                     if i > word.start() and phones[i - 1] == "ˈ":
                         targets[i] = 4
-                remaining = max(1, round(3 * 0.95 / speed))
+                remaining = max(1, round((2 if balanced else 3) * 0.95 / speed))
                 for i, target in sorted(targets.items()):
                     idx = base + i
                     extra = min(remaining, max(0, round(target * 0.95 / speed) - int(duration[idx])))
@@ -169,7 +174,23 @@ def pitch_gain(pitch, duration, joins: list[Boundary]):
     return np.exp2(np.clip(shift, -0.75, 0.75) / 12).astype(np.float32)
 
 
-def create_timed(model, parts, sequence, style, speed, *, reference=None):
+def trim_edges(audio, times):
+    """Remove quiet edges after internal pause placement, keeping times relative to sample zero."""
+    start, stop = guarded_bounds(audio)
+    if not start and stop == len(audio):
+        return audio, times
+
+    def shifted(t):
+        return max(0.0, min(t - start / 24000, (stop - start) / 24000))
+
+    updated = [replace(t, start=shifted(t.start), end=shifted(t.end)) for t in times]
+    # Never remove a complete speech token just because the model predicts a low energy.
+    if any(t.phoneme.isalpha() and t.end <= t.start for t in updated):
+        return audio, times
+    return audio[start:stop], updated
+
+
+def create_timed(model, parts, sequence, style, speed, *, reference=None, balanced=False):
     """Predict timing and pitch before a single decode with the bounded contour."""
     import numpy as np
     from kokoro_onnx.pauses import insert
@@ -187,13 +208,13 @@ def create_timed(model, parts, sequence, style, speed, *, reference=None):
         "duration_cap": duration_caps(len(tokens), joins, speed),
     }
     if reference is not None:
-        # Half of the default 1:1:1 blend plus half of the English speaker.
-        # Keep the entire prosody half and avoid changing speaker mid-sentence.
+        # Keep the length-dependent prosody half and one reference for all languages.
         row = inputs["style"]
-        row[:, :128] = (row[:, :128] + anchored_style(reference, len(tokens))[:, :128]) * 0.5
+        speaker = anchored_style(reference, len(tokens))[:, :128]
+        row[:, :128] = speaker if balanced else (row[:, :128] + speaker) * 0.5
         inputs["duration_floor"] = np.ones(len(tokens) + 2, dtype=np.int64)
         natural = model.pitch_predictor.run(["duration"], inputs)[0]
-        inputs["duration_floor"] = english_floor(parts, natural, speed)
+        inputs["duration_floor"] = english_floor(parts, natural, speed, balanced=balanced)
     duration, pitch = model.pitch_predictor.run(["duration", "predicted_pitch"], inputs)
     if duration.shape != (len(tokens) + 2,):
         raise ValueError("Unexpected Kokoro token grid.")
@@ -206,4 +227,6 @@ def create_timed(model, parts, sequence, style, speed, *, reference=None):
     audio, (head, _) = trim(audio)
     times = timings(sequence, np.clip(edges - head, 0, len(audio)), 24000)
     audio, times = insert(audio, times, 24000, sentence=0.25, clause=0.1)
+    if balanced:
+        audio, times = trim_edges(audio, times)
     return audio, 24000, times

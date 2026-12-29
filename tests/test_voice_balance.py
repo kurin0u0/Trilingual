@@ -33,3 +33,65 @@ class SpeechEdgesTests(unittest.TestCase):
         for bad in ([], [0.0], [float("nan")], [[1.0]]):
             with self.assertRaises(ValueError):
                 speech_edges.activity_bounds(bad)
+
+    def test_rebase_preserves_internal_intervals(self):
+        from dataclasses import dataclass
+        import numpy as np
+        from tools.voice import prosody
+
+        @dataclass(frozen=True)
+        class Time:
+            phoneme: str
+            start: float
+            end: float
+
+        pcm = np.repeat([0.] * 20 + [0.8] * 12 + [0.] * 20 + [0.5] * 10 + [0.] * 25, 240)
+        times = [Time("a", 0.15, 0.32), Time(" ", 0.32, 0.52), Time("b", 0.52, 0.72)]
+        trimmed, shifted = prosody.trim_edges(pcm, times)
+        np.testing.assert_array_equal(trimmed, pcm[2880:-2880])
+        self.assertEqual([t.phoneme for t in shifted], ["a", " ", "b"])
+        for a, b in zip(times, shifted):
+            self.assertAlmostEqual(a.end - a.start, b.end - b.start)
+            self.assertAlmostEqual(b.start, a.start - 0.12)
+        padded = [Time("s", 0.01, 0.03), *times]
+        self.assertIs(prosody.trim_edges(pcm, padded)[0], pcm)
+
+    def test_english_budget_per_word(self):
+        import numpy as np
+        from tools.voice import prosody
+
+        parts = [dict(bucket="en", phonemes="ˈæt fˈi"), dict(bucket="ja", phonemes="wa")]
+        durations = np.ones(2 + len("ˈæt fˈi wa"), dtype=np.int64)
+        before = prosody.english_floor(parts, durations, 0.95)
+        after = prosody.english_floor(parts, durations, 0.95, balanced=True)
+        self.assertEqual((before - 1).sum(), 6)
+        self.assertEqual((after - 1).sum(), 4)
+        self.assertEqual(np.flatnonzero(after > 1).tolist(), [2, 5])
+
+
+class BalanceTests(unittest.TestCase):
+    def test_cli_is_opt_in(self):
+        from tools.voice import synthesize
+        import subprocess
+        import sys
+
+        for extra in ([], ["--baseline"], ["--prosody"], ["--clarity"], ["--voice", "am_michael"]):
+            argv = [sys.executable, synthesize.__file__, "--balanced", *extra]
+            if extra:
+                argv.extend(["--output", "unused.wav"])
+            result = subprocess.run(argv, input=b"", capture_output=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn(b"--balanced", result.stderr.splitlines()[-1])
+
+    def test_pinned_pairs(self):
+        from pathlib import Path
+        from tools.voice import compare_prosody, synthesize
+
+        path = Path(compare_prosody.__file__).with_name("balance_cases.json")
+        rows = compare_prosody.load_cases(path, compare_prosody.BALANCE)
+        self.assertEqual(len(rows), 18)
+        self.assertEqual(len({item["source"] for item in rows}), 18)
+        self.assertEqual([item["id"] for item in rows], [f"R{i:02d}" for i in range(1, 19)])
+        for item in rows:
+            plan = synthesize.plan("auto", item["source"])
+            self.assertEqual(sum(s["bucket"] == "en" for s in plan), 1)

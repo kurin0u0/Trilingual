@@ -21,6 +21,7 @@ from trilingual.readings import WIDTH, apply_readings
 
 LANGS = {"zh-CN": "zh", "en-US": "en", "ja-JP": "ja"}
 DEFAULT_VOICE = "zm_yunxi+am_michael+jm_kumo"
+BALANCED_WEIGHTS = (1, 2, 1)
 PUNCT = str.maketrans("。、，！？：；「」『』（）", ".,,!?:;“”“”()")
 SCRIPTS = {"zh": r"一-鿿", "ja": r"一-鿿々ぁ-ゖァ-ヺー", "en": r"A-Za-z"}
 WORDS = re.compile(r"[A-Za-z0-9]+(?:['’.-][A-Za-z0-9]+)*|[一-鿿]+")
@@ -222,7 +223,8 @@ def phonemize(spans: list[dict], engines: dict, vocab: dict) -> list[dict]:
     return parts
 
 
-def render(parts: list[dict], model, voice: str, speed: float, *, prosody: bool = False):
+def render(parts: list[dict], model, voice: str, speed: float, *, prosody: bool = False,
+           balanced: bool = False):
     """One context, one voice. Fail if any phoneme or timed span goes missing."""
     import numpy as np
 
@@ -233,13 +235,19 @@ def render(parts: list[dict], model, voice: str, speed: float, *, prosody: bool 
     if len(names) > 3 or any(n not in model.voices for n in names):
         raise ValueError("Choose one to three installed Kokoro voices, separated by +.")
     # Mix style vectors once for the entire utterance. Never switch speaker at a language boundary.
-    style = np.mean([model.get_voice_style(n) for n in names], axis=0)
+    tables = [model.get_voice_style(n) for n in names]
+    style = np.mean(tables, axis=0)
     clarity = getattr(model, "clarity", False)
+    if balanced and not clarity:
+        raise ValueError("Balanced mode requires the clarity model.")
     if clarity and (not prosody or voice != DEFAULT_VOICE):
         raise ValueError("Clarity requires prosody and the default speaker blend.")
     if prosody:
-        reference = model.get_voice_style("am_michael") if clarity else None
-        audio, rate, times = phrasing.create_timed(model, parts, sequence, style, speed, reference=reference)
+        reference = tables[1] if clarity else None
+        if balanced:
+            reference = np.average(tables, axis=0, weights=BALANCED_WEIGHTS).astype(style.dtype)
+        audio, rate, times = phrasing.create_timed(model, parts, sequence, style, speed,
+                                                  reference=reference, balanced=balanced)
     else:
         audio, rate, times = model.create_timed(sequence, voice=style, speed=speed, is_phonemes=True)
     if "".join(t.phoneme for t in times) != sequence:
@@ -302,6 +310,7 @@ def main() -> None:
     parser.add_argument("--baseline", action="store_true", help="Skip automatic speech readings for comparison")
     controls = parser.add_mutually_exclusive_group()
     controls.add_argument("--clarity", action="store_true", help="Prosody plus English timing and a fixed 1:4:1 blend")
+    controls.add_argument("--balanced", action="store_true", help="Test a shared speaker blend and shorter quiet edges")
     controls.add_argument("--prosody", action="store_true", help="Experimental speaker, pitch and timing controls")
     parser.add_argument("--mixed", choices=("split", "keep-ja", "literal-on"), default="split")
     parser.add_argument("--false-friends", choices=("literal", "semantic"), default="literal")
@@ -312,8 +321,10 @@ def main() -> None:
     parser.add_argument("--voice", default=DEFAULT_VOICE, help="One voice or up to three joined with +")
     parser.add_argument("--speed", type=float, default=0.95)
     args = parser.parse_args()
-    if args.clarity and (args.baseline or not args.output or args.voice != DEFAULT_VOICE):
-        parser.error("--clarity requires --output and the default voice, and excludes --baseline.")
+    clarity = args.clarity or args.balanced
+    if clarity and (args.baseline or not args.output or args.voice != DEFAULT_VOICE):
+        flag = "--balanced" if args.balanced else "--clarity"
+        parser.error(f"{flag} requires --output and the default voice, and excludes --baseline.")
     if args.prosody and (args.baseline or not args.output):
         parser.error("--prosody requires --output and cannot be combined with --baseline.")
     try:
@@ -330,15 +341,17 @@ def main() -> None:
                 parser.error("Rendering requires --models and a speed between 0.5 and 2.")
             if args.output.exists():
                 parser.error("Output exists. Choose a new WAV path.")
-            prosody = args.prosody or args.clarity
-            model = load_model(args.models, prosody=prosody, clarity=args.clarity)
+            prosody = args.prosody or clarity
+            model = load_model(args.models, prosody=prosody, clarity=clarity)
             parts = phonemize(spans, frontends(), model.tokenizer.vocab)
-            timed, pcm = render(parts, model, args.voice, args.speed, prosody=prosody)
+            timed, pcm = render(parts, model, args.voice, args.speed, prosody=prosody, balanced=args.balanced)
             save_wav(args.output, pcm)
             result = {"voice": args.voice, "speed": args.speed, "sample_rate": 24000, "segments": timed}
             if prosody:
                 result["prosody"] = True
-            if args.clarity:
+            if args.balanced:
+                result.update(balanced=True, speaker_weights=BALANCED_WEIGHTS)
+            elif args.clarity:
                 result.update(clarity=True, speaker_weights=[1, 4, 1])
         print(json.dumps(result, ensure_ascii=False, indent=2))
     except (OSError, ImportError, ValueError, RuntimeError) as error:

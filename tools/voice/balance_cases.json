@@ -1,0 +1,146 @@
+[
+  {
+    "id": "R01",
+    "category": "zh-en",
+    "source": "别忘了带 umbrella。",
+    "focus": "umbrella",
+    "expected": "umbrella",
+    "negative": true
+  },
+  {
+    "id": "R02",
+    "category": "zh-en",
+    "source": "这条 bike lane 通向哪里？",
+    "focus": "bike lane",
+    "expected": "bike lane",
+    "negative": false
+  },
+  {
+    "id": "R03",
+    "category": "zh-en",
+    "source": "请打开 CSV。",
+    "focus": "CSV",
+    "expected": "C S V",
+    "negative": false
+  },
+  {
+    "id": "R04",
+    "category": "zh-en",
+    "source": "这个 charger，先别拔。",
+    "focus": "charger",
+    "expected": "charger",
+    "negative": true
+  },
+  {
+    "id": "R05",
+    "category": "zh-en",
+    "source": "我的 GPU 过热了。",
+    "focus": "GPU",
+    "expected": "G P U",
+    "negative": false
+  },
+  {
+    "id": "R06",
+    "category": "zh-en",
+    "source": "你的 black pen 放哪了？",
+    "focus": "black pen",
+    "expected": "black pen",
+    "negative": false
+  },
+  {
+    "id": "R07",
+    "category": "ja-en-zh",
+    "source": "週末の concert は何時ですか？",
+    "focus": "concert",
+    "expected": "concert",
+    "negative": false
+  },
+  {
+    "id": "R08",
+    "category": "ja-en-zh",
+    "source": "その HTML は変更しないで。",
+    "focus": "HTML",
+    "expected": "H T M L",
+    "negative": true
+  },
+  {
+    "id": "R09",
+    "category": "ja-en-zh",
+    "source": "映画の theme song はまだ聞いてない。",
+    "focus": "theme song",
+    "expected": "theme song",
+    "negative": true
+  },
+  {
+    "id": "R10",
+    "category": "ja-en-zh",
+    "source": "駅前の bakery に寄ろう。",
+    "focus": "bakery",
+    "expected": "bakery",
+    "negative": false
+  },
+  {
+    "id": "R11",
+    "category": "ja-en-zh",
+    "source": "新しい SDK の設定は簡単ですか？",
+    "focus": "SDK",
+    "expected": "S D K",
+    "negative": false
+  },
+  {
+    "id": "R12",
+    "category": "ja-en-zh",
+    "source": "週末は、美術館で art show を見よう。",
+    "focus": "art show",
+    "expected": "art show",
+    "negative": false
+  },
+  {
+    "id": "R13",
+    "category": "mixed",
+    "source": "明天的 train，何時に着く？",
+    "focus": "train",
+    "expected": "train",
+    "negative": false
+  },
+  {
+    "id": "R14",
+    "category": "mixed",
+    "source": "昨天的 CSS はまだ直してない。",
+    "focus": "CSS",
+    "expected": "C S S",
+    "negative": true
+  },
+  {
+    "id": "R15",
+    "category": "mixed",
+    "source": "今天的 shopping list を見てね。",
+    "focus": "shopping list",
+    "expected": "shopping list",
+    "negative": false
+  },
+  {
+    "id": "R16",
+    "category": "mixed",
+    "source": "下次は coffee break にしよう。",
+    "focus": "coffee break",
+    "expected": "coffee break",
+    "negative": false
+  },
+  {
+    "id": "R17",
+    "category": "mixed",
+    "source": "明天出发，passport を忘れないで。",
+    "focus": "passport",
+    "expected": "passport",
+    "negative": true
+  },
+  {
+    "id": "R18",
+    "category": "mixed",
+    "source": "今天的 DNA 検査はどうだった？",
+    "focus": "DNA",
+    "expected": "D N A",
+    "negative": false
+  }
+]

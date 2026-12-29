@@ -118,6 +118,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新记录
 
+### 2026-12-29 · 混说听写方案（Astra）
+
+计划按说话顺序保留中文、英语和日语。只有听写稿时，先标出疑点，等你确认。 [#15](https://github.com/kurin0u0/Trilingual/issues/15)
+
 ### 2026-12-29 · 「一日」的两种读法（Astra）
 
 单独输入「一日」时，跟读区会说明每月一号读「ついたち」，一天读「いちにち」。复制和朗读仍沿用默认读法。 [#10](https://github.com/kurin0u0/Trilingual/issues/10)

@@ -13,6 +13,7 @@
 | `06-post-launch` | 上线后 | 上线后的数据分析和复盘 |
 | [trilingual-v1](trilingual-v1/) | 节点文档 | `trilingual-v1` 的 Spec、AC、TDD、HLD、LLD、API 说明 |
 | [trilingual-standard](trilingual-standard/spec-astra.md) | 候选节点 | Trilingual 统一规格草案、跨端验收和协作交付流程 |
+| [voice-input](voice-input/spec-astra.md) | 候选节点 | 中英日混说听写、局部复听与只收到文字时的校对 |
 | [adr](adr/) | 技术决策 | 四位递增编号的架构与语言学策略决策记录 |
 | [images](images/) | — | 三语 README 用的动画 Hero SVG |
 
@@ -32,6 +33,12 @@
 
 - [Trilingual v1：Agent Skill 与配套体系技术方案（Neon）](02-design/trilingual-v1-proposal-neon.md)：三层语种架构、零依赖引擎 + LLM Skill 协同、多语 SSML、离线 Studio 与独立打包设计
 - [Trilingual 统一规格的可行性与工作量（Astra）](02-design/trilingual-standard-feasibility-astra.md)
+
+- [三语混说听写的可行性与工作量（Astra）](02-design/voice-input-feasibility-astra.md)
+
+## 混说听写（候选）
+
+[Spec](voice-input/spec-astra.md) · [验收](voice-input/ac-astra.md) · [测试设计](voice-input/tdd-astra.md) · [概要设计](voice-input/hld-astra.md) · [详细设计](voice-input/lld-astra.md) · [接口](voice-input/api-astra.md) · [ADR 0008](adr/0008-dictation-evidence-astra.md)
 
 ## Trilingual 统一规格（草案）
 

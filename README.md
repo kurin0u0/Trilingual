@@ -118,6 +118,10 @@ MIT License — see [LICENSE](LICENSE).
 
 ## Update history
 
+### 2026-12-29 · Dictation proposal (Astra)
+
+The proposed Skill keeps Mandarin, English and Japanese in the order spoken. When only a transcript is available, it flags uncertain words for confirmation. [#15](https://github.com/kurin0u0/Trilingual/issues/15)
+
 ### 2026-12-29 · Two readings of 一日 (Astra)
 
 Enter `一日` on its own to see when to use ついたち (the first of the month) or いちにち (one day). Copying and playback still use the default reading. [#10](https://github.com/kurin0u0/Trilingual/issues/10)

@@ -2,6 +2,7 @@
 
 from array import array
 import importlib.util
+from io import StringIO
 import json
 from pathlib import Path
 import subprocess
@@ -140,6 +141,53 @@ class DictationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.tool.transcribe(self.wav, self.model)
         load.assert_not_called()
+
+    def test_both_paths_must_be_local_before_any_file_probe(self):
+        paths = ("https://files.invalid/speech", "smb://share.invalid/data", "file://remote/a",
+                 "//share.invalid/disk/test", r"\\share.invalid\disk\test",
+                 r"\\?\UNC\share.invalid\disk\test", r"/\share.invalid\disk")
+        with patch.object(Path, "is_file", return_value=False) as probe:
+            for path in paths:
+                for audio, model in [(Path(path), self.model), (self.wav, Path(path))]:
+                    with self.subTest(audio=audio, model=model):
+                        with self.assertRaisesRegex(ValueError, "local paths"):
+                            self.tool.transcribe(audio, model)
+                        probe.assert_not_called()
+
+    def test_bad_frame_alignment_and_byte_rate_fail_before_silence_detection(self):
+        write_wav(self.wav, quiet(200))
+        good = self.wav.read_bytes()
+        for alignment, rate in [(0, 32000), (4, 32000), (2, 64000), (4, 64000)]:
+            with self.subTest(alignment=alignment, rate=rate):
+                self.wav.write_bytes(good[:28] + rate.to_bytes(4, "little")
+                                     + alignment.to_bytes(2, "little") + good[34:])
+                with patch.object(self.tool, "load_recognizer") as load:
+                    with self.assertRaisesRegex(ValueError, "frame alignment or byte rate"):
+                        self.tool.transcribe(self.wav, self.model, (100, 200))
+                    load.assert_not_called()
+                proc = subprocess.run(
+                    [sys.executable, "-ISB", self.tool.__file__, "--window-ms", "100", "200",
+                     "--", str(self.wav), str(self.model)], capture_output=True,
+                )
+                self.assertEqual(proc.returncode, 2)
+                self.assertFalse(proc.stdout)
+                self.assertIn(b"frame alignment or byte rate", proc.stderr)
+
+    def test_broken_model_tokens_return_a_clean_cli_error(self):
+        write_wav(self.wav, sound(400))
+        with (patch.object(self.tool, "load_recognizer") as load,
+              patch.object(sys, "argv", ["dictate.py", "--", str(self.wav), str(self.model)]),
+              patch.object(sys, "stdout", new_callable=StringIO) as stdout,
+              patch.object(sys, "stderr", new_callable=StringIO) as stderr):
+            load.return_value.decode_stream.side_effect = IndexError("_Map_base::at")
+            with self.assertRaises(SystemExit) as failure:
+                self.tool.main()
+        self.assertEqual(failure.exception.code, 2)
+        self.assertFalse(stdout.getvalue())
+        self.assertIn("tokens.txt", stderr.getvalue())
+        self.assertNotIn("Traceback", stderr.getvalue())
+        self.assertNotIn("_Map_base", stderr.getvalue())
+        self.assertNotIn(str(self.root), stderr.getvalue())
 
     def test_requires_whole_pcm16_samples_even_with_metadata(self):
         write_wav(self.wav, quiet(200))

@@ -122,7 +122,7 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ### 2026-12-29 · 混在音声の文字起こしを試す（Astra）
 
-音声を扱えるエージェントに録音を添付し、話したとおりに書き起こすよう頼めます。任意のローカル WAV ツールでは、全文と短い区間の認識結果を見比べられます。 [#17](https://github.com/kurin0u0/Trilingual/issues/17)
+音声を扱えるエージェントに録音を添付し、話したとおりに書き起こすよう頼めます。オプションの WAV ツールはローカルのファイルパスのみを受け付け、全文と短い区間の認識結果を見比べられます。 [#17](https://github.com/kurin0u0/Trilingual/issues/17)
 
 ### 2026-12-29 · 混在音声の文字起こし案（Astra）
 

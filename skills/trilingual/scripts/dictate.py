@@ -6,6 +6,7 @@ import argparse
 from array import array
 import json
 from pathlib import Path
+import re
 from typing import BinaryIO
 import wave
 
@@ -15,9 +16,18 @@ FRAME = 20 * MS
 PAUSE = 600 * MS
 CONTEXT = 200 * MS
 PROBE = 4 * RATE
+MODEL_ERROR = "SenseVoice failed. Check that model.int8.onnx and tokens.txt are complete and match."
 
 
-def check_sample_width(source: BinaryIO) -> None:
+def local_path(value: str | Path) -> Path:
+    """Reject explicit URLs and network shares before even testing file existence."""
+    name = str(value).replace("\\", "/")
+    if name.startswith("//") or re.match(r"^[A-Za-z][A-Za-z0-9+.-]+:", name):
+        raise ValueError("Supply local paths for the WAV and model, without URLs or UNC shares.")
+    return Path(value)
+
+
+def check_pcm_format(source: BinaryIO) -> None:
     """wave rounds bit depths up to bytes and incomplete frame counts down."""
     source.seek(12)  # Skip the RIFF header. wave checks the container and codec.
     while len(header := source.read(8)) == 8:
@@ -30,6 +40,10 @@ def check_sample_width(source: BinaryIO) -> None:
         next_chunk = source.tell() + size + size % 2
         if tag == b"fmt ":
             fmt = source.read(min(size, 20))
+            byte_rate = int.from_bytes(fmt[8:12], "little")
+            alignment = int.from_bytes(fmt[12:14], "little")
+            if alignment != 2 or byte_rate != 2 * RATE:
+                raise ValueError("Invalid frame alignment or byte rate for mono 16 kHz PCM16.")
             bits = int.from_bytes(fmt[14:16], "little")
             extended = int.from_bytes(fmt[:2], "little") == 0xFFFE
             if bits != 16 or (extended and int.from_bytes(fmt[18:20], "little") != 16):
@@ -42,7 +56,7 @@ def read_audio(path: Path, window: tuple[int, int] | None) -> tuple[array, int]:
     if not path.is_file():
         raise ValueError("Supply a local WAV file.")
     with path.open("rb") as source:
-        check_sample_width(source)
+        check_pcm_format(source)
         with wave.open(source, "rb") as wav:
             if (wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) != (1, 2, RATE):
                 raise ValueError("Expected mono 16 kHz, 16-bit PCM WAV.")
@@ -103,21 +117,30 @@ def load_recognizer(directory: Path):
         import sherpa_onnx
     except ImportError as exc:
         raise ValueError("Use a Python environment with sherpa-onnx or the host's audio input.") from exc
-    return sherpa_onnx.OfflineRecognizer.from_sense_voice(
-        model=str(weights), tokens=str(tokens), language="auto", use_itn=False, num_threads=2,
-    )
+    try:
+        return sherpa_onnx.OfflineRecognizer.from_sense_voice(
+            model=str(weights), tokens=str(tokens), language="auto", use_itn=False, num_threads=2,
+        )
+    except (LookupError, RuntimeError, ValueError) as exc:
+        raise ValueError(MODEL_ERROR) from exc
 
 
 def decode(engine, samples: array) -> tuple[str, str | None]:
-    stream = engine.create_stream()
-    stream.accept_waveform(RATE, array("f", (sample / 32768 for sample in samples)))
-    engine.decode_stream(stream)
-    result = stream.result
-    hint = result.lang.removeprefix("<|").removesuffix("|>")
-    return result.text.strip(), hint if hint in {"zh", "ja", "en", "ko", "yue"} else None
+    # A truncated token table can fail at decode time even if the model loaded.
+    try:
+        stream = engine.create_stream()
+        stream.accept_waveform(RATE, array("f", (sample / 32768 for sample in samples)))
+        engine.decode_stream(stream)
+        result = stream.result
+        hint = result.lang.removeprefix("<|").removesuffix("|>")
+        text = result.text.strip()
+    except (LookupError, RuntimeError, ValueError) as exc:
+        raise ValueError(MODEL_ERROR) from exc
+    return text, hint if hint in {"zh", "ja", "en", "ko", "yue"} else None
 
 
-def transcribe(audio: Path, model: Path, window: tuple[int, int] | None = None) -> dict:
+def transcribe(audio: str | Path, model: str | Path, window: tuple[int, int] | None = None) -> dict:
+    audio, model = local_path(audio), local_path(model)
     samples, offset = read_audio(audio, window)
     strategy, ranges = review_ranges(samples)
     if not ranges:
@@ -136,8 +159,8 @@ def transcribe(audio: Path, model: Path, window: tuple[int, int] | None = None) 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("audio", type=Path, help="local mono 16 kHz PCM16 WAV, at most 30 seconds")
-    parser.add_argument("model", type=Path, help="trusted local folder with model.int8.onnx and tokens.txt")
+    parser.add_argument("audio", help="local mono 16 kHz PCM16 WAV, at most 30 seconds")
+    parser.add_argument("model", help="trusted local folder with model.int8.onnx and tokens.txt")
     parser.add_argument("--window-ms", type=int, nargs=2, metavar=("START", "END"))
     args = parser.parse_args()
     try:

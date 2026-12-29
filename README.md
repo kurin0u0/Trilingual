@@ -122,7 +122,7 @@ MIT License — see [LICENSE](LICENSE).
 
 ### 2026-12-29 · Mixed-language dictation preview (Astra)
 
-Attach audio in a compatible agent and ask for a verbatim transcript. The optional local WAV helper shows the full take and short intervals so you can check words that disappeared. [#17](https://github.com/kurin0u0/Trilingual/issues/17)
+Attach audio in a compatible agent and ask for a verbatim transcript. The optional WAV helper compares the full take with short intervals and accepts local file paths only. [#17](https://github.com/kurin0u0/Trilingual/issues/17)
 
 ### 2026-12-29 · Dictation proposal (Astra)
 

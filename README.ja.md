@@ -124,7 +124,7 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ### 2026-12-29 · 発話の長さと声の聴き比べ（Astra）
 
-[ローカル合成ツール](tools/voice/README.md)で、英語の音に加える時間と文の前後の無音を抑えた設定を18組の音声で試せます。発話区間と録音全体の長さをそれぞれ確認できます。 [#31](https://github.com/kurin0u0/Trilingual/pull/31)
+[ローカル合成ツール](tools/voice/README.md)で、英語の音に加える時間と文の前後の無音を抑えた設定を18組の音声で試せます。別の12組では、同じ録音の前後の無音だけを短くして聴き比べられます。 [#31](https://github.com/kurin0u0/Trilingual/pull/31)
 
 ### 2026-12-29 · 英語を含む短文の聴き比べ（Astra）
 

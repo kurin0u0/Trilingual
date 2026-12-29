@@ -124,7 +124,7 @@ MIT License — see [LICENSE](LICENSE).
 
 ### 2026-12-29 · Timing and speaker comparisons (Astra)
 
-[Compare 18 new pairs](tools/voice/README.md) with a smaller timing allowance for English and less silence at the start and end. The report separates the speaking interval from total file length. [#31](https://github.com/kurin0u0/Trilingual/pull/31)
+[Compare 18 new pairs](tools/voice/README.md) with a smaller timing allowance for English and less silence at the start and end. Another 12 pairs let you hear the same recording with shorter pauses at the start and end. [#31](https://github.com/kurin0u0/Trilingual/pull/31)
 
 ### 2026-12-29 · English in mixed-language speech (Astra)
 

@@ -28,7 +28,7 @@
 - 新增[短句自动读音](docs/voice-output/spec-astra.md)。`ssml --readings` 保留原文位置、词库拼音和待确认项。本地实验按语境处理多音字、英文缩写和日语助词，可生成六组对照。旧 SSML 和精简分段格式保持兼容。日期语义沿用 [#10](https://github.com/kurin0u0/Trilingual/issues/10)（节点 voice-output）
 - 新增[跨语言韵律实验和双卷盲听](docs/voice-output/prosody-astra.md)，保持默认合成路径。30 组配对结果同时报告基频、静音、音色与回识退步。局部回识参照 [#28](https://github.com/kurin0u0/Trilingual/issues/28)（节点 voice-output）
 - 新增[第四阶段英文发音实验](docs/voice-output/clarity-astra.md)。可选模式延长偏短的英文音素，整句共享一套音色参考。增加英文截音复测、按语种比较音色和 24 组独立样本，默认入口保持原样。[#31](https://github.com/kurin0u0/Trilingual/pull/31)（节点 voice-output）
-- 新增[第二轮音色与时长对照](docs/voice-output/balance-astra.md)。保留第四阶段开关，允许试用不同的说话人配比、英文补时和首尾裁边，分别测量发声区间及总时长。[#31](https://github.com/kurin0u0/Trilingual/pull/31)（节点 voice-output）
+- 新增[第二轮音色与时长对照](docs/voice-output/balance-astra.md)。保留第四阶段开关，允许试用不同的说话人配比、英文补时和首尾裁边，分别测量发声区间及总时长。另增 12 组保留原声的裁边对照，修正日语助词和问时读音，在加载本地推理库前禁用遥测。[#31](https://github.com/kurin0u0/Trilingual/pull/31)（节点 voice-output）
 
 ## 2026-12-28 · trilingual-v1 · v0.2.0 · Astra
 

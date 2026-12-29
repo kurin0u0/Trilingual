@@ -169,3 +169,28 @@ printf '%s' '週末の concert は何時ですか？' | .venv/bin/python tools/v
 ```
 
 这里 `before` 使用第四阶段 `--clarity`，`after` 使用 `--balanced`。阅读 `metrics.json` 时，`timing` 中的 `seconds` 是录音总长，`active_span_seconds` 是从首个有效帧到末个有效帧的时间，保留句中停顿。两个指标都用秒，`leading_ms` 和 `trailing_ms` 以毫秒计。[结果和局限](../../docs/voice-output/balance-astra.md)
+
+### 保留第四阶段原声，只缩短首尾留白
+
+需要缩短等候时可选 `--compact`。保留原有语速、英文补时和整句 1∶4∶1 配比。成对生成时只推理一次，B 版从 A 版直接裁取，最多每端去掉 120 ms。两次分别调用单句合成可能产生随机差异。上面的 `--balanced` 在新句上出现中日相似度下降，仅供复现实验。
+
+```sh
+printf '%s' '週末の concert は何時ですか？' | .venv/bin/python tools/voice/synthesize.py \
+  --compact --models "$MODELS" --output compact.wav
+(
+  set -eu
+  : "${MODELS:?}" "${SENSEVOICE:?}" "${CAMPPLUS:?}"
+  DEST=../compact-check
+  mkdir "$DEST"
+  .venv/bin/python tools/voice/compare_prosody.py --compact --models "$MODELS" --out "$DEST/recordings"
+  PAIRS="$DEST/recordings/manifest.json"
+  .venv/bin/python tools/voice/measure_prosody.py "$PAIRS" > "$DEST/metrics.json"
+  .venv/bin/python tools/voice/check_english.py "$PAIRS" --models "$SENSEVOICE" > "$DEST/english.json"
+  .venv/bin/python tools/voice/measure_speaker.py "$PAIRS" --model "$CAMPPLUS" --by-language > "$DEST/speaker.json"
+  python3 tools/voice/blind.py make "$PAIRS" "$DEST/blind"
+)
+```
+
+共 12 对，前六句只含中日，后六句含英文。英语回识的分母为六。真人听评前先打开一份盲听卷，完成后再看答案。
+
+合成与测量入口在载入语音运行库前设置 `ORT_DISABLE_TELEMETRY=1`。Linux 上的 ONNX Runtime 1.32.0 在导入时可能尝试连接遥测服务。若自行嵌入其他应用，应在进程首次加载该库前设置此变量。需要严格离线时请在隔离网络中运行。

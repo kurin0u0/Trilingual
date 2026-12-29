@@ -27,6 +27,7 @@ _SKILL_FILES = (
     "references/edge-cases.md",
     "references/grammar-spec.md",
     "references/prompt-recipes.md",
+    "references/translation.md",
     "scripts/dictate.py",
     "scripts/trilingual_tool.py",
     "scripts/_bundle/src/trilingual/__init__.py",

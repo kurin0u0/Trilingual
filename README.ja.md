@@ -34,6 +34,8 @@
 npx skills@1.12.2 add kurin0u0/Trilingual --skill trilingual
 ```
 
+**三語併用に訳す**　「$trilingual で『今日のミーティングで確認できますか？』を三語併用に訳して」と頼むと、`今日の meeting で确认できますか？` のように、疑問文のまま訳します。このリポジトリの Skill は中国語・英語・日本語が混じった文章にも対応し、通常は自然な訳文を一つだけ返します。読み方が必要なら `ruby` または `spoken` を指定してください。翻訳はエージェントが行い、コマンドラインの変換ツールには日本語を渡します。[書式を保った翻訳例](skills/trilingual/references/translation.md)もご覧ください。
+
 **混在音声の文字起こし（プレビュー）**　添付音声を聞き取れるエージェントで、このブランチの Skill を使います。録音を添付して「$trilingual で中国語・英語・日本語を話したとおりに書き起こして。聞き取れない箇所には印を付けて」と頼んでください。「明天的 code review は何時ですか？」なら、言語も語順もそのまま残します。キーボードの音声入力から文字だけが届く場合は、原音を聞き直せないため、疑わしい箇所を示します。ローカルに SenseVoice があれば、[文字起こしガイド](skills/trilingual/references/dictation.md) の WAV 用スクリプトも使えます。サーバーは不要です。
 
 **ローカル MCP 対応クライアント**　Python 3.10 以上の仮想環境で、リポジトリのルートから `python3 -m pip install ".[mcp]"` を実行します。コマンドにはインストール先の `trilingual` の絶対パス、引数には `["mcp"]` を指定します。変換、チェック、辞書検索、音声用の分割、練習の 5 つを呼び出せます。[設定と使用例](skills/trilingual/references/agent-tools.md) を参照してください。音声ツールは分割結果と SSML を返します。再生には Studio を使います。
@@ -119,6 +121,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 [MIT ライセンス](LICENSE) のもとで公開されています。
 
 ## 更新履歴
+
+### 2026-12-29 · 三語併用への翻訳（Astra）
+
+中国語・英語・日本語の文章を、言語が混じっていても三語併用に訳せます。コード、リンク先、プレースホルダーをそのまま残し、訳文を一つだけ返します。 [#24](https://github.com/kurin0u0/Trilingual/issues/24)
 
 ### 2026-12-29 · 別々のブランチの変更を見比べる（Astra）
 

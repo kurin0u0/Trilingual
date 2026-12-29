@@ -72,6 +72,7 @@ trilingual = "src/trilingual"
     "trilingual/references/edge-cases.md",
     "trilingual/references/grammar-spec.md",
     "trilingual/references/prompt-recipes.md",
+    "trilingual/references/translation.md",
     "trilingual/scripts/_bundle/data/lexicons/false_friends.json",
     "trilingual/scripts/_bundle/data/lexicons/jukujikun_kun.json",
     "trilingual/scripts/_bundle/data/lexicons/kango_onyomi.json",

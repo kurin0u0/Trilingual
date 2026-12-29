@@ -27,8 +27,8 @@ def main():
     args = parser.parse_args()
     cases = load_cases(Path(__file__).with_name("holdout.json"))
     args.out.mkdir(exist_ok=False)
-    model = speech.load_model(args.models)
     enhanced = speech.load_model(args.models, prosody=True)
+    model = speech.load_model(args.models)
     engines = speech.frontends()
     manifest = dict(voice=speech.DEFAULT_VOICE, speed=0.95, sample_rate=24000,
                     holdout_sha256=HOLDOUT, items=cases)

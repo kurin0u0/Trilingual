@@ -8,7 +8,8 @@ from pathlib import Path
 import re
 
 _MODEL_SHA256 = "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a"
-_BREAK = re.compile(r"""[.,!?;:…。！？、，；：]["'”’」』）)]*\s*$""")
+_MARKS = tuple(".,!?;:…。！？、，；：．")
+_FRAMING = """ \t\n\r　"'“”‘’「」『』（）()"""
 _PARTICLE = re.compile(r"^\s*(?:は|が|の|に|で|と|も|を|へ|から|まで|です|だっ|し[またて])")
 
 
@@ -24,7 +25,11 @@ def boundaries(parts: list[dict]) -> list[Boundary]:
     index = 0
     for left, right in zip(parts, parts[1:]):
         index += len(left["phonemes"]) + 1
-        if _BREAK.search(left["phonemes"]) or _BREAK.search(left["text"]):
+        # External segment arrays can put the comma on either side of a
+        # switch. Keep it even when a frontend drops it from the phonemes.
+        if any(left.get(k, "").rstrip(_FRAMING).endswith(_MARKS)
+               or right.get(k, "").lstrip(_FRAMING).startswith(_MARKS)
+               for k in ("text", "reading", "phonemes")):
             kind = "punctuation"
         elif left["bucket"] == right["bucket"]:
             kind = "same"

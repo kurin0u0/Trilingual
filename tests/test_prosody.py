@@ -21,6 +21,16 @@ class ProsodyTests(unittest.TestCase):
         self.assertEqual([(b.index, b.kind) for b in joins],
                          [(6, "attached"), (10, "punctuation"), (13, "switch")])
 
+    def test_punctuation_on_either_side_of_an_external_segment(self):
+        left = dict(text="test", phonemes="tˈɛst", bucket="en")
+        right = dict(text="終わり", phonemes="owaɾi", bucket="ja")
+        for key in ("text", "reading", "phonemes"):
+            for parts in ((left, {**right, key: " 「 、終わり"}),
+                          ({**left, key: "test， 」 "}, right)):
+                with self.subTest(parts=parts):
+                    index = 1 + len(parts[0]["phonemes"])
+                    self.assertEqual(prosody.boundaries(parts), [prosody.Boundary(index, "punctuation")])
+
     def test_holdout_is_frozen(self):
         cases = compare_prosody.load_cases(Path(compare_prosody.__file__).with_name("holdout.json"))
         self.assertEqual(len(cases), 30)
@@ -50,6 +60,12 @@ class ProsodyTests(unittest.TestCase):
         pitch = np.r_[np.full(14, 110.), 0., 0., np.full(14, 155.)]
         for kind in ("same", "punctuation"):
             np.testing.assert_array_equal(prosody.pitch_gain(pitch, durations, [prosody.Boundary(2, kind)]), 1.)
+        punctuated = prosody.boundaries([
+            dict(text="a", phonemes="a", bucket="en"),
+            dict(text=" ，你好", phonemes="ni", bucket="zh"),
+        ])
+        self.assertTrue((prosody.duration_caps(4, punctuated, 0.95) == np.iinfo(np.int64).max).all())
+        np.testing.assert_array_equal(prosody.pitch_gain(pitch, durations, punctuated), 1.)
         gain = prosody.pitch_gain(pitch, durations, [prosody.Boundary(2, "switch")])
         self.assertTrue(gain[13] > 1 > gain[16])
         self.assertLessEqual(float(abs(12 * np.log2(gain)).max()), 0.75001)

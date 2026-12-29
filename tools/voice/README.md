@@ -43,6 +43,8 @@ PYTHONPATH=src python3 -m trilingual ssml --readings --mixed literal-on '朝ご�
 
 ## 在本机合成
 
+工具在加载语音运行时前设置 `ORT_DISABLE_TELEMETRY=1`。复核 Linux CPU 版 ONNX Runtime 1.32.0 时，发现仅导入依赖即可触发遥测连接尝试，导入后再调用关闭接口可能来不及。以新进程启动实验命令。嵌入已有 Python 进程时，请在第一次直接或间接导入 ONNX Runtime 前设置该环境变量。其他版本和操作系统需独立验证。
+
 实测环境为 Linux CPU、Python 3.12。请在单独的虚拟环境里安装[可选依赖](requirements.txt)。从 [Kokoro ONNX 模型文件发布页](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1) 手动取得下表两个 **v1.0** 文件，放在项目外的同一可信目录。模型和音色约 354 MB，另需安装语音库和词典。脚本不会自动下载、启动服务或上传内容。按照各项目许可使用。
 
 | 文件 | 本次测试的 SHA-256 |

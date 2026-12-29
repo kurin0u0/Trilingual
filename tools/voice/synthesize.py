@@ -13,8 +13,10 @@ from pathlib import Path
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
     import prosody as phrasing
+    from local_runtime import disable_telemetry
 else:
     from . import prosody as phrasing
+    from .local_runtime import disable_telemetry
 
 from trilingual import ConvertOptions, Lexicon, to_reading_plan, to_tts_segments
 from trilingual.readings import WIDTH, apply_readings
@@ -161,6 +163,7 @@ def numbered_pinyin(text: str, marked: str) -> str:
 
 def frontends():
     """Use the matching set of phoneme symbols for Kokoro v1.0."""
+    disable_telemetry()
     from misaki.cutlet import Cutlet
     from misaki.espeak import EspeakFallback
     from misaki.token import MToken
@@ -276,6 +279,7 @@ def load_model(folder: Path, *, prosody: bool = False, clarity: bool = False):
     model_path, voices = folder / "kokoro-v1.0.onnx", folder / "voices-v1.0.bin"
     if not model_path.is_file() or not voices.is_file():
         raise ValueError("Expected kokoro-v1.0.onnx and voices-v1.0.bin in --models.")
+    disable_telemetry()
     import onnxruntime as ort
     from kokoro_onnx import Kokoro
 

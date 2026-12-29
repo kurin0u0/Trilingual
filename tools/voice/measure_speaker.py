@@ -13,8 +13,10 @@ import wave
 
 if __package__:
     from .blind import read_audio
+    from .local_runtime import disable_telemetry
 else:
     from blind import read_audio
+    from local_runtime import disable_telemetry
 
 MODEL = "3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx"
 SHA256 = "53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b"
@@ -24,6 +26,7 @@ VERSIONS = ("before", "after")
 def load_extractor(model):
     if model.stat().st_size != 28281165 or hashlib.sha256(model.read_bytes()).hexdigest() != SHA256:
         raise ValueError(f"Expected the pinned {MODEL}.")
+    disable_telemetry()
     import sherpa_onnx as sherpa
 
     config = sherpa.SpeakerEmbeddingExtractorConfig(model=str(model), num_threads=1, provider="cpu")

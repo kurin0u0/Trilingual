@@ -34,6 +34,7 @@ class LexiconSpeechTests(unittest.TestCase):
     @unittest.skipUnless(os.getenv("TRILINGUAL_KOKORO_DIR") and find_spec("pypinyin"),
                          "optional local voice dependencies")
     def test_all_readings_preserve_tones_and_produce_supported_phonemes(self):
+        speech.disable_telemetry()
         from kokoro_onnx.config import DEFAULT_VOCAB
         from pypinyin.contrib.tone_convert import to_tone
 

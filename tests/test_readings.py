@@ -140,6 +140,7 @@ class ReadingTests(unittest.TestCase):
 
     @unittest.skipUnless(os.getenv("TRILINGUAL_KOKORO_DIR"), "optional local voice dependencies")
     def test_actual_phonemes_at_switches(self):
+        speech.disable_telemetry()
         from kokoro_onnx.config import DEFAULT_VOCAB
         engines = speech.frontends()
 

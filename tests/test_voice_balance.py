@@ -95,3 +95,25 @@ class BalanceTests(unittest.TestCase):
         for item in rows:
             plan = synthesize.plan("auto", item["source"])
             self.assertEqual(sum(s["bucket"] == "en" for s in plan), 1)
+
+    def test_telemetry_disabled_before_first_runtime_import(self):
+        import builtins
+        import os
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from tools.voice import synthesize
+
+        original = builtins.__import__
+
+        def stop_at_runtime(name, *args, **kwargs):
+            if name == "onnxruntime" or name.startswith("kokoro_onnx"):
+                self.assertEqual(os.environ.get("ORT_DISABLE_TELEMETRY"), "1")
+                raise ImportError("reached runtime")
+            return original(name, *args, **kwargs)
+
+        with TemporaryDirectory() as folder, patch.dict(os.environ, ORT_DISABLE_TELEMETRY="0"):
+            for name in ("kokoro-v1.0.onnx", "voices-v1.0.bin"):
+                Path(folder, name).touch()
+            with patch("builtins.__import__", stop_at_runtime), self.assertRaisesRegex(ImportError, "reached runtime"):
+                synthesize.load_model(Path(folder))

@@ -20,6 +20,7 @@ if not __package__:
 
 from skills.trilingual.scripts import dictate
 from tools.voice.blind import read_audio
+from tools.voice.local_runtime import disable_telemetry
 from trilingual.readings import _INITIALISMS
 
 SIDES = ("before", "after")
@@ -165,6 +166,7 @@ def check(manifest, models):
     items = json.loads(data)["items"]
     if not items or len({item["id"] for item in items}) != len(items):
         raise ValueError("Expected a nonempty set of distinct pairs.")
+    disable_telemetry()
     auto, en = (dictate.load_recognizer(models, language=lang) for lang in ("auto", "en"))
     rows = []
     for item in items:

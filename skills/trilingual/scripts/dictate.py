@@ -121,10 +121,13 @@ def probe_ranges(samples: array) -> list[tuple[int, int]]:
     # Fit two overlapping windows to short clips. Round the hop up so a
     # fractional last millisecond doesn't produce a third near-duplicate.
     hop = min(SWITCH_HOP, (len(samples) + 2) // 3)
+    # Keep the selection's frame grid. Reframing at a fractional hop can
+    # spread a filtered one-frame click across two apparently active frames.
+    runs = activity_runs(samples)
     ranges = []
     for start in range(0, len(samples), hop):
         end = min(start + 2 * hop, len(samples))
-        if activity_runs(samples[start:end]):
+        if any(min(end, b) - max(start, a) > FRAME for a, b in runs):
             ranges.append((start, end))
         if end == len(samples):
             break

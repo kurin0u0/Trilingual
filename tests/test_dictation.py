@@ -93,6 +93,22 @@ class DictationTests(unittest.TestCase):
         self.assertEqual(data["segments"][0]["text"], "退出三语模式")
         self.assertEqual(engine.lengths, [980 * 16])
 
+    def test_probe_does_not_split_a_filtered_click_across_shifted_frames(self):
+        # The second probe begins at 1333.375 ms, off the original 20 ms grid.
+        clip = sound(100) + quiet(1900) + sound(20) + quiet(1980)
+        write_wav(self.wav, quiet(137) + clip)
+        for mode in ("mixed", "ja-grammar"):
+            with self.subTest(mode=mode):
+                auto = FakeRecognizer(("", ""), ("", ""), ("i", "en"))
+                ja = FakeRecognizer(("", ""), ("い", "ja"))
+                with patch.object(self.tool, "load_recognizer", side_effect=[auto, ja]):
+                    report = self.tool.transcribe(self.wav, self.model, (137, 4137), probe=mode)
+                self.assertEqual(report["status"], "unrecognized")
+                self.assertEqual(len(report["probes"]), 1)
+                self.assertEqual(report["probes"][0]["start_ms"], 137)
+                self.assertEqual(auto.lengths, [64000, 42668])
+                self.assertEqual(ja.lengths, [42668] if mode == "ja-grammar" else [])
+
     def test_no_pause_probes_are_not_spliced(self):
         engine = FakeRecognizer(("原稿", ""), ("code", "<|en|>"), ("gold", "<|en|>"), ("はい", "<|ja|>"))
         data = self.transcribe(sound(9000), engine, (1000, 7200))

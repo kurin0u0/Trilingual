@@ -93,6 +93,22 @@ class DictationTests(unittest.TestCase):
         self.assertEqual(data["segments"][0]["text"], "退出三语模式")
         self.assertEqual(engine.lengths, [980 * 16])
 
+    def test_probe_does_not_split_a_filtered_click_across_shifted_frames(self):
+        # The second probe begins at 1333.375 ms, off the original 20 ms grid.
+        clip = sound(100) + quiet(1900) + sound(20) + quiet(1980)
+        write_wav(self.wav, quiet(137) + clip)
+        for mode in ("mixed", "ja-grammar"):
+            with self.subTest(mode=mode):
+                auto = FakeRecognizer(("", ""), ("", ""), ("i", "en"))
+                ja = FakeRecognizer(("", ""), ("い", "ja"))
+                with patch.object(self.tool, "load_recognizer", side_effect=[auto, ja]):
+                    report = self.tool.transcribe(self.wav, self.model, (137, 4137), probe=mode)
+                self.assertEqual(report["status"], "unrecognized")
+                self.assertEqual(len(report["probes"]), 1)
+                self.assertEqual(report["probes"][0]["start_ms"], 137)
+                self.assertEqual(auto.lengths, [64000, 42668])
+                self.assertEqual(ja.lengths, [42668] if mode == "ja-grammar" else [])
+
     def test_no_pause_probes_are_not_spliced(self):
         engine = FakeRecognizer(("原稿", ""), ("code", "<|en|>"), ("gold", "<|en|>"), ("はい", "<|ja|>"))
         data = self.transcribe(sound(9000), engine, (1000, 7200))
@@ -100,6 +116,103 @@ class DictationTests(unittest.TestCase):
         self.assertEqual(data["whole"], "原稿")
         self.assertEqual([(s["start_ms"], s["end_ms"], s["text"]) for s in data["segments"]],
                          [(1000, 5000, "code"), (3000, 7000, "gold"), (5000, 7200, "はい")])
+
+    def test_mixed_probes_inside_a_long_pause_segment_preserve_the_first_pass(self):
+        frames = sound(6600) + quiet(800) + sound(500)
+        initial = [("原文", "zh"), ("局部", "zh"), ("末尾", "zh")]
+        baseline = self.transcribe(frames, FakeRecognizer(*initial))
+        self.assertEqual(baseline["strategy"], "pauses")
+        self.assertNotIn("probes", baseline)
+        auto = FakeRecognizer(*initial, ("项目进度", "zh"), ("release", "en"),
+                              ("lease を", "en"), ("しないでね", "ja"), ("末尾", "zh"))
+        with patch.object(self.tool, "load_recognizer", return_value=auto) as load:
+            report = self.tool.transcribe(self.wav, self.model, probe="mixed")
+        load.assert_called_once_with(self.model)
+        probes = report.pop("probes")
+        self.assertEqual(report, baseline)
+        self.assertEqual([(p["start_ms"], p["end_ms"]) for p in probes],
+                         [(0, 3000), (1500, 4500), (3000, 6000), (4500, 7500), (6000, 7900)])
+        self.assertEqual(probes[2], dict(start_ms=3000, end_ms=6000, text="lease を", language_hint="en"))
+        self.assertEqual(probes[3]["text"], "しないでね")
+
+    def test_grammar_probe_keeps_conflicting_readings_and_original_times(self):
+        write_wav(self.wav, sound(5000))
+        auto = FakeRecognizer(("明天不发", "zh"), ("发版", "zh"), ("no", "en"))
+        ja = FakeRecognizer(("発表は", "ja"), ("の", "zh"))
+        with patch.object(self.tool, "load_recognizer", side_effect=[auto, ja]) as load:
+            data = self.tool.transcribe(self.wav, self.model, (500, 3500), probe="ja-grammar")
+        self.assertEqual(load.call_count, 2)
+        load.assert_called_with(self.model, language="ja")
+        self.assertEqual(data["whole"], "明天不发")
+        self.assertEqual(data["segments"][0]["text"], "明天不发")
+        self.assertEqual(data["probes"], [
+            dict(start_ms=500, end_ms=2500, text="发版", language_hint="zh", ja_candidate="発表は"),
+            dict(start_ms=1500, end_ms=3500, text="no", language_hint="en", ja_candidate="の"),
+        ])
+        self.assertEqual(auto.lengths, [48000, 32000, 32000])
+        self.assertEqual(ja.lengths, [32000, 32000])
+
+    def test_grammar_hint_alone_cannot_claim_success(self):
+        write_wav(self.wav, sound(1500))
+        auto = FakeRecognizer(("", ""), ("", ""), ("", ""))
+        ja = FakeRecognizer(("を", "ja"), ("しよう", "ja"))
+        with patch.object(self.tool, "load_recognizer", side_effect=[auto, ja]):
+            data = self.tool.transcribe(self.wav, self.model, probe="ja-grammar")
+        self.assertEqual(data["status"], "unrecognized")
+        self.assertFalse(data["whole"])
+        self.assertEqual(data["probes"][0]["ja_candidate"], "を")
+
+    def test_prompted_pass_failure_writes_no_partial_report(self):
+        write_wav(self.wav, sound(1500))
+        auto = FakeRecognizer(("保留", "zh"), ("保", "zh"), ("留", "zh"))
+        with (patch.object(self.tool, "load_recognizer", side_effect=[auto, ValueError("bad model")]),
+              patch.object(sys, "argv", ["dictate.py", "--probe", "ja-grammar",
+                                         "--", str(self.wav), str(self.model)]),
+              patch.object(sys, "stdout", new_callable=StringIO) as stdout,
+              patch.object(sys, "stderr", new_callable=StringIO) as stderr):
+            with self.assertRaises(SystemExit) as failure:
+                self.tool.main()
+        self.assertEqual(failure.exception.code, 2)
+        self.assertFalse(stdout.getvalue())
+        self.assertIn("bad model", stderr.getvalue())
+
+    def test_four_second_single_language_phrase_is_preserved(self):
+        write_wav(self.wav, sound(4000))
+        auto = FakeRecognizer(("no problem", "en"), ("no", "en"), ("problem", "en"))
+        with patch.object(self.tool, "load_recognizer", return_value=auto):
+            data = self.tool.transcribe(self.wav, self.model, probe="mixed")
+        self.assertEqual(data["strategy"], "single")
+        self.assertEqual(data["whole"], "no problem")
+        self.assertEqual(data["segments"][0]["text"], "no problem")
+        self.assertEqual([(s["start_ms"], s["end_ms"]) for s in data["probes"]],
+                         [(0, 2667), (1333, 4000)])
+        self.assertEqual(auto.lengths, [64000, 42668, 42666])
+
+    def test_probes_skip_silence_and_do_not_force_a_short_utterance(self):
+        write_wav(self.wav, quiet(4000))
+        with patch.object(self.tool, "load_recognizer") as load:
+            data = self.tool.transcribe(self.wav, self.model, probe="ja-grammar")
+        load.assert_not_called()
+        self.assertEqual(data["probes"], [])
+        self.assertEqual(data["status"], "no_speech")
+        write_wav(self.wav, sound(1499))
+        auto = FakeRecognizer(("没开", "zh"))
+        with patch.object(self.tool, "load_recognizer", return_value=auto) as load:
+            data = self.tool.transcribe(self.wav, self.model, probe="ja-grammar")
+        load.assert_called_once_with(self.model)
+        self.assertEqual(data["probes"], [])
+        self.assertEqual(data["whole"], "没开")
+
+    def test_probe_limits_skip_gaps_and_preserve_partial_millisecond(self):
+        write_wav(self.wav, sound(400) + quiet(7300) + sound(300) + sound(1)[:2])
+        engine = FakeRecognizer(*[("", "")] * 3, ("ok", "en"), ("", ""), ("", ""))
+        with patch.object(self.tool, "load_recognizer", return_value=engine):
+            data = self.tool.transcribe(self.wav, self.model, probe="mixed")
+        self.assertEqual(data["status"], "ok")
+        self.assertEqual([(x["start_ms"], x["end_ms"]) for x in data["probes"]],
+                         [(0, 3000), (6000, 8001)])
+        self.assertEqual(engine.lengths[-1], 32001)
+        self.assertEqual(len(self.tool.probe_ranges(array("h", sound(30000)))), 19)
 
     def test_skips_silent_windows_and_stops_at_first_window_reaching_end(self):
         engine = FakeRecognizer(("hey", ""), ("hey", ""))
@@ -220,6 +333,11 @@ class DictationTests(unittest.TestCase):
         result = invoke()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(json.loads(result.stdout)["status"], "no_speech")
+        for mode in ("mixed", "ja-grammar"):
+            result = invoke("--probe", mode)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)["probes"], [])
+        self.assertEqual(invoke("--probe", "unknown").returncode, 2)
         write_wav(self.wav, sound(200))
         missing_model = invoke()
         self.assertEqual(missing_model.returncode, 2)

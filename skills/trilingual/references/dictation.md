@@ -16,13 +16,23 @@ translation, Trilingual rewrite or reading that the user also requests.
    > original order, repetitions, particles, names and negation. One language
    > alone is fine. Mark only genuinely unclear spans.
 
-2. Check short English terms rendered as unlikely strings of Chinese characters,
-   missing Japanese endings, numbers, names and any abrupt change of meaning.
-   Listen again with a little context on either side. A pause may help locate a
-   word. It does not prove a language boundary. Shared kanji alone cannot tell
-   you the language. Preserve spoken Japanese ミーティング and English meeting
-   as heard. A vocabulary hint can help choose a spelling but cannot add a word.
-3. Return just the transcript when clear. For example, a Mandarin opening,
+2. **Review the words and the grammar separately.** Listen before reading ASR
+   suggestions. Keep the order of the spoken words. Check names, numbers,
+   short English phrases and implausible homophones in context. Preserve
+   Japanese ミーティング and English meeting as heard. Shared kanji alone do
+   not identify a language. A glossary can help with spelling.
+3. **Replay the joins and the ending.** Even if most nouns are in Mandarin,
+   listen for Japanese particles on either side of them and for inflection,
+   negation and tone at the end. For example, contrast 「下周の预算はまだ
+   share しないでね」 with 「下周的预算先别 share」. Check short sounds such
+   as の versus English no and で versus day against the audio on both sides.
+   Keep genuine English words, Mandarin grammar, pauses and repetitions.
+   Where similar pronunciations fit two spellings, ask about that occurrence.
+   Use a speaker's confirmation for that span only. Do not change later
+   occurrences silently. Grammar can suggest where to listen again. It never supplies missing
+   speech. Do not vote by duration, token counts or script, enforce language
+   ratios, or translate the recording into Trilingual.
+4. Return just the transcript when clear. For example, a Mandarin opening,
    English phrase and Japanese question might read 「明天的 code review は何時ですか？」.
    Keep a monolingual 「今日は雨です。」 intact. Never insert either example into
    a recording. Where evidence conflicts, keep the original draft or mark the
@@ -69,12 +79,26 @@ Never interpolate user data into a shell. Fixed examples from the Skill director
 
 ```sh
 python3 -I -X utf8 scripts/dictate.py -- sample.wav model-dir
+python3 -I -X utf8 scripts/dictate.py --probe mixed -- sample.wav model-dir
+python3 -I -X utf8 scripts/dictate.py --probe ja-grammar -- sample.wav model-dir
 python3 -I -X utf8 scripts/dictate.py --window-ms 800 2400 -- sample.wav model-dir
 ```
 
 Compare the JSON `whole` with `segments` in original time order. The optional
 window selects [start, end) in milliseconds from the file. Each `language_hint`
 describes a decoder guess for that interval. It cannot label every word.
+
+For mixed dictation use `--probe mixed` to get short overlapping `probes`
+even inside a long pause-delimited segment. Use `--probe ja-grammar` instead
+only when the speaker explicitly describes Japanese grammar in the request
+outside the recording. It also returns a separate `ja_candidate` per probe.
+This costs a second model load and may turn a real English word into kana or
+invent particles in monolingual speech. Use it to locate a possible mishearing.
+Never replace the automatic `text` with it or accept a word from this hint
+alone. Check the original sound or ask about the specific span. Without
+playback, identify the source as ASR candidates and leave conflicts open.
+For selections shorter than 1.5 s, probes are empty. Use a wider interval
+with context if available. Never join overlapping probes into a transcript.
 
 - `pauses` gives individual utterances, which may recover a missing clause.
 - `overlap` gives 4-second windows every 2 seconds. Align shared words using

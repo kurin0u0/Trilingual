@@ -23,6 +23,7 @@
 - 更新[团队审阅流程](docs/00-workflow/collaboration-process-neon.md#66-antigravity-不可用时的独立双会话)。调不到 Antigravity 时，作者自动开启两个独立会话，修改后交回两位复审，核对最新版本的批准和 CI 后直接合并。 [#19](https://github.com/kurin0u0/Trilingual/issues/19)（节点 trilingual-standard）
 - 新增[并行开发规则](docs/00-workflow/agent-workflow.md#并行开发与成果链接)和独立工作目录命令。派活单、PR 模板和 CI 摘要支持按分支和提交对照成果。 [#25](https://github.com/kurin0u0/Trilingual/issues/25)（节点 trilingual-standard）
 - 新增 [Skill 文本翻译](skills/trilingual/references/translation.md)，先按原意组织日语，再应用三语规则。同步短指令、Claude 命令、Cursor 规则、安装清单与 wheel，独立脚本回放六组日语稿。 [#24](https://github.com/kurin0u0/Trilingual/issues/24)（节点 text-translation）
+- 改进[混说复听](skills/trilingual/references/dictation.md)，分开核对实词、日语助词和句尾。新增可选短窗和独立的日语提示候选，默认脚本输出不变。 [#28](https://github.com/kurin0u0/Trilingual/issues/28)（节点 voice-input）
 
 ## 2026-12-28 · trilingual-v1 · v0.2.0 · Astra
 

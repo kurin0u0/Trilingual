@@ -45,7 +45,7 @@
 
 ## 混说听写（候选）
 
-[Spec](voice-input/spec-astra.md) · [验收](voice-input/ac-astra.md) · [测试设计](voice-input/tdd-astra.md) · [概要设计](voice-input/hld-astra.md) · [详细设计](voice-input/lld-astra.md) · [接口](voice-input/api-astra.md) · [ADR 0008](adr/0008-dictation-evidence-astra.md)
+[Spec](voice-input/spec-astra.md) · [验收](voice-input/ac-astra.md) · [测试设计](voice-input/tdd-astra.md) · [概要设计](voice-input/hld-astra.md) · [详细设计](voice-input/lld-astra.md) · [接口](voice-input/api-astra.md) · [ADR 0008](adr/0008-dictation-evidence-astra.md) · [ADR 0011 短窗复听](adr/0011-grammar-probes-astra.md)
 
 ## Trilingual 统一规格（草案）
 

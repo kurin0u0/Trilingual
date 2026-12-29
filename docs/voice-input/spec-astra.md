@@ -17,6 +17,14 @@
 
 [原型单 #17](https://github.com/kurin0u0/Trilingual/issues/17) · [Skill 听写指令](../../skills/trilingual/references/dictation.md) · [可选本机脚本](../../skills/trilingual/scripts/dictate.py) · [自动测试](../../tests/test_dictation.py)
 
-**分工与状态**　Astra 提交接口候选和隔离原型。实现涉及 Skill 指令与参考、脚本、安装清单、测试及三语说明。独立方案合成、Gemini 及 Claude 评审、Owner 真机验收均需实际记录。本节点不发布服务。
+## 词汇与句法分开核对
+
+[派活单 #28](https://github.com/kurin0u0/Trilingual/issues/28) 延续[配套体系技术方案](../02-design/trilingual-v1-proposal-neon.md)的分工和[统一规格](../trilingual-standard/spec-astra.md)的逐项验收方法。
+
+- **V1** 先按发音记下词汇，再回听词与词的接缝、否定和句尾。普通话实词多时，短小的日语助词仍可能决定句法。只记录可听到的结构。原话使用中文或英文语序时同样保留。
+- **V2** 同一次复听保留整段、原分段和局部候选。识别器默认自动判语种。只有用户在录音外明确说明使用日语语法，才可额外请求日语提示候选，见 [ADR 0011](../adr/0011-grammar-probes-astra.md)。
+- **V3、V5** 无原音时不从语法反推定稿。确认某处写法只作用于该处。听写独立于转换、翻译和朗读。
+
+**分工与状态**　Astra 负责原型和本机脚本。评审按[流程 6.3](../00-workflow/collaboration-process-neon.md#63-合并闭环)执行，跨宿主验收另记。本节点不发布服务。
 
 [验收](ac-astra.md) · [测试](tdd-astra.md) · [概要设计](hld-astra.md) · [详细设计](lld-astra.md) · [接口](api-astra.md) · [ADR 0008](../adr/0008-dictation-evidence-astra.md)

@@ -16,6 +16,7 @@ FRAME = 20 * MS
 PAUSE = 600 * MS
 CONTEXT = 200 * MS
 PROBE = 4 * RATE
+SWITCH_HOP = 1500 * MS
 MODEL_ERROR = "SenseVoice failed. Check that model.int8.onnx and tokens.txt are complete and match."
 
 
@@ -75,8 +76,7 @@ def read_audio(path: Path, window: tuple[int, int] | None) -> tuple[array, int]:
     return samples, start * MS
 
 
-def review_ranges(samples: array) -> tuple[str, list[tuple[int, int]]]:
-    """Find separated runs of activity, or overlap probes for continuous speech."""
+def activity_runs(samples: array) -> list[tuple[int, int]]:
     runs = []
     for start in range(0, len(samples), FRAME):
         block = samples[start:start + FRAME]
@@ -90,6 +90,12 @@ def review_ranges(samples: array) -> tuple[str, list[tuple[int, int]]]:
     # Keep very short user-selected clips, but avoid decoding isolated clicks as words.
     if len(samples) >= 100 * MS:
         runs = [(a, b) for a, b in runs if b - a > FRAME]
+    return runs
+
+
+def review_ranges(samples: array) -> tuple[str, list[tuple[int, int]]]:
+    """Find separated runs of activity, or overlap probes for continuous speech."""
+    runs = activity_runs(samples)
     if not runs:
         return "none", []
     if len(runs) > 1:
@@ -108,7 +114,24 @@ def review_ranges(samples: array) -> tuple[str, list[tuple[int, int]]]:
     return "overlap", windows
 
 
-def load_recognizer(directory: Path):
+def probe_ranges(samples: array) -> list[tuple[int, int]]:
+    """Check for switches even inside a long pause-delimited utterance."""
+    if len(samples) < SWITCH_HOP:
+        return []
+    # Fit two overlapping windows to short clips. Round the hop up so a
+    # fractional last millisecond doesn't produce a third near-duplicate.
+    hop = min(SWITCH_HOP, (len(samples) + 2) // 3)
+    ranges = []
+    for start in range(0, len(samples), hop):
+        end = min(start + 2 * hop, len(samples))
+        if activity_runs(samples[start:end]):
+            ranges.append((start, end))
+        if end == len(samples):
+            break
+    return ranges
+
+
+def load_recognizer(directory: Path, *, language: str = "auto"):
     weights = directory / "model.int8.onnx"
     tokens = directory / "tokens.txt"
     if not weights.is_file() or not tokens.is_file():
@@ -119,7 +142,7 @@ def load_recognizer(directory: Path):
         raise ValueError("Use a Python environment with sherpa-onnx or the host's audio input.") from exc
     try:
         return sherpa_onnx.OfflineRecognizer.from_sense_voice(
-            model=str(weights), tokens=str(tokens), language="auto", use_itn=False, num_threads=2,
+            model=str(weights), tokens=str(tokens), language=language, use_itn=False, num_threads=2,
         )
     except (LookupError, RuntimeError, ValueError) as exc:
         raise ValueError(MODEL_ERROR) from exc
@@ -139,22 +162,46 @@ def decode(engine, samples: array) -> tuple[str, str | None]:
     return text, hint if hint in {"zh", "ja", "en", "ko", "yue"} else None
 
 
-def transcribe(audio: str | Path, model: str | Path, window: tuple[int, int] | None = None) -> dict:
+def automatic_readings(model: Path, samples: array, intervals: list[tuple[int, int]]):
+    """Decode matching intervals once, then release the model before any prompted pass."""
+    engine = load_recognizer(model)
+    return {(a, b): decode(engine, samples[a:b]) for a, b in dict.fromkeys(intervals)}
+
+
+def transcribe(audio: str | Path, model: str | Path, window: tuple[int, int] | None = None,
+               *, probe: str | None = None) -> dict:
+    if probe not in (None, "mixed", "ja-grammar"):
+        raise ValueError("Expected mixed or ja-grammar for probe.")
     audio, model = local_path(audio), local_path(model)
     samples, offset = read_audio(audio, window)
     strategy, ranges = review_ranges(samples)
+    report = dict(status="no_speech", strategy=strategy, whole="", segments=[])
+    if probe:
+        report["probes"] = []
     if not ranges:
-        return dict(status="no_speech", strategy="none", whole="", segments=[])
+        return report
 
-    engine = load_recognizer(model)
-    whole, hint = decode(engine, samples)
-    segments = []
-    for start, end in ranges:
-        text, lang = (whole, hint) if strategy == "single" else decode(engine, samples[start:end])
-        segments.append(dict(start_ms=(offset + start) // MS, end_ms=(offset + end + MS - 1) // MS,
-                             language_hint=lang, text=text))
-    status = "ok" if whole or any(s["text"] for s in segments) else "unrecognized"
-    return dict(status=status, strategy=strategy, whole=whole, segments=segments)
+    whole = (0, len(samples))
+    extra = probe_ranges(samples) if probe else []
+    results = automatic_readings(model, samples, [whole, *ranges, *extra])
+
+    def candidate(start: int, end: int) -> dict:
+        text, lang = results[start, end]
+        return dict(start_ms=(offset + start) // MS, end_ms=(offset + end + MS - 1) // MS,
+                    language_hint=lang, text=text)
+
+    report["whole"] = results[whole][0]
+    report["segments"] = [candidate(start, end) for start, end in ranges]
+    if extra:
+        report["probes"] = [candidate(start, end) for start, end in extra]
+    report["status"] = "ok" if any(text for text, _ in results.values()) else "unrecognized"
+    if extra and probe == "ja-grammar":
+        # A prompted reading can invent Japanese. Keep it separate from all
+        # automatic results, including status.
+        japanese = load_recognizer(model, language="ja")
+        for point, (start, end) in zip(report["probes"], extra):
+            point["ja_candidate"], _ = decode(japanese, samples[start:end])
+    return report
 
 
 def main() -> None:
@@ -162,9 +209,11 @@ def main() -> None:
     parser.add_argument("audio", help="local mono 16 kHz PCM16 WAV, at most 30 seconds")
     parser.add_argument("model", help="trusted local folder with model.int8.onnx and tokens.txt")
     parser.add_argument("--window-ms", type=int, nargs=2, metavar=("START", "END"))
+    parser.add_argument("--probe", choices=("mixed", "ja-grammar"),
+                        help="Recheck short intervals, optionally with a separate Japanese reading")
     args = parser.parse_args()
     try:
-        report = transcribe(args.audio, args.model, args.window_ms)
+        report = transcribe(args.audio, args.model, args.window_ms, probe=args.probe)
     except (wave.Error, EOFError):
         parser.error("Invalid or incomplete PCM WAV.")
     except OSError:

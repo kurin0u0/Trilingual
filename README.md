@@ -36,7 +36,7 @@ npx skills@1.12.2 add kurin0u0/Trilingual --skill trilingual
 
 **Translate into Trilingual** · Ask “$trilingual, translate ‘Could you confirm it at today's meeting?’ into Trilingual.” One possible result is `今日の meeting で确认していただけますか？` The question stays a question. The Skill in this checkout accepts Chinese, English, Japanese or any mix of the three. It gives one natural version by default. Ask for `ruby` or `spoken` for reading help. The agent translates the meaning first. The command-line converter takes Japanese text. See [examples with formatting](skills/trilingual/references/translation.md).
 
-**Mixed-language dictation (preview)** — Use the Skill from this checkout in an agent that can hear attachments. Attach a clip and ask “$trilingual, transcribe this exactly as spoken. Keep Mandarin, English and Japanese. Flag unclear words.” For example, “明天的 code review は何時ですか？” should keep all three languages in that order. If the agent only sees keyboard dictation, it can flag possible errors but cannot hear the lost audio. The [dictation guide](skills/trilingual/references/dictation.md) includes an optional WAV helper for hosts with a local SenseVoice installation. No server is needed.
+**Mixed-language dictation (preview)** — Use the Skill from this checkout in an agent that can hear attachments. Attach a clip and ask “$trilingual, transcribe this exactly as spoken. Keep Mandarin, English and Japanese. Flag unclear words.” For example, “明天的 code review は何時ですか？” should keep all three languages in that order. If the agent only sees keyboard dictation, it can flag possible errors but cannot hear the lost audio. The [dictation guide](skills/trilingual/references/dictation.md) includes an optional WAV helper for hosts with a local SenseVoice installation. No server is needed. If your sentence uses Japanese grammar, mention that in your request so the agent can check particles and endings against the recording.
 
 **Local MCP clients** — From the checkout in a Python 3.10+ virtual environment, run `python3 -m pip install ".[mcp]"`. Set the command to the absolute path of the installed `trilingual` executable and arguments to `["mcp"]`. Five tools cover conversion, review, lookup, speech planning and exercises. See the [configuration and examples](skills/trilingual/references/agent-tools.md). Speech returns segments and SSML. Use Studio for playback.
 
@@ -121,6 +121,10 @@ Want to contribute code, lexicons, or eval cases? Start with [CONTRIBUTING](CONT
 MIT License — see [LICENSE](LICENSE).
 
 ## Update history
+
+### 2026-12-29 · Checking short words in dictation (Astra)
+
+When you dictate, the Skill checks short words and endings separately, even if most vocabulary comes from another language. Mention Japanese grammar if that is how you spoke. [#28](https://github.com/kurin0u0/Trilingual/issues/28)
 
 ### 2026-12-29 · Translate into Trilingual (Astra)
 

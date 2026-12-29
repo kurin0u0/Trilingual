@@ -118,6 +118,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新记录
 
+### 2026-12-29 · Studio 质检评分（Astra）
+
+长句缺少中文或英语时，Studio 会提醒一次。遇到「勉强」等同形异义词会解释词义，不扣分。11 条用例的评分均与命令行一致。 [#9](https://github.com/kurin0u0/Trilingual/issues/9)
+
 ### 2026-12-29 · 未知片假名用日语朗读（Astra）
 
 Studio 和语音导出会把未识别的片假名交给日语音色。试试「モフモフズです。」，只装日语音色也能朗读，未解析提示仍会保留。 [#8](https://github.com/kurin0u0/Trilingual/issues/8)

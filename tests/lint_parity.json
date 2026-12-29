@@ -1,0 +1,13 @@
+[
+  {"id":"G45","passed":true,"score":100,"codes":[]},
+  {"id":"G46","passed":true,"score":100,"codes":[]},
+  {"id":"G47","passed":true,"score":100,"codes":[]},
+  {"id":"G48","passed":false,"score":67,"codes":["MISSING_JA_BACKBONE","LOW_TRILINGUAL_DENSITY"]},
+  {"id":"G49","passed":false,"score":17,"codes":["LEAKED_KATAKANA_LOANWORD","LEAKED_KATAKANA_LOANWORD","LEAKED_KATAKANA_LOANWORD","LOW_TRILINGUAL_DENSITY"]},
+  {"id":"G50","passed":false,"score":50,"codes":["WRONG_JUKUJIKUN_PINYIN","WRONG_JUKUJIKUN_PINYIN"]},
+  {"id":"G51","passed":true,"score":76,"codes":["SHINJITAI_UNANNOTATED_KANGO","SHINJITAI_UNANNOTATED_KANGO","SHINJITAI_UNANNOTATED_KANGO"]},
+  {"id":"G52","passed":false,"score":0,"codes":["EMPTY_INPUT"]},
+  {"id":"D1","input":"今日の code review で google ってみた。","passed":true,"score":92,"codes":["LOW_TRILINGUAL_DENSITY"]},
+  {"id":"D2","input":"勉强する。","passed":true,"score":100,"codes":["FALSE_FRIEND_NOTE"]},
+  {"id":"D3","input":"バスケットボールを見る。","passed":true,"score":100,"codes":[]}
+]

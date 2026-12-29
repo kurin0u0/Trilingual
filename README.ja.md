@@ -118,6 +118,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新履歴
 
+### 2026-12-29 · Studio の採点（Astra）
+
+長い文に中国語や英語の要素が足りないときは一度だけ注意を表示します。「勉强」などの同形異義語には減点せずに意味を添えます。11 件すべてで CLI と同じ点数になりました。 [#9](https://github.com/kurin0u0/Trilingual/issues/9)
+
 ### 2026-12-29 · 未登録のカタカナ語を日本語で読み上げ（Astra）
 
 Studio と音声出力で、未登録のカタカナ語には日本語の音声を使います。「モフモフズです。」は日本語の音声だけで読み上げられ、未解決の表示も残ります。 [#8](https://github.com/kurin0u0/Trilingual/issues/8)

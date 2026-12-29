@@ -2,12 +2,27 @@
 
 from __future__ import annotations
 
+import json
 import unittest
+from pathlib import Path
 
 from trilingual import ConvertOptions, Lexicon, convert, lint
 
 
 class LinterTests(unittest.TestCase):
+    def test_exact_lint_results_shared_with_studio(self) -> None:
+        tests = Path(__file__).resolve().parent
+        cases = json.loads((tests / "lint_parity.json").read_text(encoding="utf-8"))
+        lines = (tests.parent / "eval/golden_cases.jsonl").read_text(encoding="utf-8").splitlines()
+        rows = (json.loads(line) for line in lines if line.strip() and not line.lstrip().startswith("#"))
+        golden = {row["id"]: row["input"] for row in rows}
+        for case in cases:
+            with self.subTest(case=case["id"]):
+                report = lint(case["input"] if "input" in case else golden[case["id"]])
+                self.assertEqual(report.passed, case["passed"])
+                self.assertEqual(report.score, case["score"])
+                self.assertCountEqual([issue.code for issue in report.issues], case["codes"])
+
     def test_valid_trilingual_passes_with_high_score(self) -> None:
         rep = lint("今日の meeting で、新しい project の schedule を确认して、bug を直します。")
         self.assertTrue(rep.passed)

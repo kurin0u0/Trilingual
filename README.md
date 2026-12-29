@@ -118,6 +118,10 @@ MIT License — see [LICENSE](LICENSE).
 
 ## Update history
 
+### 2026-12-29 · Studio lint scores (Astra)
+
+Studio now flags missing language layers in longer drafts and explains false friends such as `勉强` without deducting points. Scores match the CLI on all 11 test cases. [#9](https://github.com/kurin0u0/Trilingual/issues/9)
+
 ### 2026-12-29 · Japanese speech for unknown katakana (Astra)
 
 Studio and speech exports now read unrecognized katakana with the Japanese voice. Try `モフモフズです。` with only a Japanese voice installed. The word stays marked for review. [#8](https://github.com/kurin0u0/Trilingual/issues/8)

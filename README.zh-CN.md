@@ -122,6 +122,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新记录
 
+### 2026-12-29 · 本地三语合成实验（Astra）
+
+用本地 Kokoro 模型和[实验脚本](tools/voice/README.md)把三语短句读成一条 WAV，听听中文句子中的「code review」在两种处理方式下有什么区别。语种判定沿用 [#11](https://github.com/kurin0u0/Trilingual/pull/11)
+
 ### 2026-12-29 · 混说听写中的短词复听（Astra）
 
 即使大部分词说的是中文，Skill 也会单独核对短词和句尾。如果你用的是日语语法，可以在听写要求里说明。 [#28](https://github.com/kurin0u0/Trilingual/issues/28)

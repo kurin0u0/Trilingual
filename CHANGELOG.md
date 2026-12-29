@@ -13,6 +13,7 @@
 
 ## 未发布
 
+- 新增[中英日短句语音可行性稿](docs/02-design/voice-output-feasibility-astra.md)和独立的 [Kokoro 对照实验](tools/voice/README.md)。复用现有分段，支持局部指定读法、整句合成和分段时间检查。实验依赖与模型可选，默认入口不变。
 - 新增 [Trilingual 统一规格草案](docs/trilingual-standard/spec-astra.md)、20 组跨端例句和三语 README 更新记录。文档检查核对日期、模型与来源，并在 PR 流程中区分作者自查、Codex bot 回执与邮件通知。[派活单 #6](https://github.com/kurin0u0/Trilingual/issues/6) 未改产品运行行为。
 - 修复未解析片假名在 Python、独立 Skill、MCP 与 Studio 被分配给英语音色的问题。 [#8](https://github.com/kurin0u0/Trilingual/issues/8)（节点 trilingual-standard）
 - 修复 Studio 漏报语种密度警告和同形异义词提示的问题。Python 与 Studio 共用 11 条精确评分和诊断次数断言。 [#9](https://github.com/kurin0u0/Trilingual/issues/9)（节点 trilingual-standard）

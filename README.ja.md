@@ -122,6 +122,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新履歴
 
+### 2026-12-29 · ローカルでの三言語音声合成実験（Astra）
+
+[実験用スクリプト](tools/voice/README.md)と手元の Kokoro モデルで、中国語の文に出てくる「code review」の読み方を変えて WAV に保存し、聴き比べられます。既存の言語判定を利用しています。関連する変更は [#11](https://github.com/kurin0u0/Trilingual/pull/11)
+
 ### 2026-12-29 · 短い語と語尾の聞き直し（Astra）
 
 ほかの言語の単語が多くても、短い語や語尾を個別に確認します。日本語の文法で話した場合は、依頼文でその旨を伝えてください。 [#28](https://github.com/kurin0u0/Trilingual/issues/28)

@@ -39,6 +39,8 @@
 
 - [中英日文本翻译到 Trilingual 的可行性与工作量（Astra）](02-design/text-translation-feasibility-astra.md)
 
+- [从 Trilingual 读音到一句连续的中英日语音（Astra）](02-design/voice-output-feasibility-astra.md) · [短句合成实验](../tools/voice/README.md)
+
 ## 中英日文本翻译
 
 [Spec](text-translation/spec-astra.md) · [验收](text-translation/ac-astra.md) · [测试设计](text-translation/tdd-astra.md) · [概要设计](text-translation/hld-astra.md) · [详细设计](text-translation/lld-astra.md) · [接口](text-translation/api-astra.md) · [ADR 0009](adr/0009-translation-in-host-astra.md)

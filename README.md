@@ -122,6 +122,10 @@ MIT License — see [LICENSE](LICENSE).
 
 ## Update history
 
+### 2026-12-29 · Local speech experiment (Astra)
+
+Use the [experimental script](tools/voice/README.md) with a local Kokoro model to compare two readings of “code review” in a Mandarin sentence and save the results as WAV files. It reuses the language routing from [#11](https://github.com/kurin0u0/Trilingual/pull/11)
+
 ### 2026-12-29 · Checking short words in dictation (Astra)
 
 When you dictate, the Skill checks short words and endings separately, even if most vocabulary comes from another language. Mention Japanese grammar if that is how you spoke. [#28](https://github.com/kurin0u0/Trilingual/issues/28)

@@ -24,3 +24,28 @@ def guarded_bounds(samples) -> tuple[int, int]:
     left = min(12, max(0, first // FRAME - 6))
     right = min(12, max(0, (len(samples) - last) // FRAME - 12))
     return left * FRAME, len(samples) - right * FRAME
+
+
+def compact_recording(segments: list[dict], pcm: bytes) -> tuple[list[dict], bytes]:
+    """Make a shorter copy of an already rendered PCM16 utterance. No new inference."""
+    import numpy as np
+
+    samples = np.frombuffer(pcm, dtype="<i2")
+    first, last = guarded_bounds(samples)
+    if not segments:
+        raise ValueError("Expected timed speech segments.")
+    # Keep all inner boundaries, even when a time marker falls in a very quiet region.
+    offset_ms = first // 24
+    length_ms = round((last - first) / 24)
+    if (segments[0]["end_ms"] <= offset_ms or
+            segments[-1]["start_ms"] >= offset_ms + length_ms):
+        return segments, pcm
+    adjusted = []
+    for segment in segments:
+        a = max(0, segment["start_ms"] - offset_ms)
+        b = min(length_ms, segment["end_ms"] - offset_ms)
+        chunk = samples[first + a * 24:min(last, first + b * 24)]
+        if a >= b or not len(chunk) or np.max(np.abs(chunk.astype(np.int32))) < 33:
+            return segments, pcm
+        adjusted.append(dict(segment, start_ms=a, end_ms=b))
+    return adjusted, pcm[2 * first:2 * last]

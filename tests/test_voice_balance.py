@@ -29,6 +29,19 @@ class SpeechEdgesTests(unittest.TestCase):
         self.assertEqual(speech_edges.guarded_bounds([1.]), (0, 1))
         self.assertEqual(speech_edges.guarded_bounds([32767] * 241), (0, 241))
 
+    def test_compact_is_an_exact_slice_and_keeps_gaps(self):
+        import numpy as np
+
+        samples = np.repeat([0] * 15 + [3000] * 11 + [0] * 6 + [-32768] * 14 + [0] * 30, 240)
+        raw = samples.astype("<i2").tobytes()
+        spans = [dict(start_ms=110, end_ms=260), dict(start_ms=320, end_ms=760)]
+        adjusted, pcm = speech_edges.compact_recording(spans, raw)
+        self.assertEqual(pcm, raw[90*48:-120*48])
+        self.assertEqual(adjusted, [dict(start_ms=20, end_ms=170), dict(start_ms=230, end_ms=550)])
+        self.assertEqual(spans[0]["start_ms"], 110)
+        missing = [dict(start_ms=0, end_ms=50), spans[1]]
+        self.assertEqual(speech_edges.compact_recording(missing, raw), (missing, raw))
+
     def test_reject_invalid_audio(self):
         for bad in ([], [0.0], [float("nan")], [[1.0]]):
             with self.assertRaises(ValueError):
@@ -95,6 +108,18 @@ class BalanceTests(unittest.TestCase):
         for item in rows:
             plan = synthesize.plan("auto", item["source"])
             self.assertEqual(sum(s["bucket"] == "en" for s in plan), 1)
+
+    def test_compact_has_a_separate_confirmation_set(self):
+        from pathlib import Path
+        from tools.voice import compare_prosody, synthesize
+
+        path = Path(compare_prosody.__file__).with_name("compact_cases.json")
+        rows = compare_prosody.load_cases(path, compare_prosody.COMPACT)
+        self.assertEqual(len(rows), 12)
+        self.assertEqual(len({row["source"] for row in rows}), 12)
+        for row in rows:
+            languages = {s["bucket"] for s in synthesize.plan("auto", row["source"])}
+            self.assertEqual(languages, {"zh", "ja"} if row["category"] == "zh-ja" else {"zh", "ja", "en"})
 
     def test_telemetry_disabled_before_first_runtime_import(self):
         import builtins

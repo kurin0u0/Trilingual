@@ -1,11 +1,13 @@
 """Exercise independent Git worktrees using only a disposable local remote."""
 
+import os
 import subprocess
 import sys
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from unittest.mock import patch
 
 SCRIPT = Path(__file__).resolve().parents[1] / "tools/repo/start_work.py"
 
@@ -18,6 +20,11 @@ def git(repo, *args):
 
 class StartWorkTests(unittest.TestCase):
     def setUp(self):
+        # Never let a calling hook or IDE redirect the fixture into a real checkout.
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        clean = patch.dict(os.environ, env, clear=True)
+        clean.start()
+        self.addCleanup(clean.stop)
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
@@ -95,3 +102,17 @@ class StartWorkTests(unittest.TestCase):
         second = self.start("fix/38-next-astra", Path(first.stdout.strip()))
         self.assertEqual(second.returncode, 0, second.stderr)
         self.assertEqual(Path(second.stdout.strip()), self.root / "my project-fix-38-next-astra")
+
+    def test_inherited_index_cannot_replace_staged_changes(self):
+        (self.repo / "shared").write_text("staged")
+        git(self.repo, "add", "shared")
+        (self.repo / "shared").write_text("unstaged")
+        index = self.repo / ".git" / "index"
+        before = index.read_bytes()
+        with patch.dict(os.environ, GIT_INDEX_FILE=str(index)):
+            result = self.start("feat/39-redirect-astra")
+        self.assertEqual(index.read_bytes(), before)
+        self.assertEqual((self.repo / "shared").read_text(), "unstaged")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("GIT_INDEX_FILE", result.stderr)
+        self.assertEqual(git(self.repo, "branch", "--list", "feat/*"), "")

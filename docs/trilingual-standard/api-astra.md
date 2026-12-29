@@ -40,4 +40,4 @@ Agent 传递正文时使用标准输入或结构化参数，不能把原文拼�
 
 ## 开发工具 · 独立工作目录
 
-在已有仓库中运行 `python3 tools/repo/start_work.py feat/31-voice-panel-opus`。参数是一个未占用的分支名，使用贡献指南中的类型、小写字母或数字组成的主题和模型后缀，以短横线分词。需要 Git 支持 `worktree list --porcelain -z` 且能访问 `origin`。成功返回 0，标准输出只给新目录路径。失败返回非零，诊断写入标准错误。工具不提交、不推送、不创建 PR，也不自动删除目录。产品 CLI 与 Skill 不增加命令。
+在已有仓库中运行 `python3 tools/repo/start_work.py feat/31-voice-panel-opus`。参数是一个未占用的分支名，使用贡献指南中的类型、小写字母或数字组成的主题和模型后缀，以短横线分词。需要 Git 支持 `worktree list --porcelain -z` 且能访问 `origin`。若编辑器或钩子设置了覆盖索引、仓库、工作目录、对象库或命名空间的环境变量（如 `GIT_INDEX_FILE`），工具在运行 Git 前停止。请从仓库中的普通终端开工。成功返回 0，标准输出只给新目录路径。失败返回非零，诊断写入标准错误。工具不提交、不推送、不创建 PR，也不自动删除目录。产品 CLI 与 Skill 不增加命令。

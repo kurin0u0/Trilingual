@@ -18,6 +18,13 @@ def start_work(branch: str) -> Path:
     if not re.fullmatch(r"(feat|fix|docs|test|ci|chore|refactor)/[a-z0-9]+(?:-[a-z0-9]+)*-[a-z][a-z0-9]*", branch):
         raise ValueError("Expected a branch like feat/31-voice-panel-opus")
 
+    # Hooks and IDEs can point even the new checkout at the caller's index.
+    # Refuse before any Git operation, including discovery of the repository.
+    for key in ("GIT_INDEX_FILE", "GIT_DIR", "GIT_COMMON_DIR", "GIT_WORK_TREE",
+                "GIT_OBJECT_DIRECTORY", "GIT_NAMESPACE"):
+        if key in os.environ:
+            raise ValueError(f"{key} is set. Start from a normal shell in the repository.")
+
     # Use the primary checkout's parent even when invoked from a linked worktree.
     primary = git("worktree", "list", "--porcelain", "-z").split("\0", 1)[0]
     root = Path(primary.removeprefix("worktree "))

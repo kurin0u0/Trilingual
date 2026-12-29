@@ -40,3 +40,5 @@ Python 使用 `trilingual.to_reading_plan(text, options=None, lexicon=None)`，�
 单句使用 `synthesize.py --balanced`，与 `--prosody`、`--clarity` 及 `--baseline` 互斥。需指定模型和新输出文件，仅支持默认组合。成功时返回 `prosody: true`、`balanced: true`、`speaker_weights: [1,2,1]`。时标相对最终 WAV。
 
 `compare_prosody.py --balanced` 生成独立的 18 对清单，`before` 为 clarity，`after` 为 balanced。与 `--clarity` 互斥。测量命令新增 `timing`，涵盖两版总时长、发声区间和首尾低能量时长。[完整命令](../../tools/voice/README.md)
+
+跨语种助词保护也覆盖普通话音读词后的「はいらない」「はいりません」，以及同一句中紧跟外语词的句末助词「は？」。独立的感叹「は？」仍由日语前端处理。扩大「何時です」「何時でした」「何時に」等问时语境，保留「何時も」「何時になく」「何時までも」等习惯表达的「いつ」。

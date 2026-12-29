@@ -95,15 +95,29 @@ class ReadingTests(unittest.TestCase):
 
     def test_clock_before_start_and_end_stays_in_japanese(self):
         for text in ("会議は何時に始まりますか？", "meeting は何時に終わりますか？",
-                     "授業は何時にはじまりますか？", "何時に開始しますか？"):
+                     "授業は何時にはじまりますか？", "何時に開始しますか？", "何時に出発しますか？",
+                     "会議は何時になりますか？", "何時に帰る？", "meeting は何時です？",
+                     "ミーティングは何時でしたか？"):
             plan = to_reading_plan(text)
             self.assertEqual("".join(s["surface"] for s in plan), text)
             self.assertTrue(any("ナンジ" in s["text"] and s["bucket"] == "ja" for s in plan))
-        self.assertEqual(to_reading_plan("何時もありがとう。")[0]["text"], "いつもありがとう。")
+        for text in ("何時もありがとう。", "何時になく", "何時にか", "何時までも"):
+            self.assertEqual(to_reading_plan(text)[0]["text"], text.replace("何時", "いつ"))
+
+    def test_topic_particle_and_standalone_interjection(self):
+        for text in ("会議は？", "明日のテストは？", "GPU は？"):
+            self.assertEqual(to_reading_plan(text)[-1]["reading"], "わ？")
+        for text in ("は？", "会議。は？", "はじめは？", "PC はな？"):
+            self.assertNotIn("reading", to_reading_plan(text)[-1])
+        explicit = [dict(lang="zh-CN", text="预约"), dict(lang="ja-JP", text="は？", reading="は？")]
+        self.assertEqual(speech.plan("segments", json.dumps(explicit))[-1]["reading"], "は？")
 
     def test_negative_need_after_a_foreign_noun(self):
         for text, expected in (("チケットはいらない。", "は いらない。"),
                                ("メールはいりません。", "は いりません。"),
+                               ("確認はいらない。", "は いらない。"),
+                               ("ミーティングの予約はいらないよ。", "は いらないよ。"),
+                               ("予約はいりません。", "は いりません。"),
                                ("coffee はいらなかった。", "は いらなかった。")):
             plan = to_reading_plan(text)
             self.assertEqual(plan[-1]["reading"], expected)
@@ -140,6 +154,11 @@ class ReadingTests(unittest.TestCase):
         self.assertIn("wa↗nljau↓", phones("今日のテストは完了しました。"))
         self.assertIn("ˈAˈɛsˈɑɹ", phones("今天我们测试 ASR 模型。"))
         self.assertIn("βaiɾanai", phones("チケットはいらない。"))
+        self.assertIn("βaiɾanai", phones("確認はいらない。"))
+        self.assertIn("βaiɾʲi", phones("予約はいりません。"))
+        self.assertIn("βa?", phones("会議は？"))
+        self.assertIn("βa?", phones("明日のテストは？"))
+        self.assertEqual(phones("は？"), "ha?")
         self.assertIn("βaiɾʲi", phones("メールはいりません。"))
         self.assertIn("βa mada", phones("ミーティングはまだです。"))
         self.assertIn("hamada", phones("はまださんです。"))

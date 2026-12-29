@@ -23,7 +23,8 @@ _EN_WORD = re.compile(r"(?<![A-Za-z0-9])(?:[A-Z](?:\.[A-Z])+|[A-Z]{2,5})(?![A-Za
 # A foreign noun followed by は + a negative form of 要る can be
 # misread as the verb 入る when the Japanese span is analyzed alone.
 _NEED = re.compile(r"^(\s*)は(?=い(?:らな(?:い|く|かった|けれ)|りません))")
-_CLOCK = re.compile(r"何時(?=ですか|から|まで|ごろ|頃|に(?:[来着行集合始終]|開始|終了|はじま|おわ)|[?？])")
+_ITSU = re.compile(r"何時(?=も|までも|になく|にも増して|にか(?:[。！？?!]|$))")
+_CLOCK = re.compile(r"何時(?=です|でした|から|まで|ごろ|頃|に|[?？])")
 _DURATION = re.compile(r"だけ|ずつ|あたり|につき|かか|で(?:完成|完了|終|でき)")
 _END = re.compile(r"[。！？!?,，、.;；:：][」』”\")]*\s*$")
 
@@ -48,8 +49,8 @@ def _context_tokens(text: str, tokens: list[Token]) -> list[Token]:
         t = tokens[i]
         if (t.surface == "何" and t.unresolved and i + 1 < len(tokens)
                 and tokens[i + 1].surface == "時" and tokens[i + 1].confidence == "heuristic"
-                and (_CLOCK.match(text, pos) or text.startswith("何時も", pos))):
-            kana = "いつ" if text.startswith("何時も", pos) else "ナンジ"
+                and (_CLOCK.match(text, pos) or _ITSU.match(text, pos))):
+            kana = "いつ" if _ITSU.match(text, pos) else "ナンジ"
             t = Token("何時", Stratum.JA_KUN, "何時", reading_ja=kana)
             i += 1
         elif (t.surface == "一日" and t.reading_ja == "ついたち" and not text[:pos].endswith("月")
@@ -65,7 +66,7 @@ def _context_tokens(text: str, tokens: list[Token]) -> list[Token]:
 def _japanese(text: str, follows_word: bool) -> str:
     # Isolated JA spans lose their left context at a language switch. Don't
     # split initial kana in はじめます, へや, はまださん or after a full stop.
-    value = _CLOCK.sub("ナンジ", text)
+    value = _CLOCK.sub("ナンジ", _ITSU.sub("いつ", text))
     if follows_word:
         value = re.sub(r"^(\s*)は(?=まだ(?:です|だ|[、。！？?!]|$)|ナンジ|なんじ)", r"\1は ", value)
         value = re.sub(r"^(\s*)へ(?=は|行|いき|いこう|向|むか|帰|かえ)", r"\1エ ", value)
@@ -100,9 +101,13 @@ def apply_readings(spans: list[dict]) -> list[dict]:
                 dotted = re.search(r"(?:[A-Z]\.){2,}\s*$", previous)
                 continues = bool(previous.strip()) and (not _END.search(previous) or bool(dotted))
                 reading = _japanese(text, continues)
-                if continues and result[-1]["bucket"] == "en" and _NEED.match(text):
+                switched = continues and result[-1]["bucket"] in ("en", "zh")
+                if switched and _NEED.match(text):
                     reading = _NEED.sub(r"\1は ", reading, count=1)
-                    entry.setdefault("warning", "Assuming は + 要る after English. Check if 入る was intended.")
+                    entry.setdefault("warning", "Assuming は + 要る after a language switch. Check if 入る was intended.")
+                elif switched and re.fullmatch(r"\s*は\s*[。！？.?!…]+[」』”\")]*\s*", text):
+                    # Cutlet treats an isolated は？ as the interjection ha.
+                    reading = text.replace("は", "わ", 1)
             else:
                 reading = text
                 terms = _mandarin_terms(text)

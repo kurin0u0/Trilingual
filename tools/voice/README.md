@@ -132,3 +132,38 @@ python3 tools/voice/blind.py make "$MANIFEST" ../blind4
 两项检查也支持第三阶段的配对清单。英文检查只接受每句至多一段英文，按完整词序列匹配。整句用自动语种，局部按原时标、前后多取 55/50 ms、两侧多取 100 ms 各测一次，每种局部片段再各补 150 ms 静音，指定英语。否定词仅作复听提示。音色工具比较同一版本内不同整句的向量，不能直接测出一句中间有没有换人感。参见[实验记录](../../docs/voice-output/clarity-astra.md)。
 
 加入 `--by-language` 时还按时间标记将每种语言的所有片段串接，分别比较各语言之间的余弦值。只适用于短句小样本，所有片段会留在内存。日语结果与截音误差请结合原声检查。
+
+## 第二轮对照
+
+`--balanced` 是独立的实验开关，需使用上文的默认三人组合和第四阶段依赖。选择这个模式后，整句说话人参考按中英日 1∶2∶1 混合。语速 0.95 时，每个英文音素词的补时上限从 75 ms 降到 50 ms。合成后只在两端有足够的低能量余量时缩短留白。保留原始语速、读音及句内停顿规则。
+
+```sh
+printf '%s' '週末の concert は何時ですか？' | .venv/bin/python tools/voice/synthesize.py \
+  --balanced --models "$MODELS" --output balanced.wav
+```
+
+### 重复一轮开发验证
+
+安装前面提到的合成、Praat、SenseVoice 和说话人测量依赖，指定可信的本地模型。每次使用新的目录。以下命令做两轮独立合成，每轮打印 18 个编号，保留两版的波形、时间标记和三份报告，最后为第一轮生成两份盲听卷。
+
+```sh
+(
+  set -eu
+  : "${MODELS:?}" "${SENSEVOICE:?}" "${CAMPPLUS:?}"
+  OUT=../balance-check
+  mkdir "$OUT"
+  for RUN in first repeat
+  do
+    DEST="$OUT/$RUN"
+    mkdir "$DEST"
+    .venv/bin/python tools/voice/compare_prosody.py --balanced --models "$MODELS" --out "$DEST/recordings"
+    PAIRS="$DEST/recordings/manifest.json"
+    .venv/bin/python tools/voice/measure_prosody.py "$PAIRS" > "$DEST/metrics.json"
+    .venv/bin/python tools/voice/check_english.py "$PAIRS" --models "$SENSEVOICE" > "$DEST/english.json"
+    .venv/bin/python tools/voice/measure_speaker.py "$PAIRS" --model "$CAMPPLUS" --by-language > "$DEST/speaker.json"
+  done
+  python3 tools/voice/blind.py make "$OUT/first/recordings/manifest.json" "$OUT/blind"
+)
+```
+
+这里 `before` 使用第四阶段 `--clarity`，`after` 使用 `--balanced`。阅读 `metrics.json` 时，`timing` 中的 `seconds` 是录音总长，`active_span_seconds` 是从首个有效帧到末个有效帧的时间，保留句中停顿。两个指标都用秒，`leading_ms` 和 `trailing_ms` 以毫秒计。[结果和局限](../../docs/voice-output/balance-astra.md)

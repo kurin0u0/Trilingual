@@ -122,6 +122,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新记录
 
+### 2026-12-29 · 混读时长和音色对照（Astra）
+
+[本地试听工具](tools/voice/README.md)新增 18 组短句，可对比缩短英文补时和首尾留白后的声音。报告分别列出整句时长和发声区间。 [#31](https://github.com/kurin0u0/Trilingual/pull/31)
+
 ### 2026-12-29 · 混读时听清英文（Astra）
 
 [本地合成工具](tools/voice/README.md)可以给短促的英文发音多留一点时间，整句沿用同一套音色配比。可用 24 组新句做盲听对照。 [#30](https://github.com/kurin0u0/Trilingual/issues/30)

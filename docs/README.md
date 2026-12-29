@@ -44,6 +44,8 @@
 
 ## 三语短句自动读音
 
+[第二轮中日音色与时长](voice-output/balance-astra.md) · [ADR 0015](adr/0015-speech-balance-astra.md)
+
 [第四阶段英文清晰度与音色](voice-output/clarity-astra.md) · [第三阶段回识变化](voice-output/english-windows-astra.md) · [ADR 0014](adr/0014-english-clarity-astra.md)
 
 [第三阶段实验结果与限制](voice-output/prosody-astra.md) · [韵律控制决策](adr/0013-speech-prosody-astra.md) · [生成盲听卷](../tools/voice/README.md)

@@ -34,3 +34,9 @@ Python 使用 `trilingual.to_reading_plan(text, options=None, lexicon=None)`，�
 ## 审阅后的读音修正
 
 读音计划从 UTF-8 文件或字节流获取原文时保留 CRLF 和单独的 CR，避免后续区间偏移。明确询问开始、结束时间的「何時に」保留日语。英文词后紧接「はいらない」「はいりません」等否定活用时，默认按助词「は」加「要る」处理并标记歧义。若原意是「入る」，可以显式提供 `reading`。不跨句号推断，也不改「にはいらない」「へはいります」。
+
+## 第二轮可选入口
+
+单句使用 `synthesize.py --balanced`，与 `--prosody`、`--clarity` 及 `--baseline` 互斥。需指定模型和新输出文件，仅支持默认组合。成功时返回 `prosody: true`、`balanced: true`、`speaker_weights: [1,2,1]`。时标相对最终 WAV。
+
+`compare_prosody.py --balanced` 生成独立的 18 对清单，`before` 为 clarity，`after` 为 balanced。与 `--clarity` 互斥。测量命令新增 `timing`，涵盖两版总时长、发声区间和首尾低能量时长。[完整命令](../../tools/voice/README.md)

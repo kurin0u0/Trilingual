@@ -122,6 +122,10 @@ MIT License — see [LICENSE](LICENSE).
 
 ## Update history
 
+### 2026-12-29 · Timing and speaker comparisons (Astra)
+
+[Compare 18 new pairs](tools/voice/README.md) with a smaller timing allowance for English and less silence at the start and end. The report separates the speaking interval from total file length. [#31](https://github.com/kurin0u0/Trilingual/pull/31)
+
 ### 2026-12-29 · English in mixed-language speech (Astra)
 
 [Listen to 24 paired sentences](tools/voice/README.md) with an optional setting that gives short English sounds more time and uses one speaker blend throughout each sentence. [#30](https://github.com/kurin0u0/Trilingual/issues/30)

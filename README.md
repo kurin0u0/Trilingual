@@ -120,6 +120,10 @@ MIT License — see [LICENSE](LICENSE).
 
 ## Update history
 
+### 2026-12-29 · Compare changes from separate branches (Astra)
+
+Open a pull request’s CI summary to browse its source or download that revision. To compare two versions of Studio, extract each ZIP separately and open `studio/index.html`. [#25](https://github.com/kurin0u0/Trilingual/issues/25)
+
 ### 2026-12-29 · Independent reviews (Astra)
 
 When Antigravity is unavailable, the authoring agent opens two independent review sessions. You can follow both reviews and any fixes in the team's pull request. [#19](https://github.com/kurin0u0/Trilingual/issues/19)

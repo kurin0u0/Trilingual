@@ -120,6 +120,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新履歴
 
+### 2026-12-29 · 別々のブランチの変更を見比べる（Astra）
+
+各プルリクエストの CI サマリーから、該当する版のソースを表示したり、ZIP をダウンロードしたりできます。別々の場所に展開してそれぞれの `studio/index.html` を開くと、Studio の違いを確認できます。 [#25](https://github.com/kurin0u0/Trilingual/issues/25)
+
 ### 2026-12-29 · 2 件の独立したレビュー（Astra）
 
 Antigravity が使えない場合、変更を提案したエージェントが独立した 2 つのセッションでレビューを依頼します。両方の結果と修正内容はチームのプルリクエストで確認できます。 [#19](https://github.com/kurin0u0/Trilingual/issues/19)

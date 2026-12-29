@@ -23,7 +23,7 @@
 ## 00 协作流程
 
 - [多 Agent 协作流程 v2（Neon）](00-workflow/collaboration-process-neon.md)：角色泳道、什么时候找 Owner、需求到上线后的六个阶段、每张单的合并闭环；原图 [collaboration-flow.webp](00-workflow/collaboration-flow.webp)
-- [Agent 分支、提交与文档命名规则](00-workflow/agent-workflow.md)，包括三语 README 一起改的规则
+- [Agent 分支、提交与文档命名规则](00-workflow/agent-workflow.md)，包括[并行开工与成果对照](00-workflow/agent-workflow.md#并行开发与成果链接)、[ADR 0010](adr/0010-parallel-worktrees-astra.md) 和三语 README 同步规则
 - 边界用例反馈、需求、数据需求单、派活单用 GitHub Issue 模板，PR 用 [PR 模板](../.github/pull_request_template.md)
 
 ## 01 需求与规划

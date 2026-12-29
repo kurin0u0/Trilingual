@@ -41,7 +41,7 @@ def boundaries(parts: list[dict]) -> list[Boundary]:
     return result
 
 
-def session_bytes(path: Path) -> tuple[bytes, bytes]:
+def session_bytes(path: Path, *, clarity: bool = False) -> tuple[bytes, bytes]:
     """Expose the pre-decoder pitch and limit only requested token durations."""
     import onnx
     from onnx import TensorProto, helper
@@ -54,8 +54,12 @@ def session_bytes(path: Path) -> tuple[bytes, bytes]:
     graph = model.graph
     # The pinned export squeezes pitch to [1, frames] before both decoder
     # branches consume it. A gain of one retains the original contour.
+    # Apply the floor before the cap. Keep the phase 3 graph intact when disabled.
+    controls = [("duration", "uncapped_duration", "Min", "duration_cap", TensorProto.INT64)]
+    if clarity:
+        controls.append(("uncapped_duration", "raw_duration", "Max", "duration_floor", TensorProto.INT64))
     for target, raw, op, arg, dtype in (
-        ("duration", "uncapped_duration", "Min", "duration_cap", TensorProto.INT64),
+        *controls,
         ("/If_output_0", "predicted_pitch", "Mul", "pitch_gain", TensorProto.FLOAT),
     ):
         pos = next(i for i, n in enumerate(graph.node) if target in n.output)
@@ -100,6 +104,38 @@ def duration_caps(length: int, joins: list[Boundary], speed: float):
     return caps
 
 
+def english_floor(parts: list[dict], duration, speed: float):
+    """Give the onset, stressed vowel and release of each English word room to sound."""
+    import numpy as np
+
+    expected = sum(len(p["phonemes"]) + 1 for p in parts) + 1
+    if duration.shape != (expected,) or (duration < 1).any() or not 0.5 <= speed <= 2:
+        raise ValueError("Invalid English duration grid or speed.")
+    floor = np.ones_like(duration)
+    base = 1
+    for part in parts:
+        phones = part["phonemes"]
+        if part["bucket"] == "en":
+            for word in re.finditer(r"[^\s.,?!:;\"“”()]+", phones):
+                ids = [i for i in range(*word.span())
+                       if phones[i].isalpha() and phones[i] not in "ˈˌː"]
+                if not ids:
+                    continue
+                targets = {ids[0]: 3, ids[-1]: 3}
+                for i in ids:
+                    if i > word.start() and phones[i - 1] == "ˈ":
+                        targets[i] = 4
+                remaining = max(1, round(3 * 0.95 / speed))
+                for i, target in sorted(targets.items()):
+                    idx = base + i
+                    extra = min(remaining, max(0, round(target * 0.95 / speed) - int(duration[idx])))
+                    if extra:
+                        floor[idx] = int(duration[idx]) + extra
+                        remaining -= extra
+        base += len(phones) + 1
+    return floor
+
+
 def pitch_gain(pitch, duration, joins: list[Boundary]):
     """Ease large register steps away from punctuation, preserving unvoiced frames."""
     import numpy as np
@@ -133,8 +169,8 @@ def pitch_gain(pitch, duration, joins: list[Boundary]):
     return np.exp2(np.clip(shift, -0.75, 0.75) / 12).astype(np.float32)
 
 
-def create_timed(model, parts, sequence, style, speed):
-    """Run a predictor-only pass, then decode once with the bounded contour."""
+def create_timed(model, parts, sequence, style, speed, *, reference=None):
+    """Predict timing and pitch before a single decode with the bounded contour."""
     import numpy as np
     from kokoro_onnx.pauses import insert
     from kokoro_onnx.sliding import timings, token_edges
@@ -150,6 +186,14 @@ def create_timed(model, parts, sequence, style, speed):
         "style": anchored_style(style, len(tokens)),
         "duration_cap": duration_caps(len(tokens), joins, speed),
     }
+    if reference is not None:
+        # Half of the default 1:1:1 blend plus half of the English speaker.
+        # Keep the entire prosody half and avoid changing speaker mid-sentence.
+        row = inputs["style"]
+        row[:, :128] = (row[:, :128] + anchored_style(reference, len(tokens))[:, :128]) * 0.5
+        inputs["duration_floor"] = np.ones(len(tokens) + 2, dtype=np.int64)
+        natural = model.pitch_predictor.run(["duration"], inputs)[0]
+        inputs["duration_floor"] = english_floor(parts, natural, speed)
     duration, pitch = model.pitch_predictor.run(["duration", "predicted_pitch"], inputs)
     if duration.shape != (len(tokens) + 2,):
         raise ValueError("Unexpected Kokoro token grid.")

@@ -1,4 +1,4 @@
-"""Render the frozen 30 pairs. Materialize the exact same speech plan on both paths."""
+"""Render phase 2 vs 3, or phase 3 vs 4, sharing the same speech plan within each pair."""
 
 import argparse
 import hashlib
@@ -11,12 +11,13 @@ else:
     import synthesize as speech
 
 HOLDOUT = "b6c1b4bd072303b8f191f4c6c5f16d0afba86b31d10bd5156867bbc5e278e001"
+CLARITY = "cc610900f34729480b1140b8dfb6ec6d822c624e845c7dc669f90a5ea8f5576e"
 
 
-def load_cases(path: Path):
+def load_cases(path: Path, digest: str = HOLDOUT):
     data = path.read_bytes()
-    if hashlib.sha256(data).hexdigest() != HOLDOUT:
-        raise ValueError("Not the frozen phase 3 holdout.")
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError("Unexpected holdout digest.")
     return json.loads(data)
 
 
@@ -24,19 +25,23 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--models", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--clarity", action="store_true", help="Compare phase 3 and 4 on 24 new sentences")
     args = parser.parse_args()
-    cases = load_cases(Path(__file__).with_name("holdout.json"))
+    filename, digest = ("clarity_cases.json", CLARITY) if args.clarity else ("holdout.json", HOLDOUT)
+    cases = load_cases(Path(__file__).with_name(filename), digest)
     args.out.mkdir(exist_ok=False)
-    enhanced = speech.load_model(args.models, prosody=True)
-    model = speech.load_model(args.models)
+    enhanced = speech.load_model(args.models, prosody=True, clarity=args.clarity)
+    model = speech.load_model(args.models, prosody=args.clarity)
     engines = speech.frontends()
     manifest = dict(voice=speech.DEFAULT_VOICE, speed=0.95, sample_rate=24000,
-                    holdout_sha256=HOLDOUT, items=cases)
+                    holdout_sha256=digest, items=cases)
+    if args.clarity:
+        manifest.update(before="prosody", after="clarity", speaker_weights=dict(before=[1, 1, 1], after=[1, 4, 1]))
     for item in cases:
         parts = speech.phonemize(speech.plan("auto", item["source"]), engines, model.tokenizer.vocab)
         for mode, backend in [("before", model), ("after", enhanced)]:
             timed, pcm = speech.render(parts, backend, manifest["voice"], manifest["speed"],
-                                       prosody=mode == "after")
+                                       prosody=args.clarity or mode == "after")
             filename = f"{item['id']}-{mode}.wav"
             speech.save_wav(args.out / filename, pcm)
             item[mode] = dict(file=filename, segments=timed)

@@ -234,8 +234,12 @@ def render(parts: list[dict], model, voice: str, speed: float, *, prosody: bool 
         raise ValueError("Choose one to three installed Kokoro voices, separated by +.")
     # Mix style vectors once for the entire utterance. Never switch speaker at a language boundary.
     style = np.mean([model.get_voice_style(n) for n in names], axis=0)
+    clarity = getattr(model, "clarity", False)
+    if clarity and (not prosody or voice != DEFAULT_VOICE):
+        raise ValueError("Clarity requires prosody and the default speaker blend.")
     if prosody:
-        audio, rate, times = phrasing.create_timed(model, parts, sequence, style, speed)
+        reference = model.get_voice_style("am_michael") if clarity else None
+        audio, rate, times = phrasing.create_timed(model, parts, sequence, style, speed, reference=reference)
     else:
         audio, rate, times = model.create_timed(sequence, voice=style, speed=speed, is_phonemes=True)
     if "".join(t.phoneme for t in times) != sequence:
@@ -258,7 +262,9 @@ def render(parts: list[dict], model, voice: str, speed: float, *, prosody: bool 
     return timed, pcm
 
 
-def load_model(folder: Path, *, prosody: bool = False):
+def load_model(folder: Path, *, prosody: bool = False, clarity: bool = False):
+    if clarity and not prosody:
+        raise ValueError("Clarity requires prosody.")
     model_path, voices = folder / "kokoro-v1.0.onnx", folder / "voices-v1.0.bin"
     if not model_path.is_file() or not voices.is_file():
         raise ValueError("Expected kokoro-v1.0.onnx and voices-v1.0.bin in --models.")
@@ -268,13 +274,14 @@ def load_model(folder: Path, *, prosody: bool = False):
     options = ort.SessionOptions()
     options.intra_op_num_threads = 3
     if prosody:
-        graph, predictor = phrasing.session_bytes(model_path)
+        graph, predictor = phrasing.session_bytes(model_path, clarity=clarity)
     else:
         graph = str(model_path)
     try:
         session = ort.InferenceSession(graph, sess_options=options, providers=["CPUExecutionProvider"])
         model = Kokoro.from_session(session, str(voices))
         if prosody:
+            model.clarity = clarity
             model.pitch_predictor = ort.InferenceSession(predictor, sess_options=options,
                                                         providers=["CPUExecutionProvider"])
         return model
@@ -293,7 +300,9 @@ def main() -> None:
     parser.add_argument("--source", choices=("auto", "trilingual", "zh-en", "segments"), default="auto",
                         help="auto uses Trilingual for kana, otherwise Mandarin/English")
     parser.add_argument("--baseline", action="store_true", help="Skip automatic speech readings for comparison")
-    parser.add_argument("--prosody", action="store_true", help="Experimental speaker, pitch and timing controls")
+    controls = parser.add_mutually_exclusive_group()
+    controls.add_argument("--clarity", action="store_true", help="Prosody plus English timing and a fixed 1:4:1 blend")
+    controls.add_argument("--prosody", action="store_true", help="Experimental speaker, pitch and timing controls")
     parser.add_argument("--mixed", choices=("split", "keep-ja", "literal-on"), default="split")
     parser.add_argument("--false-friends", choices=("literal", "semantic"), default="literal")
     parser.add_argument("--wasei", choices=("natural", "literal"), default="natural")
@@ -303,6 +312,8 @@ def main() -> None:
     parser.add_argument("--voice", default=DEFAULT_VOICE, help="One voice or up to three joined with +")
     parser.add_argument("--speed", type=float, default=0.95)
     args = parser.parse_args()
+    if args.clarity and (args.baseline or not args.output or args.voice != DEFAULT_VOICE):
+        parser.error("--clarity requires --output and the default voice, and excludes --baseline.")
     if args.prosody and (args.baseline or not args.output):
         parser.error("--prosody requires --output and cannot be combined with --baseline.")
     try:
@@ -319,13 +330,16 @@ def main() -> None:
                 parser.error("Rendering requires --models and a speed between 0.5 and 2.")
             if args.output.exists():
                 parser.error("Output exists. Choose a new WAV path.")
-            model = load_model(args.models, prosody=args.prosody)
+            prosody = args.prosody or args.clarity
+            model = load_model(args.models, prosody=prosody, clarity=args.clarity)
             parts = phonemize(spans, frontends(), model.tokenizer.vocab)
-            timed, pcm = render(parts, model, args.voice, args.speed, prosody=args.prosody)
+            timed, pcm = render(parts, model, args.voice, args.speed, prosody=prosody)
             save_wav(args.output, pcm)
             result = {"voice": args.voice, "speed": args.speed, "sample_rate": 24000, "segments": timed}
-            if args.prosody:
+            if prosody:
                 result["prosody"] = True
+            if args.clarity:
+                result.update(clarity=True, speaker_weights=[1, 4, 1])
         print(json.dumps(result, ensure_ascii=False, indent=2))
     except (OSError, ImportError, ValueError, RuntimeError) as error:
         parser.error(str(error))

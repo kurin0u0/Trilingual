@@ -118,6 +118,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新记录
 
+### 2026-12-29 · 「一日」的两种读法（Astra）
+
+单独输入「一日」时，跟读区会说明每月一号读「ついたち」，一天读「いちにち」。复制和朗读仍沿用默认读法。 [#10](https://github.com/kurin0u0/Trilingual/issues/10)
+
 ### 2026-12-29 · Studio 质检评分（Astra）
 
 长句缺少中文或英语时，Studio 会提醒一次。遇到「勉强」等同形异义词会解释词义，不扣分。11 条用例的评分均与命令行一致。 [#9](https://github.com/kurin0u0/Trilingual/issues/9)

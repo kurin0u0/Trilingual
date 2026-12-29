@@ -299,6 +299,20 @@
     .issue.error { border-left: 4px solid var(--zh); background: var(--zh-bg); }
     .issue.warning { border-left: 4px solid var(--ff); background: var(--ff-bg); }
     .issue.info { border-left: 4px solid var(--ja); background: var(--ja-bg); }
+    #dayReadingHint { margin: 8px 0 0; font-size: 14px; }
+    #dayReadingHint p {
+      display: grid;
+      grid-template-columns: max-content 1fr;
+      column-gap: 14px;
+      margin: 0;
+    }
+    #dayReadingHint:not([hidden]) {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+      gap: 8px 20px;
+    }
+    #dayReadingHint strong { color: var(--ja); }
+    #dayReadingHint small { display: block; color: var(--muted); font-size: 13px; }
     .grid-2 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
@@ -438,6 +452,12 @@
         </div>
 
         <div class="sub-out" id="spokenOutput"></div>
+        <div role="status" aria-atomic="true">
+          <div id="dayReadingHint" class="issue info" hidden>
+            <p><strong>ついたち</strong><span lang="zh-Hans">每月一号（默认）<small lang="en">First day of the month (default)</small></span></p>
+            <p><strong>いちにち</strong><span lang="zh-Hans">一天<small lang="en">One day</small></span></p>
+          </div>
+        </div>
         <div class="sub-out" id="ssmlOutput" style="display:none;"></div>
       </div>
 
@@ -529,6 +549,15 @@
       jukujikun_kun: [], mixed_readings: [], false_friends: [],
       kango_onyomi: [], kanji_onyomi_chars: {}, katakana_english: [], katakana_keep_ja: []
     };
+
+    // Python str.strip() and re \s include U+0085 and U+001C–001F, but not U+FEFF.
+    const PYTHON_SPACE = /[\p{White_Space}\u001c-\u001f]/u;
+    function stripPythonSpace(value) {
+      let start = 0, end = value.length;
+      while (start < end && PYTHON_SPACE.test(value[start])) start++;
+      while (start < end && PYTHON_SPACE.test(value[end - 1])) end--;
+      return value.slice(start, end);
+    }
 
     const bySurface = (arr) => Object.fromEntries(arr.map((e) => [e.surface, e]));
     const JUKU = bySurface(LEX.jukujikun_kun);
@@ -952,6 +981,7 @@
       updateSSML();
 
       document.getElementById("spokenOutput").textContent = "Spoken teleprompter:\n" + spoken;
+      document.getElementById("dayReadingHint").hidden = stripPythonSpace(text) !== "一日";
       document.getElementById("tokenRows").innerHTML = tokens
         .filter((t) => !(t.bucket === "punct" && !t.surface.trim()))
         .map((t) => `<tr><td>${esc(t.surface)}</td><td><code>${esc(t.stratum)}</code></td><td>${esc(t.output)}</td><td>${esc(t.pinyin || t.reading_ja || "—")}</td><td class="small">${esc(t.note || "—")}</td></tr>`)
@@ -963,14 +993,6 @@
 
     // Linter
     const JA_GRAM_RE = /(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない|だ|[\u3400-\u4DBF\u4E00-\u9FFF][うくぐすつぬぶむるいたて])/g;
-    // Python str.strip() and re \s include U+0085 and U+001C–001F, but not U+FEFF.
-    const LINT_SPACE = /[\p{White_Space}\u001c-\u001f]/u;
-    function stripLintSpace(value) {
-      let start = 0, end = value.length;
-      while (start < end && LINT_SPACE.test(value[start])) start++;
-      while (start < end && LINT_SPACE.test(value[end - 1])) end--;
-      return value.slice(start, end);
-    }
     const PINYIN_ANNO = /([\u4E00-\u9FFF]{1,4})[\p{White_Space}\u001c-\u001f]*[(\[（]([a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'\p{White_Space}\u001c-\u001f]+)[)\]）]/gu;
     const ANNOTATION_START = /^[\p{White_Space}\u001c-\u001f]*[(\[（<]/u;
     // A kun character may be annotated inside a complete literal-on compound.
@@ -1005,7 +1027,7 @@
     const LATIN_WORD = /(?:^|[^\p{L}\p{N}_])[A-Za-z][A-Za-z'-]*(?:[A-Za-z](?![\p{L}\p{N}_])|['-](?=[\p{L}\p{N}_]))/u;
 
     function runLint() {
-      const text = stripLintSpace(document.getElementById("lintInput").value);
+      const text = stripPythonSpace(document.getElementById("lintInput").value);
       const issues = [];
       if (!text) {
         document.getElementById("lintScoreBox").textContent = "FAIL · Flow Score 0/100";
@@ -1039,7 +1061,7 @@
         }
         if (m.index < mixedEnd) continue;
         const kw = m[1];
-        if (kw === "訳" && stripLintSpace(m[2]) === "yì" && hasSVerbEnding(text.slice(m.index + m[0].length))) continue;
+        if (kw === "訳" && stripPythonSpace(m[2]) === "yì" && hasSVerbEnding(text.slice(m.index + m[0].length))) continue;
         if (JUKU[kw]) {
           issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0], message: `'${kw}' is ${JUKU[kw].kind} (${JUKU[kw].reading}), not on'yomi — keep it Japanese!` });
         }

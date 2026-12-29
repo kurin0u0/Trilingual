@@ -8,6 +8,8 @@
 
 **#9 的质检面板**　Studio 新增 `LOW_TRILINGUAL_DENSITY` 警告和 `FALSE_FRIEND_NOTE` 信息。前者影响分数，两者均不改变通过状态。脚本、Python 和 MCP 的返回值不变。
 
+**#10 的读法提示**　Studio 的页面提示与 Python 转换结果中的歧义警告使用相同的触发条件。提示属于展示层，复制内容、语音计划、SSML 和各端接口保持原样。
+
 ## 入口与能力
 
 | 任务 | Python / 完整 CLI | 独立 Skill 脚本 / MCP | 离线 Studio |

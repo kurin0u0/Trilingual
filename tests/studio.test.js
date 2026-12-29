@@ -25,6 +25,7 @@ function studio(voices = ["ja-JP", "en-US", "zh-HK", "zh-CN"].map(localVoice)) {
   elements.optScript.value = "simplified";
   elements.optRate.value = "1.0";
   const spoken = [];
+  const copied = [];
   const timers = new Set();
   const highlights = new Set();
   const token = id => ({ classList: {
@@ -46,14 +47,14 @@ function studio(voices = ["ja-JP", "en-US", "zh-HK", "zh-CN"].map(localVoice)) {
       addEventListener(name, handler) { this[name] = handler; },
     } },
     SpeechSynthesisUtterance: class { constructor(text) { this.text = text; } },
-    navigator: { clipboard: { writeText: async () => {} } },
+    navigator: { clipboard: { writeText: async text => { copied.push(text); } } },
     setTimeout(fn) { timers.add(fn); return fn; },
     clearTimeout(fn) { timers.delete(fn); },
   });
   vm.runInContext(bundle, context);
   vm.runInContext(voiceScript, context);
   vm.runInContext(script, context);
-  return { ...elements, spoken, timers, highlights, system: context.window.speechSynthesis };
+  return { ...elements, spoken, copied, timers, highlights, system: context.window.speechSynthesis };
 }
 
 test("read the calendar date and the all-day expression differently", () => {
@@ -483,4 +484,36 @@ test("lint uses Python whitespace at the density threshold and around annotation
   assert.match(ui.lintScoreBox.innerHTML, /^PASS · Flow Score 92\//);
   ui.lintInput.set("あ".repeat(22) + "确认\uFEFF[queren]");
   assert.match(ui.lintScoreBox.innerHTML, /^PASS · Flow Score 100\//);
+});
+
+test("the 一日 hint explains both readings only for the standalone input", () => {
+  const ui = studio();
+  assert.equal(ui.dayReadingHint.hidden, true);
+  for (const text of ["四月一日中に確認します。", "一日中雨でした。", "一日。", "今日", "\uFEFF一日", "  ", ""]) {
+    ui.inputJa.set(" 一日\u3000");
+    assert.equal(ui.dayReadingHint.hidden, false);
+    ui.inputJa.set(text);
+    assert.equal(ui.dayReadingHint.hidden, true, text);
+  }
+  ui.inputJa.set("\u0085一日\n");
+  assert.equal(ui.dayReadingHint.hidden, false);
+  const hint = html.match(/role="status" aria-atomic="true">\s*<div id="dayReadingHint"[^>]*hidden>([\s\S]*?)<\/div>/);
+  assert.ok(hint);
+  assert.match(hint[1], /ついたち.*每月一号.*first day of the month/i);
+  assert.match(hint[1], /いちにち.*一天.*one day/i);
+});
+
+test("the 一日 hint does not change copies, speech or SSML", () => {
+  const ui = studio([localVoice("ja-JP")]);
+  ui.inputJa.set("一日");
+  assert.equal(ui.dayReadingHint.hidden, false);
+  assert.equal(ui.spokenOutput.textContent, "Spoken teleprompter:\nついたち");
+  assert.match(ui.ssmlOutput.textContent, /ja-JP">ついたち<\/lang>/);
+  assert.doesNotMatch(ui.ssmlOutput.textContent, /いちにち/);
+  ui.btnCopyNatural.click();
+  ui.btnCopySpoken.click();
+  ui.btnCopySSML.click();
+  assert.deepEqual(ui.copied, ["一日", "ついたち", ui.ssmlOutput.textContent]);
+  ui.btnSpeak.click();
+  assert.deepEqual(ui.spoken.map(u => [u.lang, u.text]), [["ja-JP", "ついたち"]]);
 });

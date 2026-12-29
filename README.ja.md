@@ -118,6 +118,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新履歴
 
+### 2026-12-29 · 「一日」の読み分け（Astra）
+
+「一日」だけを入力すると、月の初日を指す「ついたち」と、日数を表す「いちにち」の違いを表示します。コピーと読み上げの内容は従来どおりです。 [#10](https://github.com/kurin0u0/Trilingual/issues/10)
+
 ### 2026-12-29 · Studio の採点（Astra）
 
 長い文に中国語や英語の要素が足りないときは一度だけ注意を表示します。「勉强」などの同形異義語には減点せずに意味を添えます。11 件すべてで CLI と同じ点数になりました。 [#9](https://github.com/kurin0u0/Trilingual/issues/9)

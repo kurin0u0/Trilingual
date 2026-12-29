@@ -120,6 +120,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新履歴
 
+### 2026-12-29 · テキスト翻訳の計画（Astra）
+
+中国語・英語・日本語の文章を三語併用に訳す機能を計画しています。原文の質問は疑問文のまま訳します。 [#21](https://github.com/kurin0u0/Trilingual/issues/21)
+
 ### 2026-12-29 · 混在音声の文字起こしを試す（Astra）
 
 音声を扱えるエージェントに録音を添付し、話したとおりに書き起こすよう頼めます。オプションの WAV ツールはローカルのファイルパスのみを受け付け、全文と短い区間の認識結果を見比べられます。 [#17](https://github.com/kurin0u0/Trilingual/issues/17)

@@ -14,6 +14,7 @@
 | [trilingual-v1](trilingual-v1/) | 节点文档 | `trilingual-v1` 的 Spec、AC、TDD、HLD、LLD、API 说明 |
 | [trilingual-standard](trilingual-standard/spec-astra.md) | 候选节点 | Trilingual 统一规格草案、跨端验收和协作交付流程 |
 | [voice-input](voice-input/spec-astra.md) | 候选节点 | 中英日混说听写、局部复听与只收到文字时的校对 |
+| [text-translation](text-translation/spec-astra.md) | 节点文档 | 中文、英文、日文翻译成一份三语并用文本 |
 | [adr](adr/) | 技术决策 | 四位递增编号的架构与语言学策略决策记录 |
 | [images](images/) | — | 三语 README 用的动画 Hero SVG |
 
@@ -35,6 +36,12 @@
 - [Trilingual 统一规格的可行性与工作量（Astra）](02-design/trilingual-standard-feasibility-astra.md)
 
 - [三语混说听写的可行性与工作量（Astra）](02-design/voice-input-feasibility-astra.md)
+
+- [中英日文本翻译到 Trilingual 的可行性与工作量（Astra）](02-design/text-translation-feasibility-astra.md)
+
+## 中英日文本翻译
+
+[Spec](text-translation/spec-astra.md) · [验收](text-translation/ac-astra.md) · [测试设计](text-translation/tdd-astra.md) · [概要设计](text-translation/hld-astra.md) · [详细设计](text-translation/lld-astra.md) · [接口](text-translation/api-astra.md) · [ADR 0009](adr/0009-translation-in-host-astra.md)
 
 ## 混说听写（候选）
 

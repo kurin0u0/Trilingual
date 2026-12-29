@@ -12,6 +12,9 @@ from pathlib import Path
 
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+    import prosody as phrasing
+else:
+    from . import prosody as phrasing
 
 from trilingual import ConvertOptions, Lexicon, to_reading_plan, to_tts_segments
 from trilingual.readings import WIDTH, apply_readings
@@ -219,7 +222,7 @@ def phonemize(spans: list[dict], engines: dict, vocab: dict) -> list[dict]:
     return parts
 
 
-def render(parts: list[dict], model, voice: str, speed: float):
+def render(parts: list[dict], model, voice: str, speed: float, *, prosody: bool = False):
     """One context, one voice. Fail if any phoneme or timed span goes missing."""
     import numpy as np
 
@@ -231,7 +234,10 @@ def render(parts: list[dict], model, voice: str, speed: float):
         raise ValueError("Choose one to three installed Kokoro voices, separated by +.")
     # Mix style vectors once for the entire utterance. Never switch speaker at a language boundary.
     style = np.mean([model.get_voice_style(n) for n in names], axis=0)
-    audio, rate, times = model.create_timed(sequence, voice=style, speed=speed, is_phonemes=True)
+    if prosody:
+        audio, rate, times = phrasing.create_timed(model, parts, sequence, style, speed)
+    else:
+        audio, rate, times = model.create_timed(sequence, voice=style, speed=speed, is_phonemes=True)
     if "".join(t.phoneme for t in times) != sequence:
         raise ValueError("Incomplete timing data. Check the Kokoro version and vocabulary.")
     if audio.ndim != 1 or not np.isfinite(audio).all() or rate != 24000:
@@ -252,7 +258,7 @@ def render(parts: list[dict], model, voice: str, speed: float):
     return timed, pcm
 
 
-def load_model(folder: Path):
+def load_model(folder: Path, *, prosody: bool = False):
     model_path, voices = folder / "kokoro-v1.0.onnx", folder / "voices-v1.0.bin"
     if not model_path.is_file() or not voices.is_file():
         raise ValueError("Expected kokoro-v1.0.onnx and voices-v1.0.bin in --models.")
@@ -261,9 +267,17 @@ def load_model(folder: Path):
 
     options = ort.SessionOptions()
     options.intra_op_num_threads = 3
+    if prosody:
+        graph, predictor = phrasing.session_bytes(model_path)
+    else:
+        graph = str(model_path)
     try:
-        session = ort.InferenceSession(str(model_path), sess_options=options, providers=["CPUExecutionProvider"])
-        return Kokoro.from_session(session, str(voices))
+        session = ort.InferenceSession(graph, sess_options=options, providers=["CPUExecutionProvider"])
+        model = Kokoro.from_session(session, str(voices))
+        if prosody:
+            model.pitch_predictor = ort.InferenceSession(predictor, sess_options=options,
+                                                        providers=["CPUExecutionProvider"])
+        return model
     except Exception as error:
         raise ValueError("Check the local Kokoro files and runtime versions.") from error
 
@@ -279,6 +293,7 @@ def main() -> None:
     parser.add_argument("--source", choices=("auto", "trilingual", "zh-en", "segments"), default="auto",
                         help="auto uses Trilingual for kana, otherwise Mandarin/English")
     parser.add_argument("--baseline", action="store_true", help="Skip automatic speech readings for comparison")
+    parser.add_argument("--prosody", action="store_true", help="Experimental speaker, pitch and timing controls")
     parser.add_argument("--mixed", choices=("split", "keep-ja", "literal-on"), default="split")
     parser.add_argument("--false-friends", choices=("literal", "semantic"), default="literal")
     parser.add_argument("--wasei", choices=("natural", "literal"), default="natural")
@@ -288,6 +303,8 @@ def main() -> None:
     parser.add_argument("--voice", default=DEFAULT_VOICE, help="One voice or up to three joined with +")
     parser.add_argument("--speed", type=float, default=0.95)
     args = parser.parse_args()
+    if args.prosody and (args.baseline or not args.output):
+        parser.error("--prosody requires --output and cannot be combined with --baseline.")
     try:
         data = sys.stdin.buffer.read(16385)
         if len(data) > 16384:
@@ -302,11 +319,13 @@ def main() -> None:
                 parser.error("Rendering requires --models and a speed between 0.5 and 2.")
             if args.output.exists():
                 parser.error("Output exists. Choose a new WAV path.")
-            model = load_model(args.models)
+            model = load_model(args.models, prosody=args.prosody)
             parts = phonemize(spans, frontends(), model.tokenizer.vocab)
-            timed, pcm = render(parts, model, args.voice, args.speed)
+            timed, pcm = render(parts, model, args.voice, args.speed, prosody=args.prosody)
             save_wav(args.output, pcm)
             result = {"voice": args.voice, "speed": args.speed, "sample_rate": 24000, "segments": timed}
+            if args.prosody:
+                result["prosody"] = True
         print(json.dumps(result, ensure_ascii=False, indent=2))
     except (OSError, ImportError, ValueError, RuntimeError) as error:
         parser.error(str(error))

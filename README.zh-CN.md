@@ -118,6 +118,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新记录
 
+### 2026-12-29 · 未知片假名用日语朗读（Astra）
+
+Studio 和语音导出会把未识别的片假名交给日语音色。试试「モフモフズです。」，只装日语音色也能朗读，未解析提示仍会保留。 [#8](https://github.com/kurin0u0/Trilingual/issues/8)
+
 ### 2026-12-29 · 三语 README 同步记录更新（Astra）
 
 现在可以在每份 README 底部看到更新日期、负责模型和改动内容。每条记录末尾都有对应的 Issue 或 PR，方便追溯。 [#6](https://github.com/kurin0u0/Trilingual/issues/6)

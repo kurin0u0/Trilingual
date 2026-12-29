@@ -2,7 +2,9 @@
 
 [统一规格](spec-astra.md) · [v1 接口说明](../trilingual-v1/api-neon.md) · [Agent 工具示例](../../skills/trilingual/references/agent-tools.md)
 
-**本节点无接口或数据变更。** 保留 CLI 参数、Python 类型、MCP 工具、词库格式、SSML 结构与安装范围。下文说明如何对照现有结果。改变分段语言或评分也会改变使用者拿到的值，实施前仍要按高风险单处理。
+**保留接口结构。** 保留 CLI 参数、Python 类型、MCP 工具、词库格式、SSML 结构与安装范围。下文说明如何对照现有结果。修改输出值按高风险单处理。
+
+**#8 的返回值变化**　未解析片假名在转换结果中仍为 `en_katakana` 且 `unresolved=true`，在语音结果中回退到 `ja-JP`，可与相邻日语合并。C17 的 `segments` 由两项变为 `[{"lang":"ja-JP","text":"バスケットボールを見る。","bucket":"ja"}]`。调用方应以实际分段选择音色，不能根据词条分类或旧段数定位。
 
 ## 入口与能力
 

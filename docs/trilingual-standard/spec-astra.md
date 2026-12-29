@@ -1,8 +1,16 @@
 # Trilingual 统一规格与交付流程
 
-**规格草案 v0.1 · 2026-12-29 · ChatGPT（Astra）**
+**跨端修正规格 · 2026-12-29 · ChatGPT（Astra）**
 
-候选节点 `trilingual-standard`，基线为 [Trilingual 0.2.0 · 97dbc11](https://github.com/kurin0u0/Trilingual/tree/97dbc1177c7e7e91ebf6737e4ee797137d2df04f)。[需求 #5](https://github.com/kurin0u0/Trilingual/issues/5) 和[派活单 #6](https://github.com/kurin0u0/Trilingual/issues/6) 记录草案、三语 README 更新区及自查和机器人审阅流程。后续产品改动的范围和排期待定。
+节点 `trilingual-standard`，基线为 [Trilingual 0.2.0 · 97dbc11](https://github.com/kurin0u0/Trilingual/tree/97dbc1177c7e7e91ebf6737e4ee797137d2df04f)。[需求 #5](https://github.com/kurin0u0/Trilingual/issues/5) 和[派活单 #6](https://github.com/kurin0u0/Trilingual/issues/6) 记录草案、三语 README 更新区及自查和机器人审阅流程。[跨端修正里程碑](https://github.com/kurin0u0/Trilingual/milestone/1)跟踪 A7、A6、A4 三个问题，逐单修复和验收。
+
+## 本次修正的契约
+
+以下要求适用于合入后的源码。各节中的 0.2.0 实测数字保留为修正前基线。每单更新 [验收表](ac-astra.md)、[测试证据](tdd-astra.md)和三语 README。示例输入均为公开测试样本。
+
+### [#8](https://github.com/kurin0u0/Trilingual/issues/8) · 未解析片假名的语音
+
+词库还不能解析整段片假名时，用户应能用日语音色直接听到原词。仅在生成语音计划时切换到日语，保留转换结果、分词分类和未解析提示。Python、CLI、独立 Skill、MCP、Studio 共用 A7 的分段契约。C17 和「モフモフズです。」各为一段日语。相邻已知英语词、混读词、标点、复制和高亮须保持正确。若回退，撤回本单两端语音路由及对应生成物，不改词库。
 
 **从这句话开始验收**
 
@@ -19,7 +27,7 @@
 
 [20 组例句和判定顺序](lld-astra.md) · [逐项验收](ac-astra.md) · [测试与复现](tdd-astra.md) · [模块与拆单](hld-astra.md) · [接口边界](api-astra.md) · [ADR 0007](../adr/0007-cross-client-conformance-astra.md) · [作者自查](review-resolution-astra.md)
 
-## 1. 需求与范围
+## 1. 0.2.0 基线调研范围
 
 按[需求模板](../../.github/ISSUE_TEMPLATE/1-requirement.yml)整理。文档入库和产品功能验收分别记录。
 
@@ -43,7 +51,7 @@
 | R8 | 查词、练习与接入 | 未命中可继续操作。交互练习先出一题，作答或要求揭晓后给答案。离线核心、独立 Skill、可选 MCP 各自有可重复的安装和冒烟验证 | [A8](ac-astra.md#跨端与交付) |
 | R9 | 提交边界反馈和交付变更 | 能从匿名例句追到[负责目录](hld-astra.md#反馈由谁接手)、测试、派活单、PR 和发布证据。每次清楚记录谁执行、谁审核、哪些检查未做 | [A9](ac-astra.md#跨端与交付) |
 
-## 3. 什么算一致
+## 3. 什么算一致（0.2.0 基线）
 
 - **确定性工具**在相同版本、内置词库及适用选项下比较共同字段。自然版和跟读版比纯文本，语音比有序的语言和文本，质检比通过状态、分数、诊断码及次数。HTML 样式、界面布局和提示文案可不同。
 - **纯聊天与生成式回答**按意图、日语骨架、判词和事实核对。没有工具时可解释规则，不承诺与词库逐字一致，不编造分数、文件或音频。

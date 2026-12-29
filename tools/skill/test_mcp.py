@@ -59,6 +59,11 @@ async def exercise(command: list[str]) -> None:
             plan = await call("speech", text=sample, rate="95%")
             assert [s["lang"] for s in plan["segments"]] == ["ja-JP", "en-US", "ja-JP", "zh-CN", "ja-JP"]
             assert ElementTree.fromstring(plan["ssml"])[0].attrib["rate"] == "95%"
+            unknown = "モフモフズです。"
+            assert (await call("convert", text=unknown))["unresolved"] == ["モフモフズ"]
+            fallback = await call("speech", text=unknown)
+            assert fallback["segments"] == [{"lang": "ja-JP", "text": unknown, "bucket": "ja"}]
+            assert 'xml:lang="ja-JP">モフモフズです。</lang>' in fallback["ssml"]
             cue = await call("drill", exercise="T1")
             assert not {"answer", "focus"} & cue.keys()
             answer = await call("drill", exercise="T1", reveal=True)

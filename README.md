@@ -118,6 +118,10 @@ MIT License — see [LICENSE](LICENSE).
 
 ## Update history
 
+### 2026-12-29 · Japanese speech for unknown katakana (Astra)
+
+Studio and speech exports now read unrecognized katakana with the Japanese voice. Try `モフモフズです。` with only a Japanese voice installed. The word stays marked for review. [#8](https://github.com/kurin0u0/Trilingual/issues/8)
+
 ### 2026-12-29 · A shared update history (Astra)
 
 All three READMEs now list the date, model and changes for each update. Follow the issue or pull request at the end of an entry for details. [#6](https://github.com/kurin0u0/Trilingual/issues/6)

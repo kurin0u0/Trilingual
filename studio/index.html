@@ -835,18 +835,20 @@
       tokens.forEach((token, idx) => {
         for (const [i, part] of (token.subtokens || [token]).entries()) {
           const id = token.subtokens ? idx + "-" + i : idx;
-          const reading = { ja: part.reading_ja, zh: part.zh_simp, en: part.en }[part.bucket];
+          // Keep the lexical category for display, but speak untranslated kana in Japanese.
+          const voice = part.unresolved && part.stratum === "en_katakana" ? "ja" : part.bucket;
+          const reading = { ja: part.reading_ja, zh: part.zh_simp, en: part.en }[voice];
           const text = reading || part.output;
           if (!text) continue;
           let seg = segs[segs.length - 1];
-          const bucket = part.bucket === "punct" ? seg?.bucket : part.bucket;
+          const bucket = voice === "punct" ? seg?.bucket : voice;
           if (!seg || (seg.bucket && seg.bucket !== bucket)) {
             seg = { bucket, pieces: [] };
             segs.push(seg);
           } else if (!seg.bucket) {
             // Leading punctuation belongs to the first actual voice.
             seg.bucket = bucket;
-          } else if (part.bucket === "en" && !/\s$/.test(seg.pieces.at(-1).text) && !/^\s/.test(text)) {
+          } else if (voice === "en" && !/\s$/.test(seg.pieces.at(-1).text) && !/^\s/.test(text)) {
             // A break here ends the current chunk before the next word begins.
             seg.pieces.at(-1).text += " ";
           }

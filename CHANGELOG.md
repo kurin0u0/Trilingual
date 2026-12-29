@@ -13,6 +13,8 @@
 
 ## 未发布
 
+- 新增 [Trilingual 统一规格草案](docs/trilingual-standard/spec-astra.md)，记录 0.2.0 的跨端行为、20 组例句、验收方法和协作流程。仅文档，未改变产品行为。
+
 ## 2026-12-28 · trilingual-v1 · v0.2.0 · Astra
 
 - 新增：按需启动的跨平台 Skill、Codex 入口、纯文本指令卡、Gemini CLI 和 Cursor 原生 Skill 安装目标、本地 `doctor` 及五个可选 MCP 工具。

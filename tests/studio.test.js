@@ -414,3 +414,53 @@ test("unresolved katakana use the Japanese voice without changing conversion or 
   ui.inputJa.set("コードレビューとモフモフズのパン。");
   assert.match(ui.ssmlOutput.textContent, /en-US">code review<.*ja-JP">とモフモフズの<.*en-US">bread。/);
 });
+
+test("lint matches Python's exact scores and issue multiplicities on G45–G52 and D1–D3", () => {
+  const golden = new Map(readFileSync(join(__dirname, "../eval/golden_cases.jsonl"), "utf8")
+    .split("\n").map(line => line.trim()).filter(line => line && !line.startsWith("#"))
+    .map(line => JSON.parse(line)).map(row => [row.id, row.input]));
+  const ui = studio();
+  for (const row of require("./lint_parity.json")) {
+    const text = row.input ?? golden.get(row.id);
+    ui.lintInput.set(text);
+    const box = text.trim() ? ui.lintScoreBox.innerHTML : ui.lintScoreBox.textContent;
+    assert.equal(box.split("/100")[0], (row.passed ? "PASS" : "FAIL") + " · Flow Score " + row.score, row.id);
+    const codes = [...ui.lintIssues.innerHTML.matchAll(/\] ([A-Z_]+)<\/strong>/g)].map(m => m[1]);
+    assert.deepEqual(codes.sort(), [...row.codes].sort(), row.id);
+    assert.equal(ui.lintInput.value, text);
+  }
+});
+
+test("lint counts code points, distinguishes pinyin from English and escapes the original", () => {
+  const ui = studio();
+  const short = "あ".repeat(23) + "🌸";
+  ui.lintInput.set("  " + short + "  ");
+  assert.match(ui.lintScoreBox.innerHTML, /^PASS · Flow Score 100\//);
+  for (const suffix of ["。", "确认[queren]", "学习 (code)", "确认のcodeです", "确认 codeです", "确认 x-", " code "]) {
+    ui.lintInput.set(short + suffix);
+    assert.match(ui.lintScoreBox.innerHTML, /^PASS · Flow Score 92\//);
+    assert.match(ui.lintIssues.innerHTML, /\[WARNING\] LOW_TRILINGUAL_DENSITY/);
+  }
+  for (const suffix of ["漢[han] code.", "学习，(code)", "确认 — code!", "确认 code-review", "确认 A-日"]) {
+    ui.lintInput.set(short + suffix);
+    assert.match(ui.lintScoreBox.innerHTML, /^PASS · Flow Score 100\//, suffix);
+  }
+  ui.lintInput.set("<b>です</b>" + short);
+  assert.doesNotMatch(ui.lintIssues.innerHTML, /<b>/);
+  assert.match(ui.lintIssues.innerHTML, /&lt;b&gt;/);
+});
+
+test("lint explains each literal false friend once and respects compound boundaries", () => {
+  const ui = studio();
+  for (const [text, span, meaning] of [
+    ["勉強と勉强と勉强です。", "勉强", "学习"],
+    ["勉強中に勉强中です。", "勉强中", "学习中"],
+    ["勉强中止です。", "勉强", "学习"],
+  ]) {
+    ui.lintInput.set(text);
+    assert.match(ui.lintScoreBox.innerHTML, /^PASS · Flow Score 100\//);
+    assert.equal(ui.lintIssues.innerHTML.match(/FALSE_FRIEND_NOTE/g)?.length, 1);
+    assert.ok(ui.lintIssues.innerHTML.includes("[INFO] FALSE_FRIEND_NOTE</strong> <code>" + span + "</code>"));
+    assert.ok(ui.lintIssues.innerHTML.includes(meaning));
+  }
+});

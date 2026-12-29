@@ -6,6 +6,8 @@
 
 **#8 的返回值变化**　未解析片假名在转换结果中仍为 `en_katakana` 且 `unresolved=true`，在语音结果中回退到 `ja-JP`，可与相邻日语合并。C17 的 `segments` 由两项变为 `[{"lang":"ja-JP","text":"バスケットボールを見る。","bucket":"ja"}]`。调用方应以实际分段选择音色，不能根据词条分类或旧段数定位。
 
+**#9 的质检面板**　Studio 新增 `LOW_TRILINGUAL_DENSITY` 警告和 `FALSE_FRIEND_NOTE` 信息。前者影响分数，两者均不改变通过状态。脚本、Python 和 MCP 的返回值不变。
+
 ## 入口与能力
 
 | 任务 | Python / 完整 CLI | 独立 Skill 脚本 / MCP | 离线 Studio |

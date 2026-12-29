@@ -977,12 +977,24 @@
       }
     }
     // Match whole entries left to right, preferring 会議中 over its prefix 会議.
-    const KANGO_WORDS = new RegExp(Object.keys(KANGO)
-      .sort((a, b) => b.length - a.length)
-      .map(word => {
-        const suffix = word.length >= 3 && word.endsWith("中") && KANGO[word.slice(0, -1)];
+    function wordPattern(forms) {
+      const words = new Set(forms);
+      const patterns = [...words].sort((a, b) => b.length - a.length).map(word => {
+        const suffix = word.length >= 3 && word.endsWith("中") && words.has(word.slice(0, -1));
         return word.replace(/[.*+?^{}()|[\]\\$]/g, "\\$&") + (suffix ? "(?!" + KANJI_RE.source + ")" : "");
-      }).join("|"), "g");
+      });
+      return new RegExp(patterns.join("|") || "(?!)", "g");
+    }
+    const KANGO_WORDS = wordPattern(Object.keys(KANGO));
+    const FALSE_FRIEND_WORDS = wordPattern(Object.values(FF).flatMap(e => [e.surface, e.literal_zh]));
+    const ZH_FORMS = [
+      ...Object.values(KANGO).filter(e => e.surface.length >= 2).flatMap(e => [e.surface, e.zh_simp]),
+      ...Object.values(FF).flatMap(e => [e.surface, e.literal_zh, e.semantic_zh]),
+    ];
+    // Python's \b treats Unicode letters and numbers as word characters. A final
+    // hyphen or apostrophe needs a word character on its right for a boundary.
+    const LATIN_WORD = /(?:^|[^\p{L}\p{N}_])[A-Za-z][A-Za-z'-]*(?:[A-Za-z](?![\p{L}\p{N}_])|['-](?=[\p{L}\p{N}_]))/u;
+
     function runLint() {
       const text = document.getElementById("lintInput").value.trim();
       const issues = [];
@@ -992,7 +1004,8 @@
           '<div class="issue error"><strong>[ERROR] EMPTY_INPUT</strong> Enter text to lint.</div>';
         return;
       }
-      const jaHits = (text.replace(PINYIN_ANNO, "$1").match(JA_GRAM_RE) || []).length;
+      const grammarText = text.replace(PINYIN_ANNO, "$1");
+      const jaHits = (grammarText.match(JA_GRAM_RE) || []).length;
       const hiraCount = (text.match(/[\u3041-\u3096]/g) || []).length;
       if (jaHits === 0 && hiraCount < 2) {
         issues.push({ severity: "error", code: "MISSING_JA_BACKBONE", span: text.slice(0, 32), message: "No Japanese grammatical backbone detected. Keep Japanese particles and verb endings!" });
@@ -1029,6 +1042,29 @@
       for (const [surf, e] of Object.entries(KANGO)) {
         if (surf.length >= 2 && surf !== e.zh_simp && unannotated.has(surf)) {
           issues.push({ severity: "warning", code: "SHINJITAI_UNANNOTATED_KANGO", span: surf, message: `'${surf}' appears in Japanese Shinjitai without Pinyin. Consider '${e.zh_simp}' or '${surf}[${e.pinyin}]'.` });
+        }
+      }
+      const matched = new Set(text.match(FALSE_FRIEND_WORDS));
+      for (const [surface, entry] of Object.entries(FF)) {
+        const literal = entry.literal_zh;
+        if (literal === entry.semantic_zh || (!matched.has(surface) && !matched.has(literal))) continue;
+        const span = matched.has(literal) ? literal : surface;
+        issues.push({
+          severity: "info", code: "FALSE_FRIEND_NOTE", span,
+          message: "In Japanese this means “" + entry.jp_meaning_en + "”. For that meaning in Chinese, use “" + entry.semantic_zh + "”.",
+        });
+      }
+      const points = [...text];
+      if (points.length >= 25) {
+        const missing = [];
+        // Pinyin counts as Chinese evidence, but never as an English word.
+        if (text === grammarText && !ZH_FORMS.some(form => text.includes(form))) missing.push("Chinese on'yomi (漢語)");
+        if (!LATIN_WORD.test(grammarText)) missing.push("English loanwords (外来語)");
+        if (missing.length) {
+          issues.push({
+            severity: "warning", code: "LOW_TRILINGUAL_DENSITY", span: points.slice(0, 40).join(""),
+            message: "No " + missing.join(" or ") + " detected. Include them where they fit naturally.",
+          });
         }
       }
       let score = 100;

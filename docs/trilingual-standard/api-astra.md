@@ -1,0 +1,33 @@
+# 接口说明 · 0.2.0 的比较边界
+
+[统一规格](spec-astra.md) · [v1 接口说明](../trilingual-v1/api-neon.md) · [Agent 工具示例](../../skills/trilingual/references/agent-tools.md)
+
+**本节点无接口或数据变更。** 保留 CLI 参数、Python 类型、MCP 工具、词库格式、SSML 结构与安装范围。下文说明如何对照现有结果。改变分段语言或评分也会改变使用者拿到的值，实施前仍要按高风险单处理。
+
+## 入口与能力
+
+| 任务 | Python / 完整 CLI | 独立 Skill 脚本 / MCP | 离线 Studio |
+| --- | --- | --- | --- |
+| 转换 | `convert`，CLI 支持 natural、ruby、spoken、breakdown、html、json | 脚本同 CLI 转换。MCP 的 `trilingual_convert` 默认给三种文本、warnings、unresolved，按需给 tokens | 看注音和词表，用 Copy Natural / Copy Spoken 取纯文本 |
+| 质检 | `lint` / `lint --json` | 脚本同 CLI。MCP 用 `trilingual_lint` | 看质检面板的结论、分数和逐项诊断 |
+| 查词 | `Lexicon.lookup` / `lookup` | `lookup` / `trilingual_lookup` | 边界词检索，覆盖范围独立 |
+| 朗读 | `to_tts_segments`、`to_ssml` / `ssml --segments`、`ssml` | 脚本同 CLI。MCP 的 `trilingual_speech` 给 segments 和 ssml | 导出 SSML，并在本地音色可用时播放 |
+| 练习 | CLI 的 `drill` 可选难度和数量，含答案 | 脚本同 CLI。MCP 的 `trilingual_drill` 默认隐藏答案和考点，`reveal=true` 才揭晓 | 无对应的分级练习接口 |
+| 诊断与分发 | `doctor`、`eval`、`install-skill`、`serve`、可选 `mcp` | 脚本提供 `doctor` 和可选 `mcp`。五个 MCP 工具均只读 | 无需运行服务即可打开页面 |
+
+## 可比较字段
+
+- **输入**使用同版本内置词库和相同语言选项。CLI 与脚本会去掉文本首尾空白。通用比较传入无首尾空白的原文，内部换行、标点、空格必须保留。空白质检单独测。自定义词库、CLI 专属格式、拼音排版与 `--no-space-en` 另测。
+- **转换**对照 `natural`、`spoken`。有 Markdown 注音的入口还对照 `ruby`。CLI 的 `convert --format json` 解析一次后取值，内层 `rendered` 对应自然版。Python 可直接读结果对象上的视图字段。未解析项从 `tokens[].unresolved` 为真的 `surface` 取出，按出现顺序与 MCP 的 `unresolved` 比较。诊断文案可本地化。
+- **质检**比较 `passed`、`score`、按码排序且保留重复次数的 `issues[].code`。Studio 从面板读取相应值，具体错误的定位另查 `span`。空输入单测 `EMPTY_INPUT`。
+- **语音**按 XML 命名空间提取每个 `lang` 元素的 `xml:lang` 和文本，与 `segments` 的 `lang`、`text` 逐段比较。语速单独比较 `prosody`。MCP 语音工具无 `script` 参数，字形检查放在转换工具，语音继续以读音为准。
+
+## 业务结果与错误
+
+| 操作 | 正常业务结果 | 无效输入或环境问题 |
+| --- | --- | --- |
+| 质检、查词 | CLI 或脚本通过、命中返回 0，未通过、未命中返回 1。MCP 中 `passed=false`、`found=false` 都能正常解析 | 无效选项由 CLI 报参数错误，MCP 工具调用检查 `isError` |
+| 转换、语音 | 未解析词保留原文，转换对象可查警告。语音计划不代表已出声 | MCP 转换、语音拒绝空白输入。非法 SSML 语速或 XML 禁止字符使 Python 导出抛出 `ValueError`，CLI 导出返回 2 |
+| 本地运行 | `doctor` 的 `passed` 表示自检结果。安装默认跳过既有目标 | 可选 MCP SDK 缺失时使用普通语言命令。缺本地音色时提供跟读或导出，禁止静默切换远程音色 |
+
+Agent 传递正文时使用标准输入或结构化参数，不能把原文拼成命令。安装先预览范围。对用户长期配置的覆盖须遵循[安装与更新约定](../trilingual-v1/api-neon.md#安装与更新)及高危操作审批。

@@ -115,3 +115,29 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 ## 许可证
 
 采用 [MIT](LICENSE) 许可证。
+
+## 更新记录
+
+### 2026-12-29 · 三语 README 同步记录更新（Astra）
+
+现在可以在每份 README 底部看到更新日期、负责模型和改动内容。每条记录末尾都有对应的 Issue 或 PR，方便追溯。 [#6](https://github.com/kurin0u0/Trilingual/issues/6)
+
+### 2026-12-29 · 五种入口的对照示例（Astra）
+
+[统一规格草案](docs/trilingual-standard/spec-astra.md)收录了 [20 组例句](docs/trilingual-standard/lld-astra.md)，可以在 Python、CLI、独立 Skill、MCP 和 Studio 中逐句对照。五种入口的自然版和跟读版全部一致。[测试记录](docs/trilingual-standard/tdd-astra.md)列出了评分和朗读选声仍需改进的地方。 [#5](https://github.com/kurin0u0/Trilingual/issues/5)
+
+### 2026-12-28 · 按需启用 Skill 和五个 MCP 工具（Astra）
+
+可以只转换一句，也可以让整段对话保持三语模式。五个本地工具支持转换、质检、查词、规划朗读和练习。0.2.0 还区分了日期「四月一日」和表示一整天的「一日中」。 [#4](https://github.com/kurin0u0/Trilingual/pull/4)
+
+### 2026-12-28 · Studio 离线朗读（Astra）
+
+0.1.0 增加了三语音色试听、可选的本地 eSpeak NG 朗读和随朗读进度移动的高亮。Skill、Studio 和 CLI 可以分别下载。 [#3](https://github.com/kurin0u0/Trilingual/pull/3)
+
+### 2026-12-28 · 安装保护与混读修正（Astra）
+
+重复安装默认跳过已有 Skill。Python 包在源码目录外也能使用，「職場」等混读词的显示和朗读会遵循所选策略。 [#2](https://github.com/kurin0u0/Trilingual/pull/2)
+
+### 2026-12-27 · 首版三语工具集（Neon）
+
+首次提供 Agent Skill、七份词库、Python 引擎、命令行工具和离线 Studio，配套 52 条回归用例，覆盖易错读音、外来词和日语语法。 [#1](https://github.com/kurin0u0/Trilingual/pull/1)

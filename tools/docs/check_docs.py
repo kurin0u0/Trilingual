@@ -5,7 +5,8 @@ Usage: python3 tools/docs/check_docs.py [--skip-yaml] [markdown files ...]
 
 1. Relative links, #anchors and <img src> files in Markdown files resolve.
 2. README.md, README.zh-CN.md, and README.ja.md link to each other and have the
-   same number of sections, images, roadmap items, and ticked roadmap items
+   same number of sections, images, roadmap items, and ticked roadmap items,
+   with matching dates, models and sources in their update histories
    (rule 5 in docs/00-workflow/agent-workflow.md).
 3. Every text of the Owner's flow chart (docs/00-workflow/collaboration-flow.webp)
    appears in the prose of docs/00-workflow/collaboration-process-neon.md.
@@ -23,12 +24,22 @@ import argparse
 import re
 import subprocess
 import sys
+from datetime import date
 from pathlib import Path
 from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[2]
 PROCESS_DOC = ROOT / "docs/00-workflow/collaboration-process-neon.md"
-READMES = ("README.md", "README.zh-CN.md", "README.ja.md")
+HISTORY_HEADINGS = {
+    "README.md": "Update history",
+    "README.zh-CN.md": "更新记录",
+    "README.ja.md": "更新履歴",
+}
+READMES = tuple(HISTORY_HEADINGS)
+HISTORY_TITLE = re.compile(r"([0-9]{4}-[0-9]{2}-[0-9]{2}) · (\S.*?)\s*\(([A-Za-z0-9][A-Za-z0-9.-]*)\)")
+HISTORY_SOURCE = re.compile(
+    r"\[#([1-9][0-9]*)\]\(https://github\.com/kurin0u0/Trilingual/(issues|pull)/\1\)\s*$"
+)
 
 CHART: dict[str, list[str | tuple[str, str]]] = {
     "泳道": ["产品经理", "技术负责人 · 前端", "数据 · 评审", "后端 · 算法", "运维 · 发布", "救火队长"],
@@ -257,9 +268,49 @@ def readme_shape(text: str) -> dict[str, int]:
     }
 
 
+def check_histories(texts: dict[str, str]) -> list[str]:
+    """Compare structured metadata only. Translated headings and summaries can differ."""
+    errors = []
+    histories = {}
+    for name, heading in HISTORY_HEADINGS.items():
+        sections = re.split(r"^## ", FENCED_BLOCK.sub("", texts[name]), flags=re.M)
+        history = sections[-1]
+        if sum(s.startswith(heading + "\n") for s in sections[1:]) != 1 or not history.startswith(heading + "\n"):
+            errors.append(f"{name}: expected a single final section '## {heading}'")
+            continue
+        intro, *entries = re.split(r"^### ", history, flags=re.M)
+        if not entries or intro.strip() != heading:
+            errors.append(f"{name}: expected dated entries under '## {heading}'")
+        records = []
+        for i, entry in enumerate(entries, 1):
+            where = f"{name}: update {i}"
+            title, _, body = entry.partition("\n")
+            match = HISTORY_TITLE.fullmatch(title.replace("（", "(").replace("）", ")"))
+            if not match:
+                errors.append(f"{where}: expected YYYY-MM-DD · Topic (Model)")
+                continue
+            day, _, model = match.groups()
+            try:
+                date.fromisoformat(day)
+            except ValueError:
+                errors.append(f"{where}: invalid date {day}")
+            if records and day > records[-1][0]:
+                errors.append(f"{where}: updates must be newest first")
+            source = HISTORY_SOURCE.search(body)
+            if not source or not body[:source.start()].strip():
+                errors.append(f"{where}: expected a summary ending with a linked issue or PR number")
+                continue
+            records.append((day, model, source.group(2), source.group(1)))
+        histories[name] = records
+    for other in READMES[1:]:
+        if histories.get(other) != histories.get(READMES[0]):
+            errors.append(f"{other}: update dates, models and sources must match {READMES[0]} in order")
+    return errors
+
+
 def check_readmes() -> list[str]:
     texts = {name: (ROOT / name).read_text(encoding="utf-8") for name in READMES}
-    errors = []
+    errors = check_histories(texts)
     for name in READMES:
         for other in READMES:
             if name != other and f"]({other})" not in texts[name]:

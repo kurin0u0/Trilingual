@@ -13,6 +13,8 @@
 
 ## 未发布
 
+- 新增 [Trilingual 统一规格草案](docs/trilingual-standard/spec-astra.md)、20 组跨端例句和三语 README 更新记录。文档检查核对日期、模型与来源，并在 PR 流程中区分作者自查、Codex bot 回执与邮件通知。[派活单 #6](https://github.com/kurin0u0/Trilingual/issues/6) 未改产品运行行为。
+
 ## 2026-12-28 · trilingual-v1 · v0.2.0 · Astra
 
 - 新增：按需启动的跨平台 Skill、Codex 入口、纯文本指令卡、Gemini CLI 和 Cursor 原生 Skill 安装目标、本地 `doctor` 及五个可选 MCP 工具。

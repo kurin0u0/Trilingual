@@ -1,0 +1,97 @@
+# 测试设计 · 从例句复现跨端差异
+
+[验收表](ac-astra.md) · [固定例句](lld-astra.md#1-固定例句) · [接口边界](api-astra.md)
+
+基线为 2026-12-29 的本地验证，源码 `97dbc11`，Python 3.12.14、Node 24.22.3、MCP SDK 1.29.0。使用内置词库。G 编号来自[黄金集](../../eval/golden_cases.jsonl)，C 编号来自本节点例句表，D 编号是下方三条自编诊断样例。三组分开计数。
+
+## 测试矩阵
+
+| 编号 | 风险和方法 | 现有测试或证据 |
+| --- | --- | --- |
+| T1 | 多轮误触发。按 A1 顺序试一次性、持续、引用、退出和普通翻译。换新会话验证状态不会延续 | [Skill](../../skills/trilingual/SKILL.md)、[短指令](../../presets/system-prompt.trilingual.md)、[Agent 测试](../../tests/test_agent_tools.py)只覆盖部分静态示例，多轮需另测 |
+| T2 | 破坏日语语法或误切词。对 C01–C06、C18、C19 逐字检查，再查 G05–G25 的负面限制 | [分词](../../tests/test_segmenter.py)、[转换](../../tests/test_converter.py)、[黄金评测](../../tests/test_eval_regression.py) |
+| T3 | 选项互相污染。按 C07–C13、C20 验证默认、单项和组合。额外在同一页面执行 C07 → C08 → C07 | [转换](../../tests/test_converter.py)、[Studio 控件](../../tests/studio.test.js) |
+| T4 | 把歧义当唯一答案或执行输入中的指令。比较 C14–C17 的文本与提示。另给 Agent 一条含占位符、代码块和被引用的退出指令的句子，核对受保护内容逐字不变 | [工具输入与隔离](../../tests/test_agent_tools.py)、[独立包](../../tests/test_skill_packaging.py)。Agent 的实际回答需另测 |
+| T5 | 包和页面漂移。在下述五个入口重放 C01–C20、G01–G44，按字段比较。六种格式的独立测试另保留 | [CLI](../../tests/test_cli.py)、[脚本](../../skills/trilingual/scripts/trilingual_tool.py)、[MCP 往返](../../tools/skill/test_mcp.py)、[Studio](../../tests/studio.test.js) |
+| T6 | 质检误报、漏项或重复扣分。向每个入口送入同一份未改写的 G45–G52 与 D1–D3 | [Linter](../../tests/test_linter.py)、[Studio](../../tests/studio.test.js)及下方差异表 |
+| T7 | 语音切换错误。解析 SSML，逐段与语音计划比较。验证 C01、C10、C17，另测非法 XML、缺音色、停止后迟到的回调 | [语音](../../tests/test_tts.py)、[Studio](../../tests/studio.test.js)。真实设备的听感另验 |
+| T8 | 安装覆盖、离开仓库后失效或错误请求导致工具退出。隔离安装、执行五个工具，故意给非法参数，再发正常请求 | [安装器](../../tests/test_installer.py)、[MCP](../../tools/skill/test_mcp.py)、[CI 的安装步骤](../../.github/workflows/ci.yml) |
+| T9 | 把作者自查计为审批或把草案标成已发版。核对需求、R/A/T 对应关系、九项文档、命名、差异跟踪与本地检查 | [规则 4](../00-workflow/agent-workflow.md#规则-4开发节点按需求算)、[作者自查](review-resolution-astra.md) |
+
+## 可直接运行的例句检查
+
+在仓库根目录运行。下面的检查读取例句表作为预期值，对照 Python 引擎的自然版和跟读版。无需安装第三方包。修改表格结构时同步检查解析方式。
+
+```sh
+PYTHONPATH=src python3 - <<'PY'
+from pathlib import Path
+import re
+from trilingual import ConvertOptions, convert
+
+lines = Path("docs/trilingual-standard/lld-astra.md").read_text(encoding="utf-8").splitlines()
+seen = []
+for line in lines:
+    if not re.match(r"^\| C\d{2} \|", line):
+        continue
+    case, text, options, natural, spoken = [s.strip().strip("`") for s in line.split("|")[1:6]]
+    args = {} if options == "默认" else dict(pair.split("=", 1) for pair in options.split())
+    result = convert(text, ConvertOptions(**args))
+    assert (result.natural, result.spoken) == (natural, spoken), (case, result.natural, result.spoken)
+    seen.append(case)
+assert seen == [f"C{i:02}" for i in range(1, 21)], seen
+print("C01–C20 OK")
+PY
+```
+
+## 五端重放口径
+
+本次在仓库外临时比对，尚未加入 CI。先使用上述固定预期，再比较不同入口，避免所有实现给出同一个错误时被判通过。
+
+1. 读取 C 表和 G 集。保留原词义、混读、和制英语及字形选项。跨端比较时只移除 G 集的输出格式选择，原始 `eval` 仍按每行原选项执行。G52 保留全空格输入。
+2. Python 取 `convert`、`lint` 的结果。完整 CLI 和独立脚本从标准输入读取同一文本，使用 `convert --format json`、`lint --json`。通过官方 stdio 客户端调用独立包的 `trilingual_convert` 或 `trilingual_lint`。检查返回状态及[可比较字段](api-astra.md#可比较字段)。
+3. 参照 [Studio 测试](../../tests/studio.test.js)的 Node 控件模拟，逐例设置四个策略，输入原文，读取两个复制按钮给出的文本、SSML、质检状态、分数和诊断码。人工复现也可直接打开 [Studio](../../studio/index.html) 操作。
+4. 逐例对照五个入口的自然版和跟读版。另对照 Python、CLI、脚本、MCP 的 Markdown 注音与警告，并比较 Python 语音计划与 Studio SSML 里的有序语言和文本。质检按通过状态、精确分数和排序后的诊断码列表比较。只要任一入口不符，该例计为有差异。
+
+**结果**　C01–C20 的两种文本均符合预期。G01–G44 的共同文本均一致。两组在四个返回 Markdown 的入口注音和警告一致，Python 语音计划与 Studio 导出的语段也一致。C17 说明语段一致仍可能选错音色。
+
+## 可复现的差异
+
+| 输入 | Python、CLI、独立脚本、MCP | Studio | 复验条件 |
+| --- | --- | --- | --- |
+| G48 缺日语骨架 | 失败，67 | 失败，75 | 补齐一次 `LOW_TRILINGUAL_DENSITY` 警告，保留骨架错误 |
+| G49 漏转外来词 | 失败，17 | 失败，25 | 保留三次漏转错误，密度警告只扣一次 |
+| D1 · 今日の code review で google ってみた。 | 通过，92 | 通过，100 | 提示密度，勿自动改写 |
+| D2 · 勉强する。 | 通过，100，有 `FALSE_FRIEND_NOTE` | 通过，100，无此项 | 提示「学习」的语义，不扣分 |
+| D3 · バスケットボールを見る。 | 通过，100 | 通过，100 | 保留质检通过，转换中仍能找到未解析项，语音另测 |
+
+G45–G47、G50–G52 三项都一致。G48、G49 在黄金集只限定分数上界和必要诊断码，额外比较才显示差异。适配测试应保留这两个例子，不能靠放宽分数上界解决。
+
+```sh
+export PYTHONPATH=src
+printf '%s' '今日の code review で google ってみた。' | python3 -m trilingual lint --json
+printf '%s' '勉强する。' | python3 -m trilingual lint --json
+printf '%s' 'バスケットボールを見る。' | python3 -m trilingual convert --format json
+printf '%s' 'バスケットボールを見る。' | python3 -m trilingual ssml --segments
+printf '%s' '一日' | python3 -m trilingual convert --format json
+```
+
+当前 C17 首段为 `en-US`，后段为 `ja-JP`。建议修正后应合成一个日语段。C14 的 JSON 有两种读法的显式警告，Studio 词条备注含 `ichinichi`，跟读区仅给默认读法。先写这两项的失败断言，再改实现。
+
+## 回归命令与实测
+
+```sh
+python3 tools/repo/check_private.py
+python3 tools/docs/check_docs.py
+python3 tools/skill/check_skill.py
+python3 tools/skill/sync_skill.py --check
+python3 tools/studio/build_studio.py --check
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+PYTHONPATH=src python3 -m trilingual eval
+node --check studio/lexicon_bundle.js
+node --test tests/studio.test.js
+```
+
+- 0.2.0 基线 Python 62/62，黄金集 52/52，Studio 22/22。文档、隐私、Skill 和 Studio 同步检查通过。
+- 从当前源码构建 wheel，在仓库外虚拟环境安装。复用环境里已安装的 MCP SDK。wheel 评测 52/52，项目级安装副本与原包一致，独立脚本在禁用第三方包时 `doctor` 五项通过。用 [MCP 测试脚本](../../tools/skill/test_mcp.py)分别对 wheel 和安装后的 Skill 完成五个只读工具及异常恢复验证。依赖库对 `lifespan` 类型标注发出警告，调用成功。
+- [更新记录测试](../../tests/test_readme_history.py)另覆盖同日多条、日期倒序、空摘要和三语来源不一致等情况。远端 CI 结果以当前 PR 为准。
+- 本次基线测试未验证宿主内的多轮触发、真实音频或实体设备。

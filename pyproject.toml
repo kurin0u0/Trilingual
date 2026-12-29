@@ -68,6 +68,7 @@ trilingual = "src/trilingual"
     "trilingual/agents/openai.yaml",
     "trilingual/examples/dialogues.md",
     "trilingual/references/agent-tools.md",
+    "trilingual/references/dictation.md",
     "trilingual/references/edge-cases.md",
     "trilingual/references/grammar-spec.md",
     "trilingual/references/prompt-recipes.md",
@@ -92,5 +93,6 @@ trilingual = "src/trilingual"
     "trilingual/scripts/_bundle/src/trilingual/resources.py",
     "trilingual/scripts/_bundle/src/trilingual/segmenter.py",
     "trilingual/scripts/_bundle/src/trilingual/tts.py",
+    "trilingual/scripts/dictate.py",
     "trilingual/scripts/trilingual_tool.py",
 ]

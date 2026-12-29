@@ -34,6 +34,8 @@
 npx skills@1.12.2 add kurin0u0/Trilingual --skill trilingual
 ```
 
+**混说听写（预览）**　在能读取录音的 Agent 中使用本分支的 Skill，附上录音并说「用 $trilingual 按原话听写，保留中英日混说，标出听不清的词」。例如「明天的 code review は何時ですか？」应保留三种文字和原先的语序。如果键盘只把听写稿交给 Agent，它只能提示疑点，无法回听原音。已有本地 SenseVoice 的用户还可以用[听写指南](skills/trilingual/references/dictation.md)里的可选 WAV 脚本，不需要部署服务。
+
 **支持本地 MCP 的客户端**　在仓库根目录的 Python 3.10+ 虚拟环境里运行 `python3 -m pip install ".[mcp]"`。将已安装的 `trilingual` 可执行文件的绝对路径设为命令，参数为 `["mcp"]`。可按需调用转换、质检、查词、朗读分段和练习。见[工具参数与配置示例](skills/trilingual/references/agent-tools.md)。朗读工具只返回分段和 SSML，实际试听使用 Studio。
 
 ## 包含什么
@@ -117,6 +119,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 采用 [MIT](LICENSE) 许可证。
 
 ## 更新记录
+
+### 2026-12-29 · 混说听写预览（Astra）
+
+在能读取录音的 Agent 里附上音频，请它按原话听写。可选的 WAV 工具只接受本机文件路径，给出整句和短片段，方便核对漏词。 [#17](https://github.com/kurin0u0/Trilingual/issues/17)
 
 ### 2026-12-29 · 混说听写方案（Astra）
 

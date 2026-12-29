@@ -34,6 +34,8 @@ Modern Japanese already lives across three vocabulary strata: native Japanese wo
 npx skills@1.12.2 add kurin0u0/Trilingual --skill trilingual
 ```
 
+**Mixed-language dictation (preview)** — Use the Skill from this checkout in an agent that can hear attachments. Attach a clip and ask “$trilingual, transcribe this exactly as spoken. Keep Mandarin, English and Japanese. Flag unclear words.” For example, “明天的 code review は何時ですか？” should keep all three languages in that order. If the agent only sees keyboard dictation, it can flag possible errors but cannot hear the lost audio. The [dictation guide](skills/trilingual/references/dictation.md) includes an optional WAV helper for hosts with a local SenseVoice installation. No server is needed.
+
 **Local MCP clients** — From the checkout in a Python 3.10+ virtual environment, run `python3 -m pip install ".[mcp]"`. Set the command to the absolute path of the installed `trilingual` executable and arguments to `["mcp"]`. Five tools cover conversion, review, lookup, speech planning and exercises. See the [configuration and examples](skills/trilingual/references/agent-tools.md). Speech returns segments and SSML. Use Studio for playback.
 
 ## What it includes
@@ -117,6 +119,10 @@ Want to contribute code, lexicons, or eval cases? Start with [CONTRIBUTING](CONT
 MIT License — see [LICENSE](LICENSE).
 
 ## Update history
+
+### 2026-12-29 · Mixed-language dictation preview (Astra)
+
+Attach audio in a compatible agent and ask for a verbatim transcript. The optional WAV helper compares the full take with short intervals and accepts local file paths only. [#17](https://github.com/kurin0u0/Trilingual/issues/17)
 
 ### 2026-12-29 · Dictation proposal (Astra)
 

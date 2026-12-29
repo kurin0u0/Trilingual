@@ -120,6 +120,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新记录
 
+### 2026-12-29 · 文本翻译方案（Astra）
+
+计划支持把中文、英文、日文原文译成一份三语并用文本。原文里的提问会保留为问句。 [#21](https://github.com/kurin0u0/Trilingual/issues/21)
+
 ### 2026-12-29 · 混说听写预览（Astra）
 
 在能读取录音的 Agent 里附上音频，请它按原话听写。可选的 WAV 工具只接受本机文件路径，给出整句和短片段，方便核对漏词。 [#17](https://github.com/kurin0u0/Trilingual/issues/17)

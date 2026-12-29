@@ -120,6 +120,10 @@ MIT License — see [LICENSE](LICENSE).
 
 ## Update history
 
+### 2026-12-29 · Translation plan (Astra)
+
+The planned translation option will turn Chinese, English or Japanese text into one Trilingual passage. Questions in the source will stay questions. [#21](https://github.com/kurin0u0/Trilingual/issues/21)
+
 ### 2026-12-29 · Mixed-language dictation preview (Astra)
 
 Attach audio in a compatible agent and ask for a verbatim transcript. The optional WAV helper compares the full take with short intervals and accepts local file paths only. [#17](https://github.com/kurin0u0/Trilingual/issues/17)

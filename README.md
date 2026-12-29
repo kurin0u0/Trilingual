@@ -122,6 +122,10 @@ MIT License — see [LICENSE](LICENSE).
 
 ## Update history
 
+### 2026-12-29 · English in mixed-language speech (Astra)
+
+[Listen to 24 paired sentences](tools/voice/README.md) with an optional setting that gives short English sounds more time and uses one speaker blend throughout each sentence. [#30](https://github.com/kurin0u0/Trilingual/issues/30)
+
 ### 2026-12-29 · Blind listening for language switches (Astra)
 
 [Compare the two speech settings](tools/voice/README.md) across 30 sentences. The optional prosody mode adjusts pitch and pauses at language switches. The local listening checks build on [#28](https://github.com/kurin0u0/Trilingual/issues/28)

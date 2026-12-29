@@ -122,6 +122,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新履歴
 
+### 2026-12-29 · 英語を含む短文の聴き比べ（Astra）
+
+[ローカル合成ツール](tools/voice/README.md)で短い英語の音を少し延ばし、声の配合を一文の中で一定に保つ設定を試せます。新しい24組の例文で聴き比べられます。 [#30](https://github.com/kurin0u0/Trilingual/issues/30)
+
 ### 2026-12-29 · 言語の切り替わりを聴き比べる（Astra）
 
 [ローカル合成ツール](tools/voice/README.md)で声の設定や言語が切り替わる際の抑揚と間を調整し、30組の音声を先入観なく聴き比べられます。短い区間の聞き直しについては [#28](https://github.com/kurin0u0/Trilingual/issues/28)

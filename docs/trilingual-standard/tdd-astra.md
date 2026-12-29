@@ -87,7 +87,7 @@ node --test --test-name-pattern='unresolved katakana' tests/studio.test.js
 python3 -I tools/skill/test_mcp.py
 ```
 
-**#9 · T6**　[共用断言表](../../tests/lint_parity.json)引用黄金集原始输入，另存 D1–D3。两端独立读取同一份预期，排序比较时保留重复项。修正前 Studio 首先在 G48 报 75 而非 67，另外缺少同形异义词提示和 25 字警告。修正后五端 11/11 逐项一致。表情按一个码点计，另测去首尾空格、拼音与英语边界、日中两种写法去重及输入转义。
+**#9 · T6**　[共用断言表](../../tests/lint_parity.json)引用黄金集原始输入，另存 D1–D3。两端独立读取同一份预期，排序比较时保留重复项。修正前 Studio 首先在 G48 报 75 而非 67，另外缺少同形异义词提示和 25 字警告。修正后五端 11/11 逐项一致。表情按一个码点计。首轮复核发现 U+0085 会使 24 字原稿多扣 8 分，U+FEFF 则相反。补测 U+001C–U+001F、U+0085、U+3000 和 U+FEFF 在阈值与注释边界的处理。另测去首尾空格、拼音与英语边界、日中两种写法去重及输入转义。
 
 ```sh
 PYTHONPATH=src python3 -m unittest tests.test_linter.LinterTests.test_exact_lint_results_shared_with_studio

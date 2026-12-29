@@ -464,3 +464,23 @@ test("lint explains each literal false friend once and respects compound boundar
     assert.ok(ui.lintIssues.innerHTML.includes(meaning));
   }
 });
+
+test("lint uses Python whitespace at the density threshold and around annotations", () => {
+  const ui = studio();
+  for (const space of ["\u0085", "\u001c", "\u001d", "\u001e", "\u001f", "\u3000"]) {
+    ui.lintInput.set(space + "あ".repeat(24) + space);
+    assert.match(ui.lintScoreBox.innerHTML, /^PASS · Flow Score 100\//);
+    ui.lintInput.set("あ".repeat(22) + "確認" + space + "[que" + space + "ren]");
+    assert.match(ui.lintScoreBox.innerHTML, /^PASS · Flow Score 92\//);
+    assert.match(ui.lintIssues.innerHTML, /LOW_TRILINGUAL_DENSITY/);
+    assert.doesNotMatch(ui.lintIssues.innerHTML, /SHINJITAI_UNANNOTATED_KANGO/);
+    ui.lintInput.set("訳[" + space + "yì" + space + "]す。");
+    assert.match(ui.lintScoreBox.innerHTML, /^PASS · Flow Score 100\//);
+    ui.lintInput.set(space);
+    assert.match(ui.lintIssues.innerHTML, /EMPTY_INPUT/);
+  }
+  ui.lintInput.set("\uFEFF" + "あ".repeat(24));
+  assert.match(ui.lintScoreBox.innerHTML, /^PASS · Flow Score 92\//);
+  ui.lintInput.set("あ".repeat(22) + "确认\uFEFF[queren]");
+  assert.match(ui.lintScoreBox.innerHTML, /^PASS · Flow Score 100\//);
+});

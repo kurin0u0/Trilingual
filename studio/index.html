@@ -963,7 +963,16 @@
 
     // Linter
     const JA_GRAM_RE = /(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない|だ|[\u3400-\u4DBF\u4E00-\u9FFF][うくぐすつぬぶむるいたて])/g;
-    const PINYIN_ANNO = /([\u4E00-\u9FFF]{1,4})\s*[\(\[（]([a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'\s]+)[\)\]）]/g;
+    // Python str.strip() and re \s include U+0085 and U+001C–001F, but not U+FEFF.
+    const LINT_SPACE = /[\p{White_Space}\u001c-\u001f]/u;
+    function stripLintSpace(value) {
+      let start = 0, end = value.length;
+      while (start < end && LINT_SPACE.test(value[start])) start++;
+      while (start < end && LINT_SPACE.test(value[end - 1])) end--;
+      return value.slice(start, end);
+    }
+    const PINYIN_ANNO = /([\u4E00-\u9FFF]{1,4})[\p{White_Space}\u001c-\u001f]*[(\[（]([a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'\p{White_Space}\u001c-\u001f]+)[)\]）]/gu;
+    const ANNOTATION_START = /^[\p{White_Space}\u001c-\u001f]*[(\[（<]/u;
     // A kun character may be annotated inside a complete literal-on compound.
     // Check the full annotation boundary so 朝 in 今朝 cannot start a match.
     const mixedAnnotations = new Set();
@@ -996,7 +1005,7 @@
     const LATIN_WORD = /(?:^|[^\p{L}\p{N}_])[A-Za-z][A-Za-z'-]*(?:[A-Za-z](?![\p{L}\p{N}_])|['-](?=[\p{L}\p{N}_]))/u;
 
     function runLint() {
-      const text = document.getElementById("lintInput").value.trim();
+      const text = stripLintSpace(document.getElementById("lintInput").value);
       const issues = [];
       if (!text) {
         document.getElementById("lintScoreBox").textContent = "FAIL · Flow Score 0/100";
@@ -1030,14 +1039,14 @@
         }
         if (m.index < mixedEnd) continue;
         const kw = m[1];
-        if (kw === "訳" && m[2].trim() === "yì" && hasSVerbEnding(text.slice(m.index + m[0].length))) continue;
+        if (kw === "訳" && stripLintSpace(m[2]) === "yì" && hasSVerbEnding(text.slice(m.index + m[0].length))) continue;
         if (JUKU[kw]) {
           issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0], message: `'${kw}' is ${JUKU[kw].kind} (${JUKU[kw].reading}), not on'yomi — keep it Japanese!` });
         }
       }
       const unannotated = new Set();
       for (const m of text.matchAll(KANGO_WORDS)) {
-        if (!/^\s*[(\[（<]/.test(text.slice(m.index + m[0].length))) unannotated.add(m[0]);
+        if (!ANNOTATION_START.test(text.slice(m.index + m[0].length))) unannotated.add(m[0]);
       }
       for (const [surf, e] of Object.entries(KANGO)) {
         if (surf.length >= 2 && surf !== e.zh_simp && unannotated.has(surf)) {

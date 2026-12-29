@@ -20,6 +20,7 @@
 - 新增[混说听写候选契约](docs/voice-input/spec-astra.md)，区分宿主原音、可选本地识别和文本校对。 [#15](https://github.com/kurin0u0/Trilingual/issues/15)（节点 voice-input）
 - 新增 [Skill 混说听写](skills/trilingual/references/dictation.md)、按停顿或重叠窗口对照的可选本地 WAV 入口与独立包测试。拒绝显式远程路径和不一致的 WAV 帧格式，统一处理词元表解码错误。无新增必装依赖。 [#17](https://github.com/kurin0u0/Trilingual/issues/17)（节点 voice-input）
 - 新增[中英日文本翻译契约](docs/text-translation/spec-astra.md)，区分宿主翻译与日文转换，约定原文保护、单份输出和验收方法。 [#21](https://github.com/kurin0u0/Trilingual/issues/21)（节点 text-translation）
+- 更新[团队审阅流程](docs/00-workflow/collaboration-process-neon.md#66-antigravity-不可用时的独立双会话)。调不到 Antigravity 时，作者自动开启两个独立会话，修改后交回两位复审，核对最新版本的批准和 CI 后直接合并。 [#19](https://github.com/kurin0u0/Trilingual/issues/19)（节点 trilingual-standard）
 
 ## 2026-12-28 · trilingual-v1 · v0.2.0 · Astra
 

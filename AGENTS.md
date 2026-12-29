@@ -27,6 +27,14 @@ Owner 只说“领单”或者没说具体做什么时，按这个顺序找活�
 
 每张单的合并闭环：和 `main` 冲突就由作者 rebase；每个改动都由两位审，各看整个 PR，高风险（接口、数据、权限、算法）要两位都批准才能合；不审自己写的代码；意见打架由 Claude 裁决，拿不准或是当事方时交 Owner。改库、动防火墙、删数据这类高危操作必须 Owner 手动批准，不能跳过。
 
+## 团队 PR 的自动审阅
+
+作者先检查能否通过已授权的 Antigravity 入口发起评审。能调用时按[流程 6.3](docs/00-workflow/collaboration-process-neon.md#63-合并闭环)分工。调不到时立即按[流程 6.6](docs/00-workflow/collaboration-process-neon.md#66-antigravity-不可用时的独立双会话)执行，不等 Owner 传话。
+
+1. 记录原因。分别调用两次 `spawn_agent`（`fork_turns="none"`）或等效的独立会话能力。两位均未参与编写，各用独立副本审完同一基点和 head SHA 间的全部改动。收齐两份结论后分别贴入 PR，如实署名。
+2. 作者逐条改。提交或实际差异变化后重新自查、核对 bot、发回两位复审。缺一位就补开独立会话重审，不能用自查、bot 或「待补审」代替。
+3. 两位均批准当前版本、意见已解决、依赖就绪且当前 CI 全绿，按已审 head SHA 直接合进 `main`，核对结果并清理分支。不满足就保留 PR，记录阻塞。高危操作和发布验收仍须 Owner 把关。
+
 后缀是模型名（如 `opus`、`neon`、`astra`），不是 harness 或工具名（不用 `claude-code`、`codex`）。
 
 ## 什么时候找 Owner

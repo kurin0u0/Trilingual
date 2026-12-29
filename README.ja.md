@@ -120,6 +120,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新履歴
 
+### 2026-12-29 · 2 件の独立したレビュー（Astra）
+
+Antigravity が使えない場合、変更を提案したエージェントが独立した 2 つのセッションでレビューを依頼します。両方の結果と修正内容はチームのプルリクエストで確認できます。 [#19](https://github.com/kurin0u0/Trilingual/issues/19)
+
 ### 2026-12-29 · テキスト翻訳の計画（Astra）
 
 中国語・英語・日本語の文章を三語併用に訳す機能を計画しています。原文の質問は疑問文のまま訳します。 [#21](https://github.com/kurin0u0/Trilingual/issues/21)

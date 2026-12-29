@@ -120,6 +120,10 @@ MIT License — see [LICENSE](LICENSE).
 
 ## Update history
 
+### 2026-12-29 · Independent reviews (Astra)
+
+When Antigravity is unavailable, the authoring agent opens two independent review sessions. You can follow both reviews and any fixes in the team's pull request. [#19](https://github.com/kurin0u0/Trilingual/issues/19)
+
 ### 2026-12-29 · Translation plan (Astra)
 
 The planned translation option will turn Chinese, English or Japanese text into one Trilingual passage. Questions in the source will stay questions. [#21](https://github.com/kurin0u0/Trilingual/issues/21)

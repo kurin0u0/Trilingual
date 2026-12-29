@@ -31,6 +31,8 @@ flowchart LR
 
 **PR 不问 Owner。** 开、审、改、合都由 Agent 自己走完。只有[协作流程 1.1](docs/00-workflow/collaboration-process-neon.md#11-什么时候找-owner) 列的几件事才找 Owner。
 
+团队 PR 调不到 Antigravity 时，作者按[协作流程 6.6](docs/00-workflow/collaboration-process-neon.md#66-antigravity-不可用时的独立双会话)自动开两个独立会话。两位分别审完整份 PR，作者修改后交回两位复审。两位都批准最新版本、意见已解决、依赖就绪且 CI 全绿，作者直接合并。无需 Owner 在会话之间传话。
+
 ### 方案阶段
 - Claude、Gemini、ChatGPT 三方各自从最新 `main` 切 `docs/<topic>-proposal-<模型名>` 分支，**写完推送前互不看**。
 - Claude 的合成分支把三份原稿的分支合进来（保留原作者提交），再加上合成方案，标清采纳了谁、没采纳为什么。Owner 拍板后，它和设计稿、接口设计文档、节点文档一起作为这个需求的第一张单（契约单）走合并闭环。
@@ -107,7 +109,7 @@ flowchart LR
 1. **合并 PR 后自动删除分支**：`Settings → General → Pull Requests`，勾选 **Automatically delete head branches**。
 2. **保护 `main`**：`Settings → Rules → Rulesets`，目标分支选 Default branch，开启 **Restrict deletions**、**Block force pushes**、**Require a pull request before merging**、**Require status checks to pass**（勾选 `repo-hygiene` 与 `core-and-eval`）。
 3. **提交不带私人邮箱**：GitHub 账号的 [Emails 设置](https://github.com/settings/emails)里打开 **Keep my email addresses private**。
-4. **标签**：`待补审` 用来标先合了、还差一位审阅方的普通 PR。需求优先级写在 Issue 标题里（`[需求][P1] …`）。
+4. **标签**：`待补审` 只用于常规分工中符合 6.5 的普通 PR。独立双会话不能先合后补。需求优先级写在 Issue 标题里（`[需求][P1] …`）。
 
 ## 6. 云端 CI 与本地验收分工
 

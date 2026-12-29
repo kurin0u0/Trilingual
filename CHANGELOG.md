@@ -18,6 +18,7 @@
 - 修复 Studio 漏报语种密度警告和同形异义词提示的问题。Python 与 Studio 共用 11 条精确评分和诊断次数断言。 [#9](https://github.com/kurin0u0/Trilingual/issues/9)（节点 trilingual-standard）
 - 在 Studio 跟读区为单独的「一日」补充两种读法及含义，切换输入时同步隐藏，不改变复制、播放与 SSML。 [#10](https://github.com/kurin0u0/Trilingual/issues/10)（节点 trilingual-standard）
 - 新增[混说听写候选契约](docs/voice-input/spec-astra.md)，区分宿主原音、可选本地识别和文本校对。 [#15](https://github.com/kurin0u0/Trilingual/issues/15)（节点 voice-input）
+- 新增 [Skill 混说听写](skills/trilingual/references/dictation.md)、按停顿或重叠窗口对照的可选本地 WAV 入口与独立包测试。无新增必装依赖。 [#17](https://github.com/kurin0u0/Trilingual/issues/17)（节点 voice-input）
 
 ## 2026-12-28 · trilingual-v1 · v0.2.0 · Astra
 

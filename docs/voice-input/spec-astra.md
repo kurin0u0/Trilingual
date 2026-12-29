@@ -15,6 +15,8 @@
 
 不接管系统麦克风、键盘语音输入或 Studio，不做实时字幕、多人分离、语音克隆、模型训练或自动上传。宿主自身如何传送音频取决于该客户端的设置。只有本机适配脚本在本地推理。
 
+[原型单 #17](https://github.com/kurin0u0/Trilingual/issues/17) · [Skill 听写指令](../../skills/trilingual/references/dictation.md) · [可选本机脚本](../../skills/trilingual/scripts/dictate.py) · [自动测试](../../tests/test_dictation.py)
+
 **分工与状态**　Astra 提交接口候选和隔离原型。实现涉及 Skill 指令与参考、脚本、安装清单、测试及三语说明。独立方案合成、Gemini 及 Claude 评审、Owner 真机验收均需实际记录。本节点不发布服务。
 
 [验收](ac-astra.md) · [测试](tdd-astra.md) · [概要设计](hld-astra.md) · [详细设计](lld-astra.md) · [接口](api-astra.md) · [ADR 0008](../adr/0008-dictation-evidence-astra.md)

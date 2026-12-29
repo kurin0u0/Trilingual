@@ -34,6 +34,8 @@
 npx skills@1.12.2 add kurin0u0/Trilingual --skill trilingual
 ```
 
+**混在音声の文字起こし（プレビュー）**　添付音声を聞き取れるエージェントで、このブランチの Skill を使います。録音を添付して「$trilingual で中国語・英語・日本語を話したとおりに書き起こして。聞き取れない箇所には印を付けて」と頼んでください。「明天的 code review は何時ですか？」なら、言語も語順もそのまま残します。キーボードの音声入力から文字だけが届く場合は、原音を聞き直せないため、疑わしい箇所を示します。ローカルに SenseVoice があれば、[文字起こしガイド](skills/trilingual/references/dictation.md) の WAV 用スクリプトも使えます。サーバーは不要です。
+
 **ローカル MCP 対応クライアント**　Python 3.10 以上の仮想環境で、リポジトリのルートから `python3 -m pip install ".[mcp]"` を実行します。コマンドにはインストール先の `trilingual` の絶対パス、引数には `["mcp"]` を指定します。変換、チェック、辞書検索、音声用の分割、練習の 5 つを呼び出せます。[設定と使用例](skills/trilingual/references/agent-tools.md) を参照してください。音声ツールは分割結果と SSML を返します。再生には Studio を使います。
 
 ## 含まれるもの
@@ -117,6 +119,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 [MIT ライセンス](LICENSE) のもとで公開されています。
 
 ## 更新履歴
+
+### 2026-12-29 · 混在音声の文字起こしを試す（Astra）
+
+音声を扱えるエージェントに録音を添付し、話したとおりに書き起こすよう頼めます。任意のローカル WAV ツールでは、全文と短い区間の認識結果を見比べられます。 [#17](https://github.com/kurin0u0/Trilingual/issues/17)
 
 ### 2026-12-29 · 混在音声の文字起こし案（Astra）
 

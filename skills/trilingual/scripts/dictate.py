@@ -6,7 +6,7 @@ import argparse
 from array import array
 import json
 from pathlib import Path
-import sys
+from typing import BinaryIO
 import wave
 
 RATE = 16_000
@@ -17,25 +17,47 @@ CONTEXT = 200 * MS
 PROBE = 4 * RATE
 
 
+def check_sample_width(source: BinaryIO) -> None:
+    """wave rounds bit depths up to bytes and incomplete frame counts down."""
+    source.seek(12)  # Skip the RIFF header. wave checks the container and codec.
+    while len(header := source.read(8)) == 8:
+        tag, size = header[:4], int.from_bytes(header[4:], "little")
+        if tag == b"data":
+            if size % 2:
+                raise ValueError("Incomplete 16-bit WAV sample.")
+            source.seek(0)
+            return
+        next_chunk = source.tell() + size + size % 2
+        if tag == b"fmt ":
+            fmt = source.read(min(size, 20))
+            bits = int.from_bytes(fmt[14:16], "little")
+            extended = int.from_bytes(fmt[:2], "little") == 0xFFFE
+            if bits != 16 or (extended and int.from_bytes(fmt[18:20], "little") != 16):
+                raise ValueError("Expected 16-bit PCM WAV.")
+        source.seek(next_chunk)
+    raise ValueError("Missing WAV data.")
+
+
 def read_audio(path: Path, window: tuple[int, int] | None) -> tuple[array, int]:
     if not path.is_file():
         raise ValueError("Supply a local WAV file.")
-    with wave.open(str(path), "rb") as wav:
-        if (wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) != (1, 2, RATE):
-            raise ValueError("Expected mono 16 kHz, 16-bit PCM WAV.")
-        count = wav.getnframes()
-        if not 0 < count <= 30 * RATE:
-            raise ValueError("Supply a nonempty clip of at most 30 seconds.")
-        raw = wav.readframes(count)
-        if len(raw) != 2 * count:
-            raise ValueError("Truncated WAV data.")
+    with path.open("rb") as source:
+        check_sample_width(source)
+        with wave.open(source, "rb") as wav:
+            if (wav.getnchannels(), wav.getsampwidth(), wav.getframerate()) != (1, 2, RATE):
+                raise ValueError("Expected mono 16 kHz, 16-bit PCM WAV.")
+            count = wav.getnframes()
+            if not 0 < count <= 30 * RATE:
+                raise ValueError("Supply a nonempty clip of at most 30 seconds.")
+            raw = wav.readframes(count)
+            if len(raw) != 2 * count:
+                raise ValueError("Truncated WAV data.")
 
     start, end = window if window is not None else (0, (count + MS - 1) // MS)
     if not 0 <= start < end <= (count + MS - 1) // MS:
         raise ValueError("Choose a nonempty millisecond range inside the audio.")
+    # wave.readframes already returns PCM in native byte order.
     samples = array("h", raw[start * MS * 2 : end * MS * 2])
-    if sys.byteorder != "little":
-        samples.byteswap()
     return samples, start * MS
 
 
@@ -125,7 +147,7 @@ def main() -> None:
     except OSError:
         parser.error("Could not read the local audio or model files.")
     except (ValueError, RuntimeError) as exc:
-        parser.error(str(exc))
+        parser.error(str(exc) or "Unable to decode audio.")
     print(json.dumps(report, ensure_ascii=False))
 
 

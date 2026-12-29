@@ -1,5 +1,6 @@
 """Offline tests for the Skill's audio path. No ASR weights or microphone required."""
 
+from array import array
 import importlib.util
 import json
 from pathlib import Path
@@ -22,7 +23,7 @@ def write_wav(path, samples, rate=16000):
 
 
 def sound(ms):
-    return b"\x00\x04" * (ms * 16)
+    return array("h", [1024]).tobytes() * (ms * 16)
 
 
 def quiet(ms):
@@ -109,7 +110,7 @@ class DictationTests(unittest.TestCase):
         self.assertEqual(engine.lengths, [96000, 64000, 64000])
 
     def test_fractional_end_and_blank_decode(self):
-        frames = sound(4000) + b"\x00\x04"
+        frames = sound(4000) + sound(1)[:2]
         data = self.transcribe(frames, FakeRecognizer(("", ""), ("", ""), ("", "")))
         self.assertEqual(data["status"], "unrecognized")
         end = data["segments"][-1]["end_ms"]
@@ -139,6 +140,21 @@ class DictationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.tool.transcribe(self.wav, self.model)
         load.assert_not_called()
+
+    def test_requires_whole_pcm16_samples_even_with_metadata(self):
+        write_wav(self.wav, quiet(200))
+        good = self.wav.read_bytes()
+        for problem in (good[:34] + (12).to_bytes(2, "little") + good[36:],
+                        good[:40] + (len(good) - 45).to_bytes(4, "little") + good[44:]):
+            self.wav.write_bytes(problem)
+            with self.subTest(header=problem[:44]), self.assertRaises(ValueError):
+                self.tool.transcribe(self.wav, self.model)
+
+        # A padded ancillary chunk can move fmt away from the usual fixed offset.
+        chunk = b"JUNK" + (3).to_bytes(4, "little") + b"abc\0"
+        size = len(good) + len(chunk) - 8
+        self.wav.write_bytes(b"RIFF" + size.to_bytes(4, "little") + good[8:12] + chunk + good[12:])
+        self.assertEqual(self.tool.transcribe(self.wav, self.model)["status"], "no_speech")
 
     def test_installed_skill_works_outside_checkout_without_sdk(self):
         action, = install_skill("antigravity", project_dir=self.root)

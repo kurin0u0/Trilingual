@@ -20,7 +20,10 @@ _INITIALISMS = frozenset("""
     LLM ML NLP OK PC PDF SDK SOS SQL SSH SSML STT TTS UK UI URL USB UX XML
 """.split())
 _EN_WORD = re.compile(r"(?<![A-Za-z0-9])(?:[A-Z](?:\.[A-Z])+|[A-Z]{2,5})(?![A-Za-z0-9])")
-_CLOCK = re.compile(r"何時(?=ですか|から|まで|ごろ|頃|に[来着行集合]|[?？])")
+# A foreign noun followed by は + a negative form of 要る can be
+# misread as the verb 入る when the Japanese span is analyzed alone.
+_NEED = re.compile(r"^(\s*)は(?=い(?:らな(?:い|く|かった|けれ)|りません))")
+_CLOCK = re.compile(r"何時(?=ですか|から|まで|ごろ|頃|に(?:[来着行集合始終]|開始|終了|はじま|おわ)|[?？])")
 _DURATION = re.compile(r"だけ|ずつ|あたり|につき|かか|で(?:完成|完了|終|でき)")
 _END = re.compile(r"[。！？!?,，、.;；:：][」』”\")]*\s*$")
 
@@ -97,6 +100,9 @@ def apply_readings(spans: list[dict]) -> list[dict]:
                 dotted = re.search(r"(?:[A-Z]\.){2,}\s*$", previous)
                 continues = bool(previous.strip()) and (not _END.search(previous) or bool(dotted))
                 reading = _japanese(text, continues)
+                if continues and result[-1]["bucket"] == "en" and _NEED.match(text):
+                    reading = _NEED.sub(r"\1は ", reading, count=1)
+                    entry.setdefault("warning", "Assuming は + 要る after English. Check if 入る was intended.")
             else:
                 reading = text
                 terms = _mandarin_terms(text)

@@ -30,3 +30,7 @@ Python 使用 `trilingual.to_reading_plan(text, options=None, lexicon=None)`，�
 `synthesize.py --clarity` 包含第三阶段处理。它与 `--prosody`、`--baseline` 互斥，要求指定 `--models` 和新的 `--output`，只接受默认组合 `zm_yunxi+am_michael+jm_kumo`。成功时 JSON 另含 `prosody: true`、`clarity: true` 和 `speaker_weights: [1,4,1]`，配比按组合顺序标注，仅指说话人部分。
 
 `compare_prosody.py --clarity` 生成 24 对 WAV，清单的 `before` 代表第三阶段，`after` 代表第四阶段。省略该开关仍生成第二、三阶段的 30 对对照。`check_english.py`、`measure_speaker.py` 和 `measure_prosody.py` 读取本地清单，向标准输出写入 JSON。[用法与依赖](../../tools/voice/README.md)
+
+## 审阅后的读音修正
+
+读音计划从 UTF-8 文件或字节流获取原文时保留 CRLF 和单独的 CR，避免后续区间偏移。明确询问开始、结束时间的「何時に」保留日语。英文词后紧接「はいらない」「はいりません」等否定活用时，默认按助词「は」加「要る」处理并标记歧义。若原意是「入る」，可以显式提供 `reading`。不跨句号推断，也不改「にはいらない」「へはいります」。

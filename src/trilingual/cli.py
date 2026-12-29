@@ -22,12 +22,16 @@ from .tts import to_ssml, to_tts_segments
 from .readings import to_reading_plan
 
 
-def _read_text(text_arg: str | None, file_arg: str | None) -> str:
+def _read_text(text_arg: str | None, file_arg: str | None, *, verbatim: bool = False) -> str:
     if text_arg is not None:
         return text_arg
     if file_arg is not None:
+        if verbatim:
+            return Path(file_arg).read_bytes().decode("utf-8")
         return Path(file_arg).read_text(encoding="utf-8")
     if not sys.stdin.isatty():
+        if verbatim and hasattr(sys.stdin, "buffer"):
+            return sys.stdin.buffer.read().decode("utf-8")
         return sys.stdin.read()
     raise SystemExit("Provide input text as an argument, via --file, or on stdin.")
 
@@ -76,7 +80,7 @@ def _cmd_lookup(args: argparse.Namespace) -> int:
 
 
 def _cmd_ssml(args: argparse.Namespace) -> int:
-    text = _read_text(args.text, args.file)
+    text = _read_text(args.text, args.file, verbatim=args.readings)
     if not args.readings:
         text = text.strip()
     opts = ConvertOptions(

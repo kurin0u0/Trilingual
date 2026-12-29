@@ -15,10 +15,12 @@ import unicodedata
 import wave
 
 if not __package__:
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+    root = Path(__file__).resolve().parents[2]
+    sys.path[:0] = [str(root), str(root / "src")]
 
 from skills.trilingual.scripts import dictate
 from tools.voice.blind import read_audio
+from trilingual.readings import _INITIALISMS
 
 SIDES = ("before", "after")
 WINDOWS = {"isolated": (0, 0), "lead55_tail50": (55, 50), "lead100_tail100": (100, 100)}
@@ -52,33 +54,30 @@ def negation_flags(rows):
 
 
 def words(text):
-    """Keep a barrier at other scripts and group consecutive spelled-out letters."""
+    """Preserve word boundaries and keep a barrier at other scripts."""
     value = unicodedata.normalize("NFKD", text.casefold())
     value = "".join(ch for ch in value if not unicodedata.combining(ch))
     value = re.sub(r"(?<=[a-z])['’‘ʼ](?=[a-z])", "", value)
-    letters = ""
     for token in re.findall(r"[a-z0-9]+|[^\W_a-z0-9]+", value):
-        if re.fullmatch("[a-z]", token):
-            letters += token
-            continue
-        if letters:
-            yield letters
-            letters = ""
         yield token if re.fullmatch("[a-z0-9]+", token) else None
-    if letters:
-        yield letters
 
 
 def english_key(text):
-    parts = list(words(text))
+    parts = tuple(words(text))
     if not parts or None in parts:
         raise ValueError("Expected an English reference with Latin words or numbers.")
-    return "".join(parts)
+    # Allow "pd f" or "u rl" only for known initialisms, never for ordinary words.
+    uppercase = re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", text))
+    return parts, uppercase in _INITIALISMS
 
 
 def matches(key, text):
     """Match contiguous whole words, allowing extra words outside the target."""
-    tokens = list(words(text))
+    parts, spelled = key
+    tokens = tuple(words(text))
+    if not spelled:
+        return any(tokens[i:i + len(parts)] == parts for i in range(len(tokens)))
+    key = "".join(parts)
     for start in range(len(tokens)):
         found = ""
         for token in tokens[start:]:

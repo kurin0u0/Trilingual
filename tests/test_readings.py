@@ -93,6 +93,28 @@ class ReadingTests(unittest.TestCase):
         self.assertEqual(plan[0]["pinyin"], "wan2 le5")
         self.assertEqual([x["reading"] for x in plan[2:]], ["ASR", "はまだです。", "A-S-R"])
 
+    def test_clock_before_start_and_end_stays_in_japanese(self):
+        for text in ("会議は何時に始まりますか？", "meeting は何時に終わりますか？",
+                     "授業は何時にはじまりますか？", "何時に開始しますか？"):
+            plan = to_reading_plan(text)
+            self.assertEqual("".join(s["surface"] for s in plan), text)
+            self.assertTrue(any("ナンジ" in s["text"] and s["bucket"] == "ja" for s in plan))
+        self.assertEqual(to_reading_plan("何時もありがとう。")[0]["text"], "いつもありがとう。")
+
+    def test_negative_need_after_a_foreign_noun(self):
+        for text, expected in (("チケットはいらない。", "は いらない。"),
+                               ("メールはいりません。", "は いりません。"),
+                               ("coffee はいらなかった。", "は いらなかった。")):
+            plan = to_reading_plan(text)
+            self.assertEqual(plan[-1]["reading"], expected)
+            self.assertIn("入る", plan[-1]["warning"])
+            self.assertEqual("".join(s["surface"] for s in plan), text)
+        for text in ("ホテルにはいらない。", "チケットがはいらない。", "PC。はいらない。",
+                     "箱にはいらないよ。", "はいらない。", "PC はいります。"):
+            self.assertNotIn("reading", to_reading_plan(text)[-1])
+        custom = [dict(lang="en-US", text="box"), dict(lang="ja-JP", text="はいらない。", reading="入らない。")]
+        self.assertEqual(speech.plan("segments", json.dumps(custom))[-1]["reading"], "入らない。")
+
     def test_bad_annotations_are_rejected(self):
         term = {"start": 0, "text": "完了", "pinyin": "wánliǎo"}
         for terms in ([], [None], [term, term], [dict(term, start=-1)], [dict(term, start=True)],
@@ -117,12 +139,15 @@ class ReadingTests(unittest.TestCase):
         self.assertIn("wa↗n lɤ", phones("我做完了。"))
         self.assertIn("wa↗nljau↓", phones("今日のテストは完了しました。"))
         self.assertIn("ˈAˈɛsˈɑɹ", phones("今天我们测试 ASR 模型。"))
+        self.assertIn("βaiɾanai", phones("チケットはいらない。"))
+        self.assertIn("βaiɾʲi", phones("メールはいりません。"))
         self.assertIn("βa mada", phones("ミーティングはまだです。"))
         self.assertIn("hamada", phones("はまださんです。"))
         self.assertIn("e hai", phones("会社へはいります。"))
         self.assertIn("e βa", phones("会社へは行きません。"))
         self.assertIn("maseɴ", phones("会社へは行きません。"))
         self.assertIn("tˈɛst o", phones("テストをします。"))
+        self.assertRegex(phones("会議は何時に始まりますか？"), r"βa na[ɲɴ] *ʥi")
         self.assertIn("naɲʥi", phones("明天的 code review は何時ですか？"))
         with self.assertRaises(ValueError):
             speech.numbered_pinyin("确认", "wánliǎo")

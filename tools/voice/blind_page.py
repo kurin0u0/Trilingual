@@ -42,7 +42,7 @@ PAGE = r'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
-<title>语音盲听 · 第三阶段</title>
+<title>语音盲听 · Trilingual</title>
 <style>
 :root{--bg:#f5f6f6;--ink:#172c35;--muted:#576d76;--border:#dde4e6;--soft:#f3f6f6;--accent:#006e66;--tint:#e4f4ef;--paper:#fff;--wide:1072px;--rad:16px;--edge:clamp(16px,4vw,50px);color-scheme:light}
 *{box-sizing:border-box}
@@ -185,7 +185,7 @@ footer{position:sticky;bottom:0;display:flex;align-items:center;justify-content:
 <header><div class="inner">
 <div class="brand">
 <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 13v6M9.5 7v18M16 3v26M22.5 10v12M29 14v4" stroke="currentColor" stroke-width="3.7" stroke-linecap="round"/></svg>
-<h1>语音盲听</h1><span class="phase">第三阶段</span></div>
+<h1>语音盲听</h1><span class="phase">三语对照</span></div>
 <div class="tools"><span class="save" id="save"></span>
 <button class="solid" id="export" title="导出全部答题记录为 JSON"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>导出答卷</button>
 </div></div></header>

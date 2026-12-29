@@ -51,6 +51,18 @@ class CliTests(unittest.TestCase):
         _, out = self._run(["ssml", "--segments", "完了"])
         self.assertEqual(json.loads(out), [{"lang": "zh-CN", "bucket": "zh", "text": "完了"}])
 
+    def test_reading_offsets_preserve_crlf_and_lone_cr(self):
+        text = "明日\r\nPDFは来る？\r"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "example.txt")
+            path.write_bytes(text.encode())
+            code, out = self._run(["ssml", "--readings", "--file", str(path)])
+        self.assertEqual(code, 0)
+        plan = json.loads(out)
+        self.assertEqual("".join(p["surface"] for p in plan), text)
+        for span in plan:
+            self.assertEqual(text[span["source_start"]:span["source_end"]], span["surface"])
+
     def test_lint_exit_codes_and_json(self) -> None:
         code, out = self._run(["lint", "--json", "今日の meeting で schedule を确认します。"])
         self.assertEqual(code, 0)

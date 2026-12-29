@@ -19,9 +19,11 @@ def clip(text="team", **options):
 
 class EnglishWindowsTests(unittest.TestCase):
     def test_matching_uses_whole_words_and_preserves_script_barriers(self):
-        positives = [("AI", "试试Ａ.Ｉ。"), ("PDF", "p d f file"), ("cafe", "café"),
+        positives = [("AI", "试试Ａ.Ｉ。"), ("PDF", "p d f file"), ("PDF", "pd f"),
+                     ("URL", "u rl"), ("cafe", "café"),
                      ("lunch", "Lunch shot"), ("code review", "the code-review!"), ("don't", "don’t")]
-        negatives = [("AI", "train"), ("team", "teams"), ("it", "site"), ("AI", "AのI"),
+        negatives = [("AI", "train"), ("team", "teams"), ("team", "tea m"), ("hotel", "hot el"),
+                     ("link", "li nk"), ("code review", "codereview"), ("it", "site"), ("AI", "AのI"),
                      ("code review", "code revision"), ("code review", "code和review")]
         for ref, text in positives + negatives:
             with self.subTest(ref=ref, text=text):

@@ -115,6 +115,7 @@ class BlindTests(unittest.TestCase):
             keys = json.loads((out / "key.json").read_text(encoding="utf-8"))
             self.assertEqual(len(keys), 2)
             html = (out / "listen-1.html").read_text(encoding="utf-8")
+            self.assertNotIn("第三阶段", html)
             self.assertEqual(html.count("data:audio/wav;base64,"), 4)
             for label in ("private-text", "hidden-target", "hidden-reading", "H1-after.wav"):
                 self.assertNotIn(label, html)

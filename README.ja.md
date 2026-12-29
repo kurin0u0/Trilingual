@@ -118,6 +118,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新履歴
 
+### 2026-12-29 · 混在音声の文字起こし案（Astra）
+
+中国語・英語・日本語を話した順に書き起こす機能を計画しています。下書きしかないときは、聞き間違いの可能性がある箇所を示して確認します。 [#15](https://github.com/kurin0u0/Trilingual/issues/15)
+
 ### 2026-12-29 · 「一日」の読み分け（Astra）
 
 「一日」だけを入力すると、月の初日を指す「ついたち」と、日数を表す「いちにち」の違いを表示します。コピーと読み上げの内容は従来どおりです。 [#10](https://github.com/kurin0u0/Trilingual/issues/10)

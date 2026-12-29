@@ -107,3 +107,26 @@ python3 tools/voice/blind.py score ../blind/key.json answers.json > scored.json
 ```
 
 逐份统计四项偏好，平局、听不准和缺答各自计数。评分文件里的 `manual_review` 列出两种条件的听写和参考读法，供人工核对目标词、助词与否定。评测结果见[第三阶段记录](../../docs/voice-output/prosody-astra.md)。
+
+## 第四阶段的英文时长与整句音色
+
+安装第三阶段的可选依赖，使用同一套本地 Kokoro 文件。单句用 `--clarity`，包含第三阶段的跨语言语调和停顿规则。它只接受默认的三人组合，会把整句的说话人参考改为中英日 1∶4∶1。偏短的英文音素会延长，在 0.95 倍速时每个英文音素词最多补 75 ms。需要额外一次时长预测。保留 `--prosody` 可以只开第三阶段。
+
+```sh
+printf '%s' '会議の link を送ってね。' | .venv/bin/python tools/voice/synthesize.py \
+  --clarity --models "$MODELS" --output clarity.wav
+.venv/bin/python tools/voice/compare_prosody.py --clarity --models "$MODELS" --out ../pairs4
+MANIFEST=../pairs4/manifest.json
+python3 tools/voice/blind.py make "$MANIFEST" ../blind4
+.venv/bin/python tools/voice/measure_prosody.py "$MANIFEST" > ../prosody4.json
+```
+
+这次的 24 组以第三阶段为 `before`，第四阶段为 `after`。同样可用前面的离线盲听步骤。可选的英文回识与整句音色测量使用 Python 3.12、`sherpa-onnx==2.0.4` 和系统 `ffmpeg`。使用可信的本地模型。将 `SENSEVOICE` 指向 `sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17` 的目录，内含 `model.int8.onnx` 与 `tokens.txt`。将 `CAMPPLUS` 指向 `3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx` 文件。
+
+```sh
+.venv/bin/python -m pip install sherpa-onnx==2.0.4
+.venv/bin/python tools/voice/check_english.py "$MANIFEST" --models "$SENSEVOICE" > ../english4.json
+.venv/bin/python tools/voice/measure_speaker.py "$MANIFEST" --model "$CAMPPLUS" > ../speaker4.json
+```
+
+两项检查也支持第三阶段的配对清单。英文检查只接受每句至多一段英文，按完整词序列匹配。整句用自动语种，局部按原时标、前后多取 55/50 ms、两侧多取 100 ms 各测一次，每种局部片段再各补 150 ms 静音，指定英语。否定词仅作复听提示。音色工具比较同一版本内不同整句的向量，不能直接测出一句中间有没有换人感。参见[实验记录](../../docs/voice-output/clarity-astra.md)。

@@ -48,4 +48,4 @@
 
 不同窗口可能保留连读部分，也可能纳入邻语。每个条件每句只有一个波形，ASR 的差异无法单独证明原因或真人可懂度。
 
-在本目录运行 `bash run.sh` 重测，运行 `python3 -B report.py` 重建表格。完整转写、音频哈希、窗口、判分记录见 `windows.json`。
+在仓库根目录运行 `python tools/voice/check_english.py recordings/manifest.json --models "$SENSEVOICE" > windows.json`。用第三阶段的配对目录重测旧波形。重新合成时模型会产生随机差异，不能期待完全相同的分数。环境与判分方法见[实验说明](../../tools/voice/README.md)。

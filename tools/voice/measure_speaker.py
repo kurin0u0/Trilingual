@@ -1,0 +1,100 @@
+"""Compare whole-utterance CAM++ embeddings. Requires sherpa-onnx==2.0.4."""
+
+import argparse
+from collections import Counter, defaultdict
+import hashlib
+from itertools import combinations
+import json
+from math import fsum, hypot, isfinite
+from pathlib import Path
+from statistics import fmean
+import wave
+
+if __package__:
+    from .blind import read_audio
+else:
+    from blind import read_audio
+
+MODEL = "3dspeaker_speech_campplus_sv_zh_en_16k-common_advanced.onnx"
+SHA256 = "53cab20ba8f2eb2f6e2d89ecc18e88ef3222169b61b4419cbc13666744a4574b"
+VERSIONS = ("before", "after")
+
+
+def load_extractor(model):
+    if model.stat().st_size != 28281165 or hashlib.sha256(model.read_bytes()).hexdigest() != SHA256:
+        raise ValueError(f"Expected the pinned {MODEL}.")
+    import sherpa_onnx as sherpa
+
+    config = sherpa.SpeakerEmbeddingExtractorConfig(model=str(model), num_threads=1, provider="cpu")
+    if not config.validate():
+        raise ValueError("Invalid speaker extractor configuration.")
+    return sherpa.SpeakerEmbeddingExtractor(config), sherpa.__version__
+
+
+def embed(extractor, samples):
+    if not any(samples):
+        raise ValueError("Silent recording.")
+    stream = extractor.create_stream()
+    stream.accept_waveform(24000, [x / 32768.0 for x in samples])
+    stream.input_finished()
+    if not extractor.is_ready(stream):
+        raise ValueError("Recording too short to estimate speaker similarity.")
+    vector = extractor.compute(stream)
+    norm = hypot(*vector)
+    if len(vector) != 192 or not isfinite(norm) or not norm:
+        raise ValueError("Invalid CAM++ embedding.")
+    return tuple(x / norm for x in vector)
+
+
+def summarize(pairs):
+    if not pairs:
+        return None
+    before, after = (fmean(column) for column in zip(*pairs))
+    return dict(pairs=len(pairs), before=before, after=after, after_minus_before=after - before)
+
+
+def measure(manifest, extractor):
+    folder = manifest.resolve().parent
+    items = json.loads(manifest.read_text(encoding="utf-8"))["items"]
+    ids = [item["id"] for item in items]
+    categories = [item["category"] for item in items]
+    files = [(folder / item[v]["file"]).resolve() for item in items for v in VERSIONS]
+    if not all(isinstance(key, str) and key.strip() for key in ids + categories):
+        raise ValueError("Expected a nonempty ID and category for each sentence.")
+    if len(ids) < 2 or len(set(ids)) != len(ids) or len(set(files)) != len(files):
+        raise ValueError("Expected at least two distinct sentences with unique IDs and recording paths.")
+
+    vectors = [[embed(extractor, read_audio(folder, item[v]["file"])) for v in VERSIONS] for item in items]
+    by_group = defaultdict(list)
+    within, across = [], []
+    for i, j in combinations(range(len(items)), 2):
+        # Compare different sentences within each version, never two versions of the same sentence.
+        scores = tuple(fsum(x * y for x, y in zip(a, b)) for a, b in zip(vectors[i], vectors[j]))
+        groups = tuple(sorted((categories[i], categories[j])))
+        by_group[groups].append(scores)
+        (within if groups[0] == groups[1] else across).append(scores)
+
+    return dict(metric="Mean whole-utterance cosine, a proxy only. The zh/en model is unvalidated for Japanese.",
+                category_counts=Counter(categories), whole_wav_count=len(files),
+                all_pairs=summarize(within + across), across_categories=summarize(across),
+                within_categories=summarize(within),
+                by_category_pair=[dict(categories=group, cosine=summarize(pairs))
+                                  for group, pairs in sorted(by_group.items())])
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("manifest", type=Path)
+    parser.add_argument("--model", type=Path, required=True, help=f"Trusted local {MODEL}")
+    args = parser.parse_args()
+    try:
+        extractor, version = load_extractor(args.model)
+        result = measure(args.manifest, extractor)
+        result.update(model=MODEL, model_sha256=SHA256, sherpa_onnx=version)
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+    except (OSError, ImportError, KeyError, TypeError, ValueError, RuntimeError, wave.Error, EOFError) as error:
+        parser.error(str(error))
+
+
+if __name__ == "__main__":
+    main()

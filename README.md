@@ -118,6 +118,10 @@ MIT License — see [LICENSE](LICENSE).
 
 ## Update history
 
+### 2026-12-29 · Two readings of 一日 (Astra)
+
+Enter `一日` on its own to see when to use ついたち (the first of the month) or いちにち (one day). Copying and playback still use the default reading. [#10](https://github.com/kurin0u0/Trilingual/issues/10)
+
 ### 2026-12-29 · Studio lint scores (Astra)
 
 Studio now flags missing language layers in longer drafts and explains false friends such as `勉强` without deducting points. Scores match the CLI on all 11 test cases. [#9](https://github.com/kurin0u0/Trilingual/issues/9)

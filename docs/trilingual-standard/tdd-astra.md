@@ -94,6 +94,10 @@ PYTHONPATH=src python3 -m unittest tests.test_linter.LinterTests.test_exact_lint
 node --test --test-name-pattern=lint tests/studio.test.js
 ```
 
+**#10 · T4**　0.2.0 跟读区只列「ついたち」。加入两种读法后，执行 `node --test --test-name-pattern='一日 hint' tests/studio.test.js`。分别检查单词、前后空白、带标点、带月份、「一日中」、其他输入及清空。模拟日语音色应只读「ついたち」。三种复制结果都不包含解释。
+
+本地用 Chromium 在 320 和 390 像素宽的浅色界面以及 1180 像素宽的深色界面复查。输入「一日」，检查跟读区的两组说明、无障碍树中的状态区域和剪贴板，再在同一页切换 C15、C14、C16 和空输入。两组说明在窄屏分行，宽屏并列，切换后没有遗留提示。未使用实体手机或读屏软件听验。
+
 ## 回归命令与实测
 
 ```sh

@@ -22,9 +22,11 @@
 
 ## 修正进展与待验项目
 
+本批的作者自查、两份独立 Codex 技术复核、GitHub bot 回执和 CI 见各单关联的 PR。优先查找的 Antigravity 在执行环境不可用。两份技术复核与作者同属 Codex，不能作为 Gemini 或 Claude 的跨角色签字。#9 的首轮复核指出空白字符导致分数偏差，修正后按新提交重新审阅。
+
 | 项目 | 证据与后续验收 |
 | --- | --- |
-| A4 · 歧义 | C14 的两种含义可见，C15 与 C16 不残留旧提示 |
+| A4 · 歧义 | [#10](https://github.com/kurin0u0/Trilingual/issues/10) 已验证 C14 的两种含义、剪贴板与读音。C15 与 C16 不残留提示 |
 | A6 · 评分与提示 | [#9](https://github.com/kurin0u0/Trilingual/issues/9) 在五端复验 11 条质检，分数和诊断次数一致。共用断言已纳入 CI |
 | A7 · 朗读 | [#8](https://github.com/kurin0u0/Trilingual/issues/8) 已覆盖日语回退与已知英语路由。实体设备听验仍需另做 |
 | A1、A4、A8 · 客户端 | 在目标宿主验证多轮开关、保护内容和发现能力，注明版本和未测项 |

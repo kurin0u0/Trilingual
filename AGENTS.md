@@ -19,7 +19,7 @@ Owner 只说“领单”或者没说具体做什么时，按这个顺序找活�
 
 1. **文档文件名加 `-模型名`**：Agent 新写的文档（`docs/` 下的设计、提案、规范、评审、计划、审计报告、数据报告、发布报告、复盘）按[文档索引](docs/README.md)选目录，命名为 `docs/<目录>/<topic>-<模型名>.md`。只限文档，代码、词库、Skill 包、配置、迁移不加；`README.md`、`README.zh-CN.md`、`README.ja.md`、`CONTRIBUTING.md`、`AGENTS.md`、`CLAUDE.md`、`CHANGELOG.md`、`docs/README.md`、`skills/trilingual/SKILL.md` 和各代码目录下的 `README.md` 保持原名。
 2. **每条 commit subject 末尾加 `-模型名`**：`<type>: <summary>-<模型名>`，PR 标题同理。
-3. **一单一个短分支，作者开 PR、作者合并，不问 Owner**：每张单从最新 `main` 切出 `<type>/<topic>-<模型名>` 分支，一两天内合，没做完的功能藏在开关后面。审阅方都批准、自动检查全绿以后由作者合并。
+3. **一单一个短分支，作者开 PR、作者合并，不问 Owner**：每个并行写入者（含同模型不同会话）独占一个短分支和一个工作目录。同机用 [worktree 开工命令](docs/00-workflow/agent-workflow.md#并行开发与成果链接)，禁止在共享目录切分支或同时推同一分支。每张单从最新 `main` 切出 `<type>/<topic>-<模型名>` 分支，一两天内合，没做完的功能藏在开关后面。审阅方都批准、自动检查全绿以后由作者合并。
 4. **开发节点按需求算**：一个需求从拍板到全量发布是一个节点，Spec、AC、TDD（测试设计）、HLD、LLD、ADR、API doc 在契约单里建好，之后每张单更新受影响的部分；`CHANGELOG.md` 每张单加一条。位置与命名见规则文档的规则 4。
 5. **三语 README 一起改**：`README.md`（英文）、`README.zh-CN.md`（简体中文）、`README.ja.md`（日语）给使用者看。每次更新在三份 README 的末尾更新区顶部加上日期、主题、模型、摘要和 Issue 或 PR 链接，详见[规则 5](docs/00-workflow/agent-workflow.md#规则-5三语-readme-一起改)。工程细节写进 `CHANGELOG.md`。开头的名字和标语由 Owner 定。
 

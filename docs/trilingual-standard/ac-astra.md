@@ -25,6 +25,8 @@
 
 **A9 补充验收**　[派活单 #19](https://github.com/kurin0u0/Trilingual/issues/19) 的团队 PR 在 Antigravity 不可用时应记录原因和两个独立会话的结论。按 [T9](tdd-astra.md#t9-独立双会话) 逐项核对。两位均批准当前版本、所有意见已解决且当前 CI 通过后，作者自行合并，无需 Owner 转达。可对照 [#16 的两份审阅](https://github.com/kurin0u0/Trilingual/pull/16) 和 [#18 的修改与复审](https://github.com/kurin0u0/Trilingual/pull/18)。
 
+**A9 并行验收**　[#25](https://github.com/kurin0u0/Trilingual/issues/25) 要求两项任务能分别修改、暂存同一路径，调用者原有的暂存和未暂存内容不变。两者均从开工时查到的远端主线提交起步。重名、目标目录已存在、分支名无效或远端不可用时停止。每个 PR 的 CI 摘要能按实际提交查看源码、下载对应的 ZIP。验收方法见 [T9](tdd-astra.md#t9-并行开发)。
+
 ## 修正验收
 
 | 单 | 复现操作 | 合格条件 | 结果 |

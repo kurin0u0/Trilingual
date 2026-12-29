@@ -120,6 +120,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新记录
 
+### 2026-12-29 · 分开查看并行开发的版本（Astra）
+
+在各自 PR 的 CI 摘要中查看源码或下载对应版本。将两份 ZIP 分别解压，打开各自的 `studio/index.html` 就能对照效果。 [#25](https://github.com/kurin0u0/Trilingual/issues/25)
+
 ### 2026-12-29 · 独立双审（Astra）
 
 Antigravity 不可用时，提交改动的 Agent 会自动开启两个独立会话审阅。你可以在团队的 PR 里查看两份结论和后续修正。 [#19](https://github.com/kurin0u0/Trilingual/issues/19)

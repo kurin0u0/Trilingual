@@ -19,6 +19,19 @@ jobs:
     name: repo-hygiene
     runs-on: ubuntu-latest
     steps:
+      - name: Link the PR head for side-by-side testing
+        if: github.event_name == 'pull_request'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          repo="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          {
+            echo "### PR snapshot · $HEAD_SHA"
+            echo "[Browse source]($repo/tree/$HEAD_SHA) · [Download ZIP]($repo/archive/$HEAD_SHA.zip)"
+            echo
+            echo 'For Studio, extract the ZIP and open `studio/index.html`. Only run code you trust.'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Checkout repository
         uses: actions/checkout@v4
 

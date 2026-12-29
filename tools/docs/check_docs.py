@@ -118,7 +118,7 @@ BANDS: dict[str, tuple[str, list[str | tuple[str, str]]]] = {
 
 PR_TEMPLATE = ".github/pull_request_template.md"
 PR_TEMPLATE_HEADINGS = [
-    "## 关联", "## 改了什么", "## 怎么测的", "## 风险等级", "## 高危操作",
+    "## 关联", "## 分支与成果", "## 改了什么", "## 怎么测的", "## 风险等级", "## 高危操作",
     "## 功能开关", "## 节点文档", "## 审阅",
 ]
 ISSUE_CONFIG = ".github/ISSUE_TEMPLATE/config.yml"
@@ -131,7 +131,7 @@ ISSUE_FORMS = {
         "[数据]", ["requirement", "need", "sources", "annotation", "spot-check", "delivery", "compliance"]),
     ".github/ISSUE_TEMPLATE/3-work-ticket.yml": (
         "[单]", ["requirement", "owner", "paths", "task", "done", "risk", "risk-areas",
-                 "dangerous", "flag", "branch", "depends"]),
+                 "dangerous", "flag", "branch", "parallel", "depends"]),
 }
 FORM_TYPES = {"markdown", "textarea", "input", "dropdown", "checkboxes"}
 

@@ -73,7 +73,14 @@ body:
     id: branch
     attributes:
       label: 分支名
-      description: type/topic-模型名，例如 feat/12-sudachi-backend-astra
+      description: 每位并行写入者独占一条分支。可先填分支主题，领单后补全名，例如 feat/12-sudachi-backend-astra
+    validations:
+      required: true
+  - type: textarea
+    id: parallel
+    attributes:
+      label: 并行分工与成果
+      description: 写明并行单、共享文件、合入顺序或候选方案的比较方式。领单时确认使用独立工作目录，开 PR 后补成果链接。不填本机路径。
   - type: input
     id: depends
     attributes:

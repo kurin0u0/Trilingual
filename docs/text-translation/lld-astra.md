@@ -7,3 +7,5 @@
 5. 按原结构复原，逐句核对条件、指代、否定、数字和不可改写片段。容量不足时标明未完成位置，按段续译。不得用摘要代替剩余内容。
 
 [入口约定](api-astra.md) · [验收用例](ac-astra.md)
+
+[翻译指南](../../skills/trilingual/references/translation.md)随 Skill 分发。在安装器的 `_SKILL_FILES` 和 wheel 的 `trilingual.skills` 中显式列入同一文件，目录与覆盖策略保持不变。独立脚本通过现有同步流程更新。短指令与[对话配方](../../skills/trilingual/references/prompt-recipes.md)首个文本块逐字一致。

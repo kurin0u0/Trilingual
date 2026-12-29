@@ -1,6 +1,6 @@
 # 把中英日文本翻译成 Trilingual
 
-[需求 #20](https://github.com/kurin0u0/Trilingual/issues/20) · P1 · [契约 #21](https://github.com/kurin0u0/Trilingual/issues/21) · [可行性](../02-design/text-translation-feasibility-astra.md)
+[需求 #20](https://github.com/kurin0u0/Trilingual/issues/20) · P1 · [契约 #21](https://github.com/kurin0u0/Trilingual/issues/21) · [实现 #24](https://github.com/kurin0u0/Trilingual/issues/24) · [可行性](../02-design/text-translation-feasibility-astra.md)
 
 在现有 `$trilingual` 中增加一次性翻译入口。例句「请把『今天的会上能确认吗？』翻成三语并用」可以译作「今日の meeting で确认できますか？」。英文和日文也能得到同一种风格。具体措辞取决于原文和语境。
 

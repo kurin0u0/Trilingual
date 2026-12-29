@@ -39,6 +39,18 @@ class CliTests(unittest.TestCase):
         self.assertIn("[B2]", out)
         self.assertNotIn("[B3]", out)
 
+    def test_speech_readings_are_opt_in_and_preserve_source_positions(self) -> None:
+        text = "  今日のＡＳＲは完了しました。"
+        code, out = self._run(["ssml", "--readings", text])
+        self.assertEqual(code, 0)
+        plan = json.loads(out)
+        self.assertEqual(plan[1]["source_start"], 5)
+        self.assertEqual(plan[1]["reading"], "A-S-R")
+        self.assertEqual(plan[3]["terms"][0]["pinyin"], "wánliǎo")
+        self.assertEqual("".join(p["surface"] for p in plan), text)
+        _, out = self._run(["ssml", "--segments", "完了"])
+        self.assertEqual(json.loads(out), [{"lang": "zh-CN", "bucket": "zh", "text": "完了"}])
+
     def test_lint_exit_codes_and_json(self) -> None:
         code, out = self._run(["lint", "--json", "今日の meeting で schedule を确认します。"])
         self.assertEqual(code, 0)

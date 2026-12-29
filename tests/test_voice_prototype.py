@@ -19,16 +19,20 @@ class VoiceTests(unittest.TestCase):
         for text in ("今日のミーティングで確認します。", "手紙と職場で", "モフモフズです。",
                      "信じる。", "今日はドキドキした。", "ググってみた。", "四月一日中に確認します。"):
             with self.subTest(text=text):
-                self.assertEqual(speech.plan("trilingual", text),
-                                 [s.to_dict() for s in to_tts_segments(text)])
+                legacy = [s.to_dict() for s in to_tts_segments(text)]
+                self.assertEqual(speech.plan("trilingual", text, baseline=True), legacy)
+                spans = speech.plan("trilingual", text)
+                self.assertEqual([{k: s[k] for k in ("lang", "bucket", "text")} for s in spans], legacy)
+                self.assertEqual("".join(s["surface"] for s in spans), text)
 
     def test_no_pinyin_or_fullwidth_english_leak(self):
         result = speech.plan("trilingual", "開発ＴＴＳで確認します。")
         self.assertEqual([(s["bucket"], s["text"]) for s in result],
                          [("zh", "开发"), ("en", "TTS"), ("ja", "で"), ("zh", "确认"), ("ja", "します。")])
-        for txt in ("きょうの meeting で quèrèn します。", "一日", "「一日」。"):
-            with self.assertRaises(ValueError):
-                speech.plan("trilingual", txt)
+        with self.assertRaises(ValueError):
+            speech.plan("trilingual", "きょうの meeting で quèrèn します。")
+        for txt in ("一日", "「一日」。", "（一日）"):
+            self.assertIn("いちにち", speech.plan("trilingual", txt)[0]["warning"])
 
     def test_ordinary_mandarin_with_english(self):
         for text in ("我们先做 code review，再决定是否发布。", "我们先做ｃｏｄｅ　ｒｅｖｉｅｗ，再决定是否发布。"):
@@ -114,7 +118,7 @@ class VoiceTests(unittest.TestCase):
 
     @unittest.skipUnless(os.getenv("TRILINGUAL_KOKORO_DIR"), "optional local voice model")
     def test_standard_examples_render_in_order(self):
-        """Replay the options from the existing C01–C20 table, including explicit readings."""
+        """Replay C01–C20 from plain text and conversion options, without manual readings."""
         table = Path(__file__).resolve().parents[1] / "docs/trilingual-standard/lld-astra.md"
         model = speech.load_model(Path(os.environ["TRILINGUAL_KOKORO_DIR"]))
         engines = speech.frontends()
@@ -127,14 +131,14 @@ class VoiceTests(unittest.TestCase):
             with self.subTest(case=case):
                 fields = config.strip("`").split()
                 opts = ConvertOptions(**dict(f.split("=") for f in fields if "=" in f))
-                spans = [s.to_dict() for s in to_tts_segments(text, opts)]
+                spans = speech.plan("trilingual", text, options=opts)
                 if case == "C10":  # 朝ご飯, morning
                     self.assertEqual(spans[0]["text"], "朝")
-                    spans[0]["pinyin"] = "zhao1"
+                    self.assertEqual(spans[0]["terms"][0]["pinyin"], "zhāo")
                 if case == "C14":  # first day of the month
                     self.assertEqual(spans[0]["text"], "ついたち")
-                parts = speech.phonemize(speech.plan("segments", json.dumps(spans)), engines,
-                                         model.tokenizer.vocab)
+                    self.assertIn("warning", spans[0])
+                parts = speech.phonemize(spans, engines, model.tokenizer.vocab)
                 timed, _ = speech.render(parts, model, speech.DEFAULT_VOICE, 0.95)
                 self.assertEqual([s["text"] for s in timed], [s["text"] for s in spans])
                 self.assertTrue(all(a["end_ms"] <= b["start_ms"] for a, b in zip(timed, timed[1:])))

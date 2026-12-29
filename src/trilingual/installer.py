@@ -41,6 +41,7 @@ _SKILL_FILES = (
     "scripts/_bundle/src/trilingual/lexicon.py",
     "scripts/_bundle/src/trilingual/linter.py",
     "scripts/_bundle/src/trilingual/models.py",
+    "scripts/_bundle/src/trilingual/readings.py",
     "scripts/_bundle/src/trilingual/resources.py",
     "scripts/_bundle/src/trilingual/segmenter.py",
     "scripts/_bundle/src/trilingual/tts.py",

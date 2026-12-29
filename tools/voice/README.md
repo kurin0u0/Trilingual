@@ -1,45 +1,45 @@
 # 一句话里切换中英日发音
 
-这是一份短句实验。给定日语「今日のミーティングで確認します。」，程序先确定五段读音，再把它们交给同一个本地模型生成一条 WAV。每段都能查看语种、实际送入模型的发音符号和预计时间，便于定位听错的位置。
+输入一句话就可以听到结果。比如「今日のテストは完了しました。」里的「テスト」读作英语 test，「完了」从词库取得普通话 wánliǎo，前后的日语照常读。「我已经做完了」走普通话处理，「了」保留轻声。
 
-## 先检查有没有分对
+## 从原文检查读音
 
-在仓库根目录运行，只需 Python 3.10+。不带 `--output` 时只打印计划，不加载音色或模型。
+在仓库根目录运行，只需 Python 3.10+。省略 `--output` 时只打印计划，不加载声音模型。
 
 ```sh
-printf '%s' '今日のミーティングで確認します。' | PYTHONPATH=src python3 tools/voice/synthesize.py --source trilingual
-printf '%s' '我们先做 code review，再决定是否发布。' | python3 tools/voice/synthesize.py --source zh-en
+printf '%s' '今日のミーティングはまだです。' | python3 tools/voice/synthesize.py
+printf '%s' '今天我们测试 ＡＳＲ 模型。' | python3 tools/voice/synthesize.py
+printf '%s' '明天的 code review は何時ですか？' | python3 tools/voice/synthesize.py
 ```
 
-| 输入 | 适用场景 | 交给各语种的内容 |
+| `--source` | 适用场景 | 处理方法 |
 | --- | --- | --- |
-| `trilingual` | 日文，或翻译过程中保留的日文稿 | 日 きょうの → 英 meeting → 日 で → 中 确认 → 日 します。 |
-| `zh-en` | 普通话里夹英语，保留原语序 | 中 我们先做 → 英 code review，→ 中 再决定是否发布。 |
-| `segments` | 已标明语种的混说原话、CLI 分段数组、MCP 朗读工具的返回对象 | 按传入顺序使用 `lang` 和 `text`，忽略对象中的 SSML |
+| `auto`（默认） | 普通话夹英语、带假名的日语稿 | 有假名按 Trilingual 处理，其他按中英混读。只有汉字的日文稿请明确选 `trilingual` |
+| `trilingual` | 要使用 Trilingual 词库和规则的日文稿 | 保留日语语法，音读转普通话，外来词转英语。可用 `--lexicon` 指定自定义词库 |
+| `zh-en` | 普通话里夹英语，保留原语序 | 中文用普通话词组读音，拉丁词交给英语发音器。全角字母、数字和点先折叠 |
+| `segments` | 已有分段或有特殊读法 | 读取 JSON 数组或含 `segments` 的对象。按顺序使用各段，忽略 SSML |
 
-现有工具可以继续控制混读、意译和词库。请保留分段，带拼音的跟读稿只给人看。
+`ssml --readings` 保留原词、位置、拼音和歧义提示。旧 `--segments` 和 MCP 数组仍可读入，但已经丢失的词库读音无法全部还原。要应用原词读音，优先从原稿生成，或使用下面的管道。
 
 ```sh
-PYTHONPATH=src python3 -m trilingual ssml --segments --mixed keep-ja '職場で勉強する。' |
+PYTHONPATH=src python3 -m trilingual ssml --readings --mixed literal-on '朝ご飯' |
   python3 tools/voice/synthesize.py --source segments
 ```
 
-## 为一句话指定读法
+## 只在需要时改一处
 
-以下混说原稿已经校对。把它存为 `mixed.json`，指定问的是几点，保留原文以便核对。相同词出现在别处时不受影响。
+检查计划的 `warning` 和 `surface`。人名、专有缩写和缺少上下文的日期可能有多个读法。例如日文「一日」单独出现默认按每月一号读，表示一天时可以把以下数组保存成 `mixed.json`。两次出现分别指定，其他句子不受影响。
 
 ```json
 [
-  {"lang":"zh-CN","text":"明天的 "},
-  {"lang":"en-US","text":"code review "},
-  {"lang":"ja-JP","text":"は何時ですか？","reading":"は ナンジですか？"}
+  {"lang":"ja-JP","text":"一日","reading":"ついたち"},
+  {"lang":"ja-JP","text":"一日","reading":"いちにち"}
 ]
 ```
 
-- `lang` 只接受 `ja-JP`、`zh-CN`、`en-US`。可选的 `bucket` 须与其一致。日中共享汉字需要结合语境判断，不能单靠字形恢复听写时的语言。
-- `reading` 用同语种重写发音输入。例如 `はまだです。` 可能被连读成名字，指定 `は まだです。` 可分开助词和副词。缩写 `TTS` 可指定 `T T S`。
-- 普通话多音字可单独成段，指定 `{"lang":"zh-CN","text":"完了","pinyin":"wan2 liao3"}`。每个汉字给一个带数字声调的音节，轻声为 5。该段只含汉字，不同时使用 `reading`。语言分对了仍要校对多音字，现有分段数组没有词库拼音。
-- `zh-en` 将拉丁词视作英语，含字母的 `3D`、`GPT-4.1` 保持完整。纯数字归普通话。人名、拼音、单位及代码不能仅凭这个规则确定读法。请先用分段表达读法。原文含链接、标记、表情或其他语言时，先选出要朗读的正文。
+- `reading` 可用同语种改写一段读法，保留原文。普通话纯汉字段也可用 `{"lang":"zh-CN","text":"完了","pinyin":"wan2 liao3"}`。每字一个数字声调音节，轻声为 5。两种覆盖方式互斥。
+- `ASR`、`TTS`、`SOS` 等常见缩写自动拼读。`SOX`、`NASA` 等保留给英语发音器，若希望拼读 SOX，可在该段用 `"reading":"S-O-X"`。避免把带拼音的跟读稿、链接、代码或表情送入合成器。
+- 纯汉字及混说时的语种仍可能判断错误。需要保留原先语种时，用 `segments` 明确 `zh-CN`、`en-US` 或 `ja-JP`。详见[接口与位置单位](../../docs/voice-output/api-astra.md)。
 
 ## 在本机合成
 
@@ -66,10 +66,13 @@ printf '%s' '今日のミーティングで確認します。' | PYTHONPATH=src 
 ## 复现实验
 
 ```sh
+.venv/bin/python tools/voice/compare_readings.py --models "$MODELS" --out ../voice-readings
 PYTHONPATH=src .venv/bin/python tools/voice/compare.py --models "$MODELS" --out ../voice-comparison
-PYTHONPATH=src TRILINGUAL_KOKORO_DIR="$MODELS" .venv/bin/python -m unittest tests.test_voice_prototype -v
+PYTHONPATH=src TRILINGUAL_KOKORO_DIR="$MODELS" .venv/bin/python -m unittest discover -s tests -v
 ```
 
-[对照脚本](compare.py)在新目录中生成四条 WAV 和一份 `manifest.json`。A、B 固定中文发音、标点、语速、模型与音色，只改变 `code review`。C 从日语转换，D 使用上面的混说原稿。全部是编写的例句。见[可行性报告](../../docs/02-design/voice-output-feasibility-astra.md)。
+[自动读音对照](compare_readings.py)在新目录生成六组 A/B、共 12 条 WAV 和一份 `manifest.json`。两边均从无标注的原文生成。A 用第一阶段分段，B 加入自动读音，模型、音色和语速相同。也可对普通文本用 `--baseline` 关闭自动读音进行比较。[查看核验结果](../../docs/voice-output/ac-astra.md)。
 
-原型只处理短句。标准输入上限 16 KiB，每次最多 510 个 Kokoro 符号。请在句末拆开长文。缺少引擎、语种冲突、符号不受支持、时间数据缺失或整段静音会报错。这个工具独立于 Studio、Skill 和 MCP 的安装包，未改动任何默认朗读行为。
+[第一阶段脚本](compare.py)在新目录中生成四条 WAV 和一份 `manifest.json`。A、B 固定中文发音、标点、语速、模型与音色，只改变 `code review`。C 从日语转换，D 使用脚本内指定读法的混说稿。全部是编写的例句。见[可行性报告](../../docs/02-design/voice-output-feasibility-astra.md)。
+
+原型只处理短句。标准输入上限 16 KiB，每次最多 510 个 Kokoro 符号。请在句末拆开长文。缺少引擎、语种冲突、符号不受支持、时间数据缺失或整段静音会报错。核心读音计划只需标准库。合成器和模型保持可选，Studio、Skill 和 MCP 的默认朗读行为不变。

@@ -6,13 +6,18 @@ import argparse
 import json
 import re
 import sys
+import unicodedata
 import wave
 from pathlib import Path
 
+if not __package__:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
+
+from trilingual import ConvertOptions, Lexicon, to_reading_plan, to_tts_segments
+from trilingual.readings import WIDTH, apply_readings
+
 LANGS = {"zh-CN": "zh", "en-US": "en", "ja-JP": "ja"}
 DEFAULT_VOICE = "zm_yunxi+am_michael+jm_kumo"
-# Fold only full-width ASCII letters and digits, leaving Japanese text intact.
-WIDTH = {ord(c) + 0xFEE0: c for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789"}
 PUNCT = str.maketrans("。、，！？：；「」『』（）", ".,,!?:;“”“”()")
 SCRIPTS = {"zh": r"一-鿿", "ja": r"一-鿿々ぁ-ゖァ-ヺー", "en": r"A-Za-z"}
 WORDS = re.compile(r"[A-Za-z0-9]+(?:['’.-][A-Za-z0-9]+)*|[一-鿿]+")
@@ -42,19 +47,42 @@ def check_text(text: str, bucket: str, index: int) -> None:
         raise ValueError(f"Span {index}: unsupported text for {bucket}. Check language and spelling.")
 
 
-def plan(source: str, data: str) -> list[dict]:
+def check_terms(terms, text: str, bucket: str, index: int) -> None:
+    if bucket != "zh" or not isinstance(terms, list) or not terms:
+        raise ValueError(f"Span {index}: expected Mandarin word readings.")
+    end = 0
+    for term in terms:
+        if not isinstance(term, dict) or term.keys() != {"start", "text", "pinyin"}:
+            raise ValueError(f"Span {index}: invalid term.")
+        start, word, marked = term["start"], term["text"], term["pinyin"]
+        if (type(start) is not int or start < end or not isinstance(word, str)
+                or not re.fullmatch("[一-鿿]+", word) or not text.startswith(word, start)
+                or not isinstance(marked, str) or not marked.strip()
+                or not re.fullmatch(r"[a-züāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜńňǹḿ'’\s]+", unicodedata.normalize("NFC", marked.lower()))):
+            raise ValueError(f"Span {index}: invalid or misaligned Mandarin term.")
+        end = start + len(word)
+
+
+def plan(source: str, data: str, *, baseline: bool = False, options: ConvertOptions | None = None,
+         lexicon: Lexicon | None = None) -> list[dict]:
+    if source == "auto":
+        source = "trilingual" if re.search("[ぁ-ゖァ-ヺ]", data) else "zh-en"
     if source == "segments":
         spans = json.loads(data)
         if isinstance(spans, dict):
             spans = spans.get("segments")  # MCP result. Never parse the SSML.
     elif source == "zh-en":
         spans = zh_en(data.translate(WIDTH))
+        pos = 0
+        for span in spans:
+            end = pos + len(span["text"])
+            span.update(surface=data[pos:end], source_start=pos, source_end=end)
+            pos = end
     elif source == "trilingual":
-        from trilingual import to_tts_segments
-
-        if data.translate(PUNCT).strip(' \t\r\n.,!?;:…"“”()') == "一日":
-            raise ValueError("Ambiguous 一日. Use segments with ついたち or いちにち as reading.")
-        spans = [s.to_dict() for s in to_tts_segments(data.translate(WIDTH))]
+        if baseline:
+            spans = [s.to_dict() for s in to_tts_segments(data.translate(WIDTH), options, lexicon)]
+        else:
+            spans = to_reading_plan(data, options, lexicon)
     else:
         raise ValueError("Unknown input format.")
     if not isinstance(spans, list) or not spans:
@@ -67,8 +95,16 @@ def plan(source: str, data: str) -> list[dict]:
         bucket = LANGS[lang]
         if span.get("bucket", bucket) != bucket:
             raise ValueError(f"Span {i}: bucket conflicts with lang.")
-        if span.keys() - {"lang", "bucket", "text", "reading", "pinyin"}:
+        location = {"surface", "source_start", "source_end"}
+        if span.keys() - location - {"lang", "bucket", "text", "reading", "pinyin", "terms", "warning"}:
             raise ValueError(f"Span {i}: unsupported fields.")
+        if location.intersection(span):
+            start, end, surface = span.get("source_start"), span.get("source_end"), span.get("surface")
+            if (type(start) is not int or type(end) is not int or not isinstance(surface, str)
+                    or start < 0 or end - start != len(surface)):
+                raise ValueError(f"Span {i}: invalid source position.")
+        if "warning" in span and not isinstance(span["warning"], str):
+            raise ValueError(f"Span {i}: invalid warning.")
         text = span.get("text")
         reading = span.get("reading", text)
         if not isinstance(text, str) or not isinstance(reading, str):
@@ -76,9 +112,11 @@ def plan(source: str, data: str) -> list[dict]:
         check_text(text, bucket, i)
         if text != reading:
             check_text(reading, bucket, i)
-        entry = {"lang": lang, "bucket": bucket, "text": text}
-        if text != reading:
-            entry["reading"] = reading
+        entry = {**span, "bucket": bucket}
+        if "terms" in span:
+            check_terms(span["terms"], text, bucket, i)
+            if "reading" in span or "pinyin" in span:
+                del entry["terms"]  # An explicit correction overrides automatic hints.
         if "pinyin" in span:
             # An optional pronunciation for one bare Mandarin word, never sent to English.
             py = span["pinyin"]
@@ -88,7 +126,33 @@ def plan(source: str, data: str) -> list[dict]:
                 raise ValueError(f"Span {i}: supply one numbered syllable per Mandarin character.")
             entry["pinyin"] = py
         result.append(entry)
-    return result
+    return result if baseline or source == "trilingual" else apply_readings(result)
+
+
+def numbered_pinyin(text: str, marked: str) -> str:
+    """Find syllable boundaries with per-character candidates. Preserve lexicon tones."""
+    from pypinyin import Style, pinyin
+    from pypinyin.contrib.tone_convert import to_normal, to_tone3
+
+    raw = re.sub(r"[\s'’]+", "", unicodedata.normalize("NFC", marked.lower()))
+    # Only a unique full alignment is safe. None denotes more than one path.
+    paths = {0: ()}
+    for char in text:
+        candidates = set(pinyin(char, style=Style.NORMAL, heteronym=True, v_to_u=True)[0])
+        next_paths = {}
+        for start, path in paths.items():
+            for length in {len(c) for c in candidates}:
+                end = start + length
+                piece = raw[start:end]
+                if end > len(raw) or to_normal(piece, v_to_u=True) not in candidates:
+                    continue
+                syllable = to_tone3(piece, neutral_tone_with_five=True, v_to_u=True)
+                next_paths[end] = None if end in next_paths or path is None else (*path, syllable)
+        paths = next_paths
+    answer = paths.get(len(raw))
+    if not answer:
+        raise ValueError(f"Cannot align lexicon pinyin for {text!r}.")
+    return " ".join(answer)
 
 
 def frontends():
@@ -115,6 +179,25 @@ def frontends():
     return {"ja": japanese, "zh": ZHG2P(), "pinyin": pinyin, "en": lambda s: en(MToken(s, "", ""))}
 
 
+def _mandarin(text, terms, engines):
+    pieces = []
+    pos = 0
+    for term in terms:
+        start = term["start"]
+        gap = " ".join(text[pos:start].split())
+        if gap:
+            pieces.append(engines["zh"](gap)[0])
+        syllables = numbered_pinyin(term["text"], term["pinyin"])
+        pieces.append(engines["pinyin"](syllables)[0])
+        pos = start + len(term["text"])
+    tail = " ".join(text[pos:].split())
+    if tail:
+        pieces.append(engines["zh"](tail)[0])
+    if not all(pieces):
+        raise ValueError("Missing Mandarin phonemes.")
+    return re.sub(r"\s+([.,?!:;])", r"\1", " ".join(pieces))
+
+
 def phonemize(spans: list[dict], engines: dict, vocab: dict) -> list[dict]:
     parts = []
     for i, span in enumerate(spans, 1):
@@ -123,6 +206,8 @@ def phonemize(spans: list[dict], engines: dict, vocab: dict) -> list[dict]:
         try:
             if "pinyin" in span:
                 symbols, _ = engines["pinyin"](span["pinyin"])
+            elif "terms" in span:
+                symbols = _mandarin(raw, span["terms"], engines)
             else:
                 symbols, _ = engines[span["bucket"]](text)
         except Exception as error:
@@ -191,7 +276,13 @@ def save_wav(path: Path, pcm: bytes) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--source", choices=("trilingual", "zh-en", "segments"), required=True)
+    parser.add_argument("--source", choices=("auto", "trilingual", "zh-en", "segments"), default="auto",
+                        help="auto uses Trilingual for kana, otherwise Mandarin/English")
+    parser.add_argument("--baseline", action="store_true", help="Skip automatic speech readings for comparison")
+    parser.add_argument("--mixed", choices=("split", "keep-ja", "literal-on"), default="split")
+    parser.add_argument("--false-friends", choices=("literal", "semantic"), default="literal")
+    parser.add_argument("--wasei", choices=("natural", "literal"), default="natural")
+    parser.add_argument("--lexicon", help="Custom Trilingual lexicon overrides")
     parser.add_argument("--models", type=Path, help="Trusted local Kokoro v1.0 directory")
     parser.add_argument("--output", type=Path, help="New WAV path. Omit for a dependency-free plan.")
     parser.add_argument("--voice", default=DEFAULT_VOICE, help="One voice or up to three joined with +")
@@ -201,7 +292,10 @@ def main() -> None:
         data = sys.stdin.buffer.read(16385)
         if len(data) > 16384:
             parser.error("Short utterances only. Split input before 16 KiB.")
-        spans = plan(args.source, data.decode("utf-8").strip())
+        options = ConvertOptions(mixed=args.mixed, false_friends=args.false_friends, wasei=args.wasei)
+        lexicon = Lexicon.load(override_path=args.lexicon) if args.lexicon else None
+        spans = plan(args.source, data.decode("utf-8"), baseline=args.baseline,
+                     options=options, lexicon=lexicon)
         result = {"segments": spans}
         if args.output:
             if not args.models or not 0.5 <= args.speed <= 2:

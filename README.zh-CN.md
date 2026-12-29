@@ -122,6 +122,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新记录
 
+### 2026-12-29 · 短句自动选读音（Astra）
+
+[本地合成实验](tools/voice/README.md)现在直接用词库里的整词读音，能拼读常见英文缩写，也会结合前后文处理日语助词。可从原文生成六组样音对比。「一日」的两种读法沿用 [#10](https://github.com/kurin0u0/Trilingual/issues/10)
+
 ### 2026-12-29 · 本地三语合成实验（Astra）
 
 用本地 Kokoro 模型和[实验脚本](tools/voice/README.md)把三语短句读成一条 WAV，听听中文句子中的「code review」在两种处理方式下有什么区别。语种判定沿用 [#11](https://github.com/kurin0u0/Trilingual/pull/11)

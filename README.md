@@ -122,6 +122,10 @@ MIT License — see [LICENSE](LICENSE).
 
 ## Update history
 
+### 2026-12-29 · Automatic pronunciation for short utterances (Astra)
+
+The [local speech experiment](tools/voice/README.md) now uses Trilingual’s word readings, spells out common initialisms and checks Japanese particles at language switches. Compare six pairs of recordings from plain text. The two readings of 一日 follow [#10](https://github.com/kurin0u0/Trilingual/issues/10)
+
 ### 2026-12-29 · Local speech experiment (Astra)
 
 Use the [experimental script](tools/voice/README.md) with a local Kokoro model to compare two readings of “code review” in a Mandarin sentence and save the results as WAV files. It reuses the language routing from [#11](https://github.com/kurin0u0/Trilingual/pull/11)

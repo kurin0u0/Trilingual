@@ -122,6 +122,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新履歴
 
+### 2026-12-29 · 短文の読み分けを自動化（Astra）
+
+[ローカル音声合成の実験](tools/voice/README.md)で、辞書の読みを利用し、英語の略語や言語の切り替わりに続く日本語の助詞を読み分けます。原文から6組の音声を作って聴き比べられます。「一日」の読み分けについては [#10](https://github.com/kurin0u0/Trilingual/issues/10)
+
 ### 2026-12-29 · ローカルでの三言語音声合成実験（Astra）
 
 [実験用スクリプト](tools/voice/README.md)と手元の Kokoro モデルで、中国語の文に出てくる「code review」の読み方を変えて WAV に保存し、聴き比べられます。既存の言語判定を利用しています。関連する変更は [#11](https://github.com/kurin0u0/Trilingual/pull/11)

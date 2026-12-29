@@ -12,9 +12,11 @@ import parselmouth
 if __package__:
     from .blind import read_audio
     from .prosody import boundaries
+    from .speech_edges import activity_bounds
 else:
     from blind import read_audio
     from prosody import boundaries
+    from speech_edges import activity_bounds
 
 
 def quiet_ms(quiet, start, stop):
@@ -49,7 +51,10 @@ def analyze(samples, spans):
         if min(len(prev), len(nxt)) >= 3:
             jump = float(abs(12 * np.log2(np.median(prev) / np.median(nxt))))
         rows.append(dict(kind=b.kind, separator_ms=z-a, quiet_ms=quiet_ms(quiet, a, z), semitones=jump))
-    return dict(seconds=len(pcm) / 24000, peak=float(np.max(abs(pcm))), joins=rows)
+    first, last = activity_bounds(pcm)
+    return dict(seconds=len(pcm) / 24000, active_span_seconds=(last - first) / 24000,
+                leading_ms=first / 24, trailing_ms=(len(pcm) - last) / 24,
+                peak=float(np.max(abs(pcm))), joins=rows)
 
 
 def stats(pairs):
@@ -90,7 +95,11 @@ def measure(path):
               "other": ("switch",), "punctuation": ("punctuation",)}
     summary = {label: stats([(a, b) for a, b in pairs if a["kind"] in kinds])
                for label, kinds in groups.items()}
-    return dict(summary=summary, counts=counts, items=details)
+    # The first-to-last active span includes every internal pause.
+    timing = {version: {key: sum(item[version][key] for item in details)
+                        for key in ("seconds", "active_span_seconds", "leading_ms", "trailing_ms")}
+              for version in ("before", "after")}
+    return dict(summary=summary, counts=counts, timing=timing, items=details)
 
 
 if __name__ == "__main__":

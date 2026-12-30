@@ -130,13 +130,23 @@ class ReadingTests(unittest.TestCase):
         self.assertEqual(speech.plan("segments", json.dumps(given))[-1]["reading"], "ハドレ？")
 
     def test_mandarin_demonstratives_before_an_english_word(self):
-        for word in ("这个", "那个", "这些", "这两个"):
+        for word in ("这个", "那个", "这些", "那些", "那四个",
+                     *("这" + n + "个" for n in "一二两三四五六七八九十")):
             text = word + " IP はまだ使えますか？"
             parts = speech.plan("auto", text)
             self.assertEqual([r["bucket"] for r in parts], ["zh", "en", "ja"])
             self.assertEqual(parts[0]["text"].strip(), word)
             self.assertEqual("".join(r["surface"] for r in parts), text)
             self.assertNotIn("warning", parts[0])
+
+        with TemporaryDirectory() as folder:
+            path = Path(folder, "extra.json")
+            extra = {"surface": "三个", "zh_simp": "三个", "pinyin": "sāngè", "reading": "さんこ"}
+            path.write_text(json.dumps({"kango_onyomi": [extra]}), encoding="utf-8")
+            lex = Lexicon.load(override_path=path)
+        row = to_reading_plan("这三个 IP はまだ使えますか？", lexicon=lex)[0]
+        self.assertEqual((row["bucket"], row["text"].strip()), ("zh", "这三个"))
+        self.assertEqual(row["terms"], [{"start": 1, "text": "三个", "pinyin": "sāngè"}])
 
     def test_mandarin_evening_before_kana(self):
         for time in ("昨晚", "今晚", "昨天晚上"):
@@ -204,7 +214,8 @@ class ReadingTests(unittest.TestCase):
         self.assertRegex(phones("会議は今朝です。"), r"βa kesa")
         self.assertIn("βa doɾe?", phones("テストはどれ？"))
         self.assertIn("wa", phones("昨晚の concert は楽しかった。"))
-        self.assertIn("pˈi", phones("这个 IP はまだ使えますか？"))
+        for word in ("这个", "这一个", "这三个", "那四个"):
+            self.assertIn("pˈi", phones(word + " IP はまだ使えますか？"))
         self.assertIn("βa?", phones("明日のテストは？"))
         self.assertEqual(phones("は？"), "ha?")
         self.assertIn("βaiɾʲi", phones("メールはいりません。"))

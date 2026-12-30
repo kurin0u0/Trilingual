@@ -3,6 +3,7 @@
 from importlib.util import find_spec
 import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 
 from tools.voice.word_frames import Grid
@@ -14,6 +15,12 @@ if find_spec("numpy"):
 
 @unittest.skipUnless(find_spec("numpy"), "optional numeric dependency")
 class LockedTests(unittest.TestCase):
+    def test_unknown_voice_table_rejected_before_loading_runtime(self):
+        with TemporaryDirectory() as folder:
+            Path(folder, "voices-v1.0.bin").write_bytes(b"unknown")
+            with self.assertRaisesRegex(ValueError, "voice table hash"):
+                locked.load(Path(folder))
+
     def test_grids_and_separators(self):
         scheme = locked.Plan([Grid("a", (2,)), Grid("b", (3,))], (4, 1, 5),
                              np.zeros((1, 256)), np.ones((1, 30)), ["reference"]*2)

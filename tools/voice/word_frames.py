@@ -5,6 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 import re
 
+from trilingual.readings import _INITIALISMS
+
+_NEGATIVES = frozenset("no not never none nor nobody cannot hardly barely rarely seldom nope nah".split())
 _PUNCT = re.compile(r"""^([.,?!:;"()]*)([^.,?!:;"()]+)([.,?!:;"()]*)$""")
 _VOWELS = frozenset("AIWYQOaɑæɐəɚɛeɜɪiʊuoɔʌ")
 
@@ -64,15 +67,19 @@ def edit(part, grid, mode, engine):
         return grid, "not_one_word"
     start, end = match.span(2)
     word = Grid(match[2], grid.frames[start:end])
-    text = part.get("reading", part["text"]).strip(' \t\n.,?!:;"()、。，！？：；「」“”')
+    trim = ' \t\n.,?!:;"()、。，！？：；「」“”'
+    text = part.get("reading", part["text"]).strip(trim)
     if mode == "stress":
-        if not re.fullmatch(r"[A-Z](?:-[A-Z]){1,4}", text):
+        source = part["text"].strip(trim).replace(".", "")
+        if "reading" not in part or source not in _INITIALISMS or text != "-".join(source):
             return grid, "not_spelled"
         letters = text.replace("-", "")
         if word.phones.count("ˈ") >= len(letters):
             return grid, "already_stressed"
         updated = _spell(letters, engine, sum(word.frames))
     else:
+        if text.casefold() in _NEGATIVES:
+            return grid, "negation"
         if not re.fullmatch(r"[A-Za-z]{2,6}", text) or text.isupper() or " " in word.phones:
             return grid, "not_short_word"
         updated = _lengthen(word)

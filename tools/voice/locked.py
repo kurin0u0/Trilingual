@@ -16,6 +16,7 @@ else:
     from word_frames import Grid, edit
 
 
+VOICES_SHA256 = "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"
 SPEED = 0.95
 SPEAKER_WEIGHTS = (2, 5, 1)
 
@@ -46,6 +47,9 @@ def _decoder(data):
 
 
 def load(folder):
+    voices = folder / "voices-v1.0.bin"
+    if hashlib.sha256(voices.read_bytes()).hexdigest() != VOICES_SHA256:
+        raise ValueError("Unsupported voices-v1.0.bin. Check the voice table hash.")
     synthesize.disable_telemetry()
     import onnxruntime as ort
     from kokoro_onnx import Kokoro
@@ -58,7 +62,7 @@ def load(folder):
     def session(graph):
         return ort.InferenceSession(graph, sess_options=options, providers=["CPUExecutionProvider"])
 
-    model = Kokoro.from_session(session(decoder), str(folder / "voices-v1.0.bin"))
+    model = Kokoro.from_session(session(decoder), str(voices))
     model.controls = controls
     model.pitch_predictor = session(predictor)
     return model

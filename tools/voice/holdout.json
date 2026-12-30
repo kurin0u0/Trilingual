@@ -1,0 +1,242 @@
+[
+  {
+    "id": "H01",
+    "category": "zh-en",
+    "source": "我把 PDF 发到群里了。",
+    "focus": "PDF",
+    "expected": "P D F",
+    "negative": false
+  },
+  {
+    "id": "H02",
+    "category": "zh-en",
+    "source": "先看看 menu，再点菜吧。",
+    "focus": "menu",
+    "expected": "menu",
+    "negative": false
+  },
+  {
+    "id": "H03",
+    "category": "zh-en",
+    "source": "这台电脑没有 USB 接口吗？",
+    "focus": "USB",
+    "expected": "U S B",
+    "negative": true
+  },
+  {
+    "id": "H04",
+    "category": "zh-en",
+    "source": "打开 speaker，让大家听听。",
+    "focus": "speaker",
+    "expected": "speaker",
+    "negative": false
+  },
+  {
+    "id": "H05",
+    "category": "zh-en",
+    "source": "别删那个 folder！",
+    "focus": "folder",
+    "expected": "folder",
+    "negative": true
+  },
+  {
+    "id": "H06",
+    "category": "zh-en",
+    "source": "你试过这款 AI 耳机吗？",
+    "focus": "AI",
+    "expected": "A I",
+    "negative": false
+  },
+  {
+    "id": "H07",
+    "category": "zh-en",
+    "source": "周五的 workshop 改到下午了。",
+    "focus": "workshop",
+    "expected": "workshop",
+    "negative": false
+  },
+  {
+    "id": "H08",
+    "category": "zh-en",
+    "source": "我得先备份，再装这个 app。",
+    "focus": "得",
+    "expected": "děi",
+    "negative": false
+  },
+  {
+    "id": "H09",
+    "category": "zh-en",
+    "source": "六月三日之前，能给我一个 demo 吗？",
+    "focus": "demo",
+    "expected": "demo",
+    "negative": false
+  },
+  {
+    "id": "H10",
+    "category": "zh-en",
+    "source": "这次我没带 camera。",
+    "focus": "没",
+    "expected": "méi",
+    "negative": true
+  },
+  {
+    "id": "H11",
+    "category": "ja-en-zh",
+    "source": "ホテルの予約はできましたか？",
+    "focus": "予約",
+    "expected": "yùyuē",
+    "negative": false
+  },
+  {
+    "id": "H12",
+    "category": "ja-en-zh",
+    "source": "週末は、カフェで本を読みます。",
+    "focus": "カフェ",
+    "expected": "cafe",
+    "negative": false
+  },
+  {
+    "id": "H13",
+    "category": "ja-en-zh",
+    "source": "この写真はブログに載せません。",
+    "focus": "写真",
+    "expected": "xiězhēn",
+    "negative": true
+  },
+  {
+    "id": "H14",
+    "category": "ja-en-zh",
+    "source": "空港からバスで帰ろう。",
+    "focus": "バス",
+    "expected": "bus",
+    "negative": false
+  },
+  {
+    "id": "H15",
+    "category": "ja-en-zh",
+    "source": "ファイルを保存してから、閉じてね。",
+    "focus": "保存",
+    "expected": "bǎocún",
+    "negative": false
+  },
+  {
+    "id": "H16",
+    "category": "ja-en-zh",
+    "source": "時間がないから、タクシーで行こう。",
+    "focus": "時間",
+    "expected": "shíjiān",
+    "negative": true
+  },
+  {
+    "id": "H17",
+    "category": "ja-en-zh",
+    "source": "二十日のイベントに参加します。",
+    "focus": "二十日",
+    "expected": "はつか",
+    "negative": false
+  },
+  {
+    "id": "H18",
+    "category": "ja-en-zh",
+    "source": "このチームはまだ準備ができていません。",
+    "focus": "準備",
+    "expected": "zhǔnbèi",
+    "negative": true
+  },
+  {
+    "id": "H19",
+    "category": "ja-en-zh",
+    "source": "朝はニュースを英語で聞きます。",
+    "focus": "ニュース",
+    "expected": "news",
+    "negative": false
+  },
+  {
+    "id": "H20",
+    "category": "ja-en-zh",
+    "source": "駅で友達とランチを食べたよ。",
+    "focus": "友達",
+    "expected": "ともだち",
+    "negative": false
+  },
+  {
+    "id": "H21",
+    "category": "mixed",
+    "source": "明日の rehearsal は何時から？",
+    "focus": "何時",
+    "expected": "なんじ",
+    "negative": false
+  },
+  {
+    "id": "H22",
+    "category": "mixed",
+    "source": "新的 plan はどうですか？",
+    "focus": "plan",
+    "expected": "plan",
+    "negative": false
+  },
+  {
+    "id": "H23",
+    "category": "mixed",
+    "source": "今天的 meeting には出ません。",
+    "focus": "出ません",
+    "expected": "でません",
+    "negative": true
+  },
+  {
+    "id": "H24",
+    "category": "mixed",
+    "source": "早上好，もう起きた？",
+    "focus": "起きた",
+    "expected": "おきた",
+    "negative": false
+  },
+  {
+    "id": "H25",
+    "category": "mixed",
+    "source": "その PC は私のです。",
+    "focus": "は",
+    "expected": "わ",
+    "negative": false
+  },
+  {
+    "id": "H26",
+    "category": "mixed",
+    "source": "九月一日の event は何時まで？",
+    "focus": "一日",
+    "expected": "ついたち",
+    "negative": false
+  },
+  {
+    "id": "H27",
+    "category": "mixed",
+    "source": "大家好、はじめまして。",
+    "focus": "大家",
+    "expected": "dàjiā",
+    "negative": false
+  },
+  {
+    "id": "H28",
+    "category": "mixed",
+    "source": "新しい password を忘れないでね。",
+    "focus": "を",
+    "expected": "お",
+    "negative": true
+  },
+  {
+    "id": "H29",
+    "category": "mixed",
+    "source": "今は upload しないで！",
+    "focus": "しないで",
+    "expected": "しないで",
+    "negative": true
+  },
+  {
+    "id": "H30",
+    "category": "mixed",
+    "source": "明天的 lunch、楽しみだね！",
+    "focus": "明天",
+    "expected": "míngtiān",
+    "negative": false
+  }
+]

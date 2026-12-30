@@ -1,0 +1,222 @@
+[
+  {
+    "id": "F01",
+    "category": "zh",
+    "source": "这个 IP，我查不到。",
+    "focus": "IP",
+    "expected": "I P",
+    "negative": true,
+    "cue_index": 2,
+    "cue": "我查不到",
+    "opposite": "我能查到"
+  },
+  {
+    "id": "F02",
+    "category": "zh",
+    "source": "这个 IP，我能查到。",
+    "focus": "IP",
+    "expected": "I P",
+    "negative": false,
+    "cue_index": 2,
+    "cue": "我能查到",
+    "opposite": "我查不到"
+  },
+  {
+    "id": "F03",
+    "category": "zh",
+    "source": "早饭我喝 milk，你呢？",
+    "focus": "milk",
+    "expected": "milk",
+    "negative": false,
+    "cue_index": 0,
+    "cue": "早饭我喝",
+    "opposite": "早饭我不喝"
+  },
+  {
+    "id": "F04",
+    "category": "zh",
+    "source": "早饭我不喝 milk，你呢？",
+    "focus": "milk",
+    "expected": "milk",
+    "negative": true,
+    "cue_index": 0,
+    "cue": "早饭我不喝",
+    "opposite": "早饭我喝"
+  },
+  {
+    "id": "F05",
+    "category": "zh",
+    "source": "这周我不会更新 FAQ。",
+    "focus": "FAQ",
+    "expected": "F A Q",
+    "negative": true,
+    "cue_index": 0,
+    "cue": "这周我不会更新",
+    "opposite": "这周我会更新"
+  },
+  {
+    "id": "F06",
+    "category": "zh",
+    "source": "这周我会更新 FAQ。",
+    "focus": "FAQ",
+    "expected": "F A Q",
+    "negative": false,
+    "cue_index": 0,
+    "cue": "这周我会更新",
+    "opposite": "这周我不会更新"
+  },
+  {
+    "id": "F07",
+    "category": "zh",
+    "source": "那个 bag，我找到了。",
+    "focus": "bag",
+    "expected": "bag",
+    "negative": false,
+    "cue_index": 2,
+    "cue": "我找到了",
+    "opposite": "我没找到"
+  },
+  {
+    "id": "F08",
+    "category": "zh",
+    "source": "那个 bag，我没找到。",
+    "focus": "bag",
+    "expected": "bag",
+    "negative": true,
+    "cue_index": 2,
+    "cue": "我没找到",
+    "opposite": "我找到了"
+  },
+  {
+    "id": "F09",
+    "category": "zh",
+    "source": "下雨了，我不想坐 bus。",
+    "focus": "bus",
+    "expected": "bus",
+    "negative": true,
+    "cue_index": 0,
+    "cue": "我不想坐",
+    "opposite": "我想坐"
+  },
+  {
+    "id": "F10",
+    "category": "zh",
+    "source": "下雨了，我想坐 bus。",
+    "focus": "bus",
+    "expected": "bus",
+    "negative": false,
+    "cue_index": 0,
+    "cue": "我想坐",
+    "opposite": "我不想坐"
+  },
+  {
+    "id": "F11",
+    "category": "ja",
+    "source": "うちの兄は IT に強いよ。",
+    "focus": "IT",
+    "expected": "I T",
+    "negative": false,
+    "cue_index": 2,
+    "cue": "強い",
+    "opposite": "強くない"
+  },
+  {
+    "id": "F12",
+    "category": "ja",
+    "source": "うちの兄は IT に強くないよ。",
+    "focus": "IT",
+    "expected": "I T",
+    "negative": true,
+    "cue_index": 2,
+    "cue": "強くない",
+    "opposite": "強い"
+  },
+  {
+    "id": "F13",
+    "category": "ja",
+    "source": "明天的 cake は頼まなかったよ。",
+    "focus": "cake",
+    "expected": "cake",
+    "negative": true,
+    "cue_index": 2,
+    "cue": "頼まなかった",
+    "opposite": "頼んだ"
+  },
+  {
+    "id": "F14",
+    "category": "ja",
+    "source": "明天的 cake は頼んだよ。",
+    "focus": "cake",
+    "expected": "cake",
+    "negative": false,
+    "cue_index": 2,
+    "cue": "頼んだ",
+    "opposite": "頼まなかった"
+  },
+  {
+    "id": "F15",
+    "category": "ja",
+    "source": "ここでは SSH が使えるよ。",
+    "focus": "SSH",
+    "expected": "S S H",
+    "negative": false,
+    "cue_index": 2,
+    "cue": "使える",
+    "opposite": "使えない"
+  },
+  {
+    "id": "F16",
+    "category": "ja",
+    "source": "ここでは SSH が使えないよ。",
+    "focus": "SSH",
+    "expected": "S S H",
+    "negative": true,
+    "cue_index": 2,
+    "cue": "使えない",
+    "opposite": "使える"
+  },
+  {
+    "id": "F17",
+    "category": "ja",
+    "source": "この shirt は着ません。",
+    "focus": "shirt",
+    "expected": "shirt",
+    "negative": true,
+    "cue_index": 2,
+    "cue": "着ません",
+    "opposite": "着ます"
+  },
+  {
+    "id": "F18",
+    "category": "ja",
+    "source": "この shirt は着ます。",
+    "focus": "shirt",
+    "expected": "shirt",
+    "negative": false,
+    "cue_index": 2,
+    "cue": "着ます",
+    "opposite": "着ません"
+  },
+  {
+    "id": "F19",
+    "category": "ja",
+    "source": "あの supermarket には行ったよ。",
+    "focus": "supermarket",
+    "expected": "supermarket",
+    "negative": false,
+    "cue_index": 2,
+    "cue": "行った",
+    "opposite": "行かなかった"
+  },
+  {
+    "id": "F20",
+    "category": "ja",
+    "source": "あの supermarket には行かなかったよ。",
+    "focus": "supermarket",
+    "expected": "supermarket",
+    "negative": true,
+    "cue_index": 2,
+    "cue": "行かなかった",
+    "opposite": "行った"
+  }
+]

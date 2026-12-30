@@ -1,0 +1,178 @@
+[
+  {
+    "id": "T01",
+    "category": "zh",
+    "source": "今天不想用 laptop，いいですか？",
+    "focus": "laptop",
+    "expected": "laptop",
+    "negative": true,
+    "cue_index": 0,
+    "cue": "今天不想用",
+    "opposite": "今天想用"
+  },
+  {
+    "id": "T02",
+    "category": "zh",
+    "source": "今天想用 laptop，いいですか？",
+    "focus": "laptop",
+    "expected": "laptop",
+    "negative": false,
+    "cue_index": 0,
+    "cue": "今天想用",
+    "opposite": "今天不想用"
+  },
+  {
+    "id": "T03",
+    "category": "zh",
+    "source": "明天参加 book club。そっちは？",
+    "focus": "book club",
+    "expected": "book club",
+    "negative": false,
+    "cue_index": 0,
+    "cue": "明天参加",
+    "opposite": "明天不参加"
+  },
+  {
+    "id": "T04",
+    "category": "zh",
+    "source": "明天不参加 book club。そっちは？",
+    "focus": "book club",
+    "expected": "book club",
+    "negative": true,
+    "cue_index": 0,
+    "cue": "明天不参加",
+    "opposite": "明天参加"
+  },
+  {
+    "id": "T05",
+    "category": "zh",
+    "source": "今天不改 IP，いいよね？",
+    "focus": "IP",
+    "expected": "I P",
+    "negative": true,
+    "cue_index": 0,
+    "cue": "今天不改",
+    "opposite": "今天改"
+  },
+  {
+    "id": "T06",
+    "category": "zh",
+    "source": "今天改 IP，いいよね？",
+    "focus": "IP",
+    "expected": "I P",
+    "negative": false,
+    "cue_index": 0,
+    "cue": "今天改",
+    "opposite": "今天不改"
+  },
+  {
+    "id": "T07",
+    "category": "zh",
+    "source": "あの printer，今天能用。",
+    "focus": "printer",
+    "expected": "printer",
+    "negative": false,
+    "cue_index": 2,
+    "cue": "今天能用",
+    "opposite": "今天不能用"
+  },
+  {
+    "id": "T08",
+    "category": "zh",
+    "source": "あの printer，今天不能用。",
+    "focus": "printer",
+    "expected": "printer",
+    "negative": true,
+    "cue_index": 2,
+    "cue": "今天不能用",
+    "opposite": "今天能用"
+  },
+  {
+    "id": "T09",
+    "category": "ja",
+    "source": "週末は tennis をしません。",
+    "focus": "tennis",
+    "expected": "tennis",
+    "negative": true,
+    "cue_index": 3,
+    "cue": "しません",
+    "opposite": "します"
+  },
+  {
+    "id": "T10",
+    "category": "ja",
+    "source": "週末は tennis をします。",
+    "focus": "tennis",
+    "expected": "tennis",
+    "negative": false,
+    "cue_index": 3,
+    "cue": "します",
+    "opposite": "しません"
+  },
+  {
+    "id": "T11",
+    "category": "ja",
+    "source": "昨天的 voice message は聞きました。",
+    "focus": "voice message",
+    "expected": "voice message",
+    "negative": false,
+    "cue_index": 2,
+    "cue": "聞きました",
+    "opposite": "聞きませんでした"
+  },
+  {
+    "id": "T12",
+    "category": "ja",
+    "source": "昨天的 voice message は聞きませんでした。",
+    "focus": "voice message",
+    "expected": "voice message",
+    "negative": true,
+    "cue_index": 2,
+    "cue": "聞きませんでした",
+    "opposite": "聞きました"
+  },
+  {
+    "id": "T13",
+    "category": "ja",
+    "source": "来週の festival には行かない。",
+    "focus": "festival",
+    "expected": "festival",
+    "negative": true,
+    "cue_index": 3,
+    "cue": "行かない",
+    "opposite": "行く"
+  },
+  {
+    "id": "T14",
+    "category": "ja",
+    "source": "来週の festival には行く。",
+    "focus": "festival",
+    "expected": "festival",
+    "negative": false,
+    "cue_index": 3,
+    "cue": "行く",
+    "opposite": "行かない"
+  },
+  {
+    "id": "T15",
+    "category": "ja",
+    "source": "今天的 XML は読める。",
+    "focus": "XML",
+    "expected": "X M L",
+    "negative": false,
+    "cue_index": 2,
+    "cue": "読める",
+    "opposite": "読めない"
+  },
+  {
+    "id": "T16",
+    "category": "ja",
+    "source": "今天的 XML は読めない。",
+    "focus": "XML",
+    "expected": "X M L",
+    "negative": true,
+    "cue_index": 2,
+    "cue": "読めない",
+    "opposite": "読める"
+  }
+]

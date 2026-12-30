@@ -13,6 +13,7 @@
 
 ## 未发布
 
+- 新增[中英日短句语音可行性稿](docs/02-design/voice-output-feasibility-astra.md)和独立的 [Kokoro 对照实验](tools/voice/README.md)。复用现有分段，支持局部指定读法、整句合成和分段时间检查。实验依赖与模型可选，默认入口不变。
 - 新增 [Trilingual 统一规格草案](docs/trilingual-standard/spec-astra.md)、20 组跨端例句和三语 README 更新记录。文档检查核对日期、模型与来源，并在 PR 流程中区分作者自查、Codex bot 回执与邮件通知。[派活单 #6](https://github.com/kurin0u0/Trilingual/issues/6) 未改产品运行行为。
 - 修复未解析片假名在 Python、独立 Skill、MCP 与 Studio 被分配给英语音色的问题。 [#8](https://github.com/kurin0u0/Trilingual/issues/8)（节点 trilingual-standard）
 - 修复 Studio 漏报语种密度警告和同形异义词提示的问题。Python 与 Studio 共用 11 条精确评分和诊断次数断言。 [#9](https://github.com/kurin0u0/Trilingual/issues/9)（节点 trilingual-standard）
@@ -24,6 +25,12 @@
 - 新增[并行开发规则](docs/00-workflow/agent-workflow.md#并行开发与成果链接)和独立工作目录命令。派活单、PR 模板和 CI 摘要支持按分支和提交对照成果。 [#25](https://github.com/kurin0u0/Trilingual/issues/25)（节点 trilingual-standard）
 - 新增 [Skill 文本翻译](skills/trilingual/references/translation.md)，先按原意组织日语，再应用三语规则。同步短指令、Claude 命令、Cursor 规则、安装清单与 wheel，独立脚本回放六组日语稿。 [#24](https://github.com/kurin0u0/Trilingual/issues/24)（节点 text-translation）
 - 改进[混说复听](skills/trilingual/references/dictation.md)，分开核对实词、日语助词和句尾。新增可选短窗和独立的日语提示候选，默认脚本输出不变。 [#28](https://github.com/kurin0u0/Trilingual/issues/28)（节点 voice-input）
+- 新增[短句自动读音](docs/voice-output/spec-astra.md)。`ssml --readings` 保留原文位置、词库拼音和待确认项。本地实验按语境处理多音字、英文缩写和日语助词，可生成六组对照。旧 SSML 和精简分段格式保持兼容。日期语义沿用 [#10](https://github.com/kurin0u0/Trilingual/issues/10)（节点 voice-output）
+- 新增[跨语言韵律实验和双卷盲听](docs/voice-output/prosody-astra.md)，保持默认合成路径。30 组配对结果同时报告基频、静音、音色与回识退步。局部回识参照 [#28](https://github.com/kurin0u0/Trilingual/issues/28)（节点 voice-output）
+- 新增[第四阶段英文发音实验](docs/voice-output/clarity-astra.md)。可选模式延长偏短的英文音素，整句共享一套音色参考。增加英文截音复测、按语种比较音色和 24 组独立样本，默认入口保持原样。[#31](https://github.com/kurin0u0/Trilingual/pull/31)（节点 voice-output）
+- 新增[第二轮音色与时长对照](docs/voice-output/balance-astra.md)。保留第四阶段开关，允许试用不同的说话人配比、英文补时和首尾裁边，分别测量发声区间及总时长。另增 12 组保留原声的裁边对照，修正日语助词和问时读音，在加载本地推理库前禁用遥测。[#31](https://github.com/kurin0u0/Trilingual/pull/31)（节点 voice-output）
+- 新增[第三轮中英日对照](docs/voice-output/contrast-astra.md)。八组肯定与否定句用两个本地识别器检查英文和目标短语，复用第四阶段原声比较跨语种频带与音量。修正英文弯撇号、日语问时和助词边界，保留旧分段与 SSML。[#31](https://github.com/kurin0u0/Trilingual/pull/31)（节点 voice-output）
+- 新增[第四轮本地对照](docs/voice-output/spec-astra.md)。沿用第四阶段音高输入、时标与间隔，分别测量英文重音、短词帧分配和模型内说话人配比。修复 SSML 帮助中的百分号显示。默认读音不变。 [#31](https://github.com/kurin0u0/Trilingual/pull/31)（节点 voice-output）
 
 ## 2026-12-28 · trilingual-v1 · v0.2.0 · Astra
 

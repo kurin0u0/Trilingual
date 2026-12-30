@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from xml.sax.saxutils import escape as xml_escape
 
 from .segmenter import segment
@@ -19,20 +20,18 @@ _LANG_MAP = {
 }
 
 
-def _flatten_for_tts(tokens: list[Token]) -> list[tuple[str, str]]:
-    """Expand mixed-reading tokens into atomic (bucket, spoken_text) pairs."""
-    pairs: list[tuple[str, str]] = []
+def _flatten_for_tts(tokens: list[Token]) -> Iterator[tuple[Token, str, str]]:
+    """Expand mixed-reading tokens into atomic (token, bucket, spoken_text) triples."""
     for token in tokens:
         for part in token.subtokens or [token]:
             # An unresolved loanword still contains Japanese text, not an English translation.
             if part.unresolved and part.stratum == Stratum.EN_KATAKANA:
-                pairs.append(("ja", part.surface))
+                yield part, "ja", part.surface
                 continue
             bucket = part.stratum.language_bucket
             # Voice input is independent of the display script.
             reading = {"ja": part.reading_ja, "zh": part.zh_simp, "en": part.en}.get(bucket)
-            pairs.append((bucket, reading or part.output))
-    return pairs
+            yield part, bucket, reading or part.output
 
 
 def to_tts_segments(
@@ -44,24 +43,30 @@ def to_tts_segments(
     opts = options or ConvertOptions()
     opts.validate()
     tokens = segment(text, options=opts, lexicon=lexicon)
-    segments: list[TtsSegment] = []
+    return [span for span, _ in _group_for_tts(tokens)]
+
+
+def _group_for_tts(tokens: list[Token]) -> Iterator[tuple[TtsSegment, list[Token]]]:
+    """Keep the originating morphemes for callers that also need pronunciation hints."""
+    members: list[Token] = []
     current = None  # Give opening quotes and spaces to the first spoken language.
     pieces: list[str] = []
-    for bucket, chunk in _flatten_for_tts(tokens):
+    for part, bucket, chunk in _flatten_for_tts(tokens):
         if not chunk:
             continue
         if bucket != "punct" and bucket != current:
             if current and pieces:
-                segments.append(TtsSegment(lang=_LANG_MAP[current], text="".join(pieces), bucket=current))
+                yield TtsSegment(lang=_LANG_MAP[current], text="".join(pieces), bucket=current), members
                 pieces.clear()
+                members = []
             current = bucket
         elif bucket == "en" and pieces and not pieces[-1][-1].isspace() and not chunk[0].isspace():
             pieces.append(" ")
         pieces.append(chunk)
+        members.append(part)
     if pieces:
         current = current or "ja"
-        segments.append(TtsSegment(lang=_LANG_MAP[current], text="".join(pieces), bucket=current))
-    return segments
+        yield TtsSegment(lang=_LANG_MAP[current], text="".join(pieces), bucket=current), members
 
 
 def to_ssml(

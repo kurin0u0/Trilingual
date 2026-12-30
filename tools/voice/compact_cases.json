@@ -1,0 +1,98 @@
+[
+  {
+    "id": "C01",
+    "category": "zh-ja",
+    "source": "会議はまだですか？",
+    "focus": "会議",
+    "expected": "huìyì",
+    "negative": false
+  },
+  {
+    "id": "C02",
+    "category": "zh-ja",
+    "source": "図書館で会おう。",
+    "focus": "図書館",
+    "expected": "túshūguǎn",
+    "negative": false
+  },
+  {
+    "id": "C03",
+    "category": "zh-ja",
+    "source": "予約を忘れないでね。",
+    "focus": "予約",
+    "expected": "yùyuē",
+    "negative": true
+  },
+  {
+    "id": "C04",
+    "category": "zh-ja",
+    "source": "仕事の時間です。",
+    "focus": "時間",
+    "expected": "shíjiān",
+    "negative": false
+  },
+  {
+    "id": "C05",
+    "category": "zh-ja",
+    "source": "旅行には行きません。",
+    "focus": "旅行",
+    "expected": "lǚxíng",
+    "negative": true
+  },
+  {
+    "id": "C06",
+    "category": "zh-ja",
+    "source": "明日の予定を教えて。",
+    "focus": "予定",
+    "expected": "yùdìng",
+    "negative": false
+  },
+  {
+    "id": "C07",
+    "category": "mixed",
+    "source": "今天的 schedule、もう見た？",
+    "focus": "schedule",
+    "expected": "schedule",
+    "negative": false
+  },
+  {
+    "id": "C08",
+    "category": "mixed",
+    "source": "明天的 TTS 会議は何時から？",
+    "focus": "TTS",
+    "expected": "T T S",
+    "negative": false
+  },
+  {
+    "id": "C09",
+    "category": "mixed",
+    "source": "今天，credit card が使えない。",
+    "focus": "credit card",
+    "expected": "credit card",
+    "negative": true
+  },
+  {
+    "id": "C10",
+    "category": "mixed",
+    "source": "周末の dinner はどうする？",
+    "focus": "dinner",
+    "expected": "dinner",
+    "negative": false
+  },
+  {
+    "id": "C11",
+    "category": "mixed",
+    "source": "昨天的 SQL は変更しないで。",
+    "focus": "SQL",
+    "expected": "S Q L",
+    "negative": true
+  },
+  {
+    "id": "C12",
+    "category": "mixed",
+    "source": "来週の研修で first aid を学ぶ。",
+    "focus": "first aid",
+    "expected": "first aid",
+    "negative": false
+  }
+]

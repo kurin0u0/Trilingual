@@ -1,0 +1,194 @@
+[
+  {
+    "id": "N01",
+    "category": "zh-en",
+    "source": "我想要一杯 iced tea。",
+    "focus": "iced tea",
+    "expected": "iced tea",
+    "negative": false
+  },
+  {
+    "id": "N02",
+    "category": "zh-en",
+    "source": "别把 receipt 扔了！",
+    "focus": "receipt",
+    "expected": "receipt",
+    "negative": true
+  },
+  {
+    "id": "N03",
+    "category": "zh-en",
+    "source": "你的 PC 能开机吗？",
+    "focus": "PC",
+    "expected": "P C",
+    "negative": false
+  },
+  {
+    "id": "N04",
+    "category": "zh-en",
+    "source": "下车前，请拿好 backpack。",
+    "focus": "backpack",
+    "expected": "backpack",
+    "negative": false
+  },
+  {
+    "id": "N05",
+    "category": "zh-en",
+    "source": "现在不能用这个 discount。",
+    "focus": "discount",
+    "expected": "discount",
+    "negative": true
+  },
+  {
+    "id": "N06",
+    "category": "zh-en",
+    "source": "能借我一根 charging cable 吗？",
+    "focus": "charging cable",
+    "expected": "charging cable",
+    "negative": false
+  },
+  {
+    "id": "N07",
+    "category": "zh-en",
+    "source": "嗯，API 还没更新。",
+    "focus": "API",
+    "expected": "A P I",
+    "negative": true
+  },
+  {
+    "id": "N08",
+    "category": "zh-en",
+    "source": "这是我的 boarding pass。",
+    "focus": "boarding pass",
+    "expected": "boarding pass",
+    "negative": false
+  },
+  {
+    "id": "N09",
+    "category": "ja-en-zh",
+    "source": "会議の link を送ってね。",
+    "focus": "link",
+    "expected": "link",
+    "negative": false
+  },
+  {
+    "id": "N10",
+    "category": "ja-en-zh",
+    "source": "週末は picnic にしよう！",
+    "focus": "picnic",
+    "expected": "picnic",
+    "negative": false
+  },
+  {
+    "id": "N11",
+    "category": "ja-en-zh",
+    "source": "その URL は公開しないで。",
+    "focus": "URL",
+    "expected": "U R L",
+    "negative": true
+  },
+  {
+    "id": "N12",
+    "category": "ja-en-zh",
+    "source": "学校の open day はいつ？",
+    "focus": "open day",
+    "expected": "open day",
+    "negative": false
+  },
+  {
+    "id": "N13",
+    "category": "ja-en-zh",
+    "source": "映画の trailer はまだ見てない。",
+    "focus": "trailer",
+    "expected": "trailer",
+    "negative": true
+  },
+  {
+    "id": "N14",
+    "category": "ja-en-zh",
+    "source": "駅前の店は cash only ですか？",
+    "focus": "cash only",
+    "expected": "cash only",
+    "negative": false
+  },
+  {
+    "id": "N15",
+    "category": "ja-en-zh",
+    "source": "新しい CPU の性能はどう？",
+    "focus": "CPU",
+    "expected": "C P U",
+    "negative": false
+  },
+  {
+    "id": "N16",
+    "category": "ja-en-zh",
+    "source": "旅行に sleeping bag はいらないよ。",
+    "focus": "sleeping bag",
+    "expected": "sleeping bag",
+    "negative": true
+  },
+  {
+    "id": "N17",
+    "category": "mixed",
+    "source": "これ、gift card だよ。",
+    "focus": "gift card",
+    "expected": "gift card",
+    "negative": false
+  },
+  {
+    "id": "N18",
+    "category": "mixed",
+    "source": "いまは mute にしないでね。",
+    "focus": "mute",
+    "expected": "mute",
+    "negative": true
+  },
+  {
+    "id": "N19",
+    "category": "mixed",
+    "source": "その UI、わかりやすい？",
+    "focus": "UI",
+    "expected": "U I",
+    "negative": false
+  },
+  {
+    "id": "N20",
+    "category": "mixed",
+    "source": "その sweater、かわいい！",
+    "focus": "sweater",
+    "expected": "sweater",
+    "negative": false
+  },
+  {
+    "id": "N21",
+    "category": "mixed",
+    "source": "road trip に行こうよ。",
+    "focus": "road trip",
+    "expected": "road trip",
+    "negative": false
+  },
+  {
+    "id": "N22",
+    "category": "mixed",
+    "source": "今天的 ticket はもうないよ。",
+    "focus": "ticket",
+    "expected": "ticket",
+    "negative": true
+  },
+  {
+    "id": "N23",
+    "category": "mixed",
+    "source": "下次 video call しようよ！",
+    "focus": "video call",
+    "expected": "video call",
+    "negative": false
+  },
+  {
+    "id": "N24",
+    "category": "mixed",
+    "source": "資料の PDF、まだ来てないよ。",
+    "focus": "PDF",
+    "expected": "P D F",
+    "negative": true
+  }
+]

@@ -19,14 +19,19 @@ from .linter import lint
 from .models import ConvertOptions
 from .resources import resource_root
 from .tts import to_ssml, to_tts_segments
+from .readings import to_reading_plan
 
 
-def _read_text(text_arg: str | None, file_arg: str | None) -> str:
+def _read_text(text_arg: str | None, file_arg: str | None, *, verbatim: bool = False) -> str:
     if text_arg is not None:
         return text_arg
     if file_arg is not None:
+        if verbatim:
+            return Path(file_arg).read_bytes().decode("utf-8")
         return Path(file_arg).read_text(encoding="utf-8")
     if not sys.stdin.isatty():
+        if verbatim and hasattr(sys.stdin, "buffer"):
+            return sys.stdin.buffer.read().decode("utf-8")
         return sys.stdin.read()
     raise SystemExit("Provide input text as an argument, via --file, or on stdin.")
 
@@ -75,18 +80,23 @@ def _cmd_lookup(args: argparse.Namespace) -> int:
 
 
 def _cmd_ssml(args: argparse.Namespace) -> int:
-    text = _read_text(args.text, args.file).strip()
+    text = _read_text(args.text, args.file, verbatim=args.readings)
+    if not args.readings:
+        text = text.strip()
     opts = ConvertOptions(
         false_friends=args.false_friends,
         script=args.script,
         mixed=args.mixed,
         wasei=args.wasei,
     )
-    if args.segments:
-        segs = [s.to_dict() for s in to_tts_segments(text, options=opts)]
+    lex = Lexicon.load(override_path=args.lexicon) if args.lexicon else get_default_lexicon()
+    if args.readings:
+        print(json.dumps(to_reading_plan(text, opts, lex), ensure_ascii=False, indent=2))
+    elif args.segments:
+        segs = [s.to_dict() for s in to_tts_segments(text, options=opts, lexicon=lex)]
         print(json.dumps(segs, ensure_ascii=False, indent=2))
     else:
-        print(to_ssml(text, options=opts, rate=args.rate))
+        print(to_ssml(text, options=opts, lexicon=lex, rate=args.rate))
     return 0
 
 
@@ -212,8 +222,11 @@ def build_parser(*, standalone: bool = False) -> argparse.ArgumentParser:
     p_ssml.add_argument("--script", choices=["simplified", "shinjitai"], default="simplified")
     p_ssml.add_argument("--mixed", choices=["split", "keep-ja", "literal-on"], default="split")
     p_ssml.add_argument("--wasei", choices=["natural", "literal"], default="natural")
-    p_ssml.add_argument("--rate", default="100%", help="SSML prosody rate (e.g. 95%, 110%)")
-    p_ssml.add_argument("--segments", action="store_true", help="Emit JSON TTS segments instead of SSML")
+    p_ssml.add_argument("--rate", default="100%", help="SSML prosody rate (e.g. 95%%, 110%%)")
+    p_ssml.add_argument("--lexicon", help="Optional JSON file with custom lexicon overrides")
+    speech_format = p_ssml.add_mutually_exclusive_group()
+    speech_format.add_argument("--segments", action="store_true", help="Emit JSON TTS segments instead of SSML")
+    speech_format.add_argument("--readings", action="store_true", help="Include source positions and word readings in JSON")
     p_ssml.set_defaults(func=_cmd_ssml)
 
     p_drill = sub.add_parser("drill", help="Show curated Trilingual practice drills")

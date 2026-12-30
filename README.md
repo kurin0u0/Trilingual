@@ -122,6 +122,34 @@ MIT License — see [LICENSE](LICENSE).
 
 ## Update history
 
+### 2026-12-30 · English stress and a shared voice (Astra)
+
+[Compare the same sentence](tools/voice/README.md) with a change in letter stress, a timing change inside a short word, or a different speaker blend. The local comparison keeps the original pitch input and pauses. The default voice stays the same. [#31](https://github.com/kurin0u0/Trilingual/pull/31)
+
+### 2026-12-30 · English and negation in mixed speech (Astra)
+
+[Listen to eight pairs of statements](tools/voice/README.md) with and without negation. The local experiment also lets you compare the same recording before and after balancing tone and volume. English contractions such as don’t now stay together in Japanese sentences. [#31](https://github.com/kurin0u0/Trilingual/pull/31)
+
+### 2026-12-29 · Timing and speaker comparisons (Astra)
+
+[Compare 18 new pairs](tools/voice/README.md) with a smaller timing allowance for English and less silence at the start and end. Another 12 pairs let you hear the same recording with shorter pauses at the start and end. [#31](https://github.com/kurin0u0/Trilingual/pull/31)
+
+### 2026-12-29 · English in mixed-language speech (Astra)
+
+[Listen to 24 paired sentences](tools/voice/README.md) with an optional setting that gives short English sounds more time and uses one speaker blend throughout each sentence. [#30](https://github.com/kurin0u0/Trilingual/issues/30)
+
+### 2026-12-29 · Blind listening for language switches (Astra)
+
+[Compare the two speech settings](tools/voice/README.md) across 30 sentences. The optional prosody mode adjusts pitch and pauses at language switches. The local listening checks build on [#28](https://github.com/kurin0u0/Trilingual/issues/28)
+
+### 2026-12-29 · Automatic pronunciation for short utterances (Astra)
+
+The [local speech experiment](tools/voice/README.md) now uses Trilingual’s word readings, spells out common initialisms and checks Japanese particles at language switches. Compare six pairs of recordings from plain text. The two readings of 一日 follow [#10](https://github.com/kurin0u0/Trilingual/issues/10)
+
+### 2026-12-29 · Local speech experiment (Astra)
+
+Use the [experimental script](tools/voice/README.md) with a local Kokoro model to compare two readings of “code review” in a Mandarin sentence and save the results as WAV files. It reuses the language routing from [#11](https://github.com/kurin0u0/Trilingual/pull/11)
+
 ### 2026-12-29 · Checking short words in dictation (Astra)
 
 When you dictate, the Skill checks short words and endings separately, even if most vocabulary comes from another language. Mention Japanese grammar if that is how you spoke. [#28](https://github.com/kurin0u0/Trilingual/issues/28)

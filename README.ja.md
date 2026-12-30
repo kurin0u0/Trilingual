@@ -122,6 +122,34 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新履歴
 
+### 2026-12-30 · 英語の強勢と話者の聴き比べ（Astra）
+
+[ローカル音声ツール](tools/voice/README.md)で、英字の強勢、短い単語内の音の長さ、文全体の話者の配合を個別に聴き比べられます。元の音高入力と間の位置を保ちます。既定の読み方は変わりません。 [#31](https://github.com/kurin0u0/Trilingual/pull/31)
+
+### 2026-12-30 · 英語の聞き取りと否定表現（Astra）
+
+[ローカル音声ツール](tools/voice/README.md)で肯定文と否定文を8組聴き比べ、言語が切り替わるときの声質や音量を確認できます。日本語の文に含まれる don’t などの短縮形もひと続きで読みます。 [#31](https://github.com/kurin0u0/Trilingual/pull/31)
+
+### 2026-12-29 · 発話の長さと声の聴き比べ（Astra）
+
+[ローカル合成ツール](tools/voice/README.md)で、英語の音に加える時間と文の前後の無音を抑えた設定を18組の音声で試せます。別の12組では、同じ録音の前後の無音だけを短くして聴き比べられます。 [#31](https://github.com/kurin0u0/Trilingual/pull/31)
+
+### 2026-12-29 · 英語を含む短文の聴き比べ（Astra）
+
+[ローカル合成ツール](tools/voice/README.md)で短い英語の音を少し延ばし、声の配合を一文の中で一定に保つ設定を試せます。新しい24組の例文で聴き比べられます。 [#30](https://github.com/kurin0u0/Trilingual/issues/30)
+
+### 2026-12-29 · 言語の切り替わりを聴き比べる（Astra）
+
+[ローカル合成ツール](tools/voice/README.md)で声の設定や言語が切り替わる際の抑揚と間を調整し、30組の音声を先入観なく聴き比べられます。短い区間の聞き直しについては [#28](https://github.com/kurin0u0/Trilingual/issues/28)
+
+### 2026-12-29 · 短文の読み分けを自動化（Astra）
+
+[ローカル音声合成の実験](tools/voice/README.md)で、辞書の読みを利用し、英語の略語や言語の切り替わりに続く日本語の助詞を読み分けます。原文から6組の音声を作って聴き比べられます。「一日」の読み分けについては [#10](https://github.com/kurin0u0/Trilingual/issues/10)
+
+### 2026-12-29 · ローカルでの三言語音声合成実験（Astra）
+
+[実験用スクリプト](tools/voice/README.md)と手元の Kokoro モデルで、中国語の文に出てくる「code review」の読み方を変えて WAV に保存し、聴き比べられます。既存の言語判定を利用しています。関連する変更は [#11](https://github.com/kurin0u0/Trilingual/pull/11)
+
 ### 2026-12-29 · 短い語と語尾の聞き直し（Astra）
 
 ほかの言語の単語が多くても、短い語や語尾を個別に確認します。日本語の文法で話した場合は、依頼文でその旨を伝えてください。 [#28](https://github.com/kurin0u0/Trilingual/issues/28)

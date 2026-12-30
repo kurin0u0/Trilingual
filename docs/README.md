@@ -14,6 +14,7 @@
 | [trilingual-v1](trilingual-v1/) | 节点文档 | `trilingual-v1` 的 Spec、AC、TDD、HLD、LLD、API 说明 |
 | [trilingual-standard](trilingual-standard/spec-astra.md) | 候选节点 | Trilingual 统一规格草案、跨端验收和协作交付流程 |
 | [voice-input](voice-input/spec-astra.md) | 候选节点 | 中英日混说听写、局部复听与只收到文字时的校对 |
+| [voice-output](voice-output/spec-astra.md) | 本地实验 | 从词库和语境选择读音，同音色合成短句 |
 | [text-translation](text-translation/spec-astra.md) | 节点文档 | 中文、英文、日文翻译成一份三语并用文本 |
 | [adr](adr/) | 技术决策 | 四位递增编号的架构与语言学策略决策记录 |
 | [images](images/) | — | 三语 README 用的动画 Hero SVG |
@@ -38,6 +39,22 @@
 - [三语混说听写的可行性与工作量（Astra）](02-design/voice-input-feasibility-astra.md)
 
 - [中英日文本翻译到 Trilingual 的可行性与工作量（Astra）](02-design/text-translation-feasibility-astra.md)
+
+- [从 Trilingual 读音到一句连续的中英日语音（Astra）](02-design/voice-output-feasibility-astra.md) · [短句合成实验](../tools/voice/README.md)
+
+## 三语短句自动读音
+
+[第四轮英文与说话人实测](voice-output/locked-astra.md) · [ADR 0017](adr/0017-locked-speech-astra.md)
+
+[第三轮混读辨识与音色](voice-output/contrast-astra.md) · [ADR 0016](adr/0016-speech-contrast-astra.md)
+
+[第二轮中日音色与时长](voice-output/balance-astra.md) · [ADR 0015](adr/0015-speech-balance-astra.md)
+
+[第四阶段英文清晰度与音色](voice-output/clarity-astra.md) · [第三阶段回识变化](voice-output/english-windows-astra.md) · [ADR 0014](adr/0014-english-clarity-astra.md)
+
+[第三阶段实验结果与限制](voice-output/prosody-astra.md) · [韵律控制决策](adr/0013-speech-prosody-astra.md) · [生成盲听卷](../tools/voice/README.md)
+
+[Spec](voice-output/spec-astra.md) · [验收](voice-output/ac-astra.md) · [测试设计](voice-output/tdd-astra.md) · [概要设计](voice-output/hld-astra.md) · [详细设计](voice-output/lld-astra.md) · [接口](voice-output/api-astra.md) · [ADR 0012](adr/0012-voice-readings-astra.md)
 
 ## 中英日文本翻译
 

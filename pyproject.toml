@@ -91,6 +91,7 @@ trilingual = "src/trilingual"
     "trilingual/scripts/_bundle/src/trilingual/lexicon.py",
     "trilingual/scripts/_bundle/src/trilingual/linter.py",
     "trilingual/scripts/_bundle/src/trilingual/models.py",
+    "trilingual/scripts/_bundle/src/trilingual/readings.py",
     "trilingual/scripts/_bundle/src/trilingual/resources.py",
     "trilingual/scripts/_bundle/src/trilingual/segmenter.py",
     "trilingual/scripts/_bundle/src/trilingual/tts.py",

@@ -122,6 +122,34 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新记录
 
+### 2026-12-30 · 英文重音和整句音色对照（Astra）
+
+[本地试听工具](tools/voice/README.md)可以用同一句话分别试听缩写重音、短词内的时长调整和模型里的整句音色配比。三项共用原来的音高输入和停顿。默认读法保持不变。 [#31](https://github.com/kurin0u0/Trilingual/pull/31)
+
+### 2026-12-30 · 听清混读里的英文和否定词（Astra）
+
+[本地试听工具](tools/voice/README.md)新增 8 组肯定和否定句，可以单听英文、比较切换语言时的音色与音量。日语稿中的 don’t 等缩写不再把 t 拆开读。 [#31](https://github.com/kurin0u0/Trilingual/pull/31)
+
+### 2026-12-29 · 混读时长和音色对照（Astra）
+
+[本地试听工具](tools/voice/README.md)新增 18 组短句，可对比缩短英文补时和首尾留白后的声音。另有 12 组取自同一次合成，只缩短首尾留白，保留句内发音和停顿。 [#31](https://github.com/kurin0u0/Trilingual/pull/31)
+
+### 2026-12-29 · 混读时听清英文（Astra）
+
+[本地合成工具](tools/voice/README.md)可以给短促的英文发音多留一点时间，整句沿用同一套音色配比。可用 24 组新句做盲听对照。 [#30](https://github.com/kurin0u0/Trilingual/issues/30)
+
+### 2026-12-29 · 跨语言衔接盲听（Astra）
+
+[本地合成工具](tools/voice/README.md)可以在语言切换处调整音色参数、语调和停顿，并生成 30 组离线盲听题。局部复听沿用 [#28](https://github.com/kurin0u0/Trilingual/issues/28)
+
+### 2026-12-29 · 短句自动选读音（Astra）
+
+[本地合成实验](tools/voice/README.md)现在直接用词库里的整词读音，能拼读常见英文缩写，也会结合前后文处理日语助词。可从原文生成六组样音对比。「一日」的两种读法沿用 [#10](https://github.com/kurin0u0/Trilingual/issues/10)
+
+### 2026-12-29 · 本地三语合成实验（Astra）
+
+用本地 Kokoro 模型和[实验脚本](tools/voice/README.md)把三语短句读成一条 WAV，听听中文句子中的「code review」在两种处理方式下有什么区别。语种判定沿用 [#11](https://github.com/kurin0u0/Trilingual/pull/11)
+
 ### 2026-12-29 · 混说听写中的短词复听（Astra）
 
 即使大部分词说的是中文，Skill 也会单独核对短词和句尾。如果你用的是日语语法，可以在听写要求里说明。 [#28](https://github.com/kurin0u0/Trilingual/issues/28)

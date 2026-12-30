@@ -44,7 +44,7 @@
 
 ## 三语短句自动读音
 
-[第四轮英文与说话人对照](voice-output/spec-astra.md) · [ADR 0017](adr/0017-locked-speech-astra.md)
+[第四轮英文与说话人实测](voice-output/locked-astra.md) · [ADR 0017](adr/0017-locked-speech-astra.md)
 
 [第三轮混读辨识与音色](voice-output/contrast-astra.md) · [ADR 0016](adr/0016-speech-contrast-astra.md)
 

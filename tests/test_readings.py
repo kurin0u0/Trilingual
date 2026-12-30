@@ -104,6 +104,37 @@ class ReadingTests(unittest.TestCase):
         for text in ("何時もありがとう。", "何時になく", "何時にか", "何時までも"):
             self.assertEqual(to_reading_plan(text)[0]["text"], text.replace("何時", "いつ"))
 
+    def test_curly_contractions_keep_text_and_source_positions(self):
+        for text in ("今日は don’t worry。", "明日は I can’t swim。", "今は ＤＯＮ’Ｔ stop。"):
+            plans = [to_reading_plan(t) for t in (text, text.replace("’", "'"))]
+            self.assertEqual([r["text"] for r in plans[0]], [r["text"] for r in plans[1]])
+            self.assertEqual("".join(r["surface"] for r in plans[0]), text)
+            for row in plans[0]:
+                self.assertEqual(text[row["source_start"]:row["source_end"]], row["surface"])
+        self.assertEqual(to_tts_segments("今日は don’t worry。")[-1].text, "don’ t worry。")
+        self.assertEqual(to_reading_plan("今日は don’t worry。")[-1]["text"], "don't worry。")
+
+    def test_casual_clock_and_topic_after_language_switch(self):
+        for text in ("会議は何時でしょうか？", "バスは何時だっけ？", "今は何時だった？",
+                     "何時なの？", "何時だ？"):
+            plan = to_reading_plan(text)
+            self.assertIn("ナンジ", plan[-1]["text"])
+            self.assertEqual("".join(s["surface"] for s in plan), text)
+        for text in ("何時でも", "何時だって"):
+            self.assertEqual(to_reading_plan(text)[0]["text"], text.replace("何時", "いつ"))
+        self.assertFalse(any("ナンジ" in s["text"] for s in to_reading_plan("何時間ですか？")))
+        for text, want in (("会議は今朝です。", "わ けさです。"), ("テストはどれ？", "わ どれ？")):
+            self.assertEqual(to_reading_plan(text)[-1]["reading"], want)
+        self.assertNotIn("reading", to_reading_plan("はどれ？")[-1])
+        given = [dict(lang="en-US", text="test"), dict(lang="ja-JP", text="はどれ？", reading="ハドレ？")]
+        self.assertEqual(speech.plan("segments", json.dumps(given))[-1]["reading"], "ハドレ？")
+
+    def test_mandarin_evening_before_kana(self):
+        for time in ("昨晚", "今晚", "昨天晚上"):
+            row = to_reading_plan(time + "の concert は楽しかった。")[0]
+            self.assertEqual((row["bucket"], row["text"]), ("zh", time))
+            self.assertNotIn("warning", row)
+
     def test_topic_particle_and_standalone_interjection(self):
         for text in ("会議は？", "明日のテストは？", "GPU は？"):
             self.assertEqual(to_reading_plan(text)[-1]["reading"], "わ？")
@@ -157,7 +188,13 @@ class ReadingTests(unittest.TestCase):
         self.assertIn("βaiɾanai", phones("チケットはいらない。"))
         self.assertIn("βaiɾanai", phones("確認はいらない。"))
         self.assertIn("βaiɾʲi", phones("予約はいりません。"))
+        for text in ("今日は don’t worry。", "明日は I can’t swim。"):
+            self.assertEqual(phones(text), phones(text.replace("’", "'")))
         self.assertIn("βa?", phones("会議は？"))
+        self.assertRegex(phones("バスは何時だっけ？"), r"βa na[ɲɴ] *ʥi")
+        self.assertRegex(phones("会議は今朝です。"), r"βa kesa")
+        self.assertIn("βa doɾe?", phones("テストはどれ？"))
+        self.assertIn("wa", phones("昨晚の concert は楽しかった。"))
         self.assertIn("βa?", phones("明日のテストは？"))
         self.assertEqual(phones("は？"), "ha?")
         self.assertIn("βaiɾʲi", phones("メールはいりません。"))

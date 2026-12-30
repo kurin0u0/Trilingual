@@ -23,8 +23,8 @@ _EN_WORD = re.compile(r"(?<![A-Za-z0-9])(?:[A-Z](?:\.[A-Z])+|[A-Z]{2,5})(?![A-Za
 # A foreign noun followed by は + a negative form of 要る can be
 # misread as the verb 入る when the Japanese span is analyzed alone.
 _NEED = re.compile(r"^(\s*)は(?=い(?:らな(?:い|く|かった|けれ)|りません))")
-_ITSU = re.compile(r"何時(?=も|までも|になく|にも増して|にか(?:[。！？?!]|$))")
-_CLOCK = re.compile(r"何時(?=です|でした|から|まで|ごろ|頃|に|[?？])")
+_ITSU = re.compile(r"何時(?=も|でも|だって|までも|になく|にも増して|にか(?:[。！？?!]|$))")
+_CLOCK = re.compile(r"何時(?=です|でした|でしょう|だ(?:っけ|った|ろう|[。！？?!]|$)|なの|から|まで|ごろ|頃|に|[?？])")
 _DURATION = re.compile(r"だけ|ずつ|あたり|につき|かか|で(?:完成|完了|終|でき)")
 _END = re.compile(r"[。！？!?,，、.;；:：][」』”\")]*\s*$")
 
@@ -53,6 +53,10 @@ def _context_tokens(text: str, tokens: list[Token]) -> list[Token]:
             kana = "いつ" if _ITSU.match(text, pos) else "ナンジ"
             t = Token("何時", Stratum.JA_KUN, "何時", reading_ja=kana)
             i += 1
+        elif (t.surface == "晚" and t.unresolved and
+              (text[pos-1:pos] in ("昨", "今", "明") or text.startswith("晚上", pos))):
+            # Simplified Mandarin 晚 can sit next to a kana particle. Keep 晩 distinct.
+            t = replace(t, stratum=Stratum.ZH_ONYOMI, zh_simp="晚", unresolved=False)
         elif (t.surface == "一日" and t.reading_ja == "ついたち" and not text[:pos].endswith("月")
               and (text[:pos].endswith(("あと", "もう", "丸", "たった", "残り"))
                    or _DURATION.match(text, pos + 2))):
@@ -105,6 +109,8 @@ def apply_readings(spans: list[dict]) -> list[dict]:
                 if switched and _NEED.match(text):
                     reading = _NEED.sub(r"\1は ", reading, count=1)
                     entry.setdefault("warning", "Assuming は + 要る after a language switch. Check if 入る was intended.")
+                elif switched and re.match(r"^\s*は(?:どれ|けさ(?:です|でした|だ|[。！？?!]|$))", text):
+                    reading = re.sub(r"^(\s*)は", r"\1わ ", reading, count=1)
                 elif switched and re.fullmatch(r"\s*は\s*[。！？.?!…]+[」』”\")]*\s*", text):
                     # Cutlet treats an isolated は？ as the interjection ha.
                     reading = text.replace("は", "わ", 1)
@@ -125,7 +131,9 @@ def to_reading_plan(text: str, options: ConvertOptions | None = None,
     """Keep source positions, word readings and punctuation through language switches."""
     opts = options or ConvertOptions()
     opts.validate()
-    normalized = text.translate(WIDTH)
+    # Fold only word-internal apostrophes before tokenization. Both substitutions
+    # preserve character positions, so surface slices still use the original text.
+    normalized = re.sub(r"(?<=[A-Za-z])[’‘](?=[A-Za-z])", "'", text.translate(WIDTH))
     tokens = _context_tokens(normalized, segment(normalized, options=opts, lexicon=lexicon))
     spans = []
     cursor = 0

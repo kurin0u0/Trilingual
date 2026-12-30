@@ -55,8 +55,8 @@ def _context_tokens(text: str, tokens: list[Token]) -> list[Token]:
             kana = "いつ" if _ITSU.match(text, pos) else "ナンジ"
             t = Token("何時", Stratum.JA_KUN, "何時", reading_ja=kana)
             i += 1
-        elif t.unresolved and len(t.surface) == 1 and pos in demonstrative_positions:
-            # Resolve only unknown characters. Preserve a lexicon match inside 这三个.
+        elif t.confidence == "heuristic" and len(t.surface) == 1 and pos in demonstrative_positions:
+            # An isolated 个 after a prefix match can be a Japanese fallback without a warning.
             t = replace(t, stratum=Stratum.ZH_ONYOMI, zh_simp=t.surface, unresolved=False)
         elif (t.surface == "晚" and t.unresolved and
               (text[pos-1:pos] in ("昨", "今", "明") or text.startswith("晚上", pos))):

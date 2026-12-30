@@ -139,14 +139,17 @@ class ReadingTests(unittest.TestCase):
             self.assertEqual("".join(r["surface"] for r in parts), text)
             self.assertNotIn("warning", parts[0])
 
-        with TemporaryDirectory() as folder:
-            path = Path(folder, "extra.json")
-            extra = {"surface": "三个", "zh_simp": "三个", "pinyin": "sāngè", "reading": "さんこ"}
-            path.write_text(json.dumps({"kango_onyomi": [extra]}), encoding="utf-8")
-            lex = Lexicon.load(override_path=path)
-        row = to_reading_plan("这三个 IP はまだ使えますか？", lexicon=lex)[0]
-        self.assertEqual((row["bucket"], row["text"].strip()), ("zh", "这三个"))
-        self.assertEqual(row["terms"], [{"start": 1, "text": "三个", "pinyin": "sāngè"}])
+        # A lexicon match can leave an unknown character on either side.
+        for word, term, pinyin, start in (("这三个", "三个", "sāngè", 1), ("这一个", "这一", "zhèyī", 0)):
+            with TemporaryDirectory() as folder:
+                path = Path(folder, "extra.json")
+                extra = {"surface": term, "zh_simp": term, "pinyin": pinyin}
+                path.write_text(json.dumps({"kango_onyomi": [extra]}), encoding="utf-8")
+                lex = Lexicon.load(override_path=path)
+            spans = to_reading_plan(word + " IP はどれ？", lexicon=lex)
+            self.assertEqual([r["bucket"] for r in spans], ["zh", "en", "ja"])
+            self.assertEqual(spans[0]["text"].strip(), word)
+            self.assertEqual(spans[0]["terms"], [{"start": start, "text": term, "pinyin": pinyin}])
 
     def test_mandarin_evening_before_kana(self):
         for time in ("昨晚", "今晚", "昨天晚上"):

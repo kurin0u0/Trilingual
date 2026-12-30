@@ -17,7 +17,7 @@ else:
 
 
 SPEED = 0.95
-SPEAKER_WEIGHTS = (1, 5, 2)
+SPEAKER_WEIGHTS = (2, 5, 1)
 
 
 def _decoder(data):

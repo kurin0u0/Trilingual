@@ -52,3 +52,7 @@ Python 使用 `trilingual.to_reading_plan(text, options=None, lexicon=None)`，�
 `compare_prosody.py --timbre` 单次合成每句的 A、B 两版，共 16 对。A 为 clarity，B 为 timbre。清单按相邻的两句组成一组，`category` 标明肯否短语的语言，`negative` 是本句标签，`cue_index` 是语段的零基索引，`cue` 和 `opposite` 为本句与对句短语。它们不参与合成。
 
 `check_contrast.py` 接收此清单、识别器类型与本地目录。输出 `auto`、`forced`、`local` 三种条件，英语按完整词序列计布尔值。肯否短语有 `target`、`opposite`、`unknown`、`conflict` 四类。汇总中的 `pairs` 要求组内两句都为 target，计数为零的类别可能省略。`measure_timbre.py` 检查时标和非语段波形，并逐组剔除两句重测余弦。[复现命令](../../tools/voice/README.md)
+
+## 第四轮
+
+独立脚本 `tools/voice/compare_locked.py --models DIR --out NEW_DIR [--seed N] [--text TEXT]`。默认使用冻结语料。单句只需原文，输出目录必须新建。实验分为 stress、duration、speaker，各自导出对照清单和单声道 24 kHz PCM16 WAV。清单中 before、after 的 segments 表示用于计时和评测的第四阶段参考计划，实际解码输入另列并标注原因，禁止将参考音素当作重音版实读。自定义句没有标准答案。旧命令与 API 不变。

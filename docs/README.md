@@ -44,6 +44,8 @@
 
 ## 三语短句自动读音
 
+[第三轮混读辨识与音色](voice-output/contrast-astra.md)
+
 [第二轮中日音色与时长](voice-output/balance-astra.md) · [ADR 0015](adr/0015-speech-balance-astra.md)
 
 [第四阶段英文清晰度与音色](voice-output/clarity-astra.md) · [第三阶段回识变化](voice-output/english-windows-astra.md) · [ADR 0014](adr/0014-english-clarity-astra.md)

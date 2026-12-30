@@ -122,6 +122,10 @@ MIT License — see [LICENSE](LICENSE).
 
 ## Update history
 
+### 2026-12-30 · English stress and a shared voice (Astra)
+
+[Compare the same sentence](tools/voice/README.md) with a change in letter stress, a timing change inside a short word, or a different speaker blend. The local comparison keeps the original pitch input and pauses. The default voice stays the same. [#31](https://github.com/kurin0u0/Trilingual/pull/31)
+
 ### 2026-12-30 · English and negation in mixed speech (Astra)
 
 [Listen to eight pairs of statements](tools/voice/README.md) with and without negation. The local experiment also lets you compare the same recording before and after balancing tone and volume. English contractions such as don’t now stay together in Japanese sentences. [#31](https://github.com/kurin0u0/Trilingual/pull/31)

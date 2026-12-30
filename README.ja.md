@@ -122,6 +122,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新履歴
 
+### 2026-12-30 · 英語の強勢と話者の聴き比べ（Astra）
+
+[ローカル音声ツール](tools/voice/README.md)で、英字の強勢、短い単語内の音の長さ、文全体の話者の配合を個別に聴き比べられます。元の音高入力と間の位置を保ちます。既定の読み方は変わりません。 [#31](https://github.com/kurin0u0/Trilingual/pull/31)
+
 ### 2026-12-30 · 英語の聞き取りと否定表現（Astra）
 
 [ローカル音声ツール](tools/voice/README.md)で肯定文と否定文を8組聴き比べ、言語が切り替わるときの声質や音量を確認できます。日本語の文に含まれる don’t などの短縮形もひと続きで読みます。 [#31](https://github.com/kurin0u0/Trilingual/pull/31)

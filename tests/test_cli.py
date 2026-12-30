@@ -39,6 +39,15 @@ class CliTests(unittest.TestCase):
         self.assertIn("[B2]", out)
         self.assertNotIn("[B3]", out)
 
+    def test_ssml_help_displays_rates_and_readings(self):
+        out = io.StringIO()
+        with redirect_stdout(out), self.assertRaises(SystemExit) as ctx:
+            main(["ssml", "--help"])
+        self.assertEqual(ctx.exception.code, 0)
+        for literal in ("95%", "110%", "--readings", "--segments"):
+            self.assertIn(literal, out.getvalue())
+        self.assertNotIn("%%", out.getvalue())
+
     def test_speech_readings_are_opt_in_and_preserve_source_positions(self) -> None:
         text = "  今日のＡＳＲは完了しました。"
         code, out = self._run(["ssml", "--readings", text])

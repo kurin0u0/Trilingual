@@ -231,3 +231,48 @@ printf '%s' '昨天的 voice message は聞きませんでした。' | .venv/bin
 ```
 
 每次用新目录。新进程的随机波形可能变化。两份盲听卷各 16 题，每位听者只用一份。先在空白框里写下听到的英文、动作和肯定或否定，再比较音色。评分时使用本批的 `key.json`，不要把答案交给听者。三个识别条件和具体局限见[第三轮报告](../../docs/voice-output/contrast-astra.md)。
+
+## 第四轮 · 在同一条时间轴上比较英文和音色
+
+默认合成不变。先按前文准备本地模型、`requirements-prosody.txt` 和语音前端。以下命令在仓库根目录运行，使用 Python 3.12 和新建的输出目录。不要把模型、录音或真实答卷提交到仓库。
+
+```sh
+.venv/bin/python tools/voice/compare_locked.py --models "$MODELS" --out ../one-example --text '今天不改 IP，いいよね？'
+```
+
+每项都在各自的 `recordings` 目录里保存一对 WAV 和一份 `manifest.json`。先听 before，再听 after。三项共用同一个第四阶段原声。
+
+- `stress` 检查单独拼读的缩写。若自动读音计划给出 I-P，而前端少了一个主重音，则用同一英语前端逐个读字母。重分配缩写原有的帧，不能给整句额外加时。
+- `duration` 只在独立普通短词内，从有余量的重音标记向后面的元音转移 25 毫秒。没有合适位置时两版相同。可将例句换成「早饭我喝 milk，你呢？」。
+- `speaker` 将默认三声线的解码器配比从 1∶4∶1 改为 2∶5∶1，保留长度相关的韵律条件。三语之间仍共用一个说话人向量。
+
+`segments` 是切片对齐所用的原声计划。两版实际送入模型的音素分别以 `before.trace.phones` 和 `after.trace.phones` 为准。每个符号的帧数在 `frames`，前后填充和分隔符在 `separators`。查看 `reasons` 可以区分实际编辑、标记已完整、无安全余量等情况。仅供比较的语音不回写读音词库。自选文本不生成参考答案。
+
+### 复测 20 句
+
+以下另需前文的 Praat、CAM++、SenseVoice、Whisper 与 FFmpeg。语料摘要见[测试设计](../../docs/voice-output/tdd-astra.md)。把每个配比的声纹结果分开看，自动识别、音高输入和实际听感也应分别判断。
+
+```sh
+(
+  set -eu
+  : "${MODELS:?}" "${SENSEVOICE:?}" "${CAMPPLUS:?}" "${WHISPER:?}"
+  for SEED in 701 1701
+  do
+    OUT="../locked-$SEED"
+    .venv/bin/python tools/voice/compare_locked.py --models "$MODELS" --out "$OUT" --seed "$SEED"
+    for MODE in stress duration speaker
+    do
+      DIR="$OUT/$MODE"
+      M="$DIR/recordings/manifest.json"
+      .venv/bin/python tools/voice/measure_prosody.py "$M" > "$DIR/metrics.json"
+      .venv/bin/python tools/voice/measure_speaker.py "$M" --model "$CAMPPLUS" --by-language > "$DIR/speaker.json"
+      .venv/bin/python tools/voice/measure_timbre.py "$M" --model "$CAMPPLUS" > "$DIR/timbre.json"
+      .venv/bin/python tools/voice/check_contrast.py "$M" --backend sensevoice --models "$SENSEVOICE" > "$DIR/sensevoice.json"
+      .venv/bin/python tools/voice/check_contrast.py "$M" --backend whisper --models "$WHISPER" > "$DIR/whisper.json"
+    done
+  done
+  python3 tools/voice/blind.py make ../locked-701/speaker/recordings/manifest.json ../locked-blind
+)
+```
+
+固定随机声源用于同句对照。切换种子会产生新的波形，同一批句子不重复计为新语料。可继续用 `--clarity` 生成第四阶段语音。

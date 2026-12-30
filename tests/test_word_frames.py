@@ -41,11 +41,11 @@ class FrameTests(unittest.TestCase):
         self.assertIs(edit({"bucket": "ja", "text": "は"}, base, "duration", None)[0], base)
 
     def test_explicit_hyphen_and_negative_words_are_protected(self):
-        for text in ("no", "Not", "never", "none", "cannot", "nor", "nobody"):
+        for text in ("no", "Not", "never", "none", "cannot", "nor", "nobody", "whom", "them", "us"):
             base = Grid("nˈO", (3, 3, 4))
             self.assertIs(edit(english(text), base, "duration", None)[0], base)
         grid = Grid("Ipˈi", (3, 2, 3, 6))
-        for part in (english("I-P"), english("X-Y", reading="X-Y"), english("IP", reading="I-T")):
+        for part in (english("I-P"), english("I-Z"), english("X-Y", reading="X-Y"), english("IP", reading="I-T")):
             self.assertIs(edit(part, grid, "stress", letter)[0], grid)
         dotted = english("I.P.", reading="I-P.")
         self.assertEqual(edit(dotted, grid, "stress", letter)[1], "edited")

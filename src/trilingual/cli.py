@@ -222,7 +222,7 @@ def build_parser(*, standalone: bool = False) -> argparse.ArgumentParser:
     p_ssml.add_argument("--script", choices=["simplified", "shinjitai"], default="simplified")
     p_ssml.add_argument("--mixed", choices=["split", "keep-ja", "literal-on"], default="split")
     p_ssml.add_argument("--wasei", choices=["natural", "literal"], default="natural")
-    p_ssml.add_argument("--rate", default="100%", help="SSML prosody rate (e.g. 95%, 110%)")
+    p_ssml.add_argument("--rate", default="100%", help="SSML prosody rate (e.g. 95%%, 110%%)")
     p_ssml.add_argument("--lexicon", help="Optional JSON file with custom lexicon overrides")
     speech_format = p_ssml.add_mutually_exclusive_group()
     speech_format.add_argument("--segments", action="store_true", help="Emit JSON TTS segments instead of SSML")

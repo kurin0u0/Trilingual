@@ -122,6 +122,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新记录
 
+### 2026-12-30 · 英文重音和整句音色对照（Astra）
+
+[本地试听工具](tools/voice/README.md)可以用同一句话分别试听缩写重音、短词内的时长调整和模型里的整句音色配比。三项共用原来的音高输入和停顿。默认读法保持不变。 [#31](https://github.com/kurin0u0/Trilingual/pull/31)
+
 ### 2026-12-30 · 听清混读里的英文和否定词（Astra）
 
 [本地试听工具](tools/voice/README.md)新增 8 组肯定和否定句，可以单听英文、比较切换语言时的音色与音量。日语稿中的 don’t 等缩写不再把 t 拆开读。 [#31](https://github.com/kurin0u0/Trilingual/pull/31)

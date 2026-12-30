@@ -8,6 +8,10 @@ import re
 from trilingual.readings import _INITIALISMS
 
 _NEGATIVES = frozenset("no not never none nor nobody cannot hardly barely rarely seldom nope nah".split())
+_PRONOUNS = frozenset("""
+    i me my mine we us our ours you your yours he him his she her hers it its they them their theirs
+    who whom whose what which that this those these myself itself
+""".split())
 _PUNCT = re.compile(r"""^([.,?!:;"()]*)([^.,?!:;"()]+)([.,?!:;"()]*)$""")
 _VOWELS = frozenset("AIWYQOaɑæɐəɚɛeɜɪiʊuoɔʌ")
 
@@ -80,6 +84,8 @@ def edit(part, grid, mode, engine):
     else:
         if text.casefold() in _NEGATIVES:
             return grid, "negation"
+        if text.casefold() in _PRONOUNS:
+            return grid, "pronoun"
         if not re.fullmatch(r"[A-Za-z]{2,6}", text) or text.isupper() or " " in word.phones:
             return grid, "not_short_word"
         updated = _lengthen(word)

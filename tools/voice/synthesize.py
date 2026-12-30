@@ -13,10 +13,12 @@ from pathlib import Path
 if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "src"))
     import prosody as phrasing
+    from timbre import align
     from local_runtime import disable_telemetry
     from speech_edges import compact_recording
 else:
     from . import prosody as phrasing
+    from .timbre import align
     from .local_runtime import disable_telemetry
     from .speech_edges import compact_recording
 
@@ -316,6 +318,7 @@ def main() -> None:
     parser.add_argument("--baseline", action="store_true", help="Skip automatic speech readings for comparison")
     controls = parser.add_mutually_exclusive_group()
     controls.add_argument("--clarity", action="store_true", help="Prosody plus English timing and a fixed 1:4:1 blend")
+    controls.add_argument("--timbre", action="store_true", help="Clarity plus time-preserving tone and level alignment")
     controls.add_argument("--compact", action="store_true", help="Clarity with only excess quiet edges removed")
     controls.add_argument("--balanced", action="store_true", help="Test a shared speaker blend and shorter quiet edges")
     controls.add_argument("--prosody", action="store_true", help="Experimental speaker, pitch and timing controls")
@@ -328,9 +331,9 @@ def main() -> None:
     parser.add_argument("--voice", default=DEFAULT_VOICE, help="One voice or up to three joined with +")
     parser.add_argument("--speed", type=float, default=0.95)
     args = parser.parse_args()
-    clarity = args.clarity or args.balanced or args.compact
+    clarity = args.clarity or args.balanced or args.compact or args.timbre
     if clarity and (args.baseline or not args.output or args.voice != DEFAULT_VOICE):
-        flag = "--balanced" if args.balanced else "--compact" if args.compact else "--clarity"
+        flag = next(f"--{key}" for key in ("balanced", "compact", "timbre", "clarity") if getattr(args, key))
         parser.error(f"{flag} requires --output and the default voice, and excludes --baseline.")
     if args.prosody and (args.baseline or not args.output):
         parser.error("--prosody requires --output and cannot be combined with --baseline.")
@@ -354,6 +357,8 @@ def main() -> None:
             timed, pcm = render(parts, model, args.voice, args.speed, prosody=prosody, balanced=args.balanced)
             if args.compact:
                 timed, pcm = compact_recording(timed, pcm)
+            if args.timbre:
+                pcm = align(timed, pcm)
             save_wav(args.output, pcm)
             result = {"voice": args.voice, "speed": args.speed, "sample_rate": 24000, "segments": timed}
             if prosody:
@@ -364,6 +369,8 @@ def main() -> None:
                 result.update(clarity=True, speaker_weights=[1, 4, 1])
                 if args.compact:
                     result["compact"] = True
+                if args.timbre:
+                    result["timbre"] = True
         print(json.dumps(result, ensure_ascii=False, indent=2))
     except (OSError, ImportError, ValueError, RuntimeError) as error:
         parser.error(str(error))

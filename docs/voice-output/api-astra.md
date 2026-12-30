@@ -44,3 +44,11 @@ Python 使用 `trilingual.to_reading_plan(text, options=None, lexicon=None)`，�
 跨语种助词保护也覆盖普通话音读词后的「はいらない」「はいりません」，以及同一句中紧跟外语词的句末助词「は？」。独立的感叹「は？」仍由日语前端处理。扩大「何時です」「何時でした」「何時に」等问时语境，保留「何時も」「何時になく」「何時までも」等习惯表达的「いつ」。
 
 `synthesize.py --compact` 使用与 `--clarity` 相同的模型、默认音色与输出约束，JSON 在第四阶段的字段之外包含 `compact: true`。该字段代表启用裁边，原始留白不足或裁剪会丢失语段时可能不改变长度。四个控制选项与基线均互斥。`compare_prosody.py --compact` 与另两种配对选项互斥，生成 12 对 `clarity` 和 `compact` 录音。每对只合成一次，清单中的时标均相对于对应文件。
+
+## 第三轮可选入口
+
+`synthesize.py --timbre` 要求指定本地模型、默认三人组合和新 WAV 文件，与 `--baseline`、`--prosody`、`--clarity`、`--compact`、`--balanced` 互斥。保留第四阶段输出字段和配比，`timbre: true` 表示启用处理，回退时可能不改变内容。
+
+`compare_prosody.py --timbre` 单次合成每句的 A、B 两版，共 16 对。A 为 clarity，B 为 timbre。清单按相邻的两句组成一组，`category` 标明肯否短语的语言，`negative` 是本句标签，`cue_index` 是语段的零基索引，`cue` 和 `opposite` 为本句与对句短语。它们不参与合成。
+
+`check_contrast.py` 接收此清单、识别器类型与本地目录。输出 `auto`、`forced`、`local` 三种条件，英语按完整词序列计布尔值。肯否短语有 `target`、`opposite`、`unknown`、`conflict` 四类。汇总中的 `pairs` 要求组内两句都为 target，计数为零的类别可能省略。`measure_timbre.py` 检查时标和非语段波形，并逐组剔除两句重测余弦。[复现命令](../../tools/voice/README.md)

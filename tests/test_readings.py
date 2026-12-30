@@ -129,6 +129,15 @@ class ReadingTests(unittest.TestCase):
         given = [dict(lang="en-US", text="test"), dict(lang="ja-JP", text="はどれ？", reading="ハドレ？")]
         self.assertEqual(speech.plan("segments", json.dumps(given))[-1]["reading"], "ハドレ？")
 
+    def test_mandarin_demonstratives_before_an_english_word(self):
+        for word in ("这个", "那个", "这些", "这两个"):
+            text = word + " IP はまだ使えますか？"
+            parts = speech.plan("auto", text)
+            self.assertEqual([r["bucket"] for r in parts], ["zh", "en", "ja"])
+            self.assertEqual(parts[0]["text"].strip(), word)
+            self.assertEqual("".join(r["surface"] for r in parts), text)
+            self.assertNotIn("warning", parts[0])
+
     def test_mandarin_evening_before_kana(self):
         for time in ("昨晚", "今晚", "昨天晚上"):
             row = to_reading_plan(time + "の concert は楽しかった。")[0]
@@ -195,6 +204,7 @@ class ReadingTests(unittest.TestCase):
         self.assertRegex(phones("会議は今朝です。"), r"βa kesa")
         self.assertIn("βa doɾe?", phones("テストはどれ？"))
         self.assertIn("wa", phones("昨晚の concert は楽しかった。"))
+        self.assertIn("pˈi", phones("这个 IP はまだ使えますか？"))
         self.assertIn("βa?", phones("明日のテストは？"))
         self.assertEqual(phones("は？"), "ha?")
         self.assertIn("βaiɾʲi", phones("メールはいりません。"))

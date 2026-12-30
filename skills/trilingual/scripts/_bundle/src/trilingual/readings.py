@@ -25,6 +25,7 @@ _EN_WORD = re.compile(r"(?<![A-Za-z0-9])(?:[A-Z](?:\.[A-Z])+|[A-Z]{2,5})(?![A-Za
 _NEED = re.compile(r"^(\s*)は(?=い(?:らな(?:い|く|かった|けれ)|りません))")
 _ITSU = re.compile(r"何時(?=も|でも|だって|までも|になく|にも増して|にか(?:[。！？?!]|$))")
 _CLOCK = re.compile(r"何時(?=です|でした|でしょう|だ(?:っけ|った|ろう|[。！？?!]|$)|なの|から|まで|ごろ|頃|に|[?？])")
+_DEMONSTRATIVE = re.compile(r"[这那](?:[一两三四五六七八九十]?个|些)")
 _DURATION = re.compile(r"だけ|ずつ|あたり|につき|かか|で(?:完成|完了|終|でき)")
 _END = re.compile(r"[。！？!?,，、.;；:：][」』”\")]*\s*$")
 
@@ -53,6 +54,12 @@ def _context_tokens(text: str, tokens: list[Token]) -> list[Token]:
             kana = "いつ" if _ITSU.match(text, pos) else "ナンジ"
             t = Token("何時", Stratum.JA_KUN, "何時", reading_ja=kana)
             i += 1
+        elif (t.unresolved and (word := _DEMONSTRATIVE.match(text, pos))
+              and all(part.unresolved and len(part.surface) == 1
+                      for part in tokens[i:i + len(word[0])])):
+            # Only combine unrecognized characters. A lexicon entry takes precedence.
+            t = Token(word[0], Stratum.ZH_ONYOMI, word[0], zh_simp=word[0], confidence="heuristic")
+            i += len(word[0]) - 1
         elif (t.surface == "晚" and t.unresolved and
               (text[pos-1:pos] in ("昨", "今", "明") or text.startswith("晚上", pos))):
             # Simplified Mandarin 晚 can sit next to a kana particle. Keep 晩 distinct.

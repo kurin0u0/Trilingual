@@ -194,3 +194,40 @@ printf '%s' '週末の concert は何時ですか？' | .venv/bin/python tools/v
 共 12 对，前六句只含中日，后六句含英文。英语回识的分母为六。真人听评前先打开一份盲听卷，完成后再看答案。
 
 合成与测量入口在载入语音运行库前设置 `ORT_DISABLE_TELEMETRY=1`。Linux 上的 ONNX Runtime 1.32.0 在导入时可能尝试连接遥测服务。若自行嵌入其他应用，应在进程首次加载该库前设置此变量。需要严格离线时请在隔离网络中运行。
+
+## 第三轮 · 分开测发音、回识和音色
+
+日常合成沿用 `--clarity`。若要比较切换语言时的音量和频带差异，用 `--timbre` 代替它。单句参数与第四阶段相同。处理不改变解码、句长和语段时标。短于 80 ms 的语段跳过。有效语种不足两种或调整会削波时保留原声。语种之间电平接近不保证听上去像同一个人。
+
+```sh
+printf '%s' '昨天的 voice message は聞きませんでした。' | .venv/bin/python tools/voice/synthesize.py \
+  --timbre --models "$MODELS" --output timbre.wav
+```
+
+### 复现八组对照
+
+沿用第四阶段的依赖和同一组可信本地文件，使用 sherpa-onnx 2.0.4 及 FFmpeg。另将 `WHISPER` 指向 [Whisper Base 多语包](https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-base.tar.bz2) 的解压目录。压缩包 SHA-256 为 `911b2083efd7c0dca2ac3b358b75222660dc09fb716d64fbfc417ba6c99ff3de`。使用 base-encoder.onnx、base-decoder.onnx、base-tokens.txt。两个识别器单独运行，本地输出保留逐句转写和文件摘要。
+
+```sh
+(
+  set -eu
+  : "${MODELS:?}" "${SENSEVOICE:?}" "${CAMPPLUS:?}" "${WHISPER:?}"
+  OUT=../contrast-check
+  mkdir "$OUT"
+  for RUN in first replay
+  do
+    DEST="$OUT/$RUN"
+    mkdir "$DEST"
+    .venv/bin/python tools/voice/compare_prosody.py --timbre --models "$MODELS" --out "$DEST/recordings"
+    PAIRS="$DEST/recordings/manifest.json"
+    .venv/bin/python tools/voice/measure_prosody.py "$PAIRS" > "$DEST/metrics.json"
+    .venv/bin/python tools/voice/measure_speaker.py "$PAIRS" --model "$CAMPPLUS" --by-language > "$DEST/speaker.json"
+    .venv/bin/python tools/voice/measure_timbre.py "$PAIRS" --model "$CAMPPLUS" > "$DEST/timbre.json"
+    .venv/bin/python tools/voice/check_contrast.py "$PAIRS" --backend sensevoice --models "$SENSEVOICE" > "$DEST/sensevoice.json"
+    .venv/bin/python tools/voice/check_contrast.py "$PAIRS" --backend whisper --models "$WHISPER" > "$DEST/whisper.json"
+  done
+  python3 tools/voice/blind.py make "$OUT/first/recordings/manifest.json" "$OUT/blind"
+)
+```
+
+每次用新目录。新进程的随机波形可能变化。两份盲听卷各 16 题，每位听者只用一份。先在空白框里写下听到的英文、动作和肯定或否定，再比较音色。评分时使用本批的 `key.json`，不要把答案交给听者。三个识别条件和具体局限见[第三轮报告](../../docs/voice-output/contrast-astra.md)。

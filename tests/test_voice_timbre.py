@@ -44,3 +44,31 @@ class TimbreTests(unittest.TestCase):
             parts = [self.parts[0], dict(self.parts[1], start_ms=start, end_ms=end)]
             with self.assertRaises(ValueError):
                 timbre.align(parts, self.pcm)
+
+
+class LevelTests(unittest.TestCase):
+    def test_low_energy_frames_and_partial_frame(self):
+        from tools.voice.measure_timbre import active_db
+
+        self.assertAlmostEqual(active_db([0]*240 + [16384]), -6.0206, places=4)
+        with self.assertRaises(ValueError):
+            active_db([0]*300)
+
+    def test_gap_integrity(self):
+        from unittest.mock import patch
+        from tools.voice import measure_timbre as measure
+
+        spans = [dict(start_ms=0, end_ms=2, lang="zh-CN"),
+                 dict(start_ms=3, end_ms=5, lang="en-US")]
+        clip = dict(segments=spans, file="example.wav")
+        item = dict(id="1", before=clip, after=clip)
+        a = [20]*48 + [0]*24 + [40]*48
+        b = [30]*48 + [0]*24 + [30]*48
+        with patch.object(measure.speaker, "read_audio", side_effect=[a, b]):
+            diff, = measure.changes(item, None)
+            self.assertAlmostEqual(diff["before"], 6.0206, places=4)
+            self.assertEqual(diff["after"], 0)
+        b[55] = 5
+        with patch.object(measure.speaker, "read_audio", side_effect=[a, b]):
+            with self.assertRaisesRegex(ValueError, "outside"):
+                measure.changes(item, None)

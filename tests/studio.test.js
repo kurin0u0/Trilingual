@@ -228,6 +228,25 @@ test("invitations and reminders preserve the language of each reading", () => {
   }
 });
 
+test("recipient readings stop before native words starting with 人", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const stem of ["受け取り", "受取り", "受取"]) {
+    for (const [word, reading] of [["人混み", "ひとごみ"], ["人ごみ", "ひとごみ"],
+                                   ["人差し指", "ひとさしゆび"], ["人通り", "ひとどおり"]]) {
+      ui.inputJa.set(stem + word);
+      assert.ok(ui.ssmlOutput.textContent.includes('ja-JP">うけとり' + reading + '<'));
+      assert.doesNotMatch(ui.richOutput.innerHTML, /<rt>rén/);
+      ui.lintInput.set(stem + "人[rén]" + word.slice(1) + "です。");
+      assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+    }
+    ui.inputJa.set(stem + "人知れず");
+    assert.doesNotMatch(ui.ssmlOutput.textContent, /zh-CN/);
+    ui.inputJa.set(stem + "人用");
+    assert.match(ui.spokenOutput.textContent, /うけとり rén yòng/);
+  }
+});
+
 test("count, deadline and review suffixes respect neighboring words", () => {
   const ui = studio();
   ui.optRuby.checked = true;
@@ -329,6 +348,26 @@ test("review forms and exclusions stop at the next noun", () => {
   assert.match(ui.spokenOutput.textContent, /shěncháliàojīn biǎoshì、bàogào かいてね。bàogàoshū ください。$/);
   ui.inputJa.set("審査の外");
   assert.match(ui.spokenOutput.textContent, /shěnchá のそと$/);
+});
+
+test("particles after review nouns are distinct from verb endings", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const [word, simplified, pinyin] of [
+    ["審査書", "审查书", "shěncháshū"], ["報告書", "报告书", "bàogàoshū"],
+    ["審査表", "审查表", "shěnchábiǎo"], ["審査外", "审查外", "shěncháwài"]
+  ]) {
+    for (const tail of ["しかありません", "すらない", "かな？", "くらい", "けど", "さえ"]) {
+      ui.inputJa.set(word + tail);
+      assert.ok(ui.spokenOutput.textContent.endsWith(pinyin + " " + tail));
+      assert.ok(ui.ssmlOutput.textContent.includes('zh-CN">' + simplified + '<'));
+      assert.ok(ui.ssmlOutput.textContent.includes('ja-JP">' + tail + '<'));
+      ui.lintInput.set(word + tail);
+      assert.ok(ui.lintIssues.innerHTML.includes("<code>" + word + "</code>"));
+    }
+  }
+  ui.inputJa.set("審査書きます。審査書かない。審査書く。審査書けば。審査外さない。審査表した。");
+  assert.match(ui.spokenOutput.textContent, /shěnchá かきます。shěnchá かかない。shěnchá かく。shěnchá かけば。shěnchá はずさない。shěnchá あらわした。$/);
 });
 
 test("morning and meal suffixes leave 中止 and native 中 intact", () => {

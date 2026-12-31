@@ -150,6 +150,21 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(convert("受け取りました").spoken, "うけとりました")
         self.assertEqual(convert("人です").spoken, "ひとです")
 
+    def test_receiving_something_before_a_native_word_starting_with_hito(self) -> None:
+        for stem in ("受け取り", "受取り", "受取"):
+            for word, reading in (("人混み", "ひとごみ"), ("人ごみ", "ひとごみ"),
+                                  ("人差し指", "ひとさしゆび"), ("人通り", "ひとどおり")):
+                with self.subTest(stem=stem, word=word):
+                    text = stem + word
+                    self.assertEqual(convert(text).ruby, text)
+                    self.assertEqual([(s.bucket, s.text) for s in to_tts_segments(text)],
+                                     [("ja", "うけとり" + reading)])
+                    self.assertFalse(lint(stem + "人[rén]" + word[1:] + "です。").passed)
+            self.assertEqual(convert(stem + "人用").spoken, "うけとり rén yòng")
+            self.assertEqual([s.bucket for s in to_tts_segments(stem + "人知れず")], ["ja"])
+        for text in ("荷物を受け取り人混みの中へ戻った。", "書類を受け取り人差し指でボタンを押した。"):
+            self.assertNotIn("人[rén]", convert(text).ruby)
+
     def test_translation_compounds_keep_their_suffixes(self) -> None:
         for form in ("受取", "受取り", "受け取り"):
             with self.subTest(form=form):
@@ -260,6 +275,23 @@ class ConverterTests(unittest.TestCase):
                 self.assertEqual(warned, ["審査"])
         self.assertEqual(convert("審査書ください").spoken, "shěncháshū ください")
         self.assertEqual(convert("審査外って").spoken, "shěncháwài って")
+
+    def test_compound_nouns_keep_their_particles(self) -> None:
+        for word, simplified, pinyin in (
+            ("審査書", "审查书", "shěncháshū"), ("報告書", "报告书", "bàogàoshū"),
+            ("審査表", "审查表", "shěnchábiǎo"), ("審査外", "审查外", "shěncháwài"),
+        ):
+            for tail in ("しかありません", "すらない", "かな？", "くらい", "けど", "さえ"):
+                with self.subTest(word=word, tail=tail):
+                    text = word + tail
+                    self.assertEqual(convert(text).ruby, f"{simplified}[{pinyin}]{tail}")
+                    self.assertEqual([(s.bucket, s.text) for s in to_tts_segments(text)],
+                                     [("zh", simplified), ("ja", tail)])
+                    self.assertEqual([i.span for i in lint(text).issues
+                                      if i.code == "SHINJITAI_UNANNOTATED_KANGO"], [word])
+        for verb, reading in (("書きます", "かきます"), ("書かない", "かかない"), ("書く", "かく"),
+                              ("書けば", "かけば"), ("外さない", "はずさない"), ("表した", "あらわした")):
+            self.assertEqual(convert("審査" + verb).spoken, "shěnchá " + reading)
 
     def test_numeric_hours_preserve_native_time_and_durations(self) -> None:
         self.assertEqual(convert("午後3時").natural, "午后 3时")

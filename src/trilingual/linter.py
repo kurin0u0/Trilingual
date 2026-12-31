@@ -157,6 +157,9 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
             continue
         if kanji_word == "時" and hours.get(word_start) == anno:
             continue
+        # Without a recipient at this position, 人 belongs to the next word.
+        if kanji_word == "受取人":
+            kanji_word = "人"
         if kanji_word in lex.jukujikun_kun:
             entry = lex.jukujikun_kun[kanji_word]
             issues.append(

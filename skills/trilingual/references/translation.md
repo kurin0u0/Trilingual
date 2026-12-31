@@ -112,8 +112,9 @@ If the line sounds crowded, look for a familiar compound like
 tone, even beside another on’yomi or inside a mixed word. Read 昼食
 as `zhòushí`, 昼ご飯 as `ひるご fàn`, 職場 as `zhí ば` and 場所 as `ば suǒ`.
 In 土曜日 keep the final び. In 受取人 and 受け取り人 keep the first
-part うけとり and read the suffix 人 as `rén`. A standalone 人 (ひと)
-stays Japanese.
+part うけとり and read the suffix 人 as `rén`. Check the next word first.
+In 受け取り人混みの中へ, 人 starts 人混み (ひとごみ). A standalone 人
+(ひと) also stays Japanese.
 勉強 still reads `miǎnqiǎng` in the default literal view, even when it means
 studying. Native readings and jukujikun stay Japanese. Real katakana loans take
 English. Keep expressive ドキドキ in Japanese. Never read 確認 as check

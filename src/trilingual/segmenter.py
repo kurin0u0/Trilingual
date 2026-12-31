@@ -20,8 +20,16 @@ _SPACE_PUNCT_RE = re.compile(r"[\s、。，．！？!?,.;:：；「」『』（�
 # (審査書類 = 審査 + 書類). Conversion and annotation checks share the rule.
 COMPOUND_BOUNDARY_RE = re.compile(r"(?:[中書书表]|食[後后]|査[後会時外内上人]|查[后会时外内上人])$")
 
-# Colloquial Japanese may omit を. Compare 審査書いて and 審査書を.
-REVIEW_VERB_RE = re.compile(r"書(?:い[たて]|[きけ]|く(?!ださ|れ)|か[なずれせぬ]|こう)|(?:外|表|費や)(?:[すしせ]|さ[なずれせぬ]|そう)|外れ|上(?:が[らりるれろっ]|げ)")
+# Require evidence of a verb after an omitted を. The start of しか, すら,
+# かな, くらい or けど alone must not split a compound such as 報告書.
+_VERB_END = r"(?=$|[^ぁ-ゖ]|[かがけことなねのよわぞんし]|まで|ため|べき|つもり|って)"
+REVIEW_VERB_RE = re.compile(
+    rf"書(?:い[たて]|く{_VERB_END}|き(?:ま[すしせ]|た[いかく]|ながら|直|始|続|込|方|[、。])"
+    r"|け(?:[ばるたてず]|な[いかく]|ま[すしせ]|$|[！!。])|か(?:な(?:い|く|かっ|けれ|きゃ)|[ずれせぬ])|こう)"
+    rf"|(?:外|表|費や)(?:す{_VERB_END}|し(?:[たて、。]|ちゃ|ま[すしせ]|ながら|そう|続|直)"
+    r"|せ(?:[ばるたてず]|な[いかく]|ま[すしせ])|さ(?:な(?:い|く|かっ|けれ|きゃ)|[ずれせぬ])|そう)"
+    r"|外れ(?:[るたてずな]|ま[すしせ])|上(?:が[らりるれろっ]|げ(?:[るたてずな]|ま[すしせ]))"
+)
 _REVIEW_VERB_STEMS = {"書": "か", "外": "はず", "表": "あらわ", "上": "あ", "費": "つい"}
 
 # Native 食べる, 食う, 食らう and 食む after a time of day. Match the
@@ -326,6 +334,16 @@ def make_mixed_token(surface: str, entry: dict[str, Any], options: ConvertOption
     )
 
 
+def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
+    """Distinguish 受け取り + 人混み from 受け取り人 + 用."""
+    if any(text[pos:end] in lex.all_surfaces
+           for end in range(pos + 2, min(len(text), pos + lex.max_surface_len) + 1)):
+        return True
+    # Keep the normal okurigana guard for unknown native stems like 人知れず.
+    return bool(_KANJI_RE.match(text, pos + 1) and text[pos + 1] not in _ON_SUFFIXES
+                and not _starts_with_grammar_follower(text, pos + 2))
+
+
 def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) -> Token | None:
     """Longest curated match of at least two characters, including mixed scripts."""
     for length in range(min(lex.max_surface_len, len(text) - start), 1, -1):
@@ -353,7 +371,13 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
                      or word[:-1] in lex.simplified_kango or word[:-1] in lex.mixed_readings)):
             continue
         if word in lex.mixed_readings:
-            return make_mixed_token(word, lex.mixed_readings[word], opts)
+            entry = lex.mixed_readings[word]
+            # Longer 人数 matched first. Only split off 人 when it begins a word.
+            if word in ("受け取り人", "受取り人", "受取人") and _starts_person_word(text, start + length - 1, lex):
+                stem = word[:-1]
+                return Token(surface=stem, stratum=Stratum.JA_KUN, output=stem,
+                             reading_ja=entry["parts"][0].get("reading", ""))
+            return make_mixed_token(word, entry, opts)
         if word in lex.false_friends:
             return _make_false_friend_token(word, lex.false_friends[word], opts)
         if word in lex.kango_onyomi:

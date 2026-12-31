@@ -703,6 +703,67 @@ test("an apparent conditional inside the next object is not a delivery", () => {
   }
 });
 
+const readingCases = require("./reading_parity.json");
+
+test("productive compounds keep the last reading in the same voice", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const [source, simple, py] of readingCases.compounds) {
+    for (const word of [source, simple]) {
+      ui.inputJa.set(word + "です。");
+      assert.ok(ui.spokenOutput.textContent.endsWith(py + " です。"), word);
+      assert.ok(ui.richOutput.innerHTML.includes(simple + "<rt>" + py + "</rt>"), word);
+      assert.ok(ui.ssmlOutput.textContent.includes('zh-CN">' + simple + '</lang>'), word);
+      ui.lintInput.set(word + "[" + py + "]です。");
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/, word);
+      assert.doesNotMatch(ui.lintIssues.innerHTML, /SHINJITAI_UNANNOTATED_KANGO/, word);
+    }
+  }
+  for (const [word, kana] of readingCases.native) {
+    ui.inputJa.set(word);
+    assert.ok(ui.spokenOutput.textContent.endsWith(kana), word);
+  }
+  for (const prefix of ["郵便", "新聞"]) {
+    ui.inputJa.set(prefix + "配達人に電話した。");
+    assert.ok(ui.richOutput.innerHTML.includes("配达人<rt>pèidárén</rt>"), prefix);
+  }
+});
+
+test("inflected or independent kana can follow the same kanji", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const [word, spoken, surface, py, tails] of readingCases.phrases) {
+    for (const tail of tails) {
+      ui.inputJa.set(word + tail);
+      assert.ok(ui.spokenOutput.textContent.includes(spoken), word + tail);
+      assert.ok(ui.richOutput.innerHTML.includes("<rt>" + py + "</rt>"), word + tail);
+      ui.lintInput.set(surface + "[" + py + "]" + word.slice(surface.length) + tail);
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/, word + tail);
+      if (word !== surface) {
+        ui.lintInput.set(word + "[" + py + "]" + tail);
+        assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/, word + tail);
+      }
+    }
+  }
+});
+
+test("independent clause after receiving keeps native 人 even without a second object", () => {
+  const ui = studio();
+  for (const key of ["independent", "recipient"]) {
+    const recipient = key === "recipient";
+    for (const stem of ["受け取り", "受取り"]) {
+      for (const tail of readingCases[key]) {
+        const line = "手紙を" + stem + "人" + tail;
+        ui.inputJa.set(line);
+        assert.equal(ui.spokenOutput.textContent.includes("うけとり rén "), recipient, line);
+        assert.equal(ui.ssmlOutput.textContent.includes('zh-CN">人</lang>'), recipient, line);
+        ui.lintInput.set(line.replace("人", "人[rén]"));
+        assert.equal(ui.lintScoreBox.innerHTML.startsWith("PASS"), recipient, line);
+      }
+    }
+  }
+});
+
 test("delivery terms keep the complete Mandarin suffix and native destinations", () => {
   const ui = studio();
   ui.optRuby.checked = true;

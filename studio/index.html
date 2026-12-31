@@ -631,16 +631,21 @@
     const GODAN_A = "(?:な(?:い|く|かっ|け|きゃ)|ね[ばえぇー]|にゃ|ざ[るらりれ]|され|[ずれせぬん])";
     // くんない contracts くれない. Distinguish いただけない from 書いた + だけなのに.
     const DOCUMENT_REQUEST = "(?:く(?:ださ|れ|らい|ん(?:な(?:い|く|かっ|けれ|きゃ)|ね))|いただ(?:[いかきくこ]|け(?:[るまれたてずぬん]|そう|な(?:い|く|かっ|け|きゃ|さそう))))";
-    // Protect きちんと after 報告書 and independent く-words after 審査員長.
-    const WRITE_I = "き(?=$|[^ぁ-ゖ]|ま[しすせ]|た[いくかけが]|な[がさ]|に|つつ|そう|すぎ|やす|づら|がち"
-      + "|かけ|お[えわ]|はじ|なお|こ[まみむめもん]|だ[さしすせそ]|あげ|き[らりるれろっ]|つづ|わすれ|とめ|かえ|っぷ)";
-    const LONG_KU = "く(?![んるれじ]|ださ|ら[いべぶしすさせそっやく]|わ[しえ]|や[しむまみめもん]|すり|っ[つき]|いしん|ふう|た[ばび]|ず[れさしすせそ]"
-      + "|び[をがにな]|ち[をがにこ]|も[りる]|ろう|うき|つ(?:ろ|が|を|下|した|ひも)|よくよ|ちびる|り(?:かえ|すま|あ)|さ(?:[いく]|かっ|けれ|そう|さ[がはをの])|せ(?:に|が|を)|ぐ[らりるれろっ]|ば[らりるれろっ]|わず)";
+    // きちんと, けさ and くわしく can start a separate word after 報告書.
+    const WRITE_I = "き(?!ち(?:んと|っと)|っ(?:と|ちり|かり|かけ|ぱり)|れい|ょ[うお]|のう|み(?=$|[のはがにもをへ])|ゅう|ぼう|た(?=$"
+      + "|[^ぁ-ゖ]|[よのねらん]|か(?![っろ]))|て(?:る|い[たまる])|に(?:い[らりるれろっ]|な[らりるれろっ])|けん|びし"
+      + "|づ[かきくけこい]|こえ|つ(?:い(?![だで])|く(?![らりるれろっさしすせそ])|かっ|さ|そう)|げん)";
+    const WRITE_E = "け(?=$|[^ぁ-ゖ]|[たてるずぬん]|れば|ま[しすせ]|な[いくかけきそ]|よ(?=$|[^ぁ-ゖ]|[うねな])|ば|そう|さえ|と(?=$"
+      + "|[^ぁ-ゖ]|[い言思])|っ(?=$|[^ぁ-ゖ])|ち[ゃま])";
+    const KU_WORD_BOUNDARY = "く(?!る|れ|じ(?:$|[^ぁ-ゖ]|[にをがでとはのも]|びき|ら|け|く|い[たて])|ださ|ら[いべぶしすさせそっやく]|わ[しえ]"
+      + "|や[しむまみめもん]|す(?:り|くす|っと)|しゃ(?:み|くしゃ)|っ[つき]|いしん|ふう|た(?:ば|び|くた)|ず[れさしすせそ]|び[をがにな]"
+      + "|ち[をがにこ]|も[りる]|ろう|うき|つ(?:ろ|が|を|下|した|ひも)|よくよ|ちびる|り(?:かえ|すま|あ)|さ(?:[いく]|かっ|けれ|そう"
+      + "|さ[がはをの])|せ(?:に|が|を)|ぐ[らりるれろっ]|ば[らりるれろっ]|わず|もくも|ねくね|らくら)";
     const REVIEW_PREDICATE_RE = new RegExp("^(?:"
-      + "書(?!" + DOCUMENT_REQUEST + ")(?:い(?:[たてと]|ちゃ|ちま)|" + WRITE_I + "|け(?!ど|れど|っこう)|く|か" + GODAN_A + "|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
-      + "|(?:外|表|費や(?!す(?:[いく]|か[っろ]|けれ|さ|め|そう|すぎ|過ぎ)))(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ" + GODAN_A + "|そ(?=$|[^ぁ-ゖ]|[うっかよね]))"
+      + "書(?!" + DOCUMENT_REQUEST + ")(?:い(?:[たてと]|ちゃ|ちま)|" + WRITE_I + "|" + WRITE_E + "|" + KU_WORD_BOUNDARY + "|か" + GODAN_A + "|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
+      + "|(?:外|表|費や(?!す(?:[いくまみむめもん]|か[っろ]|けれ|さ|そう|すぎ|過ぎ)))(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ" + GODAN_A + "|そ(?=$|[^ぁ-ゖ]|[うっかよね]))"
       // Require an adjective. いらしたら, くわしい and そう言う can follow the title.
-      + "|長(?:" + LONG_KU
+      + "|長(?:(?!くん)" + KU_WORD_BOUNDARY
       + "|い(?=$|[^ぁ-ゖ]|あいだ|こと|まま|はず|じゃ[んな]|らし[いくかけ]|で[すし]|[ねぞ]|よ(?=$|[^ぁ-ゖ]|ね|な)"
       + "|な(?=$|[^ぁ-ゖ]|[あぁのん])|ん[でだじ]|か(?=$|[^ぁ-ゖ]|[らも]|な(?:あ|ぁ|$|[^ぁ-ゖ]))|けど|けれど"
       + "|の(?:で|に|が|は|$|[^ぁ-ゖ])|と(?:思|おも)|って(?=$|[^ぁ-ゖ]|[さね])|し(?=$|[。．、.!?！？…」』]))"
@@ -757,7 +762,12 @@
     const DELIVERY_TE = "(?:[送配]っ|おくっ|" + DELIVERY_STEM + ")";
     const DELIVERY_PLAIN = "(?:(?:[送配]|おく)る|(?:渡|返|託|差し出|わた)す|(?:配[達达]|配送|[発发]送|[転转]送|送付|[郵邮]送|手渡し)する|(?:届け|預け|とどけ)る)";
     const DELIVERY_AUX = "(?:い(?=[たてるまな])|くれ|もら[っう]|あげ|しま[っう]|お[いく]|き(?=[たてま])|来|み(?=[たてるま])|いただ[いく])";
-    const DELIVERY_LINK = "(?:ら(?!し)|から|ので|のに|け[れど]|なら|が|(?:[後后前際际時时]|直[後后前]|翌[日朝]|[場场]合)(?=$|[にはでのもがとへ]|から|まで|すぐ)|あと|まえ|とき|ところ|ため|まで|つもり|はず|よう|(?:上|うえ)で|って|(?:こと|事|[予预]定|[約约]束|必要|意向|旨|の)$|と(?=$|[一-龯々]))";
+    // Keep the second object open in 送るはずの手紙 and 渡すがくふ.
+    const DELIVERY_LINK = "(?:ら(?!し|っ|く|い|ん)|から(?!だ[をがはのにで]|あげ|っぽ)|ので|のに|けれど|けど|なら|が(?=$|[^ぁ-ゖ]|もう|まだ|すぐ"
+      + "|あと|その|また)|(?:[後后前際际時时]|直[後后前]|翌[日朝]|[場场]合)(?=$|[にはでもがとへ]|から|まで|すぐ)|(?:あと|まえ|とき"
+      + "|ところ|ため|まで)(?!の|だっ)(?=$|[^ぁ-ゖ]|[にはでもがとへ]|から|すぐ)|(?:つもり|はず|よう|[予预]定)(?=$|[にで]"
+      + "|だ(?:った)?(?:が|けど|から|と)|なの[でに]|だったの[でに])|(?:上|うえ)で|って|(?:こと|事|[約约]束|必要|意向|旨|の)$"
+      + "|と(?=$|[一-龯々]))";
     const DELIVERY_BREAK = new RegExp(
       "(?:" + DELIVERY_PLAIN + "|" + DELIVERY_TE + "た|" + DELIVERY_STEM + "ま(?:す|した))" + DELIVERY_LINK
       + "|" + DELIVERY_TE + "て(?:(?!" + DELIVERY_AUX + ")|" + DELIVERY_AUX + "(?:て|(?:た|る|ます|ました)?" + DELIVERY_LINK + "))"
@@ -885,9 +895,14 @@
       if (HIRA_RE.test(text[end] || "") && PERSON_NOUN_OKURI.test(text.slice(end - 1))) return false;
       return SEARCH_PREDICATE.test(rest);
     }
+    // 手紙を受け取り人に会った has no second direct object.
+    const INDEPENDENT_CLAUSE = new RegExp("^(?:[にと](?:も|は|だけ|まで)?(?:そこで|すぐ|また|偶然|たまたま|初めて|はじめて|久しぶりに|直接)?(?:(?:出|で)?(?:会|逢"
+      + "|あ)[いうえおわっ]|話しかけ|はなしかけ|声をかけ|近づ|出くわ|ぶつか|すれ違|見つか|助けられ|(?:感謝|挨拶|あいさつ|会釈|電話|相談|連絡"
+      + "|合流|握手|再会|お辞儀|お礼)(?:を?[しすさ]|でき))|と(?:話|はな)[さしすせそ]|と(?:別|わか)れ|に(?:頼|たよ)[らりるれろっ])");
     function startsPersonWord(text, pos) {
       const tail = pos + 1;
       if (text.endsWith("を受け取り", pos) || text.endsWith("を受取り", pos)) {
+        if (INDEPENDENT_CLAUSE.test(text.slice(tail))) return true;
         const obj = NEXT_OBJECT.exec(text.slice(tail));
         if (obj) {
           const phrase = obj[1] || "";
@@ -922,21 +937,34 @@
       return PERSON_NOUN_OKURI.test(text.slice(tail + stem[0].length));
     }
 
-    // A curated delivery verb can start 配送料 or 配送中. Keep 中止 in 配送中止.
+    // Keep the productive suffix with its head unless it starts another word.
     const DELIVERY_TERMS = new Set(["配達", "配达", "配送", "発送", "发送", "転送", "转送", "郵送", "邮送", "送付"]);
-    const DELIVERY_ON = "中後時料費員数量率者品用件室部課別期地状所証法";
-    const DELIVERY_SUFFIX_ALIASES = {后:"後", 时:"時", 费:"費", 员:"員", 课:"課", 别:"別", 证:"証"};
     const DELIVERY_KUN = {先:"さき", 元:"もと", 日:"び"};
-    function deliveryCompound(text, start, surface, opts) {
-      const stem = surface.slice(0, -1);
-      if (!DELIVERY_TERMS.has(stem) && !(stem === "完了" && DELIVERY_TERMS.has(text.slice(Math.max(0, start - 2), start)))) return;
+    const ON_TAILS = "中後時料費員数量率者品用件室部課別期地状所証法業車人網国局代分可順表図間外内上印年型種機次案制権書額";
+    const TAIL_ALIASES = {后:"後", 时:"時", 费:"費", 员:"員", 课:"課", 别:"別", 证:"証", 业:"業", 车:"車",
+      网:"網", 顺:"順", 图:"図", 间:"間", 机:"機", 种:"種", 权:"権", 书:"書", 额:"額", 长:"長"};
+    const FORM_HEADS = new Set(["受領", "領収", "伝票", "部門", "順番", "順序", "印鑑"]);
+    const FORM_TAILS = "中後時員数者用件別期状所証法分可順表図間外内上印年型種次案制権書額";
+    function extendedKango(text, start, surface, opts) {
       const end = start + surface.length;
-      const suffix = DELIVERY_SUFFIX_ALIASES[surface.at(-1)] || surface.at(-1);
-      if (!DELIVERY_ON.includes(suffix) || !CHARS[suffix] || KANJI_RE.test(text[end] || "")) return;
+      if (KANJI_RE.test(text[end] || "")) return;
+      const stem = surface.slice(0, -1);
       const entry = KANGO[stem] || simplifiedKango.get(stem);
-      if (!entry) return;
+      if (!entry?.pinyin) return;
+      const head = entry.surface;
+      const suffix = TAIL_ALIASES[surface.at(-1)] || surface.at(-1);
+      let allowed;
+      if (DELIVERY_TERMS.has(head) || (head === "完了" && DELIVERY_TERMS.has(text.slice(Math.max(0, start - 2), start)))) {
+        allowed = ON_TAILS;
+      } else if (head === "翌日") {
+        allowed = "中";
+      } else if (FORM_HEADS.has(head) || (head.length >= 3 && /[書表]$/.test(head))) {
+        allowed = FORM_TAILS + (head === "部門" ? "長" : "");
+      } else return;
+      if (!allowed.includes(suffix) || !CHARS[suffix]) return;
+      if (suffix === "分" && /^(?:か(?:[りるれろっ]|ら(?:な|せ|ず|ん|れ|ぬ))|け(?!ど|れど)|つ(?!もり)|ち[合あ]|た[れなず])/.test(text.slice(end))) return;
       const [ch, py] = CHARS[suffix];
-      return makeKangoTok(surface, {zh_simp: entry.zh_simp + ch, pinyin: entry.pinyin + py}, opts);
+      return makeKangoTok(surface, {zh_simp: entry.zh_simp + ch, pinyin: entry.pinyin + (suffix === "長" ? "zhǎng" : py)}, opts);
     }
 
     function matchCurated(text, start, opts) {
@@ -983,8 +1011,8 @@
         if (KANGO[surface]) return makeKangoTok(surface, KANGO[surface], opts);
         const alias = simplifiedKango.get(surface);
         if (alias) return alias.literal_zh ? makeFFTok(surface, alias, opts) : makeKangoTok(surface, alias, opts);
-        if (len === 3) {
-          const compound = deliveryCompound(text, start, surface, opts);
+        if (len >= 3) {
+          const compound = extendedKango(text, start, surface, opts);
           if (compound) return compound;
         }
       }
@@ -1328,7 +1356,7 @@
     function stopSpeaking() { player.stop(); }
 
     // Linter
-    const JA_GRAM_RE = /(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない|だ|(?:書こ|[外表]そ)(?=$|[。．.!?！？…」』])|[\u3400-\u4DBF\u4E00-\u9FFF][うくぐすつぬぶむるいたて])/g;
+    const JA_GRAM_RE = /(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない|だ|(?:書[けこ]|[外表]そ)(?=$|[。．.!?！？…」』])|[\u3400-\u4DBF\u4E00-\u9FFF][うくぐすつぬぶむるいたて])/g;
     const PINYIN_ANNO = /([\u4E00-\u9FFF]{1,4})[\p{White_Space}\u001c-\u001f]*[(\[（]([a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'\p{White_Space}\u001c-\u001f]+)[)\]）]/gu;
     const ANNOTATION_START = /^[\p{White_Space}\u001c-\u001f]*[(\[（<]/u;
     // A kun character may be annotated inside a complete literal-on compound.
@@ -1449,8 +1477,8 @@
           word = word.slice(0, -1);
         }
         const end = m.index + m[0].length;
-        if (word.length === 2 && ANNOTATION_START.test(text.slice(end + 1))
-            && deliveryCompound(text, m.index, text.slice(m.index, end + 1), {script:"simplified"})) continue;
+        if (word.length >= 2 && word === m[0] && ANNOTATION_START.test(text.slice(end + 1))
+            && extendedKango(text, m.index, text.slice(m.index, end + 1), {script:"simplified"})) continue;
         if (!ANNOTATION_START.test(text.slice(m.index + word.length))) unannotated.add(word);
       }
       for (const [surf, e] of Object.entries(KANGO)) {

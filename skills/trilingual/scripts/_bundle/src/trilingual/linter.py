@@ -9,7 +9,7 @@ from .lexicon import Lexicon, get_default_lexicon
 from .models import ConvertOptions, LintIssue, LintReport
 from .segmenter import (
     COMPOUND_BOUNDARY_RE, KATA_RUN_RE, MEAL_VERB_RE, REVIEW_PREDICATE_RE, REVIEW_PREDICATE_STEMS,
-    compound_continuation, delivery_compound, has_s_verb_ending, make_mixed_token, segment, segment_katakana,
+    compound_continuation, extended_kango, has_s_verb_ending, make_mixed_token, segment, segment_katakana,
 )
 
 _HIRA_RE = re.compile(r"[\u3041-\u3096]")
@@ -17,9 +17,9 @@ _CJK_RE = re.compile(r"[\u4E00-\u9FFF]")
 _LATIN_WORD_RE = re.compile(r"\b[A-Za-z][A-Za-z'-]{1,}\b")
 _JA_GRAMMAR_RE = re.compile(
     r"(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない|だ"
-    # A colloquial volitional can drop its final う. Require a matching
+    # 書け is imperative. A colloquial volitional can drop う. Require a matching
     # stem and a sentence end so a bare こ or そ cannot pass as a verb.
-    r"|(?:書こ|[外表]そ)(?=$|[。．.!?！？…」』])"
+    r"|(?:書[けこ]|[外表]そ)(?=$|[。．.!?！？…」』])"
     r"|(?<=[\u3400-\u4DBF\u4E00-\u9FFF])[うくぐすつぬぶむるいたて])"
 )
 # Pattern matching explicit pinyin annotations like 今日(jīnrì) or 部屋[bùwū]
@@ -202,8 +202,8 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
                 and REVIEW_PREDICATE_RE.match(stripped, m.end() - 1)):
             word = word[:-1]
         # 配達料[pèidáliào] covers the entire word, including 配達.
-        if (len(word) == 2 and _ANNOTATION_START_RE.match(stripped, m.end() + 1)
-                and delivery_compound(stripped, m.start(), stripped[m.start():m.end() + 1], lex, options)):
+        if (len(word) >= 2 and word == m.group() and _ANNOTATION_START_RE.match(stripped, m.end() + 1)
+                and extended_kango(stripped, m.start(), stripped[m.start():m.end() + 1], lex, options)):
             continue
         if not _ANNOTATION_START_RE.match(stripped, m.start() + len(word)):
             unannotated.add(word)

@@ -4,12 +4,16 @@ from __future__ import annotations
 
 import json
 import unittest
+from pathlib import Path
 
 from trilingual.converter import convert
 from trilingual.linter import lint
 from trilingual.lexicon import Lexicon
 from trilingual.models import ConvertOptions
 from trilingual.tts import to_ssml, to_tts_segments
+
+
+READING_CASES = json.loads(Path(__file__).with_name("reading_parity.json").read_text(encoding="utf-8"))
 
 
 class ConverterTests(unittest.TestCase):
@@ -484,6 +488,47 @@ class ConverterTests(unittest.TestCase):
                 self.assertFalse(lint(line.replace("人", "人[rén]")).passed)
             for tail in ("に渡したら電話をください。", "に送ったので伝票を捨てた。", "に届けたあと手紙を読んだ。"):
                 self.assertIn("人[rén]", convert(left + "人" + tail).ruby)
+
+    def test_productive_compounds(self) -> None:
+        for source, simple, reading in READING_CASES["compounds"]:
+            for word in (source, simple):
+                with self.subTest(word=word):
+                    line = word + "です。"
+                    self.assertEqual(convert(line).spoken, reading + " です。")
+                    self.assertEqual(convert(line).ruby, simple + "[" + reading + "]です。")
+                    self.assertEqual(to_tts_segments(line)[0].text, simple)
+                    self.assertFalse(lint(word + "[" + reading + "]です。").issues)
+        for word, reading in READING_CASES["native"]:
+            self.assertTrue(convert(word).spoken.endswith(reading), word)
+        for prefix in ("郵便", "新聞"):
+            line = prefix + "配達人に電話した。"
+            self.assertIn("配达人[pèidárén]", convert(line).ruby, line)
+            self.assertTrue(lint(convert(line).ruby).passed, line)
+
+    def test_inflected_or_independent_kana(self) -> None:
+        for word, spoken, surface, py, tails in READING_CASES["phrases"]:
+            for tail in tails:
+                with self.subTest(word=word, tail=tail):
+                    line = word + tail
+                    self.assertTrue(convert(line).spoken.startswith(spoken), convert(line).spoken)
+                    self.assertTrue(lint(surface + "[" + py + "]" + line[len(surface):]).passed)
+                    self.assertEqual(to_tts_segments(line)[0].text, convert(surface).natural)
+                    if word != surface:
+                        self.assertFalse(lint(word + "[" + convert(word).spoken + "]" + tail).passed)
+
+    def test_independent_clause_after_receiving(self) -> None:
+        for key in ("independent", "recipient"):
+            recipient = key == "recipient"
+            for stem in ("受け取り", "受取り"):
+                for tail in READING_CASES[key]:
+                    line = "手紙を" + stem + "人" + tail
+                    with self.subTest(line=line):
+                        self.assertEqual("人[rén]" in convert(line).ruby, recipient)
+                        self.assertEqual(lint(line.replace("人", "人[rén]")).passed, recipient)
+                        self.assertEqual("うけとりひと" in to_tts_segments(line)[0].text, not recipient)
+                        if not recipient:
+                            other = line.replace("人", "、人")
+                            self.assertEqual(convert(line).spoken, convert(other).spoken.replace("、", ""))
 
     def test_delivery_terms_preserve_onyomi_suffixes(self) -> None:
         for term, simple, py in (("配達", "配达", "pèidá"), ("配送", "配送", "pèisòng"), ("発送", "发送", "fāsòng"),

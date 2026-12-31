@@ -359,6 +359,23 @@ class ConverterTests(unittest.TestCase):
                 self.assertTrue(lint("受取人[rén]助け" + ending).passed)
                 self.assertIn("人[rén]", convert("受取人探し" + ending).ruby)
 
+    def test_noun_particle_ni_and_verb_continuations(self) -> None:
+        for line in ("趣味の人助けに来た。", "彼の人助けに行こう。", "いつもの人助けにきた。", "人助けにくわしい。",
+                     "人助けにくたびれた。", "人助けにいくら使った？", "人助けにきたいしている。"):
+            self.assertIn("ひとだすけ", convert(line).spoken, line)
+            self.assertTrue(any("ひとだすけ" in s.text for s in to_tts_segments(line)), line)
+        for tail in ("に行く。", "に来た。", "に来ちゃった。", "にきた。", "にきたい。", "にいこう。",
+                     "にくい。", "にくければ", "にくそう。", "にくかった。"):
+            with self.subTest(tail=tail):
+                self.assertTrue(convert("困っている人助け" + tail).spoken.endswith("ひとたすけ" + tail))
+                for stem in ("受取", "受取り", "受け取り"):
+                    line = stem + "人助け" + tail
+                    self.assertEqual(convert(line).spoken, "うけとり rén たすけ" + tail)
+                    self.assertEqual(to_tts_segments(line)[-1].text, "たすけ" + tail)
+                    self.assertTrue(lint(stem + "人[rén]助け" + tail).passed)
+                    self.assertIn("人[rén]", convert(stem + "人探し" + tail).ruby)
+        self.assertFalse(lint("受け取り人[rén]助けにくわしい。").passed)
+
     def test_kana_after_recipient_and_unpunctuated_continuations(self) -> None:
         for stem in ("受け取り", "受取り", "受取"):
             for word in ("人あしらいの良い店員", "人さわがせな話", "人づかいの荒い店",

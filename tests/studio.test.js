@@ -495,6 +495,33 @@ test("particle とか after a noun and contracted ておく have different readi
   }
 });
 
+test("noun particle に and verbal purpose or difficulty have different readings", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const line of ["趣味の人助けに来た。", "彼の人助けに行こう。", "いつもの人助けにきた。", "人助けにくわしい。",
+                      "人助けにくたびれた。", "人助けにいくら使った？", "人助けにきたいしている。"]) {
+    ui.inputJa.set(line);
+    assert.match(ui.spokenOutput.textContent, /ひとだすけ/, line);
+    assert.match(ui.ssmlOutput.textContent, /ひとだすけ/, line);
+  }
+  for (const tail of ["に行く。", "に来た。", "に来ちゃった。", "にきた。", "にきたい。", "にいこう。",
+                    "にくい。", "にくければ", "にくそう。", "にくかった。"]) {
+    ui.inputJa.set("困っている人助け" + tail);
+    assert.ok(ui.spokenOutput.textContent.endsWith("ひとたすけ" + tail), tail);
+    for (const stem of ["受取", "受取り", "受け取り"]) {
+      ui.inputJa.set(stem + "人助け" + tail);
+      assert.ok(ui.spokenOutput.textContent.endsWith("うけとり rén たすけ" + tail), tail);
+      assert.ok(ui.ssmlOutput.textContent.includes('ja-JP">たすけ' + tail + "</lang>"));
+      ui.lintInput.set(stem + "人[rén]助け" + tail);
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+      ui.inputJa.set(stem + "人探し" + tail);
+      assert.match(ui.richOutput.innerHTML, /人<rt>rén/);
+    }
+  }
+  ui.lintInput.set("受け取り人[rén]助けにくわしい。");
+  assert.doesNotMatch(ui.lintScoreBox.innerHTML, /^PASS/);
+});
+
 test("known words and casual verbs after 受取人 do not start native compounds", () => {
   const ui = studio();
   for (const stem of ["受け取り", "受取り", "受取"]) {

@@ -397,8 +397,17 @@ _TE_OKU = (
     r"|く(?!らべ|べつ)|け(?=$|[^ぁ-ゖ]|[よねやなっとばるれてたず]|そう|ま[すしせ]|ん(?:[のだな]|$|[^ぁ-ゖ]))"
     r"|こ(?:う(?!い[うっ]|した)|(?=$|[^ぁ-ゖ]|[っかよねな])))"
 )
+# After に, require inflected にくい or a motion verb. A separate
+# word like くわしい or いくら can follow the particle on a noun.
+_NI_PURPOSE = re.compile(
+    r"に(?:行[かきくけこっ]|来[いたてるれらよなずまさそぬねちとや]"
+    r"|(?:[いゆ]く|くる|きた|こい)(?=$|[^ぁ-ゖ]|[よねなぞぜかとのんもわがけっ]|らし|し(?:$|[^ぁ-ゖ])|で[すし])"
+    r"|[いゆ](?:っ[たてちと]|き(?:ま[すしせ]|た[いくかけ]|な[がさよ])|か[なずれせぬん]|け[るたてなまばそ]|こ[うっ])"
+    r"|き(?:て|た(?:[らり]|い(?!し[なてたま]|す[るれ]|さ[せれ]|を)|くな|かっ|けれ)|ま[すしせ]|ち[ゃま]|と[くいこ]|なさい)|こ(?:な[いくかけき]|られ|よう|ず)|くれば)"
+)
+_NI_DIFFICULTY = r"にく(?:[いく]|か[っろ]|けれ|さ|そう|すぎ|過ぎ|め|[！!？?…])"
 _NOUN_BOUNDARY = (
-    rf"(?!(?:にく|やす|がた)[いくかさ]|がち|{_TE_OKU}|{_COMPOUND_VERB})"
+    rf"(?!{_NI_DIFFICULTY}|(?:やす|がた)[いくかさ]|がち|{_TE_OKU}|{_COMPOUND_VERB})"
     r"(?=$|[^ぁ-ゖ]|[はがをにへのでだもやかと]|な(?:の|ん|ら|ど|$|[^ぁ-ゖ])"
     r"|しか|さえ|すら|こそ|って|より|まで|ばかり|くらい|ぐらい|です|じゃ)"
 )
@@ -420,7 +429,7 @@ _PERSON_VERBAL_NOUN = {"人探し", "人さがし", "人違い", "人ちがい",
 # A particle, copula or する can follow the noun 人助け or 人まね.
 _ICHIDAN_CONTINUATION = re.compile(
     r"(?:[るれろたてずぬん]|ま[すしせ]|な(?:い|く|かっ|け|きゃ|がら|さい|よ)|ね[ばえぇ]|られ|らん|させ|よう|よっ|そう"
-    rf"|ちゃ|ちま|{_TE_OKU}|に(?:く|[来行][ぁ-ゖ]|い[くっきかけこ]|きて)|やす|づら|がた|{_COMPOUND_VERB})"
+    rf"|ちゃ|ちま|{_TE_OKU}|{_NI_DIFFICULTY}|やす|づら|がた|{_COMPOUND_VERB})"
 )
 _ADJECTIVE_END = re.compile(r"く|か[っろ]|けれ|さ|そう|すぎ|過ぎ|げ|が[らりるれろっ]|め|[！!？?…]")
 
@@ -451,7 +460,7 @@ _HELP_CONTEXT = re.compile(
 )
 _HELP_ACTIVITY = re.compile(r"(?:できる|出来る|始められる|続けられる|行える)\Z")
 _HELP_NOUN_MODIFIER = re.compile(
-    r"(?:(?:[私僕俺君彼]|彼女|あなた|自分)(?:たち|ら)?の|(?:ただ|本当|一種|ため|ならでは)の|ちょっとした"
+    r"(?:(?:[私僕俺君彼]|彼女|あなた|自分)(?:たち|ら)?の|(?:ただ|本当|一種|ため|ならでは|趣味|日課|恒例|善意|いつも|ボランティア)の|ちょっとした"
     r"|(?:でも|ずに|だけで)(?:でき|出来)る)\Z"
 )
 
@@ -491,7 +500,13 @@ def _person_verb_follows(word: str, text: str, end: int) -> bool:
             return True
         return bool(_PERSON_OBJECT.search(text, max(0, start - 2), start)
                     and not _help_is_reported(text, start))
-    if word.endswith(("け", "せ", "ね")) and word != "人だすけ":
+    ichidan = word.endswith(("け", "せ", "ね")) and word != "人だすけ"
+    if (ichidan or word in _PERSON_VERBAL_NOUN) and _NI_PURPOSE.match(text, end):
+        # 趣味の modifies the activity in 趣味の人助けに来た.
+        # In 受取人助けに行く the speaker dropped を before the verb.
+        start = end - len(word)
+        return not _HELP_NOUN_MODIFIER.search(text, max(0, start - 8), start)
+    if ichidan:
         return bool(_ICHIDAN_CONTINUATION.match(text, end))
     return word in _PERSON_VERBAL_NOUN and not _PERSON_NOUN_OKURI.match(text, end - 1)
 

@@ -753,7 +753,13 @@
       + "|き(?:ま[すしせ]|た[いくかけ]|な(?:よ|さい|$|[^ぁ-ゖ])|ゃ)"
       + "|く(?!らべ|べつ)|け(?=$|[^ぁ-ゖ]|[よねやなっとばるれてたず]|そう|ま[すしせ]|ん(?:[のだな]|$|[^ぁ-ゖ]))"
       + "|こ(?:う(?!い[うっ]|した)|(?=$|[^ぁ-ゖ]|[っかよねな])))";
-    const NOUN_BOUNDARY = "(?!(?:にく|やす|がた)[いくかさ]|がち|" + TE_OKU + "|" + COMPOUND_VERB + ")"
+    // にくい and に行く can extend the verb. にくわしい starts with a particle.
+    const NI_PURPOSE = new RegExp("^に(?:行[かきくけこっ]|来[いたてるれらよなずまさそぬねちとや]"
+      + "|(?:[いゆ]く|くる|きた|こい)(?=$|[^ぁ-ゖ]|[よねなぞぜかとのんもわがけっ]|らし|し(?:$|[^ぁ-ゖ])|で[すし])"
+      + "|[いゆ](?:っ[たてちと]|き(?:ま[すしせ]|た[いくかけ]|な[がさよ])|か[なずれせぬん]|け[るたてなまばそ]|こ[うっ])"
+      + "|き(?:て|た(?:[らり]|い(?!し[なてたま]|す[るれ]|さ[せれ]|を)|くな|かっ|けれ)|ま[すしせ]|ち[ゃま]|と[くいこ]|なさい)|こ(?:な[いくかけき]|られ|よう|ず)|くれば)");
+    const NI_DIFFICULTY = "にく(?:[いく]|か[っろ]|けれ|さ|そう|すぎ|過ぎ|め|[！!？?…])";
+    const NOUN_BOUNDARY = "(?!" + NI_DIFFICULTY + "|(?:やす|がた)[いくかさ]|がち|" + TE_OKU + "|" + COMPOUND_VERB + ")"
       + "(?=$|[^ぁ-ゖ]|[はがをにへのでだもやかと]|な(?:の|ん|ら|ど|$|[^ぁ-ゖ])"
       + "|しか|さえ|すら|こそ|って|より|まで|ばかり|くらい|ぐらい|です|じゃ)";
     const PERSON_NOUN_OKURI = new RegExp("^(?:[いきぎしじちびみりえけげせぜねべめれ]|[がわ][りせ]|し[いく])" + NOUN_BOUNDARY);
@@ -765,7 +771,7 @@
     const PERSONAL_MANNER = /^(?:だけ|こそ)?[のがはもを]?(?:とても|すごく|あまり|かなり|たいへん|実に|特に|ずいぶん|わりと)?(?:[良よ悪][いくかさ]|いい|わる[いくかさ]|柔らか|やわらか|穏やか|おだやか|ソフト)/;
     const PERSON_VERBAL_NOUN = new Set(["人探し", "人さがし", "人違い", "人ちがい", "人あしらい", "人さらい"]);
     // 助けて and まねた are verbs, while 人助けを and 人まねする use the noun.
-    const ICHIDAN_CONTINUATION = new RegExp("^(?:[るれろたてずぬん]|ま[すしせ]|な(?:い|く|かっ|け|きゃ|がら|さい|よ)|ね[ばえぇ]|られ|らん|させ|よう|よっ|そう|ちゃ|ちま|" + TE_OKU + "|に(?:く|[来行][ぁ-ゖ]|い[くっきかけこ]|きて)|やす|づら|がた|" + COMPOUND_VERB + ")");
+    const ICHIDAN_CONTINUATION = new RegExp("^(?:[るれろたてずぬん]|ま[すしせ]|な(?:い|く|かっ|け|きゃ|がら|さい|よ)|ね[ばえぇ]|られ|らん|させ|よう|よっ|そう|ちゃ|ちま|" + TE_OKU + "|" + NI_DIFFICULTY + "|やす|づら|がた|" + COMPOUND_VERB + ")");
     // Use the same dictionary form for boundary detection and speech.
     function personAdjectiveReading(word, text, end) {
       if (!/[しこ]$/.test(word) || !/^(?:く|か[っろ]|けれ|さ|そう|すぎ|過ぎ|げ|が[らりるれろっ]|め|[！!？?…])/.test(text.slice(end))) return "";
@@ -779,7 +785,7 @@
       + "|けれ?ど|ともかく|さておき|まずは|それより|なら(?![ぬなずん])ば?|[えけげせぜてでねべめれ]ば"
       + "|(?:[っいしきえけせてねべめれ一-龯]た|[いん]だ)ら"
       + "|(?:[いうくぐすつぬぶむるただな]|ません)(?:ので|から(?![でもには]|こそ))", "g");
-    const HELP_NOUN_MODIFIER = /(?:(?:[私僕俺君彼]|彼女|あなた|自分)(?:たち|ら)?の|(?:ただ|本当|一種|ため|ならでは)の|ちょっとした|(?:でも|ずに|だけで)(?:でき|出来)る)$/;
+    const HELP_NOUN_MODIFIER = /(?:(?:[私僕俺君彼]|彼女|あなた|自分)(?:たち|ら)?の|(?:ただ|本当|一種|ため|ならでは|趣味|日課|恒例|善意|いつも|ボランティア)の|ちょっとした|(?:でも|ずに|だけで)(?:でき|出来)る)$/;
     function helpIsReported(text, start) {
       // Keep the topic across a long modifier, stopping at the previous clause.
       let begin = start;
@@ -818,7 +824,13 @@
         return /(?:[のないうくぐすつぬぶむるた]|[いん]だ)$/.test(before)
           && !helpIsReported(text, start);
       }
-      if (/[けせね]$/.test(word) && word !== "人だすけ") return ICHIDAN_CONTINUATION.test(text.slice(end));
+      const ichidan = /[けせね]$/.test(word) && word !== "人だすけ";
+      if ((ichidan || PERSON_VERBAL_NOUN.has(word)) && NI_PURPOSE.test(text.slice(end))) {
+        // 趣味の人助けに来た names an activity, 受取人助けに行く omits を.
+        const start = end - word.length;
+        return !HELP_NOUN_MODIFIER.test(text.slice(Math.max(0, start - 8), start));
+      }
+      if (ichidan) return ICHIDAN_CONTINUATION.test(text.slice(end));
       return PERSON_VERBAL_NOUN.has(word) && !PERSON_NOUN_OKURI.test(text.slice(end - 1));
     }
     function startsPersonWord(text, pos) {

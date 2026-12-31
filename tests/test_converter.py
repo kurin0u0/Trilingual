@@ -463,7 +463,7 @@ class ConverterTests(unittest.TestCase):
         for form in ("受取人", "受取り人", "受け取り人"):
             for stem in ("探し", "さがし"):
                 for tail in ("つかれた。", "あるいたよ。", "あぐねている。", "疲れました。", "歩いた。", "あぐねた。",
-                             "まどった。", "わびていた。", "つかれない。", "つかれるよ。", "歩きます。"):
+                             "まどった。", "わびていた。", "つかれない。", "つかれるよ。", "歩きます。", "あきた。"):
                     line = form + stem + tail
                     expected = convert(form + "を" + stem + tail).spoken.replace(" rén を", " rén ")
                     self.assertEqual(convert(line).spoken, expected, line)
@@ -484,6 +484,41 @@ class ConverterTests(unittest.TestCase):
                 self.assertFalse(lint(line.replace("人", "人[rén]")).passed)
             for tail in ("に渡したら電話をください。", "に送ったので伝票を捨てた。", "に届けたあと手紙を読んだ。"):
                 self.assertIn("人[rén]", convert(left + "人" + tail).ruby)
+
+    def test_activity_suffixes_and_copulas_follow_a_complete_search_noun(self) -> None:
+        for prefix in ("", "荷物を受け取り", "手紙を受取り"):
+            for noun in ("人探し", "人さがし"):
+                for tail in ("中だった。", "中です。", "中に", "中止です。", "済みだった。", "済みでした。",
+                             "中じゃなかった。", "ずみだった。", "役だった。", "中の話をした。"):
+                    line = prefix + noun + tail
+                    result = convert(line)
+                    self.assertIn("ひとさがし", result.spoken, line)
+                    self.assertFalse(lint(line.replace("人", "人[rén]")).passed, line)
+                    self.assertTrue(lint(result.ruby).passed, line)
+                line = prefix + noun + "中だった。"
+                self.assertIn("ひとさがし zhōng だった。", convert(line).spoken)
+                self.assertEqual([s.text for s in to_tts_segments(line)][-2:], ["中", "だった。"])
+                self.assertFalse(lint(line.replace("中", "中[zhòng]")).passed)
+                self.assertIn("中止[zhōngzhǐ]", convert(prefix + noun + "中止です。").ruby)
+        self.assertEqual(convert("部屋の中だった。").spoken, "へやのなかだった。")
+        self.assertFalse(lint("部屋の中[zhōng]だった。").passed)
+
+    def test_delivery_noun_is_not_a_delivery_predicate(self) -> None:
+        for stem in ("受け取り", "受取り"):
+            left = "荷物を" + stem
+            for obj in ("の送り迎えを手伝った。", "の送り先を調べた。", "に送り状を見せた。", "の送り主を探した。",
+                        "に送り迎えを頼んだ。", "に渡し船の場所を聞いた。", "に届け出の方法を聞いた。",
+                        "に送り仮名を聞いた。", "におくるみをもらった。", "に送り状番号を聞いた。"):
+                line = left + "人" + obj
+                other = left + "、人" + obj
+                self.assertEqual(convert(line).spoken, convert(other).spoken.replace("、", ""), line)
+                self.assertIn("うけとりひと", convert(line).spoken)
+                self.assertFalse(lint(left + "人[rén]" + obj).passed)
+            for tail in ("に渡し手紙を送った。", "に送ったので伝票を捨てた。", "の家に送り領収書をもらった。",
+                         "にわたしたら伝票を見せた。", "に送ってから連絡をした。", "に送りました。"):
+                self.assertIn("人[rén]", convert(left + "人" + tail).ruby, tail)
+        self.assertEqual(convert("送り迎え").spoken, "おくりむかえ")
+        self.assertEqual(convert("伝票").spoken, "chuánpiào")
 
     def test_native_method_suffix_and_formal_receipts(self) -> None:
         for word, reading in (("行き方", "いきかた"), ("乗り方", "のりかた"), ("送り方", "おくりかた"), ("渡し方", "わたしかた")):

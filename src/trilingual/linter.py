@@ -118,9 +118,9 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         )
 
     # 3. Detect jukujikun or kun'yomi wrongly annotated with Mandarin Pinyin (e.g., 今日(jīnrì), 部屋[bùwū])
-    # Match the suffix at its original position. A clock hour and a recipient
-    # permit Mandarin where standalone 時 (とき) and 人 (ひと) do not.
-    hours = {}
+    # Check the position of clock 時, activity 中 and recipient 人.
+    # Standalone 時 (とき), 中 (なか) and 人 (ひと) do not take Mandarin.
+    on_readings = {}
     recipients = {}
     # A pinyin annotation must not consume the native stem in 数えて or 長く.
     native_stems = {}
@@ -128,8 +128,9 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         end = 0
         for token in segment(grammar_text, options, lex):
             end += len(token.surface)
-            if token.surface.endswith("時") and token.surface[:-1].isdecimal():
-                hours[end - 1] = token.pinyin
+            if ((token.surface.endswith("時") and token.surface[:-1].isdecimal())
+                    or (token.surface == "中" and token.pinyin)):
+                on_readings[end - 1] = token.pinyin
             elif token.reading_ja and REVIEW_PREDICATE_STEMS.get(token.surface) == token.reading_ja:
                 native_stems[end] = token
             elif token.subtokens:
@@ -176,7 +177,7 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
             continue
         if kanji_word == "訳" and anno == "yì" and has_s_verb_ending(stripped, m.end()):
             continue
-        if kanji_word == "時" and hours.get(word_start) == anno:
+        if kanji_word in ("時", "中") and on_readings.get(word_start) == anno:
             continue
         # Without a recipient at this position, 人 belongs to the next word.
         if kanji_word == "受取人":

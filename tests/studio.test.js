@@ -663,7 +663,7 @@ test("compound predicates after a recipient can omit を", () => {
   for (const form of ["受取人", "受取り人", "受け取り人"]) {
     for (const stem of ["探し", "さがし"]) {
       for (const tail of ["つかれた。", "あるいたよ。", "あぐねている。", "疲れました。", "歩いた。", "あぐねた。",
-                          "まどった。", "わびていた。", "つかれない。", "つかれるよ。", "歩きます。"]) {
+                          "まどった。", "わびていた。", "つかれない。", "つかれるよ。", "歩きます。", "あきた。"]) {
         ui.inputJa.set(form + "を" + stem + tail);
         const expected = ui.spokenOutput.textContent.replace(" rén を", " rén ");
         ui.inputJa.set(form + stem + tail);
@@ -701,6 +701,62 @@ test("an apparent conditional inside the next object is not a delivery", () => {
       assert.match(ui.richOutput.innerHTML, /人<rt>rén/);
     }
   }
+});
+
+test("activity suffixes and copulas preserve the search noun", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const prefix of ["", "荷物を受け取り", "手紙を受取り"]) {
+    for (const noun of ["人探し", "人さがし"]) {
+      for (const tail of ["中だった。", "中です。", "中に", "中止です。", "済みだった。", "済みでした。",
+                          "中じゃなかった。", "ずみだった。", "役だった。", "中の話をした。"]) {
+        const line = prefix + noun + tail;
+        ui.inputJa.set(line);
+        assert.match(ui.spokenOutput.textContent, /ひとさがし/, line);
+        ui.lintInput.set(line.replace("人", "人[rén]"));
+        assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/, line);
+      }
+      ui.inputJa.set(prefix + noun + "中だった。");
+      assert.match(ui.spokenOutput.textContent, /ひとさがし zhōng だった。/);
+      assert.match(ui.ssmlOutput.textContent, /zh-CN">中<[/]lang>/);
+      ui.lintInput.set(prefix + noun + "中[zhōng]だった。");
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+      ui.lintInput.set(prefix + noun + "中[zhòng]だった。");
+      assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+      ui.inputJa.set(prefix + noun + "中止です。");
+      assert.match(ui.richOutput.innerHTML, /中止<rt>zhōngzhǐ/);
+    }
+  }
+  ui.inputJa.set("部屋の中だった。");
+  assert.match(ui.spokenOutput.textContent, /へやのなかだった。/);
+  ui.lintInput.set("部屋の中[zhōng]だった。");
+  assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+});
+
+test("an object can contain a delivery noun instead of a delivery predicate", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const stem of ["受け取り", "受取り"]) {
+    const left = "荷物を" + stem;
+    for (const obj of ["の送り迎えを手伝った。", "の送り先を調べた。", "に送り状を見せた。", "の送り主を探した。",
+                       "に送り迎えを頼んだ。", "に渡し船の場所を聞いた。", "に届け出の方法を聞いた。",
+                       "に送り仮名を聞いた。", "におくるみをもらった。", "に送り状番号を聞いた。"]) {
+      ui.inputJa.set(left + "、人" + obj);
+      const expected = ui.spokenOutput.textContent.replace("、", "");
+      ui.inputJa.set(left + "人" + obj);
+      assert.equal(ui.spokenOutput.textContent, expected, obj);
+      assert.match(ui.ssmlOutput.textContent, /うけとりひと/);
+      ui.lintInput.set(left + "人[rén]" + obj);
+      assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+    }
+    for (const tail of ["に渡し手紙を送った。", "に送ったので伝票を捨てた。", "の家に送り領収書をもらった。",
+                        "にわたしたら伝票を見せた。", "に送ってから連絡をした。", "に送りました。"]) {
+      ui.inputJa.set(left + "人" + tail);
+      assert.match(ui.richOutput.innerHTML, /人<rt>rén/, tail);
+    }
+  }
+  ui.inputJa.set("送り迎えと伝票");
+  assert.match(ui.spokenOutput.textContent, /おくりむかえと chuánpiào/);
 });
 
 test("native methods and formal receipts use distinct whole-word readings", () => {

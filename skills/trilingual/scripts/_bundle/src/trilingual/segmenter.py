@@ -378,10 +378,16 @@ _RECIPIENT_WORDS = ("受け取り人", "受取り人", "受取人")
 # In 手紙を受け取り人の優しさを知った, two objects mark separate
 # actions even without a comma. The second object can have modifiers
 # (人に駅までの道を聞いた). Do not look past a delivery to the recipient.
-_NEXT_OBJECT = re.compile(r"(?:[のに]([^を\s、,，。．.!！?？…「」『』：:；;]+))?を(?!通[しじ]|介し|経[由て])")
+_NEXT_OBJECT = re.compile(r"([のに][^を\s、,，。．.!！?？…「」『』：:；;]+)?を(?!通[しじ]|介し|経[由て])")
+# 送り in 送り迎え is nominal. Require a conjugation, or a bare
+# continuative after a destination before another object (に渡し手紙を).
+_DELIVERY_STEM = r"(?:(?:渡|返|託|差し出|わた(?!したち)|配達|配送|発送|転送|送付|郵送|手渡し)し|[送配]り(?!状|先|主|仮名|迎え)|おくり|届け(?!出)|預け(?!入れ)|とどけ)"
 _DELIVERY_BREAK = re.compile(
-    r"(?:渡[しすさせそ]|[送配][らりるれろっ]|届け|預け|(?:返|託|差し出)[しすさせそ]|わた(?:し(?![のはがをにへともで])|[すさせそ])|おく[らりるれろっ]|とどけ)(?!方|かた|先|状|物|もの)"
-    r"|(?:配達|配送|発送|転送|送付|郵送|手渡し)(?:し|す[るれ]|さ[れせ])"
+    r"(?:[送配]|おく(?!るみ(?!たい)))(?:っ[たてとち]|ら[なずせれぬん]|る|れ[ばたてるま]|ろ[うっ])"
+    r"|(?:渡|返|託|差し出|わた|配達|配送|発送|転送|送付|郵送|手渡し)(?:す|さ[れせなずぬん]|せ[ばたてるま]|そ[うっ])"
+    r"|(?:届け|預け|とどけ)(?:[るずぬろ]|な[いくかけ]|よう|られ|させ)"
+    rf"|{_DELIVERY_STEM}(?:[てた]|ま[すしせ]|ながら|つつ|ち[ゃま]|終[わえ]|直[しす])"
+    rf"|(?:[にへで]|まで){_DELIVERY_STEM}(?=[一-龯々]{{2,}})"
 )
 _RECIPIENT_LABELS = ("宛", "払", "向け", "向き", "控え", "扱い", "持ち", "渡し", "選び", "限り", "届出", "無し", "有り", "代わり")
 _PERSON_STEM = re.compile(_KANJI_RE.pattern + r"{1,3}(?=" + _HIRA_RE.pattern + ")")
@@ -449,9 +455,13 @@ _PERSON_VERBAL_NOUN = {"人探し", "人さがし", "人違い", "人ちがい",
 _SEARCH_CONTINUATION = re.compile(r"[てた]|ち[ゃま]|な(?=$|[^ぁ-ゖ])|(?:回|まわ|まく|おわ)[らりるれろっ]|(?:当|あ)て|求め|もとめ|つづけ|おえ|き[らりるれろっ]|わすれ")
 # The second verb in 探しつかれた or 探し歩いた can itself be
 # inflected. Check a short stem and its ending without crossing a particle.
+# Match okurigana directly after the kanji. Do not skip a noun
+# suffix or read the copula in 中だった or 済みでした as an inflection.
 _SEARCH_PREDICATE = re.compile(
-    r"(?:[一-龯々][ぁ-わん-ゖ]{0,5}|(?!し|す[るれ]|さ[れせ]|せ[ずぬん]|ごっこ)[ぁ-わん-ゖ]{1,6})"
-    r"(?:[たて]|[いん][だで]|ま[すしせ]|な(?:い|く|かっ|け|がら)|ず|れば|よう"
+    r"(?!中|済み|ずみ|ちゅう|ごっこ|し|す[るれ]|さ[れせ]|せ[ずぬん])"
+    r"(?:[一-龯々]|(?:(?!だ[っろ]|で[しす]|じゃ)[ぁ-ゑん-ゖ]){1,4})"
+    r"(?:[っいし][たて]|[いん][だで]|[いきぎじちにびみりえけげせぜてねへべめれ](?:[たてずぬるろ]|な[いくかけ]|れば|よう)"
+    r"|[いきぎしじちにびみりえけげせぜてねへべめれ](?:ま[すしせ]|ながら|た[いく])"
     r"|[うくぐすつぬぶむる](?=$|[^ぁ-ゖ]|[なよねぞわかともがしけのらんはべだ]))"
 )
 _GODAN_CONTINUATION = re.compile(
@@ -848,6 +858,13 @@ def segment(
                             note="Single-kanji on'yomi verb stem",
                         )
                     )
+                    i = j
+                    continue
+
+                # 中 after the activity 人探し is ちゅう. 中止 already matched
+                # as a whole word, while 部屋の中 below keeps the native reading.
+                if run == "中" and tokens and tokens[-1].surface in ("人探し", "人さがし") and run in lex.kanji_chars:
+                    tokens.extend(_fallback_kanji(run, lex, opts))
                     i = j
                     continue
 

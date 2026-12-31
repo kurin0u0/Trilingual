@@ -2986,6 +2986,13 @@
       "zh_simp": "受领书",
       "pinyin": "shòulǐngshū",
       "pos": "noun"
+    },
+    {
+      "surface": "伝票",
+      "reading": "でんぴょう",
+      "zh_simp": "传票",
+      "pinyin": "chuánpiào",
+      "pos": "noun"
     }
   ]
 }

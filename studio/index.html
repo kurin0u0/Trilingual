@@ -741,9 +741,14 @@
     const RECIPIENT_WORDS = ["受け取り人", "受取り人", "受取人"];
     // In 手紙を受け取り人の優しさを知った, two objects mark separate actions.
     // 駅までの道 can be the second object. An intervening delivery ends the clause.
-    const NEXT_OBJECT = /^(?:[のに]([^を\s、,，。．.!！?？…「」『』：:；;]+))?を(?!通[しじ]|介し|経[由て])/;
-    const DELIVERY_BREAK = new RegExp("(?:渡[しすさせそ]|[送配][らりるれろっ]|届け|預け|(?:返|託|差し出)[しすさせそ]|わた(?:し(?![のはがをにへともで])|[すさせそ])|おく[らりるれろっ]|とどけ)(?!方|かた|先|状|物|もの)"
-      + "|(?:配達|配送|発送|転送|送付|郵送|手渡し)(?:し|す[るれ]|さ[れせ])");
+    const NEXT_OBJECT = /^([のに][^を\s、,，。．.!！?？…「」『』：:；;]+)?を(?!通[しじ]|介し|経[由て])/;
+    // 送り迎え is a noun. Check the conjugation or に渡し手紙を construction.
+    const DELIVERY_STEM = "(?:(?:渡|返|託|差し出|わた(?!したち)|配達|配送|発送|転送|送付|郵送|手渡し)し|[送配]り(?!状|先|主|仮名|迎え)|おくり|届け(?!出)|預け(?!入れ)|とどけ)";
+    const DELIVERY_BREAK = new RegExp("(?:[送配]|おく(?!るみ(?!たい)))(?:っ[たてとち]|ら[なずせれぬん]|る|れ[ばたてるま]|ろ[うっ])"
+      + "|(?:渡|返|託|差し出|わた|配達|配送|発送|転送|送付|郵送|手渡し)(?:す|さ[れせなずぬん]|せ[ばたてるま]|そ[うっ])"
+      + "|(?:届け|預け|とどけ)(?:[るずぬろ]|な[いくかけ]|よう|られ|させ)"
+      + "|" + DELIVERY_STEM + "(?:[てた]|ま[すしせ]|ながら|つつ|ち[ゃま]|終[わえ]|直[しす])"
+      + "|(?:[にへで]|まで)" + DELIVERY_STEM + "(?=[一-龯々]{2,})");
     const RECIPIENT_LABELS = ["宛", "払", "向け", "向き", "控え", "扱い", "持ち", "渡し", "選び", "限り", "届出", "無し", "有り", "代わり"];
     const PERSON_STEM = new RegExp("^" + KANJI_RE.source + "{1,3}(?=" + HIRA_RE.source + ")");
     // 任せに ends a noun. In 決めといて, と is part of a contraction.
@@ -785,8 +790,11 @@
     // 人探しみたい is nominal. Require a verb ending before splitting the noun.
     const SEARCH_CONTINUATION = /^(?:[てた]|ち[ゃま]|な(?=$|[^ぁ-ゖ])|(?:回|まわ|まく|おわ)[らりるれろっ]|(?:当|あ)て|求め|もとめ|つづけ|おえ|き[らりるれろっ]|わすれ)/;
     // The second verb in 探しつかれた or 探し歩いた can itself be inflected.
-    const SEARCH_PREDICATE = new RegExp("^(?:[一-龯々][ぁ-わん-ゖ]{0,5}|(?!し|す[るれ]|さ[れせ]|せ[ずぬん]|ごっこ)[ぁ-わん-ゖ]{1,6})"
-      + "(?:[たて]|[いん][だで]|ま[すしせ]|な(?:い|く|かっ|け|がら)|ず|れば|よう"
+    // Check the okurigana immediately. 中だった and 済みでした contain a copula.
+    const SEARCH_PREDICATE = new RegExp("^(?!中|済み|ずみ|ちゅう|ごっこ|し|す[るれ]|さ[れせ]|せ[ずぬん])"
+      + "(?:[一-龯々]|(?:(?!だ[っろ]|で[しす]|じゃ)[ぁ-ゑん-ゖ]){1,4})"
+      + "(?:[っいし][たて]|[いん][だで]|[いきぎじちにびみりえけげせぜてねへべめれ](?:[たてずぬるろ]|な[いくかけ]|れば|よう)"
+      + "|[いきぎしじちにびみりえけげせぜてねへべめれ](?:ま[すしせ]|ながら|た[いく])"
       + "|[うくぐすつぬぶむる](?=$|[^ぁ-ゖ]|[なよねぞわかともがしけのらんはべだ]))");
     const GODAN_CONTINUATION = new RegExp("^(?:ま[すしせ]|た(?:[いく]|か[っろ]|けれ|が[らりるれろっ])|な(?:がら|さい|よ)|つつ|そう|っぱなし"
       + "|やす|づら|がた|がち|" + NI_DIFFICULTY + "|" + TE_OKU + "|" + COMPOUND_VERB + ")");
@@ -1043,6 +1051,11 @@
             if (ONE_KANJI_VERBS[run] && (run === "訳" ? hasSVerbEnding(rest) : ON_VERB_ENDINGS.some(e => rest.startsWith(e)))) {
               const [zh, py] = ONE_KANJI_VERBS[run];
               tokens.push({ surface: run, stratum: "zh_onyomi", bucket: "zh", output: opts.script === "simplified" ? zh : run, pinyin: py, zh_simp: zh, note: "Single-kanji on'yomi verb stem" });
+              i = j; continue;
+            }
+            // 中 after the activity 人探し is ちゅう. Keep 中止 and 部屋の中 distinct.
+            if (run === "中" && ["人探し", "人さがし"].includes(tokens.at(-1)?.surface) && CHARS[run]) {
+              appendFallback(tokens, run, opts);
               i = j; continue;
             }
             // 服って and 服すら keep fú. The surname 服部 matched earlier.
@@ -1324,14 +1337,16 @@
           issues.push({ severity: "error", code: "LEAKED_KATAKANA_LOANWORD", span: w, message: `Katakana loanword '${w}' should switch to English '${replacement}'.` });
         }
       }
-      // Match clock 時 and recipient 人 at their positions in the original text.
-      const hours = new Map(), recipients = new Map(), nativeStems = new Map();
+      // Match clock 時, activity 中 and recipient 人 at their positions in the original text.
+      const onReadings = new Map(), recipients = new Map(), nativeStems = new Map();
       if (grammarText !== text) {
         let end = 0;
         for (const token of segment(grammarText, {script: "simplified", wasei: "natural"})) {
           end += token.surface.length;
           const last = token.subtokens?.at(-1);
-          if (/^[0-9０-９]+時$/.test(token.surface)) hours.set(end - 1, token.pinyin);
+          if (/^[0-9０-９]+時$/.test(token.surface) || (token.surface === "中" && token.pinyin)) {
+            onReadings.set(end - 1, token.pinyin);
+          }
           else if (token.reading_ja && REVIEW_PREDICATE_STEMS[token.surface] === token.reading_ja) {
             nativeStems.set(end, token);
           } else if (last?.pinyin && (last.surface === "人" || last.surface === "人数")) {
@@ -1368,7 +1383,7 @@
         }
         if (m.index < mixedEnd) continue;
         if (kw === "訳" && stripPythonSpace(m[2]) === "yì" && hasSVerbEnding(text.slice(m.index + m[0].length))) continue;
-        if (kw === "時" && hours.get(wordStart) === stripPythonSpace(m[2])) continue;
+        if ((kw === "時" || kw === "中") && onReadings.get(wordStart) === stripPythonSpace(m[2])) continue;
         if (kw === "受取人") kw = "人"; // Not a recipient at this position.
         if (JUKU[kw]) {
           issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0], message: `'${kw}' is ${JUKU[kw].kind} (${JUKU[kw].reading}), not on'yomi — keep it Japanese!` });

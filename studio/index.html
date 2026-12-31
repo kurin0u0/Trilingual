@@ -726,19 +726,33 @@
     const PERSON_NOUN_OKURI = new RegExp("^(?:[いきぎしじちびみりえけげせぜねべめれ]|[がわ][りせ]|し[いく])" + NOUN_BOUNDARY);
     // となり配送 connects clauses even without a comma. 人となりを ends a noun.
     const PERSON_KANA_WORD = new RegExp("^(?:となり(?!はじ|だし|のち)(?=$|[ぁ-ゖ。．.!?！？…」』])|でなし)" + NOUN_BOUNDARY);
-    // Default to distributive ごと and あたり unless a noun context is clear.
-    const PERSON_IDIOM = /^(?:ごと(?=の(?:よう|様)(?:[になでだ]|$|[。、！？!?…」』])|みたい|(?:で[はも]?|じゃ)(?:な|ありま)|だ?と[はも]?(?:思|おも)|に(?:思え|感じられ)な)|あたり(?=[のがはも]?(?:[良よ悪][いくかさ]|いい|わる[いくかさ]|柔らか|やわらか|穏やか|おだやか)))/;
+    // Check all spellings before matching 当たり or 人当たり in the word list.
+    const PER_RECIPIENT = /^(?:ごと|あたり|当た?り)/;
+    const OTHER_PEOPLES_AFFAIRS = /^(?:の(?:よう|様)(?:[になでだ]|$|[。、！？!?…」』])|みたい|(?:で[はも]?|じゃ)(?:な|ありま)|だ?と[はも]?(?:思|おも)|に(?:思え|感じられ)な)/;
+    const PERSONAL_MANNER = /^(?:だけ|こそ)?[のがはもを]?(?:とても|すごく|あまり|かなり|たいへん|実に|特に|ずいぶん|わりと)?(?:[良よ悪][いくかさ]|いい|わる[いくかさ]|柔らか|やわらか|穏やか|おだやか|ソフト)/;
     const PERSON_VERBAL_NOUN = new Set(["人探し", "人さがし", "人違い", "人ちがい", "人あしらい", "人まかせ", "人さらい"]);
+    // Use the same dictionary form for boundary detection and speech.
+    function personAdjectiveReading(word, text, end) {
+      if (!/[しこ]$/.test(word) || !/^(?:く|か[っろ]|けれ|さ|そう|すぎ|過ぎ|げ|が[らりるれろっ]|め|[！!？?…])/.test(text.slice(end))) return "";
+      return (JUKU[word + "い"]?.reading || "").replace(/い$/, "");
+    }
     function startsPersonWord(text, pos) {
       const tail = pos + 1;
+      const per = PER_RECIPIENT.exec(text.slice(tail));
+      if (per) {
+        const context = per[0] === "ごと" ? OTHER_PEOPLES_AFFAIRS : PERSONAL_MANNER;
+        return context.test(text.slice(tail + per[0].length));
+      }
       for (let end = Math.min(text.length, tail + MAX_LEN); end > tail + 1; end--) {
         const following = text.slice(tail, end);
         if (ALL_MULTI.has(following) || simplifiedKango.has(following)) return false;
       }
       for (let end = Math.min(text.length, pos + MAX_LEN); end > tail; end--) {
         const word = text.slice(pos, end);
-        if (!ALL_MULTI.has(word)) continue;
-        if (word === "人ごと" || word === "人あたり") return PERSON_IDIOM.test(text.slice(tail));
+        if (!ALL_MULTI.has(word)) {
+          if (personAdjectiveReading(word, text, end)) return true;
+          continue;
+        }
         if (PERSON_VERBAL_NOUN.has(word)) return PERSON_NOUN_OKURI.test(text.slice(end - 1));
         return true;
       }
@@ -760,6 +774,10 @@
           const e = JUKU[surface];
           const stratum = (e.kind === "jukujikun" || e.kind === "ateji") ? "ja_jukujikun" : "ja_kun";
           return { surface, stratum, bucket: "ja", output: surface, reading_ja: e.reading || "", note: e.note || "" };
+        }
+        if (surface[0] === "人") {
+          const reading = personAdjectiveReading(surface, text, start + len);
+          if (reading) return { surface, stratum: "ja_kun", bucket: "ja", output: surface, reading_ja: reading };
         }
         // Leave the 食 in 朝食べた and 昼食った to the native verb guard.
         if (len === 2 && MEAL_VERB_START.test(text.slice(start))) continue;

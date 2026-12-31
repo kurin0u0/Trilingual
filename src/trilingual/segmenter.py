@@ -360,18 +360,33 @@ _PERSON_NOUN_OKURI = re.compile(r"(?:[いきぎしじちびみりえけげせぜ
 # content (となり配送を待つ), even without a comma. The noun 人となり
 # takes a particle, a copula or a sentence end.
 _PERSON_KANA_WORD = re.compile(r"(?:となり(?!はじ|だし|のち)(?=$|[ぁ-ゖ。．.!?！？…」』])|でなし)" + _NOUN_BOUNDARY)
-# After a recipient ごと and あたり usually mean "per". The noun readings
-# need evidence such as 人ごとのように or 人あたりの良い.
-_PERSON_IDIOM = re.compile(
-    r"ごと(?=の(?:よう|様)(?:[になでだ]|$|[。、！？!?…」』])|みたい|(?:で[はも]?|じゃ)(?:な|ありま)|だ?と[はも]?(?:思|おも)|に(?:思え|感じられ)な)"
-    r"|あたり(?=[のがはも]?(?:[良よ悪][いくかさ]|いい|わる[いくかさ]|柔らか|やわらか|穏やか|おだやか))"
+# ごと and あたり usually distribute a quantity over recipients. Check
+# what follows the counter before matching 当たり or 人当たり as a word.
+_PER_RECIPIENT = re.compile(r"ごと|あたり|当た?り")
+_OTHER_PEOPLES_AFFAIRS = re.compile(r"の(?:よう|様)(?:[になでだ]|$|[。、！？!?…」』])|みたい|(?:で[はも]?|じゃ)(?:な|ありま)|だ?と[はも]?(?:思|おも)|に(?:思え|感じられ)な")
+_PERSONAL_MANNER = re.compile(
+    r"(?:だけ|こそ)?[のがはもを]?(?:とても|すごく|あまり|かなり|たいへん|実に|特に|ずいぶん|わりと)?"
+    r"(?:[良よ悪][いくかさ]|いい|わる[いくかさ]|柔らか|やわらか|穏やか|おだやか|ソフト)"
 )
 _PERSON_VERBAL_NOUN = {"人探し", "人さがし", "人違い", "人ちがい", "人あしらい", "人まかせ", "人さらい"}
+_ADJECTIVE_END = re.compile(r"く|か[っろ]|けれ|さ|そう|すぎ|過ぎ|げ|が[らりるれろっ]|め|[！!？?…]")
+
+
+def _person_adjective_reading(word: str, text: str, end: int, lex: Lexicon) -> str:
+    """Recover the い form of a native adjective like 人恋しく or 人懐っこかった."""
+    if not word.endswith(("し", "こ")) or not _ADJECTIVE_END.match(text, end):
+        return ""
+    entry = lex.jukujikun_kun.get(word + "い")
+    return entry.get("reading", "").removesuffix("い") if entry else ""
 
 
 def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
     """Distinguish 受け取り + 人混み from 受け取り人 + 用."""
     tail = pos + 1
+    per = _PER_RECIPIENT.match(text, tail)
+    if per:
+        context = _OTHER_PEOPLES_AFFAIRS if per[0] == "ごと" else _PERSONAL_MANNER
+        return bool(context.match(text, per.end()))
     limit = min(len(text), tail + lex.max_surface_len)
     for end in range(limit, tail + 1, -1):
         following = text[tail:end]
@@ -380,11 +395,11 @@ def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
     for end in range(min(len(text), pos + lex.max_surface_len), tail, -1):
         word = text[pos:end]
         if word in lex.all_surfaces:
-            if word in ("人ごと", "人あたり"):
-                return bool(_PERSON_IDIOM.match(text, tail))
             # 人探し can be a noun, but 探して and 違います are predicates.
             if word in _PERSON_VERBAL_NOUN:
                 return bool(_PERSON_NOUN_OKURI.match(text, end - 1))
+            return True
+        if _person_adjective_reading(word, text, end, lex):
             return True
     if _HIRA_RE.match(text, tail):
         # Only split a known compound or an attested noun construction.
@@ -417,6 +432,8 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
                 reading_ja=entry.get("reading", ""),
                 note=entry.get("note", ""),
             )
+        if word[0] == "人" and (reading := _person_adjective_reading(word, text, start + length, lex)):
+            return Token(surface=word, stratum=Stratum.JA_KUN, output=word, reading_ja=reading)
         if (length >= 3 and word[:-1] in lex.kango_onyomi
                 and REVIEW_VERB_RE.match(text, start + length - 1)):
             continue

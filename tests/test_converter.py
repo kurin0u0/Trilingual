@@ -265,6 +265,41 @@ class ConverterTests(unittest.TestCase):
                     bad = lint("荷物を" + stem + "人[rén]" + tail)
                     self.assertIn("WRONG_JUKUJIKUN_PINYIN", {i.code for i in bad.issues})
 
+    def test_per_recipient_and_a_friendly_manner(self) -> None:
+        for stem in ("受取", "受取り", "受け取り"):
+            for form in ("あたり", "当たり", "当り"):
+                with self.subTest(stem=stem, form=form):
+                    line = stem + "人" + form + "の金額を確認してね。"
+                    result = convert(line)
+                    self.assertEqual(result.spoken, "うけとり rén あたりの jīné を quèrèn してね。")
+                    self.assertEqual(result.ruby, stem + "人[rén]" + form + "の金额[jīné]を确认[quèrèn]してね。")
+                    self.assertEqual([(s.bucket, s.text) for s in to_tts_segments(line)][:3],
+                                     [("ja", "うけとり"), ("zh", "人"), ("ja", "あたりの")])
+                    self.assertTrue(lint(result.ruby).passed)
+                    self.assertFalse(lint(result.ruby.replace("[rén]", "[rěn]")).passed)
+                    for tail in ("の良い人", "がいい人", "の悪さ", "がとてもよかった。"):
+                        text = "荷物を" + stem + "人" + form + tail
+                        self.assertIn("うけとりひとあたり", convert(text).spoken)
+                        self.assertNotIn("人[rén]", convert(text).ruby)
+                        self.assertFalse(lint(text.replace("人", "人[rén]", 1)).passed)
+
+    def test_hito_adjectives_keep_their_reading_through_inflection(self) -> None:
+        for stem in ("受取", "受取り", "受け取り"):
+            for word, reading in (("人なつっこ", "ひとなつっこ"), ("人懐っこ", "ひとなつっこ"),
+                                  ("人なつこ", "ひとなつこ"), ("人懐こ", "ひとなつこ"),
+                                  ("人恋し", "ひとこいし"), ("人こいし", "ひとこいし")):
+                for ending in ("い", "く", "かった。", "くない。", "ければ", "さ", "そうだ。", "すぎた。"):
+                    with self.subTest(stem=stem, word=word, ending=ending):
+                        line = stem + word + ending
+                        self.assertEqual(convert(line).ruby, line)
+                        self.assertEqual([(s.bucket, s.text) for s in to_tts_segments(line)],
+                                         [("ja", "うけとり" + reading + ending)])
+                        self.assertFalse(lint(line.replace("人", "人[rén]")).passed)
+        for sentence, phrase in (("荷物を受け取り人なつっこく笑った。", "うけとりひとなつっこく"),
+                                 ("手紙を受け取り人恋しくなった。", "うけとりひとこいしく")):
+            self.assertIn(phrase, convert(sentence).spoken)
+            self.assertNotIn("人[rén]", convert(sentence).ruby)
+
     def test_clothes_with_particles_and_surname(self) -> None:
         for tail in ("っていいよね。", "すらない。", "ばかりです。", "しかない。", "くらい"):
             self.assertEqual(convert("服" + tail).spoken, "fú " + tail)

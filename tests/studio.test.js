@@ -376,6 +376,54 @@ test("recipient before kana predicates and distributive particles keeps its own 
   }
 });
 
+test("per recipient and a friendly manner use the same boundary across spellings", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const stem of ["受取", "受取り", "受け取り"]) {
+    for (const form of ["あたり", "当たり", "当り"]) {
+      ui.inputJa.set(stem + "人" + form + "の金額を確認してね。");
+      assert.match(ui.spokenOutput.textContent, /うけとり rén あたりの jīné を quèrèn してね。$/);
+      assert.match(ui.richOutput.innerHTML, /人<rt>rén</);
+      assert.match(ui.ssmlOutput.textContent, /ja-JP">うけとり<.*zh-CN">人<.*ja-JP">あたりの</);
+      const annotated = stem + "人[rén]" + form + "の金额[jīné]を确认[quèrèn]してね。";
+      ui.lintInput.set(annotated);
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+      ui.lintInput.set(annotated.replace("[rén]", "[rěn]"));
+      assert.match(ui.lintScoreBox.innerHTML, /^FAIL/);
+      for (const tail of ["の良い人", "がいい人", "の悪さ", "がとてもよかった。"]) {
+        const text = "荷物を" + stem + "人" + form + tail;
+        ui.inputJa.set(text);
+        assert.match(ui.spokenOutput.textContent, /うけとりひとあたり/);
+        assert.doesNotMatch(ui.richOutput.innerHTML, /<rt>rén/);
+        ui.lintInput.set(text.replace("人", "人[rén]"));
+        assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+      }
+    }
+  }
+});
+
+test("native adjectives beginning with 人 keep their reading through inflection", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const stem of ["受取", "受取り", "受け取り"]) {
+    for (const [word, reading] of [["人なつっこ", "ひとなつっこ"], ["人懐っこ", "ひとなつっこ"],
+                                  ["人なつこ", "ひとなつこ"], ["人懐こ", "ひとなつこ"],
+                                  ["人恋し", "ひとこいし"], ["人こいし", "ひとこいし"]]) {
+      for (const ending of ["い", "く", "かった。", "くない。", "ければ", "さ", "そうだ。", "すぎた。"]) {
+        const text = stem + word + ending;
+        ui.inputJa.set(text);
+        assert.ok(ui.spokenOutput.textContent.endsWith("うけとり" + reading + ending), text);
+        assert.doesNotMatch(ui.richOutput.innerHTML, /<rt>rén/);
+        assert.doesNotMatch(ui.ssmlOutput.textContent, /zh-CN/);
+        ui.lintInput.set(text.replace("人", "人[rén]"));
+        assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+      }
+    }
+  }
+  ui.inputJa.set("荷物を受け取り人なつっこく笑った。手紙を受け取り人恋しくなった。");
+  assert.match(ui.spokenOutput.textContent, /うけとりひとなつっこく.*うけとりひとこいしく/);
+});
+
 test("服 takes Mandarin before particles and stays Japanese in 服部", () => {
   const ui = studio();
   for (const tail of ["っていいよね。", "すらない。", "ばかりです。", "しかない。", "くらい"]) {

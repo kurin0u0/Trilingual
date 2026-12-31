@@ -183,6 +183,22 @@ class ConverterTests(unittest.TestCase):
                 self.assertFalse(lint(bad).passed, bad)
                 self.assertFalse(lint(bad.replace("[", "(").replace("]", ")")).passed, bad)
 
+    def test_recipient_and_unlisted_native_compounds_with_okurigana(self) -> None:
+        for stem in ("受け取り", "受取り", "受取"):
+            for word in ("人任せにした。", "人並みに暮らしたい。", "人嫌い", "人使いが荒い", "人捜しに出た。"):
+                with self.subTest(stem=stem, word=word):
+                    line = stem + word
+                    self.assertNotIn("人[rén]", convert(line).ruby)
+                    self.assertEqual([s.bucket for s in to_tts_segments(line)], ["ja"])
+                    issues = lint(stem + "人[rén]" + word[1:]).issues
+                    self.assertIn("WRONG_JUKUJIKUN_PINYIN", {i.code for i in issues})
+            for tail in ("宛て", "払い", "向け", "控え", "扱い", "持ち", "渡し", "選び", "ご本人",
+                         "を確認する", "書いてね", "決めてね", "教えてね", "選んでね", "間違えた"):
+                with self.subTest(stem=stem, tail=tail):
+                    self.assertIn("人[rén]", convert(stem + "人" + tail).ruby)
+                    issues = lint(stem + "人[rén]" + tail).issues
+                    self.assertNotIn("WRONG_JUKUJIKUN_PINYIN", {i.code for i in issues})
+
     def test_clothes_with_particles_and_surname(self) -> None:
         for tail in ("っていいよね。", "すらない。", "ばかりです。", "しかない。", "くらい"):
             self.assertEqual(convert("服" + tail).spoken, "fú " + tail)
@@ -335,6 +351,19 @@ class ConverterTests(unittest.TestCase):
                 self.assertEqual([i.span for i in lint(text).issues if i.code == "SHINJITAI_UNANNOTATED_KANGO"],
                                  ["報告"])
         self.assertEqual(convert("先に報告書いといてね。").spoken, "先に bàogào かいといてね。")
+
+    def test_requests_for_a_report_are_distinct_from_writing_one(self) -> None:
+        for tail in ("くんない？", "くんねえ？", "くんないかな？", "くれない？", "ください。",
+                     "いただけますか？", "いただきました。", "下さい。", "頂けますか？", "貰える？", "欲しい"):
+            with self.subTest(tail=tail):
+                line = "報告書" + tail
+                self.assertEqual(convert(line).ruby, "报告书[bàogàoshū]" + tail)
+                self.assertEqual([(s.bucket, s.text) for s in to_tts_segments(line)],
+                                 [("zh", "报告书"), ("ja", tail)])
+                self.assertEqual([i.span for i in lint(line).issues if i.code == "SHINJITAI_UNANNOTATED_KANGO"],
+                                 ["報告書"])
+        for tail in ("くんだよ。", "くんですか？", "くんなら", "いただけだよ。", "いてください。"):
+            self.assertEqual(convert("報告書" + tail).spoken, "bàogào か" + tail)
 
     def test_numeric_hours_preserve_native_time_and_durations(self) -> None:
         self.assertEqual(convert("午後3時").natural, "午后 3时")

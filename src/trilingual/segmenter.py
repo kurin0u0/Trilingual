@@ -20,12 +20,23 @@ _SPACE_PUNCT_RE = re.compile(r"[\s、。，．！？!?,.;:：；「」『』（�
 # (審査書類 = 審査 + 書類). Conversion and annotation checks share the rule.
 COMPOUND_BOUNDARY_RE = re.compile(r"(?:[中書书表]|食[後后]|査[後会時外内上人]|查[后会时外内上人])$")
 
+# A request can omit を before 下さい or 頂けますか. Don't split 報告書
+# in that case. The next kanji in 審査書類 belongs to 書類 instead.
+_DOCUMENT_CONTINUATION = re.compile(r"(?!下さ|頂[いかきくけこ]|貰[いわうえおっ]|欲し)" + _KANJI_RE.pattern)
+
+
+def compound_continuation(word: str) -> re.Pattern[str]:
+    return _DOCUMENT_CONTINUATION if word.endswith(("書", "书", "表")) else _KANJI_RE
+
+
 # Require evidence of a verb after an omitted を. The start of しか, すら,
 # かな, くらい or けど alone must not split a compound such as 報告書.
 _GODAN_A = r"(?:な(?:い|く|かっ|け|きゃ)|[ずれせぬん])"
+# くんない contracts くれない. Separate いただけますか from 書いた + だけ.
+_DOCUMENT_REQUEST = r"(?:く(?:ださ|れ|らい|ん(?:な(?:い|く|かっ|けれ|きゃ)|ね))|いただ(?:[いかきくこ]|け[るまなれそたて]))"
 REVIEW_VERB_RE = re.compile(
     # き and け can take another verb or auxiliary, as in 書き終わる and 書けそう.
-    rf"書(?:い(?:[たてと]|ちゃ|ちま)|き(?!っと|れい)|け(?!ど|れど|っこう)|く(?!ださ|れ|らい)|か{_GODAN_A}|こ[うっ])"
+    rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:[たてと]|ちゃ|ちま)|き(?!っと|れい)|け(?!ど|れど|っこう)|く|か{_GODAN_A}|こ[うっ])"
     rf"|(?:外|表|費や)(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ{_GODAN_A}|そ[うっ])"
     r"|外れ|上(?:が[らりるれろっ]|げ)"
 )
@@ -339,6 +350,9 @@ _RECIPIENT_FOLLOWERS = _GRAMMAR_FOLLOWERS + (
     "たち", "ら", "すら", "ばかり", "くらい", "ぐらい", "こそ", "ひとり", "ふたり",
     "あたり", "いる", "いま", "いない", "いらっしゃ", "わか", "または", "および", "もしくは",
 )
+_RECIPIENT_LABELS = ("宛", "払", "向け", "向き", "控え", "扱い", "持ち", "渡し", "選び", "限り", "届出", "無し", "有り")
+_PERSON_STEM = re.compile(_KANJI_RE.pattern + r"{1,3}(?=" + _HIRA_RE.pattern + ")")
+_FOLLOWING_VERB = re.compile(r"(?:ん[だで]|[ぁ-ゖ]?(?:[てたる]|ま[すしせ]|な[いく]|よう|られ))")
 
 
 def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
@@ -346,9 +360,17 @@ def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
     if any(text[pos:end] in lex.all_surfaces
            for end in range(pos + 2, min(len(text), pos + lex.max_surface_len) + 1)):
         return True
-    # 人づかい may have no entry. Only examine kana directly on 人,
-    # since the kana in 受取人宛て and 受取人払い belong to 宛 and 払.
-    return bool(_HIRA_RE.match(text, pos + 1) and not text.startswith(_RECIPIENT_FOLLOWERS, pos + 1))
+    tail = pos + 1
+    if _HIRA_RE.match(text, tail):
+        if text[tail] in "ごお" and _KANJI_RE.match(text, tail + 1):
+            return False  # 受取人ご本人
+        return not text.startswith(_RECIPIENT_FOLLOWERS, tail)  # 人づかい
+    # An unlisted native noun can have a kanji stem before its kana (人使い).
+    # Keep labels like 受取人払い and actions like 受取人書いて separate.
+    stem = _PERSON_STEM.match(text, tail)
+    if not stem or text.startswith(_RECIPIENT_LABELS, tail) or text[tail] in _ON_SUFFIXES:
+        return False
+    return not (text.startswith(_RECIPIENT_FOLLOWERS, stem.end()) or _FOLLOWING_VERB.match(text, stem.end()))
 
 
 def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) -> Token | None:
@@ -376,7 +398,8 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
         # A month makes 一日 a calendar date, even in 四月一日中に or 四月一日中止.
         if word == "一日中" and start > 0 and text[start - 1] == "月":
             continue
-        if (length >= 3 and _KANJI_RE.match(text, start + length) and COMPOUND_BOUNDARY_RE.search(word)
+        if (length >= 3 and COMPOUND_BOUNDARY_RE.search(word)
+                and compound_continuation(word).match(text, start + length)
                 and (word[:-1] in lex.kango_onyomi or word[:-1] in lex.false_friends
                      or word[:-1] in lex.simplified_kango or word[:-1] in lex.mixed_readings)):
             continue

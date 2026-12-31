@@ -9,7 +9,7 @@ from .lexicon import Lexicon, get_default_lexicon
 from .models import ConvertOptions, LintIssue, LintReport
 from .segmenter import (
     COMPOUND_BOUNDARY_RE, KATA_RUN_RE, MEAL_VERB_RE, REVIEW_VERB_RE, has_s_verb_ending,
-    make_mixed_token, segment, segment_katakana,
+    compound_continuation, make_mixed_token, segment, segment_katakana,
 )
 
 _HIRA_RE = re.compile(r"[\u3041-\u3096]")
@@ -58,7 +58,8 @@ def _longest_matches(text: str, words: Collection[str]) -> Iterator[re.Match[str
         patterns = []
         for word in present:
             suffix = len(word) >= 3 and COMPOUND_BOUNDARY_RE.search(word) and word[:-1] in words
-            patterns.append(re.escape(word) + (r"(?![\u3400-\u4DBF\u4E00-\u9FFF々])" if suffix else ""))
+            boundary = rf"(?!{compound_continuation(word).pattern})" if suffix else ""
+            patterns.append(re.escape(word) + boundary)
         yield from re.finditer("|".join(patterns), text)
 
 

@@ -274,6 +274,25 @@ test("recipient annotations require the recipient at the original position", () 
   }
 });
 
+test("unknown 人 compounds with okurigana stay separate from recipient suffixes", () => {
+  const ui = studio();
+  for (const stem of ["受け取り", "受取り", "受取"]) {
+    for (const word of ["人任せにした。", "人並みに暮らしたい。", "人嫌い", "人使いが荒い", "人捜しに出た。"]) {
+      ui.inputJa.set(stem + word);
+      assert.doesNotMatch(ui.ssmlOutput.textContent, /zh-CN/);
+      ui.lintInput.set(stem + "人[rén]" + word.slice(1));
+      assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+    }
+    for (const tail of ["宛て", "払い", "向け", "控え", "扱い", "持ち", "渡し", "選び", "ご本人",
+                        "を確認する", "書いてね", "決めてね", "教えてね", "選んでね", "間違えた"]) {
+      ui.inputJa.set(stem + "人" + tail);
+      assert.match(ui.spokenOutput.textContent, /うけとり rén /);
+      ui.lintInput.set(stem + "人[rén]" + tail);
+      assert.doesNotMatch(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+    }
+  }
+});
+
 test("服 takes Mandarin before particles and stays Japanese in 服部", () => {
   const ui = studio();
   for (const tail of ["っていいよね。", "すらない。", "ばかりです。", "しかない。", "くらい"]) {
@@ -426,6 +445,23 @@ test("compound verbs and casual contractions keep 書 in the verb", () => {
     ui.lintInput.set("報告書" + ending);
     assert.ok(ui.lintIssues.innerHTML.includes("<code>報告</code>"));
     assert.ok(!ui.lintIssues.innerHTML.includes("<code>報告書</code>"));
+  }
+});
+
+test("requests for the report preserve 書 but writing the report keeps the verb", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const tail of ["くんない？", "くんねえ？", "くんないかな？", "くれない？", "ください。",
+                      "いただけますか？", "いただきました。", "下さい。", "頂けますか？", "貰える？", "欲しい"]) {
+    ui.inputJa.set("報告書" + tail);
+    assert.match(ui.richOutput.innerHTML, /报告书<rt>bàogàoshū</);
+    assert.match(ui.ssmlOutput.textContent, /zh-CN">报告书<.*ja-JP">/);
+    ui.lintInput.set("報告書" + tail);
+    assert.ok(ui.lintIssues.innerHTML.includes("<code>報告書</code>"));
+  }
+  for (const tail of ["くんだよ。", "くんですか？", "くんなら", "いただけだよ。", "いてください。"]) {
+    ui.inputJa.set("報告書" + tail);
+    assert.ok(ui.spokenOutput.textContent.endsWith("bàogào か" + tail));
   }
 });
 

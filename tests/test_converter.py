@@ -87,11 +87,16 @@ class ConverterTests(unittest.TestCase):
             with self.subTest(stem=stem):
                 self.assertTrue(convert(stem + "中に").spoken.endswith("zhōng に"))
                 self.assertEqual(convert(stem + "中止").tokens[-1].surface, "中止")
+                if stem.endswith("食"):
+                    self.assertTrue(convert(stem + "後に").spoken.endswith("hòu に"))
+                    self.assertEqual(convert(stem + "後半").tokens[-1].surface, "後半")
         self.assertEqual(convert("部屋の中").spoken, "へやのなか")
 
     def test_meal_nouns_do_not_capture_native_verbs(self) -> None:
         for phrase in ("朝食べた", "昼食べよう", "夜食べないで", "夕食う", "朝食いたい",
-                       "昼食った", "夜食ってから", "昼食わない", "夜食える", "昼食おう"):
+                       "昼食った", "夜食ってから", "昼食わない", "夜食える", "昼食おう",
+                       "夜食らう", "夜食らった", "夜食らわない", "昼食っといて", "夜食らっちゃった", "昼食らって", "夜食らえば",
+                       "朝食む", "昼食んで", "夜食まない", "朝食みながら"):
             with self.subTest(phrase=phrase):
                 result = convert(phrase)
                 self.assertEqual(result.ruby, phrase)
@@ -100,6 +105,8 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(convert("パンは朝食べる。").ruby, "**bread** は朝食べる。")
         self.assertEqual(convert("朝食べたパン").spoken, "朝食べた bread")
         self.assertEqual(lint("朝食べた bread はおいしかった。").zh_hits, 0)
+        self.assertEqual(lint("夜食らったパンチが痛い。").zh_hits, 0)
+        self.assertEqual(convert("夜食らしい。昼食まで").spoken, "yèshí らしい。zhòushí まで")
         self.assertEqual(lint("昼食を食べる。").zh_hits, 1)
         self.assertEqual(convert("朝食を食べる").spoken, "zhāoshí を食べる")
         self.assertEqual(convert("昼食を食べる").ruby, "昼食[zhòushí]を食べる")

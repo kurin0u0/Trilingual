@@ -173,16 +173,24 @@ test("the meal prefix stays Japanese between two Mandarin readings", () => {
   assert.match(ui.spokenOutput.textContent, /ばんごはん$/);
 });
 
-test("native 食べる and 食う inflections take precedence over meal nouns", () => {
+test("native 食 verb inflections take precedence over meal nouns", () => {
   const ui = studio();
   ui.optRuby.checked = true;
   for (const phrase of ["朝食べた", "昼食べよう", "夜食べないで", "夕食う", "朝食いたい",
-                        "昼食った", "夜食ってから", "昼食わない", "夜食える", "昼食おう"]) {
+                        "昼食った", "夜食ってから", "昼食わない", "夜食える", "昼食おう",
+                        "夜食らう", "夜食らった", "夜食らわない", "昼食っといて", "夜食らっちゃった", "昼食らって", "夜食らえば",
+                        "朝食む", "昼食んで", "夜食まない", "朝食みながら"]) {
     ui.inputJa.set(phrase);
     assert.ok(ui.spokenOutput.textContent.endsWith(phrase));
     assert.doesNotMatch(ui.richOutput.innerHTML, /<ruby/);
     assert.doesNotMatch(ui.ssmlOutput.textContent, /zh-CN/);
   }
+  ui.inputJa.set("夜食らったパンチが痛い。");
+  assert.doesNotMatch(ui.ssmlOutput.textContent, /zh-CN/);
+  ui.lintInput.set("夜食らった punch があまりにも痛かったから、もういやだよ。");
+  assert.match(ui.lintIssues.innerHTML, /LOW_TRILINGUAL_DENSITY/);
+  ui.inputJa.set("夜食らしい。昼食まで");
+  assert.match(ui.spokenOutput.textContent, /yèshí らしい。zhòushí まで$/);
   ui.inputJa.set("パンは朝食べる。朝食べたパン");
   assert.match(ui.spokenOutput.textContent, /bread は朝食べる。朝食べた bread$/);
   ui.lintInput.set("朝食べた bread はとってもおいしかったから、また食べたいです。");
@@ -203,6 +211,10 @@ test("morning and meal suffixes leave 中止 and native 中 intact", () => {
   assert.match(ui.spokenOutput.textContent, /wǔqiánzhōng に$/);
   assert.match(ui.ssmlOutput.textContent, /zh-CN">午前中<.*ja-JP">に</);
   assert.match(ui.richOutput.innerHTML, /午前中<rt>wǔqiánzhōng</);
+  ui.inputJa.set("朝食後、昼食後、夕食後、夜食後");
+  assert.match(ui.spokenOutput.textContent, /zhāoshíhòu、zhòushíhòu、ゆう shíhòu、yèshíhòu$/);
+  ui.inputJa.set("昼食後半");
+  assert.match(ui.tokenRows.innerHTML, />後半</);
   ui.inputJa.set("朝食中、昼食中、夕食中、夜食中、部屋の中");
   assert.match(ui.spokenOutput.textContent, /zhāoshízhōng、zhòushízhōng、ゆう shízhōng、yèshízhōng、へやのなか$/);
   for (const stem of ["午前", "朝食", "昼食", "夕食", "夜食"]) {

@@ -51,7 +51,7 @@ def _longest_matches(text: str, words: Collection[str]) -> Iterator[re.Match[str
     if present:
         patterns = []
         for word in present:
-            suffix = len(word) >= 3 and word.endswith("中") and word[:-1] in words
+            suffix = len(word) >= 3 and word.endswith(("中", "食後")) and word[:-1] in words
             patterns.append(re.escape(word) + (r"(?![\u3400-\u4DBF\u4E00-\u9FFF々])" if suffix else ""))
         yield from re.finditer("|".join(patterns), text)
 

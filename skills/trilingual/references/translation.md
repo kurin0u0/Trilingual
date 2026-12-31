@@ -98,6 +98,7 @@ The user sees only the last column.
 | Source | Original | Japanese draft | View | Result |
 | --- | --- | --- | --- | --- |
 | ja | 朝食べたパンです。 | 朝食べたパンです。 | ruby | 朝食べた **bread** です。 |
+| ja | 昨日の夜食らったの、まだ痛いよ。 | 昨日の夜食らったの、まだ痛いよ。 | ruby | 昨日の夜食らったの、まだ痛いよ。 |
 | ja | 昼食を食べる。 | 昼食を食べる。 | ruby | 昼食[zhòushí]を食べる。 |
 | zh | 研讨会将于下午3点开始。 | セミナーは午後3時に始まります。 | natural | seminar は午后 3时に始まります。 |
 | zh | 今天晚饭吃披萨吧！ | 今日の晩ご飯、ピザにしようよ！ | spoken | きょうの wǎn ご fàn、pizza にしようよ！ |

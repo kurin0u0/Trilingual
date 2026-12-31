@@ -103,6 +103,16 @@
       "note": "Yutō-yomi (te + hon): model/example"
     },
     {
+      "surface": "夕食後",
+      "reading": "ゆうしょくご",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "夕", "reading": "ゆう", "type": "kun", "zh_simp": "夕", "pinyin": "xī"},
+        {"surface": "食後", "reading": "しょくご", "type": "on", "zh_simp": "食后", "pinyin": "shíhòu"}
+      ],
+      "note": "After dinner"
+    },
+    {
       "surface": "夕食中",
       "reading": "ゆうしょくちゅう",
       "pattern": "kun+on",

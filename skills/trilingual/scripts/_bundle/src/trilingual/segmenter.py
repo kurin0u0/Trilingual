@@ -16,8 +16,12 @@ _CLOCK_RE = re.compile(r"(?<![A-Za-zＡ-Ｚａ-ｚ0-9０-９_＿])([0-9０-９]{
 _LATIN_NUM_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_./:+#'-]*")
 _SPACE_PUNCT_RE = re.compile(r"[\s、。，．！？!?,.;:：；「」『』（）()［］\[\]【】…—―・\-\"'’”“\n\r\t]+")
 
-# A time of day followed by 食べる or 食う can look like a meal noun.
-MEAL_VERB_RE = re.compile(r"[朝昼夕夜]食(?=[べうわえ]|い(?!かが)|おう|った|って(?!何|なに))")
+# Native 食べる, 食う, 食らう and 食む after a time of day. Match the
+# inflection, not a bare ら or ま, to preserve 夜食らしい and 昼食まで.
+MEAL_VERB_RE = re.compile(
+    r"[朝昼夕夜]食(?=べ|ら?(?:[うわえ]|い(?!かが)|おう|っ[たちと]|って(?!何|なに))"
+    r"|む|ん[だで]|ま[なずされ]|み(?:ながら|ま[すしせ])|め[ばる])"
+)
 
 # 1-kanji Sino-Japanese stems that take -じる / -ずる / -する as on'yomi verbs
 _ONE_KANJI_ONYOMI_VERB_STEMS: dict[str, tuple[str, str]] = {
@@ -330,7 +334,7 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
         if word == "一日中" and start > 0 and text[start - 1] == "月":
             continue
         # In 会議中止, 中 starts the next compound. Keep the suffix in 会議中です.
-        if (length >= 3 and word.endswith("中") and _KANJI_RE.match(text, start + length)
+        if (length >= 3 and word.endswith(("中", "食後", "食后")) and _KANJI_RE.match(text, start + length)
                 and (word[:-1] in lex.kango_onyomi or word[:-1] in lex.false_friends
                      or word[:-1] in lex.simplified_kango or word[:-1] in lex.mixed_readings)):
             continue

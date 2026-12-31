@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-from trilingual import to_tts_segments
+from trilingual import convert, to_tts_segments
 from trilingual.installer import install_skill
 
 
@@ -24,6 +24,25 @@ class TranslationSkillTests(unittest.TestCase):
                 self.assertEqual([s.text for s in spans if s.bucket == "zh"], mandarin)
                 self.assertEqual([s.text for s in spans if s.bucket == "en"], ["test"])
 
+    def test_register_examples_keep_the_action_and_its_reading(self):
+        # Vary the surrounding wording, leaving the required check unchanged.
+        for draft in ("お支払いの前に、金額をご確認ください。", "払う前に、金額を確認してね。"):
+            with self.subTest(draft=draft):
+                spans = to_tts_segments(draft)
+                self.assertEqual([s.text for s in spans if s.bucket == "zh"], ["金额", "确认"])
+                result = convert(draft)
+                self.assertEqual(result.spoken.count("quèrèn"), 1)
+                self.assertIn("前に", result.natural)
+        for draft, ending in (
+            ("このファイルはまだ送信しないでください。", "まだ送信しないでください。"),
+            ("このファイルはまだ送らないでください。", "まだ送らないでください。"),
+            ("このファイル、まだ送らないでね！", "まだ送らないでね！"),
+        ):
+            with self.subTest(draft=draft):
+                result = convert(draft)
+                self.assertIn("file", result.natural)
+                self.assertTrue(result.natural.endswith(ending))
+
     def test_installed_translation_examples(self):
         with tempfile.TemporaryDirectory() as tmp:
             action, = install_skill("codex", project_dir=Path(tmp) / "翻訳 project")
@@ -39,10 +58,25 @@ class TranslationSkillTests(unittest.TestCase):
 
             # Columns are language, original, host draft, requested view, result.
             table = next(block for block in examples.split("\n\n") if block.startswith("| Source |"))
-            for row in table.splitlines()[2:]:
-                language, original, draft, view, expected = (
-                    cell.strip() for cell in row.strip("|").split("|")
-                )
+            cases = [
+                [cell.strip() for cell in row.strip("|").split("|")]
+                for row in table.splitlines()[2:]
+            ]
+            # These are alternate drafts for the same question under explicit audience cues.
+            invitations = next(block for block in examples.split("\n\n") if block.startswith("| Audience |"))
+            readings = {}
+            for row in invitations.splitlines()[2:]:
+                audience, draft, natural = (v.strip() for v in row.strip("|").split("|"))
+                self.assertNotIn(audience, readings)
+                self.assertTrue(natural.endswith("？"))
+                readings[audience] = convert(draft).spoken
+                cases.append(["zh", audience, draft, "natural", natural])
+            self.assertEqual(len(readings), 3)
+            self.assertIn("zhòushí", readings["Hosting a guest"])
+            self.assertIn("ひるご fàn", readings["Asking a colleague"])
+            self.assertIn("lunch、pizza", readings["Making plans with a close friend"])
+
+            for language, original, draft, view, expected in cases:
                 with self.subTest(source=original, view=view):
                     self.assertTrue(original)
                     if language == "ja":

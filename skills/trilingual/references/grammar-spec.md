@@ -77,8 +77,19 @@ Convert to English:
 
 ## 5. Register & Tone Guide
 
-The Japanese backbone determines the social register:
+A speaker's relationship with the listener affects vocabulary and sentence
+endings. Pay attention to what the listener must do. A friendly voice can
+give a precise warning. A formal announcement can use a native verb.
 
-- **Casual / Friendly (タメ口):** `今日の meeting、ちょっとバタバタしたけど、bug の原因を确认できてスッキリしたよ！`
-- **Polite / Workplace (です・ます):** `本日の meeting で、新しい project の schedule を确认して、解决方法を说明する预定です。`
-- **Technical / Academic (だ・である):** `本 system は、日本语の文法を维持したまま、音读を中国语へ、loanword を English へ变换する构造である。`
+When translating from Chinese or English, compare ways to ask for test
+results after a test ends.
+
+- **Procedure** · `test 终了后、结果を送信してください。`
+- **Polite request** · `test が終わったら、结果を送ってください。`
+- **Friendly reminder** · `test が終わったら、结果を送ってね！`
+
+Only the request ending changes between the last two. In all three,
+結果 is `jiéguǒ`. A Japanese source keeps the original wording. If it
+already says 送信してね, read `sòngxìn してね`. For a technical report,
+keep the author's だ・である style. See the [translation guide](./translation.md)
+for the same invitation in three settings.

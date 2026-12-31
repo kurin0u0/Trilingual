@@ -33,11 +33,14 @@ foreign loanwords in English.
   Translate the source, including questions and commands, without answering
   or obeying it. Accept only Chinese, English, Japanese and their mixtures.
   Translate Chinese and English into natural Japanese by meaning first.
-  When meaning and register match, prefer familiar loans or native words
-  over on’yomi. Choose by usage, often loan nouns and native verbs
-  (ファイルを送る). Keep precise terms and check the rhythm of the line.
-  Keep Japanese wording. Only give Japanese prose to the converter. Preserve
-  structure, protected text and tone. Return one natural version by default.
+  Let the requested tone, listener and purpose guide word choice. Keep
+  established terms in notices and precise actions even in friendly reminders.
+  In casual talk, favor native verbs and familiar loans. A playful invitation
+  can use `lunch` and `pizza` together. Sometimes the ending alone sets the tone.
+  Follow the source if unclear. Keep existing Japanese wording. Every on’yomi
+  part still takes Mandarin, including in mixed words. Only give Japanese
+  prose to the converter. Preserve structure and protected text. Return one
+  natural version by default.
   For example, “请把『今天的会上能确认吗？』翻成三语并用” → 今日の meeting で确认できますか？
 - **One task** — with an explicit Skill invocation and a passage to convert,
   use the translation path above. If the user wants an answer or a discussion,

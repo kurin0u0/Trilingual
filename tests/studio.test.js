@@ -204,6 +204,30 @@ test("native 食 verb inflections take precedence over meal nouns", () => {
   assert.match(ui.richOutput.innerHTML, /昼食<rt>zhòushí</);
 });
 
+test("invitations and reminders preserve the language of each reading", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  ui.inputJa.set("カジュアルな服でいいよ！");
+  assert.match(ui.spokenOutput.textContent, /casual な fú でいいよ！$/);
+  assert.match(ui.richOutput.innerHTML, /服<rt>fú</);
+  assert.match(ui.ssmlOutput.textContent, /en-US">casual<.*ja-JP">な<.*zh-CN">服<.*ja-JP">でいいよ！</);
+  ui.inputJa.set("服部さんの服");
+  assert.match(ui.ssmlOutput.textContent, /ja-JP">服部さんの<.*zh-CN">服</);
+  ui.lintInput.set("午後[wǔhòu]3時[sānshí]に受け取り人[rén]と受取り人(rén)を確認してね。");
+  assert.doesNotMatch(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+  ui.lintInput.set("受け取り人[rén]と人[rén]と受取り人(rěn)と受け取り、人[rén]です。");
+  assert.equal(ui.lintIssues.innerHTML.match(/WRONG_JUKUJIKUN_PINYIN/g).length, 3);
+  ui.inputJa.set("審査が終わったら");
+  assert.match(ui.spokenOutput.textContent, /shěnchá が終わったら$/);
+  ui.inputJa.set("土曜日に");
+  assert.match(ui.ssmlOutput.textContent, /zh-CN">土曜<.*ja-JP">びに</);
+  for (const recipient of ["受取人", "受け取り人", "受取り人"]) {
+    ui.inputJa.set(recipient + "を確認してね。");
+    assert.match(ui.spokenOutput.textContent, /うけとり rén を quèrèn してね。$/);
+    assert.match(ui.ssmlOutput.textContent, /ja-JP">うけとり<.*zh-CN">人<.*ja-JP">を<.*zh-CN">确认</);
+  }
+});
+
 test("morning and meal suffixes leave 中止 and native 中 intact", () => {
   const ui = studio();
   ui.optRuby.checked = true;

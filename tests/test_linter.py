@@ -89,6 +89,16 @@ class LinterTests(unittest.TestCase):
         errors = [i.span for i in lint(text).issues if i.code == "WRONG_JUKUJIKUN_PINYIN"]
         self.assertEqual(errors, ["今朝[zhāo]", "相手[shǒu]"])
 
+    def test_recipient_suffix_is_not_the_native_noun(self) -> None:
+        for spelling in ("受取人", "受け取り人", "受取り人"):
+            sentence = f"午後3時に{spelling}を確認してね。"
+            result = convert(sentence, ConvertOptions(pinyin="inline", script="shinjitai"))
+            for annotated in (result.ruby, result.natural):
+                self.assertTrue(lint(annotated).passed, annotated)
+        text = "受け取り人[rén]と人[rén]と受取り人(rěn)と受け取り、人[rén]です。"
+        errors = [i.span for i in lint(text).issues if i.code == "WRONG_JUKUJIKUN_PINYIN"]
+        self.assertEqual(errors, ["人[rén]", "人(rěn)", "人[rén]"])
+
     def test_annotated_verb_and_noun_readings(self) -> None:
         for script in ("simplified", "shinjitai"):
             opts = ConvertOptions(script=script, pinyin="inline")

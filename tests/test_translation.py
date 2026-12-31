@@ -43,6 +43,23 @@ class TranslationSkillTests(unittest.TestCase):
                 self.assertIn("file", result.natural)
                 self.assertTrue(result.natural.endswith(ending))
 
+    def test_register_readings_beyond_the_natural_view(self):
+        # A correct-looking natural view can still hide an incorrect voice.
+        for draft, spoken, spans in [
+            ("カジュアルな服でいいよ！", "casual な fú でいいよ！",
+             [("en", "casual"), ("ja", "な"), ("zh", "服"), ("ja", "でいいよ！")]),
+            ("審査が終わったら", "shěnchá が終わったら",
+             [("zh", "审查"), ("ja", "が終わったら")]),
+            ("土曜日に", "tǔyào びに", [("zh", "土曜"), ("ja", "びに")]),
+            ("受取人を確認してね。", "うけとり rén を quèrèn してね。",
+             [("ja", "うけとり"), ("zh", "人"), ("ja", "を"), ("zh", "确认"), ("ja", "してね。")]),
+        ]:
+            with self.subTest(draft=draft):
+                self.assertEqual(convert(draft).spoken, spoken)
+                self.assertEqual([(s.bucket, s.text) for s in to_tts_segments(draft)], spans)
+        self.assertEqual(convert("服部さんの服").ruby, "服部さんの服[fú]")
+        self.assertEqual(convert("カジュアルな服でいいよ！").natural, "casual な服でいいよ！")
+
     def test_installed_translation_examples(self):
         with tempfile.TemporaryDirectory() as tmp:
             action, = install_skill("codex", project_dir=Path(tmp) / "翻訳 project")

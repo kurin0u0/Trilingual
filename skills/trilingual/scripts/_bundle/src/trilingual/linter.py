@@ -108,15 +108,17 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         )
 
     # 3. Detect jukujikun or kun'yomi wrongly annotated with Mandarin Pinyin (e.g., 今日(jīnrì), 部屋[bùwū])
-    # Match 時 by its position in the unannotated sentence. This excludes
-    # 3時[sānshí]間 and A-3時[sānshí], even though both look like hours locally.
-    hours = {}
-    if "時" in grammar_text and grammar_text != stripped:
+    # Match the suffix at its original position. A clock hour and a recipient
+    # permit Mandarin where standalone 時 (とき) and 人 (ひと) do not.
+    suffix_readings = {}
+    if grammar_text != stripped and ("時" in grammar_text or "り人" in grammar_text):
         end = 0
         for token in segment(grammar_text, options, lex):
             end += len(token.surface)
             if token.surface.endswith("時") and token.surface[:-1].isdecimal():
-                hours[end - 1] = token.pinyin
+                suffix_readings[end - 1] = ("時", token.pinyin)
+            elif token.subtokens and token.subtokens[-1].surface == "人":
+                suffix_readings[end - 1] = ("人", token.subtokens[-1].pinyin)
     annotation_length = 0
     forms = _mixed_annotations(stripped, lex)
     mixed_end = 0
@@ -134,7 +136,7 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         kanji_word, anno = m.group(1), m.group(2).strip()
         if kanji_word == "訳" and anno == "yì" and has_s_verb_ending(stripped, m.end()):
             continue
-        if kanji_word == "時" and hours.get(word_start) == anno:
+        if suffix_readings.get(word_start) == (kanji_word, anno):
             continue
         if kanji_word in lex.jukujikun_kun:
             entry = lex.jukujikun_kun[kanji_word]

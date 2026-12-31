@@ -1076,13 +1076,15 @@
           issues.push({ severity: "error", code: "LEAKED_KATAKANA_LOANWORD", span: w, message: `Katakana loanword '${w}' should switch to English '${replacement}'.` });
         }
       }
-      // Recover the converter's word boundaries before checking 時 annotations.
-      const hours = new Map();
-      if (grammarText.includes("時") && grammarText !== text) {
+      // Match clock 時 and recipient 人 at their positions in the original text.
+      const suffixReadings = new Map();
+      if (grammarText !== text && (grammarText.includes("時") || grammarText.includes("り人"))) {
         let end = 0;
         for (const token of segment(grammarText, {script: "simplified", wasei: "natural"})) {
           end += token.surface.length;
-          if (/^[0-9０-９]+時$/.test(token.surface)) hours.set(end - 1, token.pinyin);
+          const last = token.subtokens?.at(-1);
+          if (/^[0-9０-９]+時$/.test(token.surface)) suffixReadings.set(end - 1, token.pinyin);
+          else if (last?.surface === "人") suffixReadings.set(end - 1, last.pinyin);
         }
       }
       let mixedEnd = 0, annotationLength = 0;
@@ -1099,7 +1101,7 @@
         if (m.index < mixedEnd) continue;
         const kw = m[1];
         if (kw === "訳" && stripPythonSpace(m[2]) === "yì" && hasSVerbEnding(text.slice(m.index + m[0].length))) continue;
-        if (kw === "時" && hours.get(wordStart) === stripPythonSpace(m[2])) continue;
+        if (kw.length === 1 && suffixReadings.get(wordStart) === stripPythonSpace(m[2])) continue;
         if (JUKU[kw]) {
           issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0], message: `'${kw}' is ${JUKU[kw].kind} (${JUKU[kw].reading}), not on'yomi — keep it Japanese!` });
         }

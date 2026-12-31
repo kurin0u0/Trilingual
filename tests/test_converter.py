@@ -131,6 +131,25 @@ class ConverterTests(unittest.TestCase):
         )
         self.assertNotIn("fàn", convert("飯を食べる。").spoken)
 
+    def test_weekdays_and_recipients_keep_native_morphemes(self) -> None:
+        for day, reading, pinyin in (
+            ("月", "げつ", "yuè"), ("火", "か", "huǒ"), ("水", "すい", "shuǐ"),
+            ("木", "もく", "mù"), ("金", "きん", "jīn"), ("土", "ど", "tǔ"), ("日", "にち", "rì"),
+        ):
+            with self.subTest(day=day):
+                word = day + "曜日"
+                self.assertEqual(convert(word).ruby, f"{day}曜[{pinyin}yào]日")
+                self.assertEqual(convert(word).spoken, f"{pinyin}yào び")
+                self.assertEqual(convert(word, ConvertOptions(mixed="keep-ja")).spoken, reading + "ようび")
+        for word in ("受取人", "受け取り人", "受取り人"):
+            with self.subTest(word=word):
+                self.assertEqual(convert(word).spoken, "うけとり rén")
+                self.assertEqual(convert(word, ConvertOptions(mixed="keep-ja")).spoken, "うけとりにん")
+        literal = ConvertOptions(mixed="literal-on")
+        self.assertEqual(convert("受け取り人", literal).spoken, "shòu け qǔ り rén")
+        self.assertEqual(convert("受け取りました").spoken, "うけとりました")
+        self.assertEqual(convert("人です").spoken, "ひとです")
+
     def test_numeric_hours_preserve_native_time_and_durations(self) -> None:
         self.assertEqual(convert("午後3時").natural, "午后 3时")
         self.assertEqual(convert("3時").tokens[0].confidence, "heuristic")
@@ -186,7 +205,7 @@ class ConverterTests(unittest.TestCase):
                 else:
                     self.assertEqual(result.spoken, convert(surface).spoken)
                 for part in parts:
-                    if part.surface == "ご":
+                    if all("ぁ" <= c <= "ゖ" for c in part.surface):
                         self.assertEqual(part.stratum.language_bucket, "ja")
                     else:
                         self.assertEqual(part.stratum.language_bucket, "zh")

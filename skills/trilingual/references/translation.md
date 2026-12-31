@@ -102,7 +102,7 @@ when the surrounding text is playful.
 assembly is 総会. A timetable can be スケジュール, but a plan to go somewhere
 is 行く予定. Render コードレビュー as `code review`. Keep Japanese inflections
 in `login できなかったら`. Familiar loans work outside nouns too.
-カジュアルな服 becomes `casual な服`, シンプルに becomes `simple に` and
+カジュアルな服 becomes `casual な服` (read `casual な fú`). シンプルに becomes `simple に` and
 オンラインで becomes `online で`. For “an important file”, 重要なファイル
 already works well. Use `重要な file` and avoid inventing `important な file`.
 If the line sounds crowded, look for a familiar compound like
@@ -111,6 +111,9 @@ If the line sounds crowded, look for a familiar compound like
 **Read the words you chose.** Every on’yomi part takes Mandarin in every
 tone, even beside another on’yomi or inside a mixed word. Read 昼食
 as `zhòushí`, 昼ご飯 as `ひるご fàn`, 職場 as `zhí ば` and 場所 as `ば suǒ`.
+In 土曜日 keep the final び. In 受取人 and 受け取り人 keep the first
+part うけとり and read the suffix 人 as `rén`. A standalone 人 (ひと)
+stays Japanese.
 勉強 still reads `miǎnqiǎng` in the default literal view, even when it means
 studying. Native readings and jukujikun stay Japanese. Real katakana loans take
 English. Keep expressive ドキドキ in Japanese. Never read 確認 as check
@@ -136,7 +139,10 @@ The user sees only the last column.
 | en | Danger! Run away now! | 危ない！すぐ逃げて！ | natural | 危ない！すぐ逃げて！ |
 | zh | 明天午饭后玩游戏吧！ | 明日はランチの後でゲームしようよ！ | natural | 明日は lunch の後で game しようよ！ |
 | zh | 好期待周末的派对呀！ | 週末のパーティー、すごく楽しみ！ | natural | 周末の party、すごく楽しみ！ |
-| en | Casual clothes are fine! | カジュアルな服でいいよ！ | natural | casual な服でいいよ！ |
+| en | Casual clothes are fine! | カジュアルな服でいいよ！ | ruby | **casual** な服[fú]でいいよ！ |
+| en | How about Saturday? | 土曜日はどう？ | spoken | tǔyào びはどう？ |
+| zh | 我们会通知您审核结果。 | 審査の結果をお知らせします。 | ruby | 审查[shěnchá]の结果[jiéguǒ]をお知らせします。 |
+| ja | 受け取り人を確認してね。 | 受け取り人を確認してね。 | spoken | うけとり rén を quèrèn してね。 |
 | en | Let's keep it simple. | シンプルにしよう。 | natural | simple にしよう。 |
 | en | How about pizza for lunch tomorrow? | 明日のランチ、ピザはどう？ | natural | 明日の lunch、pizza はどう？ |
 | en | Please don't send this file yet. | このファイルはまだ送らないでください。 | natural | この file はまだ送らないでください。 |

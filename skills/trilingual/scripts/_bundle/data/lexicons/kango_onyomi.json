@@ -2615,6 +2615,20 @@
       "zh_simp": "的",
       "pinyin": "de",
       "pos": "suffix"
+    },
+    {
+      "surface": "服",
+      "reading": "ふく",
+      "zh_simp": "服",
+      "pinyin": "fú",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査",
+      "reading": "しんさ",
+      "zh_simp": "审查",
+      "pinyin": "shěnchá",
+      "pos": "noun"
     }
   ]
 }

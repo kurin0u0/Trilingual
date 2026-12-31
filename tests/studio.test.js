@@ -703,6 +703,62 @@ test("an apparent conditional inside the next object is not a delivery", () => {
   }
 });
 
+test("a delivery can modify the second object without ending the clause", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const stem of ["受け取り", "受取り"]) {
+    const left = "荷物を" + stem;
+    for (const marker of ["の", "に"]) {
+      for (const verb of ["渡す", "渡した", "送る", "送った", "届けた", "預ける", "郵送した", "わたした", "送ってくれた", "送る予定の"]) {
+        const line = left + "人" + marker + verb + "手紙を読んだ。";
+        ui.inputJa.set(left + "、人" + marker + verb + "手紙を読んだ。");
+        const expected = ui.spokenOutput.textContent.replace("、", "");
+        ui.inputJa.set(line);
+        assert.equal(ui.spokenOutput.textContent, expected, line);
+        assert.match(ui.ssmlOutput.textContent, /うけとりひと/);
+        ui.lintInput.set(line.replace("人", "人[rén]"));
+        assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+      }
+    }
+    for (const tail of ["に送ったので伝票を捨てた。", "の家へ渡しに行って手紙を読んだ。", "に渡す前に手紙を入れた。",
+                        "に送ることを伝えた。", "に発送する前に箱を見た。",
+                        "に郵送した直後に電話をした。", "に转送した直后に电话をした。", "の家に届けたら手紙を読んだ。", "に送ってくれたので礼を言った。"]) {
+      const line = left + "人" + tail;
+      ui.inputJa.set(line);
+      assert.match(ui.richOutput.innerHTML, /人<rt>rén/, line);
+      ui.lintInput.set(line.replace("人", "人[rén]"));
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+    }
+  }
+  for (const [verb, simplified, reading] of [["配達", "配达", "pèidá"], ["配送", "配送", "pèisòng"], ["送付", "送付", "sòngfù"],
+                                            ["郵送", "邮送", "yóusòng"], ["転送", "转送", "zhuǎnsòng"], ["発送", "发送", "fāsòng"]]) {
+    ui.inputJa.set("荷物を受け取り人に" + verb + "した翌日に電話をした。");
+    assert.ok(ui.spokenOutput.textContent.includes("rén に " + reading + " した yìrì"));
+    ui.lintInput.set("荷物を受け取り人[rén]に" + simplified + "[" + reading + "]した翌日[yìrì]に电话をした。");
+    assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+  }
+});
+
+test("the second verb of 探し歩いちゃった can take a contracted auxiliary", () => {
+  const ui = studio();
+  for (const form of ["受取人", "受け取り人", "受取り人"]) {
+    for (const stem of ["探し", "さがし"]) {
+      for (const tail of ["疲れちゃった。", "歩いちゃった。", "つかれちゃうよ。", "あるいちまった。", "あぐねちゃって。",
+                          "疲れちまった。", "歩いちゃって。", "歩いてしまった。", "疲れてしまった。", "歩きたかった。"]) {
+        ui.inputJa.set(form + "を" + stem + tail);
+        const expected = ui.spokenOutput.textContent.replace(" rén を", " rén ");
+        ui.inputJa.set(form + stem + tail);
+        assert.equal(ui.spokenOutput.textContent, expected, form + stem + tail);
+        assert.match(ui.ssmlOutput.textContent, /zh-CN">人<[/]lang>/);
+        ui.lintInput.set(form + "[rén]" + stem + tail);
+        assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+        ui.lintInput.set(form + "[rěn]" + stem + tail);
+        assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+      }
+    }
+  }
+});
+
 test("activity suffixes and copulas preserve the search noun", () => {
   const ui = studio();
   ui.optRuby.checked = true;

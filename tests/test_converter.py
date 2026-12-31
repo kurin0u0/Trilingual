@@ -485,6 +485,42 @@ class ConverterTests(unittest.TestCase):
             for tail in ("に渡したら電話をください。", "に送ったので伝票を捨てた。", "に届けたあと手紙を読んだ。"):
                 self.assertIn("人[rén]", convert(left + "人" + tail).ruby)
 
+    def test_delivery_can_modify_the_second_object(self) -> None:
+        for stem in ("受け取り", "受取り"):
+            left = "荷物を" + stem
+            for marker in ("の", "に"):
+                for verb in ("渡す", "渡した", "送る", "送った", "届けた", "預ける", "郵送した", "わたした", "送ってくれた", "送る予定の"):
+                    line = left + "人" + marker + verb + "手紙を読んだ。"
+                    spaced = left + "、人" + marker + verb + "手紙を読んだ。"
+                    self.assertEqual(convert(line).spoken, convert(spaced).spoken.replace("、", ""), line)
+                    self.assertIn("うけとりひと", convert(line).spoken)
+                    self.assertFalse(lint(line.replace("人", "人[rén]")).passed)
+            for tail in ("に送ったので伝票を捨てた。", "の家へ渡しに行って手紙を読んだ。", "に渡す前に手紙を入れた。",
+                         "に送ることを伝えた。", "に発送する前に箱を見た。",
+                         "に郵送した直後に電話をした。", "に转送した直后に电话をした。", "の家に届けたら手紙を読んだ。", "に送ってくれたので礼を言った。"):
+                line = left + "人" + tail
+                self.assertIn("人[rén]", convert(line).ruby, line)
+                self.assertTrue(lint(line.replace("人", "人[rén]")).passed, line)
+                self.assertTrue(lint(convert(line).ruby).passed, line)
+        for verb, reading in (("配達", "pèidá"), ("配送", "pèisòng"), ("送付", "sòngfù"),
+                              ("郵送", "yóusòng"), ("転送", "zhuǎnsòng"), ("発送", "fāsòng")):
+            line = "荷物を受け取り人に" + verb + "した翌日に電話をした。"
+            result = convert(line)
+            self.assertIn("rén に " + reading + " した yìrì", result.spoken)
+            self.assertTrue(lint(result.ruby).passed, line)
+
+    def test_contracted_auxiliary_on_the_second_search_verb(self) -> None:
+        for form in ("受取人", "受け取り人", "受取り人"):
+            for stem in ("探し", "さがし"):
+                for tail in ("疲れちゃった。", "歩いちゃった。", "つかれちゃうよ。", "あるいちまった。", "あぐねちゃって。",
+                             "疲れちまった。", "歩いちゃって。", "歩いてしまった。", "疲れてしまった。", "歩きたかった。"):
+                    line = form + stem + tail
+                    speech = convert(form + "を" + stem + tail).spoken
+                    self.assertEqual(convert(line).spoken, speech.replace(" rén を", " rén "), line)
+                    self.assertEqual([s.text for s in to_tts_segments(line)][:2], ["うけとり", "人"])
+                    self.assertTrue(lint(form + "[rén]" + stem + tail).passed, line)
+                    self.assertFalse(lint(form + "[rěn]" + stem + tail).passed, line)
+
     def test_activity_suffixes_and_copulas_follow_a_complete_search_noun(self) -> None:
         for prefix in ("", "荷物を受け取り", "手紙を受取り"):
             for noun in ("人探し", "人さがし"):

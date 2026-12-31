@@ -379,15 +379,23 @@ _RECIPIENT_WORDS = ("受け取り人", "受取り人", "受取人")
 # actions even without a comma. The second object can have modifiers
 # (人に駅までの道を聞いた). Do not look past a delivery to the recipient.
 _NEXT_OBJECT = re.compile(r"([のに][^を\s、,，。．.!！?？…「」『』：:；;]+)?を(?!通[しじ]|介し|経[由て])")
-# 送り in 送り迎え is nominal. Require a conjugation, or a bare
-# continuative after a destination before another object (に渡し手紙を).
-_DELIVERY_STEM = r"(?:(?:渡|返|託|差し出|わた(?!したち)|配達|配送|発送|転送|送付|郵送|手渡し)し|[送配]り(?!状|先|主|仮名|迎え)|おくり|届け(?!出)|預け(?!入れ)|とどけ)"
+# A delivery predicate needs a destination and a clause link.
+# In 人の渡す手紙 or 人に送った手紙 the verb just modifies 手紙.
+_DELIVERY_DESTINATION = re.compile(r"[にへで]")
+_DELIVERY_STEM = r"(?:(?:渡|返|託|差し出|わた(?!したち)|配[達达]|配送|[発发]送|[転转]送|送付|[郵邮]送|手渡し)し|[送配]り(?!状|先|主|仮名|迎え)|おくり|届け(?!出)|預け(?!入れ)|とどけ)"
+_DELIVERY_TE = rf"(?:[送配]っ|おくっ|{_DELIVERY_STEM})"
+_DELIVERY_PLAIN = r"(?:(?:[送配]|おく)る|(?:渡|返|託|差し出|わた)す|(?:配[達达]|配送|[発发]送|[転转]送|送付|[郵邮]送|手渡し)する|(?:届け|預け|とどけ)る)"
+_DELIVERY_AUX = r"(?:い(?=[たてるまな])|くれ|もら[っう]|あげ|しま[っう]|お[いく]|き(?=[たてま])|来|み(?=[たてるま])|いただ[いく])"
+_DELIVERY_LINK = r"(?:ら(?!し)|から|ので|のに|け[れど]|なら|[が後后前際际時时]|あと|まえ|とき|ところ|ため|まで|[場场]合|つもり|はず|よう|直[後后前]|翌[日朝]|(?:上|うえ)で|って|(?:こと|事|[予预]定|[約约]束|必要|意向|旨|の)$|と(?=$|[一-龯々]))"
 _DELIVERY_BREAK = re.compile(
-    r"(?:[送配]|おく(?!るみ(?!たい)))(?:っ[たてとち]|ら[なずせれぬん]|る|れ[ばたてるま]|ろ[うっ])"
-    r"|(?:渡|返|託|差し出|わた|配達|配送|発送|転送|送付|郵送|手渡し)(?:す|さ[れせなずぬん]|せ[ばたてるま]|そ[うっ])"
-    r"|(?:届け|預け|とどけ)(?:[るずぬろ]|な[いくかけ]|よう|られ|させ)"
-    rf"|{_DELIVERY_STEM}(?:[てた]|ま[すしせ]|ながら|つつ|ち[ゃま]|終[わえ]|直[しす])"
-    rf"|(?:[にへで]|まで){_DELIVERY_STEM}(?=[一-龯々]{{2,}})"
+    rf"(?:{_DELIVERY_PLAIN}|{_DELIVERY_TE}た|{_DELIVERY_STEM}ま(?:す|した)){_DELIVERY_LINK}"
+    rf"|{_DELIVERY_TE}て(?:(?!{_DELIVERY_AUX})|{_DELIVERY_AUX}(?:て|(?:た|る|ます|ました)?{_DELIVERY_LINK}))"
+    rf"|{_DELIVERY_TE}ち[ゃま](?:って|(?:った|う){_DELIVERY_LINK})"
+    rf"|{_DELIVERY_STEM}(?:ながら|つつ|に(?:行|い|来|き)(?:って|て|ったら|たら))"
+    r"|(?:[送配]|おく)(?:れば|ろうと|らず|らないで)"
+    r"|(?:渡|返|託|差し出|わた)(?:せば|そうと|さず|さないで)"
+    r"|(?:届け|預け|とどけ)(?:れば|ようと|ず|ないで)"
+    rf"|[にへで]{_DELIVERY_STEM}(?=[一-龯々]{{2,}})"
 )
 _RECIPIENT_LABELS = ("宛", "払", "向け", "向き", "控え", "扱い", "持ち", "渡し", "選び", "限り", "届出", "無し", "有り", "代わり")
 _PERSON_STEM = re.compile(_KANJI_RE.pattern + r"{1,3}(?=" + _HIRA_RE.pattern + ")")
@@ -460,8 +468,8 @@ _SEARCH_CONTINUATION = re.compile(r"[てた]|ち[ゃま]|な(?=$|[^ぁ-ゖ])|(?:
 _SEARCH_PREDICATE = re.compile(
     r"(?!中|済み|ずみ|ちゅう|ごっこ|し|す[るれ]|さ[れせ]|せ[ずぬん])"
     r"(?:[一-龯々]|(?:(?!だ[っろ]|で[しす]|じゃ)[ぁ-ゑん-ゖ]){1,4})"
-    r"(?:[っいし][たて]|[いん][だで]|[いきぎじちにびみりえけげせぜてねへべめれ](?:[たてずぬるろ]|な[いくかけ]|れば|よう)"
-    r"|[いきぎしじちにびみりえけげせぜてねへべめれ](?:ま[すしせ]|ながら|た[いく])"
+    r"(?:[っいし](?:[たて]|ち[ゃま]|と[いくかけこき])|[いん](?:[だで]|じ[ゃま]|ど[いくかけこき])|[いきぎじちにびみりえけげせぜてねへべめれ](?:[たてずぬるろ]|な[いくかけ]|れば|よう|ち[ゃま]|と[いくかけこき]|そう|られ|させ)"
+    r"|[いきぎしじちにびみりえけげせぜてねへべめれ](?:ま[すしせ]|な(?:がら|さい)|た[いくかけ]|つつ|そう|やす|づら|にく)|[わかがさたなばまら](?:な[いくかけ]|[ずれせぬん])|[おこごそとのぼもろ]う"
     r"|[うくぐすつぬぶむる](?=$|[^ぁ-ゖ]|[なよねぞわかともがしけのらんはべだ]))"
 )
 _GODAN_CONTINUATION = re.compile(
@@ -570,8 +578,11 @@ def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
     tail = pos + 1
     if text.endswith(("を受け取り", "を受取り"), 0, pos):
         obj = _NEXT_OBJECT.match(text, tail)
-        if obj and not _DELIVERY_BREAK.search(obj[1] or ""):
-            return True
+        if obj:
+            phrase = obj[1] or ""
+            destination = _DELIVERY_DESTINATION.search(phrase)
+            if not destination or not _DELIVERY_BREAK.search(phrase, destination.start()):
+                return True
     per = _PER_RECIPIENT.match(text, tail)
     if per:
         context = _OTHER_PEOPLES_AFFAIRS if per[0] == "ごと" else _PERSONAL_MANNER

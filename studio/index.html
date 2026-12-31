@@ -742,13 +742,23 @@
     // In 手紙を受け取り人の優しさを知った, two objects mark separate actions.
     // 駅までの道 can be the second object. An intervening delivery ends the clause.
     const NEXT_OBJECT = /^([のに][^を\s、,，。．.!！?？…「」『』：:；;]+)?を(?!通[しじ]|介し|経[由て])/;
-    // 送り迎え is a noun. Check the conjugation or に渡し手紙を construction.
-    const DELIVERY_STEM = "(?:(?:渡|返|託|差し出|わた(?!したち)|配達|配送|発送|転送|送付|郵送|手渡し)し|[送配]り(?!状|先|主|仮名|迎え)|おくり|届け(?!出)|預け(?!入れ)|とどけ)";
-    const DELIVERY_BREAK = new RegExp("(?:[送配]|おく(?!るみ(?!たい)))(?:っ[たてとち]|ら[なずせれぬん]|る|れ[ばたてるま]|ろ[うっ])"
-      + "|(?:渡|返|託|差し出|わた|配達|配送|発送|転送|送付|郵送|手渡し)(?:す|さ[れせなずぬん]|せ[ばたてるま]|そ[うっ])"
-      + "|(?:届け|預け|とどけ)(?:[るずぬろ]|な[いくかけ]|よう|られ|させ)"
-      + "|" + DELIVERY_STEM + "(?:[てた]|ま[すしせ]|ながら|つつ|ち[ゃま]|終[わえ]|直[しす])"
-      + "|(?:[にへで]|まで)" + DELIVERY_STEM + "(?=[一-龯々]{2,})");
+    // A delivery needs a destination and a clause link. 渡す in 人の渡す手紙
+    // modifies the following noun, and 送り迎え is a noun itself.
+    const DELIVERY_DESTINATION = /[にへで]/;
+    const DELIVERY_STEM = "(?:(?:渡|返|託|差し出|わた(?!したち)|配[達达]|配送|[発发]送|[転转]送|送付|[郵邮]送|手渡し)し|[送配]り(?!状|先|主|仮名|迎え)|おくり|届け(?!出)|預け(?!入れ)|とどけ)";
+    const DELIVERY_TE = "(?:[送配]っ|おくっ|" + DELIVERY_STEM + ")";
+    const DELIVERY_PLAIN = "(?:(?:[送配]|おく)る|(?:渡|返|託|差し出|わた)す|(?:配[達达]|配送|[発发]送|[転转]送|送付|[郵邮]送|手渡し)する|(?:届け|預け|とどけ)る)";
+    const DELIVERY_AUX = "(?:い(?=[たてるまな])|くれ|もら[っう]|あげ|しま[っう]|お[いく]|き(?=[たてま])|来|み(?=[たてるま])|いただ[いく])";
+    const DELIVERY_LINK = "(?:ら(?!し)|から|ので|のに|け[れど]|なら|[が後后前際际時时]|あと|まえ|とき|ところ|ため|まで|[場场]合|つもり|はず|よう|直[後后前]|翌[日朝]|(?:上|うえ)で|って|(?:こと|事|[予预]定|[約约]束|必要|意向|旨|の)$|と(?=$|[一-龯々]))";
+    const DELIVERY_BREAK = new RegExp(
+      "(?:" + DELIVERY_PLAIN + "|" + DELIVERY_TE + "た|" + DELIVERY_STEM + "ま(?:す|した))" + DELIVERY_LINK
+      + "|" + DELIVERY_TE + "て(?:(?!" + DELIVERY_AUX + ")|" + DELIVERY_AUX + "(?:て|(?:た|る|ます|ました)?" + DELIVERY_LINK + "))"
+      + "|" + DELIVERY_TE + "ち[ゃま](?:って|(?:った|う)" + DELIVERY_LINK + ")"
+      + "|" + DELIVERY_STEM + "(?:ながら|つつ|に(?:行|い|来|き)(?:って|て|ったら|たら))"
+      + "|(?:[送配]|おく)(?:れば|ろうと|らず|らないで)"
+      + "|(?:渡|返|託|差し出|わた)(?:せば|そうと|さず|さないで)"
+      + "|(?:届け|預け|とどけ)(?:れば|ようと|ず|ないで)"
+      + "|[にへで]" + DELIVERY_STEM + "(?=[一-龯々]{2,})");
     const RECIPIENT_LABELS = ["宛", "払", "向け", "向き", "控え", "扱い", "持ち", "渡し", "選び", "限り", "届出", "無し", "有り", "代わり"];
     const PERSON_STEM = new RegExp("^" + KANJI_RE.source + "{1,3}(?=" + HIRA_RE.source + ")");
     // 任せに ends a noun. In 決めといて, と is part of a contraction.
@@ -793,8 +803,8 @@
     // Check the okurigana immediately. 中だった and 済みでした contain a copula.
     const SEARCH_PREDICATE = new RegExp("^(?!中|済み|ずみ|ちゅう|ごっこ|し|す[るれ]|さ[れせ]|せ[ずぬん])"
       + "(?:[一-龯々]|(?:(?!だ[っろ]|で[しす]|じゃ)[ぁ-ゑん-ゖ]){1,4})"
-      + "(?:[っいし][たて]|[いん][だで]|[いきぎじちにびみりえけげせぜてねへべめれ](?:[たてずぬるろ]|な[いくかけ]|れば|よう)"
-      + "|[いきぎしじちにびみりえけげせぜてねへべめれ](?:ま[すしせ]|ながら|た[いく])"
+      + "(?:[っいし](?:[たて]|ち[ゃま]|と[いくかけこき])|[いん](?:[だで]|じ[ゃま]|ど[いくかけこき])|[いきぎじちにびみりえけげせぜてねへべめれ](?:[たてずぬるろ]|な[いくかけ]|れば|よう|ち[ゃま]|と[いくかけこき]|そう|られ|させ)"
+      + "|[いきぎしじちにびみりえけげせぜてねへべめれ](?:ま[すしせ]|な(?:がら|さい)|た[いくかけ]|つつ|そう|やす|づら|にく)|[わかがさたなばまら](?:な[いくかけ]|[ずれせぬん])|[おこごそとのぼもろ]う"
       + "|[うくぐすつぬぶむる](?=$|[^ぁ-ゖ]|[なよねぞわかともがしけのらんはべだ]))");
     const GODAN_CONTINUATION = new RegExp("^(?:ま[すしせ]|た(?:[いく]|か[っろ]|けれ|が[らりるれろっ])|な(?:がら|さい|よ)|つつ|そう|っぱなし"
       + "|やす|づら|がた|がち|" + NI_DIFFICULTY + "|" + TE_OKU + "|" + COMPOUND_VERB + ")");
@@ -871,7 +881,11 @@
       const tail = pos + 1;
       if (text.endsWith("を受け取り", pos) || text.endsWith("を受取り", pos)) {
         const obj = NEXT_OBJECT.exec(text.slice(tail));
-        if (obj && !DELIVERY_BREAK.test(obj[1] || "")) return true;
+        if (obj) {
+          const phrase = obj[1] || "";
+          const destination = phrase.search(DELIVERY_DESTINATION);
+          if (destination < 0 || !DELIVERY_BREAK.test(phrase.slice(destination))) return true;
+        }
       }
       const per = PER_RECIPIENT.exec(text.slice(tail));
       if (per) {

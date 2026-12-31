@@ -2993,6 +2993,55 @@
       "zh_simp": "传票",
       "pinyin": "chuánpiào",
       "pos": "noun"
+    },
+    {
+      "surface": "配達",
+      "reading": "はいたつ",
+      "zh_simp": "配达",
+      "pinyin": "pèidá",
+      "pos": "suru"
+    },
+    {
+      "surface": "配送",
+      "reading": "はいそう",
+      "zh_simp": "配送",
+      "pinyin": "pèisòng",
+      "pos": "suru"
+    },
+    {
+      "surface": "発送",
+      "reading": "はっそう",
+      "zh_simp": "发送",
+      "pinyin": "fāsòng",
+      "pos": "suru"
+    },
+    {
+      "surface": "転送",
+      "reading": "てんそう",
+      "zh_simp": "转送",
+      "pinyin": "zhuǎnsòng",
+      "pos": "suru"
+    },
+    {
+      "surface": "送付",
+      "reading": "そうふ",
+      "zh_simp": "送付",
+      "pinyin": "sòngfù",
+      "pos": "suru"
+    },
+    {
+      "surface": "郵送",
+      "reading": "ゆうそう",
+      "zh_simp": "邮送",
+      "pinyin": "yóusòng",
+      "pos": "suru"
+    },
+    {
+      "surface": "翌日",
+      "reading": "よくじつ",
+      "zh_simp": "翌日",
+      "pinyin": "yìrì",
+      "pos": "noun"
     }
   ]
 }

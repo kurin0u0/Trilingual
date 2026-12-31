@@ -500,6 +500,8 @@ class ConverterTests(unittest.TestCase):
                     self.assertFalse(lint(word + "[" + reading + "]です。").issues)
         for word, reading in READING_CASES["native"]:
             self.assertTrue(convert(word).spoken.endswith(reading), word)
+            if word.startswith("今") and word.endswith("。"):
+                self.assertTrue(lint(convert(word).ruby).passed, word)
         for prefix in ("郵便", "新聞"):
             line = prefix + "配達人に電話した。"
             self.assertIn("配达人[pèidárén]", convert(line).ruby, line)
@@ -529,6 +531,7 @@ class ConverterTests(unittest.TestCase):
                         if not recipient:
                             other = line.replace("人", "、人")
                             self.assertEqual(convert(line).spoken, convert(other).spoken.replace("、", ""))
+                            self.assertFalse(lint(convert(line).ruby.replace("人", "人[rén]", 1)).passed)
 
     def test_delivery_terms_preserve_onyomi_suffixes(self) -> None:
         for term, simple, py in (("配達", "配达", "pèidá"), ("配送", "配送", "pèisòng"), ("発送", "发送", "fāsòng"),

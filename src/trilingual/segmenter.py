@@ -51,7 +51,7 @@ def compound_continuation(word: str) -> re.Pattern[str]:
 
 # Require evidence of a predicate after an omitted を. The start of しか, すら,
 # かな, くらい or けど alone must not split a compound such as 報告書.
-_GODAN_A = r"(?:な(?:い|く|かっ|け|きゃ)|ね[ばえぇー]|にゃ|ざ[るらりれ]|され|[ずれせぬん])"
+_GODAN_A = r"(?:な(?:い|く|かっ|け|きゃ|さそう|そ[うっ])|ね[ばえぇー]|にゃ|ざ[るらりれ]|され|[ずれせぬん])"
 # くんない contracts くれない. Distinguish いただけない from 書いた + だけなのに.
 _DOCUMENT_REQUEST = r"(?:く(?:ださ|れ|らい|ん(?:な(?:い|く|かっ|けれ|きゃ)|ね))|いただ(?:[いかきくこ]|け(?:[るまれたてずぬん]|そう|な(?:い|く|かっ|け|きゃ|さそう))))"
 # Keep independent kana words like きちんと, けさ and くわしく after
@@ -62,9 +62,10 @@ _WRITE_I = (
     r"|[^ぁ-ゖ]|[よのねらん]|か(?![っろ]))|て(?:る|い[たまる])|に(?:い[らりるれろっ]|な[らりるれろっ])|けん|びし"
     r"|づ[かきくけこい]|こえ|つ(?:い(?![だで])|く(?![らりるれろっさしすせそ])|かっ|さ|そう)|げん)"
 )
+# Potential 書ける and quoted imperative 書けって share the same stem.
 _WRITE_E = (
-    r"け(?=$|[^ぁ-ゖ]|[たてるずぬん]|れば|ま[しすせ]|な[いくかけきそ]|よ(?=$|[^ぁ-ゖ]|[うねな])|ば|そう|さえ|と(?=$"
-    r"|[^ぁ-ゖ]|[い言思])|っ(?=$|[^ぁ-ゖ])|ち[ゃま])"
+    r"け(?=$|[^ぁ-ゖ]|[たてるずぬん]|れ(?:ば|る)|りゃ|ま[しすせ]|な(?:い|く|かっ|け|きゃ|さそう|そ[うっ])"
+    r"|ね[えぇー]|よ(?=$|[^ぁ-ゖ]|[うねな])|ば|そう|さえ|と(?=$|[^ぁ-ゖ]|[い言思])|っ(?=$|[^ぁ-ゖ]|て|たら)|ち[ゃま])"
 )
 _KU_WORD_BOUNDARY = (
     r"く(?!る|れ|じ(?:$|[^ぁ-ゖ]|[にをがでとはのも]|びき|ら|け|く|い[たて])|ださ|ら[いべぶしすさせそっやく]|わ[しえ]"
@@ -74,7 +75,7 @@ _KU_WORD_BOUNDARY = (
 )
 REVIEW_PREDICATE_RE = re.compile(
     # き and け can take another verb or auxiliary, as in 書き終わる and 書けそう.
-    rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:[たてと]|ちゃ|ちま)|{_WRITE_I}|{_WRITE_E}|{_KU_WORD_BOUNDARY}|か{_GODAN_A}|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
+    rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:[たてと]|ちゃ|ちま)|{_WRITE_I}|{_WRITE_E}|く(?=らし(?:[いくけかさそ]|[！!？?…]))|{_KU_WORD_BOUNDARY}|か{_GODAN_A}|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
     rf"|(?:外|表|費や(?!す(?:[いくまみむめもん]|か[っろ]|けれ|さ|そう|すぎ|過ぎ)))(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ{_GODAN_A}|そ(?=$|[^ぁ-ゖ]|[うっかよね]))"
     # Only split the title when an adjective fits. いらしたら, くわしい
     # and そう言う are separate words after 審査員長.
@@ -394,7 +395,7 @@ _RECIPIENT_WORDS = ("受け取り人", "受取り人", "受取人")
 # In 手紙を受け取り人の優しさを知った, two objects mark separate
 # actions even without a comma. The second object can have modifiers
 # (人に駅までの道を聞いた). Do not look past a delivery to the recipient.
-_NEXT_OBJECT = re.compile(r"([のに][^を\s、,，。．.!！?？…「」『』：:；;]+)?を(?!通[しじ]|介し|経[由て])")
+_NEXT_OBJECT = re.compile(r"([のにとへ][^を\s、,，。．.!！?？…「」『』：:；;]+)?を(?!通[しじ]|介し|経[由て])")
 # A delivery predicate needs a destination and a clause link.
 # In 人の渡す手紙 or 人に送った手紙 the verb just modifies 手紙.
 _DELIVERY_DESTINATION = re.compile(r"[にへで]")
@@ -596,26 +597,46 @@ def _person_verb_follows(word: str, text: str, end: int) -> bool:
     return bool(_SEARCH_PREDICATE.match(text, end))
 
 
-# 会う cannot take the earlier object in 手紙を受け取り人に会った.
-_INDEPENDENT_CLAUSE = re.compile(
-    r"(?:[にと](?:も|は|だけ|まで)?(?:そこで|すぐ|また|偶然|たまたま|初めて|はじめて|久しぶりに|直接)?(?:(?:出|で)?(?:会|逢"
-    r"|あ)[いうえおわっ]|話しかけ|はなしかけ|声をかけ|近づ|出くわ|ぶつか|すれ違|見つか|助けられ|(?:感謝|挨拶|あいさつ|会釈|電話|相談|連絡"
-    r"|合流|握手|再会|お辞儀|お礼)(?:を?[しすさ]|でき))|と(?:話|はな)[さしすせそ]|と(?:別|わか)れ|に(?:頼|たよ)[らりるれろっ])"
+# Inspect the predicate, not the number or kind of intervening adverbs.
+# 会う cannot take 手紙を, but a delivery earlier in the same clause can.
+_PERSON_CLAUSE = re.compile(r"[にと]([^を\s、,，。．.!！?？…「」『』：:；;]+)")
+_PERSON_EVENT = re.compile(
+    r"(?:出|で)?(?:[会逢][いうえおわっ]|あ(?:っ[たて]|おう|い(?=$|[^ぁ-ゖ]|[にまなそ]|た[いくかけ])|え[たてるまなそ]|わ[なずせ]|う(?=$|[^ぁ-ゖ]|[かことねよのまな])))|[話话]しかけ|はなしかけ|近[づ付]|出くわ|ぶつか|すれ違|見つか|助けられ"
+    r"|(?:感[謝谢]|挨拶|あいさつ|会[釈释]|電話|电话|相談|商谈|連絡|连络|合流|握手|再会|お辞儀|お礼)(?:[しすさ]|でき)"
+    r"|(?:頼|たよ)[らりるれろっ]|目が(?:合|あ)[いうえおわっ]"
 )
+_PERSON_TO_EVENT = re.compile(
+    r"(?:[話话]|はな)[さしすせそ]|(?:[別别]|わか)れ|(?:一[緒绪]|いっしょ)に|(?:帰|かえ)[らりるれろっ]|出かけ|歩[きくい]|笑[っいう]"
+)
+_DELIVERY_ACTION = re.compile(
+    rf"{_DELIVERY_PLAIN}|{_DELIVERY_TE}|(?:渡|返|託|わた)[させそ]|(?:送|配|おく)[られろ]"
+    r"|持って|見せ|手渡|伝え|教え|知らせ|差し上げ"
+)
+
+
+def _separate_person_event(text: str, tail: int) -> bool:
+    clause = _PERSON_CLAUSE.match(text, tail)
+    if not clause:
+        return False
+    rest = clause[1]
+    event = _PERSON_EVENT.search(rest)
+    if not event and text[tail] == "と":
+        event = _PERSON_TO_EVENT.search(rest)
+    return bool(event and not _DELIVERY_ACTION.search(rest, 0, event.start()))
 
 
 def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
     """Distinguish 受け取り + 人混み from 受け取り人 + 用."""
     tail = pos + 1
     if text.endswith(("を受け取り", "を受取り"), 0, pos):
-        if _INDEPENDENT_CLAUSE.match(text, tail):
-            return True
         obj = _NEXT_OBJECT.match(text, tail)
         if obj:
             phrase = obj[1] or ""
             destination = _DELIVERY_DESTINATION.search(phrase)
             if not destination or not _DELIVERY_BREAK.search(phrase, destination.start()):
                 return True
+        elif _separate_person_event(text, tail):
+            return True
     per = _PER_RECIPIENT.match(text, tail)
     if per:
         context = _OTHER_PEOPLES_AFFAIRS if per[0] == "ごと" else _PERSONAL_MANNER
@@ -914,6 +935,14 @@ def segment(
 
         # 6. Kanji handling (single kanji & unseen multi-kanji runs)
         if _is_kanji(ch):
+            # 今 before a delivery or contact is the adverb いま. Do not
+            # leave 今[jīn] when a curated verb starts at the next kanji.
+            if (ch == "今" and ch in lex.jukujikun_kun and _KANJI_RE.match(text, i + 1)
+                    and (text[i + 1:i + 3] in _DELIVERY_TERMS or _DELIVERY_ACTION.match(text, i + 1)
+                         or _PERSON_EVENT.match(text, i + 1) or _PERSON_TO_EVENT.match(text, i + 1))):
+                tokens.append(Token(surface=ch, stratum=Stratum.JA_KUN, output=ch, reading_ja=lex.jukujikun_kun[ch]["reading"]))
+                i += 1
+                continue
             # Keep 服って and 服代 distinct from the surname 服部 matched above.
             if (ch == "服" and ch in lex.kango_onyomi
                     and (text.startswith("代", i + 1) or not _KANJI_RE.match(text, i + 1))):

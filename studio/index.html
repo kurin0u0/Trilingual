@@ -628,21 +628,21 @@
     const FOREIGN_ATEJI = {"珈琲":["coffee","Ateji for コーヒー"],"煙草":["tobacco","Ateji for タバコ"],"倶楽部":["club","Ateji for クラブ"],"硝子":["glass","Ateji for ガラス"],"麦酒":["beer","Ateji for ビール"]};
 
     // Don't split nouns before しか, すら, かな, くらい or けど.
-    const GODAN_A = "(?:な(?:い|く|かっ|け|きゃ)|ね[ばえぇー]|にゃ|ざ[るらりれ]|され|[ずれせぬん])";
+    const GODAN_A = "(?:な(?:い|く|かっ|け|きゃ|さそう|そ[うっ])|ね[ばえぇー]|にゃ|ざ[るらりれ]|され|[ずれせぬん])";
     // くんない contracts くれない. Distinguish いただけない from 書いた + だけなのに.
     const DOCUMENT_REQUEST = "(?:く(?:ださ|れ|らい|ん(?:な(?:い|く|かっ|けれ|きゃ)|ね))|いただ(?:[いかきくこ]|け(?:[るまれたてずぬん]|そう|な(?:い|く|かっ|け|きゃ|さそう))))";
     // きちんと, けさ and くわしく can start a separate word after 報告書.
     const WRITE_I = "き(?!ち(?:んと|っと)|っ(?:と|ちり|かり|かけ|ぱり)|れい|ょ[うお]|のう|み(?=$|[のはがにもをへ])|ゅう|ぼう|た(?=$"
       + "|[^ぁ-ゖ]|[よのねらん]|か(?![っろ]))|て(?:る|い[たまる])|に(?:い[らりるれろっ]|な[らりるれろっ])|けん|びし"
       + "|づ[かきくけこい]|こえ|つ(?:い(?![だで])|く(?![らりるれろっさしすせそ])|かっ|さ|そう)|げん)";
-    const WRITE_E = "け(?=$|[^ぁ-ゖ]|[たてるずぬん]|れば|ま[しすせ]|な[いくかけきそ]|よ(?=$|[^ぁ-ゖ]|[うねな])|ば|そう|さえ|と(?=$"
-      + "|[^ぁ-ゖ]|[い言思])|っ(?=$|[^ぁ-ゖ])|ち[ゃま])";
+    const WRITE_E = "け(?=$|[^ぁ-ゖ]|[たてるずぬん]|れ(?:ば|る)|りゃ|ま[しすせ]|な(?:い|く|かっ|け|きゃ|さそう|そ[うっ])"
+      + "|ね[えぇー]|よ(?=$|[^ぁ-ゖ]|[うねな])|ば|そう|さえ|と(?=$|[^ぁ-ゖ]|[い言思])|っ(?=$|[^ぁ-ゖ]|て|たら)|ち[ゃま])";
     const KU_WORD_BOUNDARY = "く(?!る|れ|じ(?:$|[^ぁ-ゖ]|[にをがでとはのも]|びき|ら|け|く|い[たて])|ださ|ら[いべぶしすさせそっやく]|わ[しえ]"
       + "|や[しむまみめもん]|す(?:り|くす|っと)|しゃ(?:み|くしゃ)|っ[つき]|いしん|ふう|た(?:ば|び|くた)|ず[れさしすせそ]|び[をがにな]"
       + "|ち[をがにこ]|も[りる]|ろう|うき|つ(?:ろ|が|を|下|した|ひも)|よくよ|ちびる|り(?:かえ|すま|あ)|さ(?:[いく]|かっ|けれ|そう"
       + "|さ[がはをの])|せ(?:に|が|を)|ぐ[らりるれろっ]|ば[らりるれろっ]|わず|もくも|ねくね|らくら)";
     const REVIEW_PREDICATE_RE = new RegExp("^(?:"
-      + "書(?!" + DOCUMENT_REQUEST + ")(?:い(?:[たてと]|ちゃ|ちま)|" + WRITE_I + "|" + WRITE_E + "|" + KU_WORD_BOUNDARY + "|か" + GODAN_A + "|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
+      + "書(?!" + DOCUMENT_REQUEST + ")(?:い(?:[たてと]|ちゃ|ちま)|" + WRITE_I + "|" + WRITE_E + "|く(?=らし(?:[いくけかさそ]|[！!？?…]))|" + KU_WORD_BOUNDARY + "|か" + GODAN_A + "|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
       + "|(?:外|表|費や(?!す(?:[いくまみむめもん]|か[っろ]|けれ|さ|そう|すぎ|過ぎ)))(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ" + GODAN_A + "|そ(?=$|[^ぁ-ゖ]|[うっかよね]))"
       // Require an adjective. いらしたら, くわしい and そう言う can follow the title.
       + "|長(?:(?!くん)" + KU_WORD_BOUNDARY
@@ -754,7 +754,7 @@
     const RECIPIENT_WORDS = ["受け取り人", "受取り人", "受取人"];
     // In 手紙を受け取り人の優しさを知った, two objects mark separate actions.
     // 駅までの道 can be the second object. An intervening delivery ends the clause.
-    const NEXT_OBJECT = /^([のに][^を\s、,，。．.!！?？…「」『』：:；;]+)?を(?!通[しじ]|介し|経[由て])/;
+    const NEXT_OBJECT = /^([のにとへ][^を\s、,，。．.!！?？…「」『』：:；;]+)?を(?!通[しじ]|介し|経[由て])/;
     // A delivery needs a destination and a clause link. 渡す in 人の渡す手紙
     // modifies the following noun, and 送り迎え is a noun itself.
     const DELIVERY_DESTINATION = /[にへで]/;
@@ -895,20 +895,30 @@
       if (HIRA_RE.test(text[end] || "") && PERSON_NOUN_OKURI.test(text.slice(end - 1))) return false;
       return SEARCH_PREDICATE.test(rest);
     }
-    // 手紙を受け取り人に会った has no second direct object.
-    const INDEPENDENT_CLAUSE = new RegExp("^(?:[にと](?:も|は|だけ|まで)?(?:そこで|すぐ|また|偶然|たまたま|初めて|はじめて|久しぶりに|直接)?(?:(?:出|で)?(?:会|逢"
-      + "|あ)[いうえおわっ]|話しかけ|はなしかけ|声をかけ|近づ|出くわ|ぶつか|すれ違|見つか|助けられ|(?:感謝|挨拶|あいさつ|会釈|電話|相談|連絡"
-      + "|合流|握手|再会|お辞儀|お礼)(?:を?[しすさ]|でき))|と(?:話|はな)[さしすせそ]|と(?:別|わか)れ|に(?:頼|たよ)[らりるれろっ])");
+    // Inspect the first predicate even when adverbs intervene after 人に or 人と.
+    const PERSON_CLAUSE = /^[にと]([^を\s、,，。．.!！?？…「」『』：:；;]+)/;
+    const PERSON_EVENT = new RegExp("(?:出|で)?(?:[会逢][いうえおわっ]|あ(?:っ[たて]|おう|い(?=$|[^ぁ-ゖ]|[にまなそ]|た[いくかけ])|え[たてるまなそ]|わ[なずせ]|う(?=$|[^ぁ-ゖ]|[かことねよのまな])))|[話话]しかけ|はなしかけ|近[づ付]|出くわ|ぶつか|すれ違|見つか|助けられ"
+      + "|(?:感[謝谢]|挨拶|あいさつ|会[釈释]|電話|电话|相談|商谈|連絡|连络|合流|握手|再会|お辞儀|お礼)(?:[しすさ]|でき)"
+      + "|(?:頼|たよ)[らりるれろっ]|目が(?:合|あ)[いうえおわっ]");
+    const PERSON_TO_EVENT = /(?:[話话]|はな)[さしすせそ]|(?:[別别]|わか)れ|(?:一[緒绪]|いっしょ)に|(?:帰|かえ)[らりるれろっ]|出かけ|歩[きくい]|笑[っいう]/;
+    const DELIVERY_ACTION = new RegExp(DELIVERY_PLAIN + "|" + DELIVERY_TE + "|(?:渡|返|託|わた)[させそ]|(?:送|配|おく)[られろ]"
+      + "|持って|見せ|手渡|伝え|教え|知らせ|差し上げ");
+    const NOW_ACTION = new RegExp("^(?:" + DELIVERY_ACTION.source + "|" + PERSON_EVENT.source + "|" + PERSON_TO_EVENT.source + ")");
+    function separatePersonEvent(text, tail) {
+      const rest = PERSON_CLAUSE.exec(text.slice(tail))?.[1];
+      if (!rest) return false;
+      const event = PERSON_EVENT.exec(rest) || (text[tail] === "と" && PERSON_TO_EVENT.exec(rest));
+      return !!event && !DELIVERY_ACTION.test(rest.slice(0, event.index));
+    }
     function startsPersonWord(text, pos) {
       const tail = pos + 1;
       if (text.endsWith("を受け取り", pos) || text.endsWith("を受取り", pos)) {
-        if (INDEPENDENT_CLAUSE.test(text.slice(tail))) return true;
         const obj = NEXT_OBJECT.exec(text.slice(tail));
         if (obj) {
           const phrase = obj[1] || "";
           const destination = phrase.search(DELIVERY_DESTINATION);
           if (destination < 0 || !DELIVERY_BREAK.test(phrase.slice(destination))) return true;
-        }
+        } else if (separatePersonEvent(text, tail)) return true;
       }
       const per = PER_RECIPIENT.exec(text.slice(tail));
       if (per) {
@@ -1099,6 +1109,12 @@
 
         if (KANJI_RE.test(text[i])) {
           const ch = text[i];
+          // 今 is いま before a delivery or contact. Keep 今週 and 今後 intact.
+          if (ch === "今" && JUKU[ch] && KANJI_RE.test(text[i + 1] || "") &&
+              (DELIVERY_TERMS.has(text.slice(i + 1, i + 3)) || NOW_ACTION.test(text.slice(i + 1)))) {
+            tokens.push({ surface: ch, stratum: "ja_kun", bucket: "ja", output: ch, reading_ja: JUKU[ch].reading });
+            i += 1; continue;
+          }
           // Keep 服って and 服代 distinct from the surname 服部 matched above.
           if (ch === "服" && KANGO[ch] && (text[i + 1] === "代" || !KANJI_RE.test(text[i + 1] || ""))) {
             tokens.push(makeKangoTok(ch, KANGO[ch], opts));

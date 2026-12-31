@@ -393,6 +393,27 @@ test("an invitation to help a described person can omit を", () => {
   }
 });
 
+test("reported help follows the clause even with long modifiers", () => {
+  const ui = studio();
+  for (const prefix of ["これはお金をかけずにできる", "これは、道具もお金もかけずに誰でもできる",
+                        "それは時間をかけずに、遠くからでも無理なくできる",
+                        "彼の趣味は週末に仲間と集まって街で続けている",
+                       "これは1,000円から誰でも始められる", "これは以前からやっていて、今でも続けている", "これは" + "とても".repeat(20) + "小さな"]) {
+    ui.inputJa.set(prefix + "人助けだそうよ。");
+    assert.ok(ui.spokenOutput.textContent.endsWith("ひとだすけだそうよ。"), prefix);
+    assert.ok(ui.ssmlOutput.textContent.includes("ひとだすけだそうよ。</lang>"));
+    ui.lintInput.set(prefix + "人[rén]助けだそうよ。");
+    assert.match(ui.lintScoreBox.innerHTML, /^FAIL/);
+  }
+  for (const prefix of ["これは何？", "これは別の話だ。", "これは終わり、", "仕事が終わったら、",
+                        "これが終わったら", "それはともかく", "これは後でいいから",
+                       "それは無理だよ！", "これは見本\n", "これは「", "彼の趣味は人助けだそうよ。"]) {
+    ui.inputJa.set(prefix + "あそこにいる人助けだそうよ。");
+    assert.ok(ui.spokenOutput.textContent.endsWith("ひとたすけだそうよ。"), prefix);
+    assert.ok(ui.ssmlOutput.textContent.includes("ひとたすけだそうよ。</lang>"));
+  }
+});
+
 test("known words and casual verbs after 受取人 do not start native compounds", () => {
   const ui = studio();
   for (const stem of ["受け取り", "受取り", "受取"]) {
@@ -659,7 +680,7 @@ test("chair title stays intact before an honorific or reported words", () => {
   for (const tail of ["いらしたら、教えてください。", "いらしてますか？", "いらっしゃった？", "いわく、",
                       "そう言ってたよ。", "そう思う？", "そういう時は？", "そうおっしゃいました。", "いつもありがとう。",
                      "いちばん先に来た。", "そう言っていました。", "いそがしい？", "くわしいね。",
-                     "いってらっしゃい。", "いかなかったの？", "いかがですか？"]) {
+                     "いってらっしゃい。", "いかなかったの？", "いかがですか？", "いいじゃん。", "いるじゃん。"]) {
     ui.inputJa.set("審査員長" + tail);
     assert.match(ui.spokenOutput.textContent, /shěncháyuánzhǎng /, tail);
     assert.match(ui.richOutput.innerHTML, /审查员长<rt>shěncháyuánzhǎng</);
@@ -673,7 +694,7 @@ test("chair title stays intact before an honorific or reported words", () => {
   assert.ok(ui.spokenOutput.textContent.endsWith("ながいひも"));
   ui.inputJa.set("もう審査員長いらしてますか？");
   assert.match(ui.spokenOutput.textContent, /もう shěncháyuánzhǎng いらしてますか？$/);
-  for (const tail of ["いですね。", "いらしい。", "そうです。", "いこと", "くつとめた。", "いね。", "いかな？", "いから。", "いって言った。"]) {
+  for (const tail of ["いですね。", "いらしい。", "そうです。", "いこと", "くつとめた。", "いね。", "いかな？", "いから。", "いって言った。", "いじゃん。", "いじゃない？"]) {
     ui.inputJa.set("審査員長" + tail);
     assert.match(ui.spokenOutput.textContent, /shěncháyuán なが/);
   }

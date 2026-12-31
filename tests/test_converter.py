@@ -288,6 +288,24 @@ class ConverterTests(unittest.TestCase):
         for prefix in ("", "彼の趣味は", "それは彼の", "これはただの", "あれは立派な", "彼の趣味はちょっとした", "趣味は小さな"):
             self.assertTrue(convert(prefix + "人助けだそうよ。").spoken.endswith("ひとだすけだそうよ。"))
 
+    def test_reported_help_follows_its_clause_not_a_character_limit(self) -> None:
+        for prefix in ("これはお金をかけずにできる", "これは、道具もお金もかけずに誰でもできる",
+                       "それは時間をかけずに、遠くからでも無理なくできる",
+                       "彼の趣味は週末に仲間と集まって街で続けている",
+                       "これは1,000円から誰でも始められる", "これは以前からやっていて、今でも続けている",
+                       "これは" + "とても" * 20 + "小さな"):
+            with self.subTest(prefix=prefix):
+                line = prefix + "人助けだそうよ。"
+                self.assertTrue(convert(line).spoken.endswith("ひとだすけだそうよ。"))
+                self.assertTrue(to_tts_segments(line)[-1].text.endswith("ひとだすけだそうよ。"))
+                self.assertFalse(lint(prefix + "人[rén]助けだそうよ。").passed)
+        for prefix in ("これは何？", "これは別の話だ。", "これは終わり、", "仕事が終わったら、",
+                       "これが終わったら", "それはともかく", "これは後でいいから",
+                       "それは無理だよ！", "これは見本\n", "これは「", "彼の趣味は人助けだそうよ。"):
+            line = prefix + "あそこにいる人助けだそうよ。"
+            self.assertTrue(convert(line).spoken.endswith("ひとたすけだそうよ。"))
+            self.assertTrue(to_tts_segments(line)[-1].text.endswith("ひとたすけだそうよ。"))
+
     def test_kana_after_recipient_and_unpunctuated_continuations(self) -> None:
         for stem in ("受け取り", "受取り", "受取"):
             for word in ("人あしらいの良い店員", "人さわがせな話", "人づかいの荒い店",
@@ -470,7 +488,7 @@ class ConverterTests(unittest.TestCase):
         for tail in ("いらしたら、教えてください。", "いらしてますか？", "いらっしゃった？", "いわく、",
                      "そう言ってたよ。", "そう思う？", "そういう時は？", "そうおっしゃいました。", "いつもありがとう。",
                      "いちばん先に来た。", "そう言っていました。", "いそがしい？", "くわしいね。",
-                     "いってらっしゃい。", "いかなかったの？", "いかがですか？"):
+                     "いってらっしゃい。", "いかなかったの？", "いかがですか？", "いいじゃん。", "いるじゃん。"):
             with self.subTest(tail=tail):
                 line = "審査員長" + tail
                 result = convert(line)
@@ -481,7 +499,7 @@ class ConverterTests(unittest.TestCase):
                 self.assertTrue(lint("審査員長[shěncháyuánzhǎng]" + tail).passed)
         self.assertEqual(convert("長いひも").spoken, "ながいひも")
         self.assertEqual(convert("もう審査員長いらしてますか？").spoken, "もう shěncháyuánzhǎng いらしてますか？")
-        for tail in ("いですね。", "いらしい。", "そうです。", "いこと", "くつとめた。", "いね。", "いかな？", "いから。", "いって言った。"):
+        for tail in ("いですね。", "いらしい。", "そうです。", "いこと", "くつとめた。", "いね。", "いかな？", "いから。", "いって言った。", "いじゃん。", "いじゃない？"):
             self.assertTrue(convert("審査員長" + tail).spoken.startswith("shěncháyuán なが"))
 
     def test_length_of_service_before_kana_verbs(self) -> None:

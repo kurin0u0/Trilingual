@@ -63,7 +63,7 @@ REVIEW_PREDICATE_RE = re.compile(
     # 長く can precede kana verbs. Match all forms of やる, but not くやしい.
     r"|長(?:く(?=$|[^ぁ-ゖ]|[てはも]|って|な[いくけかきらりるれろっさ]|あ[らりるれろっ]|い[たるてらなまよれ]"
     r"|し[なてたまよ]|す[るれ]|せず|や[らりるれろっ]|つづ[かきくけこい]|つとめ|すご[さしすせそ])"
-    r"|い(?=$|[^ぁ-ゖ]|あいだ|こと|まま|はず|らし[いくかけ]|で[すし]|[ねぞ]|よ(?=$|[^ぁ-ゖ]|ね|な)"
+    r"|い(?=$|[^ぁ-ゖ]|あいだ|こと|まま|はず|じゃ[んな]|らし[いくかけ]|で[すし]|[ねぞ]|よ(?=$|[^ぁ-ゖ]|ね|な)"
     r"|な(?=$|[^ぁ-ゖ]|[あぁのん])|ん[でだじ]|か(?=$|[^ぁ-ゖ]|[らも]|な(?:あ|ぁ|$|[^ぁ-ゖ]))|けど|けれど"
     r"|の(?:で|に|が|は|$|[^ぁ-ゖ])|と(?:思|おも)|って(?=$|[^ぁ-ゖ]|[さね])|し(?=$|[。．、.!?！？…」』]))"
     r"|そう(?=$|[。．、.!?！？…」』]|だ|で[すし]|な(?:ので|のに|ら|$|[^ぁ-ゖ]))"
@@ -428,10 +428,33 @@ _BARE_HEARSAY = re.compile(r"だそう(?=$|[^ぁ-ゖ]|[よね])")
 # A relative clause, adjective or の can pick out the person to rescue.
 # In それは彼の人助けだそうよ the noun is the reported predicate.
 _PERSON_OBJECT = re.compile(r"(?:受け?取り?|[のないうくぐすつぬぶむるた]|[いん]だ)\Z")
-_REPORTED_HELP = re.compile(
-    r"(?:(?:[こそあど]れ|趣味|目的|日課|特技|仕事)(?:[はがも]|こそ)[ぁ-ゖ\u4E00-\u9FFF々]{0,8}"
-    r"|(?:[私僕俺君彼]|彼女|あなた|自分)(?:たち|ら)?の|(?:ただ|本当|一種|ため)の|ちょっとした)\Z"
+_HELP_TOPIC = re.compile(r"(?:[こそあど]れ|趣味|目的|日課|特技|仕事)(?:[はがも]|こそ)")
+# A new clause can start without an explicit punctuation mark.
+_HELP_CLAUSE_ENDS = (
+    "人助けだそう", "けど", "けれど", "ともかく", "ったら", "したら", "いたら", "んだら",
+    "いいから", "良いから", "ですから", "だから",
 )
+_HELP_NOUN_MODIFIER = re.compile(
+    r"(?:(?:[私僕俺君彼]|彼女|あなた|自分)(?:たち|ら)?の|(?:ただ|本当|一種|ため)の|ちょっとした"
+    r"|(?:でも|ずに|だけで)(?:でき|出来)る)\Z"
+)
+
+
+def _help_is_reported(text: str, start: int) -> bool:
+    """Keep the topic across a long modifier, stopping at the previous clause."""
+    begin = start
+    while begin:
+        ch = text[begin - 1]
+        if ch in "。！？!?；;：:「」『』“”\r\n" or text.endswith(_HELP_CLAUSE_ENDS, 0, begin):
+            break
+        # Keep これは、… and かけずに、… together. Ignore number separators.
+        if ch in "、,，.．":
+            prev = text[begin - 2] if begin >= 2 else " "
+            number = prev.isdecimal() and text[begin].isdecimal()
+            if not number and (ch in ".．" or prev not in "はがもそにずてでし"):
+                break
+        begin -= 1
+    return bool(_HELP_TOPIC.search(text, begin, start) or _HELP_NOUN_MODIFIER.search(text, begin, start))
 
 
 def _person_verb_follows(word: str, text: str, end: int) -> bool:
@@ -439,7 +462,7 @@ def _person_verb_follows(word: str, text: str, end: int) -> bool:
     if word == "人助け" and _BARE_HEARSAY.match(text, end):
         start = end - len(word)
         return bool(_PERSON_OBJECT.search(text, max(0, start - 4), start)
-                    and not _REPORTED_HELP.search(text, max(0, start - 12), start))
+                    and not _help_is_reported(text, start))
     if word.endswith(("け", "せ", "ね")) and word != "人だすけ":
         return bool(_ICHIDAN_CONTINUATION.match(text, end))
     return word in _PERSON_VERBAL_NOUN and not _PERSON_NOUN_OKURI.match(text, end - 1)

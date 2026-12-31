@@ -638,7 +638,7 @@
       // 長く can precede kana verbs. Match all forms of やる, but not くやしい.
       + "|長(?:く(?=$|[^ぁ-ゖ]|[てはも]|って|な[いくけかきらりるれろっさ]|あ[らりるれろっ]|い[たるてらなまよれ]"
       + "|し[なてたまよ]|す[るれ]|せず|や[らりるれろっ]|つづ[かきくけこい]|つとめ|すご[さしすせそ])"
-      + "|い(?=$|[^ぁ-ゖ]|あいだ|こと|まま|はず|らし[いくかけ]|で[すし]|[ねぞ]|よ(?=$|[^ぁ-ゖ]|ね|な)"
+      + "|い(?=$|[^ぁ-ゖ]|あいだ|こと|まま|はず|じゃ[んな]|らし[いくかけ]|で[すし]|[ねぞ]|よ(?=$|[^ぁ-ゖ]|ね|な)"
       + "|な(?=$|[^ぁ-ゖ]|[あぁのん])|ん[でだじ]|か(?=$|[^ぁ-ゖ]|[らも]|な(?:あ|ぁ|$|[^ぁ-ゖ]))|けど|けれど"
       + "|の(?:で|に|が|は|$|[^ぁ-ゖ])|と(?:思|おも)|って(?=$|[^ぁ-ゖ]|[さね])|し(?=$|[。．、.!?！？…」』]))"
       + "|そう(?=$|[。．、.!?！？…」』]|だ|で[すし]|な(?:ので|のに|ら|$|[^ぁ-ゖ]))"
@@ -764,16 +764,36 @@
       if (!/[しこ]$/.test(word) || !/^(?:く|か[っろ]|けれ|さ|そう|すぎ|過ぎ|げ|が[らりるれろっ]|め|[！!？?…])/.test(text.slice(end))) return "";
       return (JUKU[word + "い"]?.reading || "").replace(/い$/, "");
     }
-    // A short predicate after a topic can instead describe the act of helping.
-    const REPORTED_HELP = /(?:(?:[こそあど]れ|趣味|目的|日課|特技|仕事)(?:[はがも]|こそ)[ぁ-ゖ\u4E00-\u9FFF々]{0,8}|(?:[私僕俺君彼]|彼女|あなた|自分)(?:たち|ら)?の|(?:ただ|本当|一種|ため)の|ちょっとした)$/;
+    const HELP_TOPIC = /(?:[こそあど]れ|趣味|目的|日課|特技|仕事)(?:[はがも]|こそ)/;
+    // A new clause can start without an explicit punctuation mark.
+    const HELP_CLAUSE_ENDS = ["人助けだそう", "けど", "けれど", "ともかく", "ったら", "したら", "いたら", "んだら",
+                              "いいから", "良いから", "ですから", "だから"];
+    const HELP_NOUN_MODIFIER = /(?:(?:[私僕俺君彼]|彼女|あなた|自分)(?:たち|ら)?の|(?:ただ|本当|一種|ため)の|ちょっとした|(?:でも|ずに|だけで)(?:でき|出来)る)$/;
+    function helpIsReported(text, start) {
+      // Keep the topic across a long modifier, stopping at the previous clause.
+      let begin = start;
+      while (begin) {
+        const ch = text[begin - 1];
+        if ("。！？!?；;：:「」『』“”\r\n".includes(ch) || HELP_CLAUSE_ENDS.some(end => text.endsWith(end, begin))) break;
+        // Keep これは、… and かけずに、… together. Ignore number separators.
+        if ("、,，.．".includes(ch)) {
+          const prev = text[begin - 2];
+          const number = /\p{Nd}/u.test(prev) && /\p{Nd}/u.test(text[begin]);
+          if (!number && (".．".includes(ch) || !"はがもそにずてでし".includes(prev))) break;
+        }
+        begin--;
+      }
+      const clause = text.slice(begin, start);
+      return HELP_TOPIC.test(clause) || HELP_NOUN_MODIFIER.test(clause);
+    }
     function personVerbFollows(word, text, end) {
       // だそうよ can be hearsay or an invitation to rescue someone.
       if (word === "人助け" && /^だそう(?=$|[^ぁ-ゖ]|[よね])/.test(text.slice(end))) {
         const start = end - word.length;
         // Relative clauses, adjectives and の can pick out the person to rescue.
-        const before = text.slice(Math.max(0, start - 12), start);
+        const before = text.slice(Math.max(0, start - 4), start);
         return /(?:受け?取り?|[のないうくぐすつぬぶむるた]|[いん]だ)$/.test(before)
-          && !REPORTED_HELP.test(before);
+          && !helpIsReported(text, start);
       }
       if (/[けせね]$/.test(word) && word !== "人だすけ") return ICHIDAN_CONTINUATION.test(text.slice(end));
       return PERSON_VERBAL_NOUN.has(word) && !PERSON_NOUN_OKURI.test(text.slice(end - 1));

@@ -261,7 +261,11 @@ class ConverterTests(unittest.TestCase):
             self.assertTrue(convert(line).spoken.endswith("ひとだすけ" + tail))
             self.assertTrue(to_tts_segments(line)[-1].text.endswith("ひとだすけ" + tail))
             self.assertFalse(lint("受け取り人[rén]助け" + tail).passed)
-        for tail in ("出そう。", "だそう！", "だそうか？", "だそうとした。", "だそっか？", "だしました。"):
+        for tail in ("だそうよ。", "だそうね。", "だそうよね。", "だそう。", "だそうですよ。"):
+            line = "彼の趣味は人助け" + tail
+            self.assertTrue(convert(line).spoken.endswith("ひとだすけ" + tail))
+            self.assertTrue(to_tts_segments(line)[-1].text.endswith("ひとだすけ" + tail))
+        for tail in ("出そう。", "だそう！", "だそうか？", "だそうよ。", "だそうね。", "だそうとした。", "だそっか？", "だしました。"):
             line = "この人助け" + tail
             self.assertEqual(convert(line).spoken, "このひとたすけ" + tail)
             self.assertTrue(lint("受け取り人[rén]助け" + tail).passed)
@@ -446,6 +450,24 @@ class ConverterTests(unittest.TestCase):
                     self.assertEqual(to_tts_segments(word + tail)[0].text, "审查员长")
                     if word == "審査員長":
                         self.assertIn(word, [i.span for i in lint(word + tail).issues])
+
+    def test_chair_title_before_an_honorific_or_reported_words(self) -> None:
+        for tail in ("いらしたら、教えてください。", "いらしてますか？", "いらっしゃった？", "いわく、",
+                     "そう言ってたよ。", "そう思う？", "そういう時は？", "そうおっしゃいました。", "いつもありがとう。",
+                     "いちばん先に来た。", "そう言っていました。", "いそがしい？", "くわしいね。",
+                     "いってらっしゃい。", "いかなかったの？", "いかがですか？"):
+            with self.subTest(tail=tail):
+                line = "審査員長" + tail
+                result = convert(line)
+                self.assertTrue(result.spoken.startswith("shěncháyuánzhǎng "))
+                self.assertTrue(result.ruby.startswith("审查员长[shěncháyuánzhǎng]"))
+                self.assertEqual(to_tts_segments(line)[0].text, "审查员长")
+                self.assertIn("審査員長", [i.span for i in lint(line).issues])
+                self.assertTrue(lint("審査員長[shěncháyuánzhǎng]" + tail).passed)
+        self.assertEqual(convert("長いひも").spoken, "ながいひも")
+        self.assertEqual(convert("もう審査員長いらしてますか？").spoken, "もう shěncháyuánzhǎng いらしてますか？")
+        for tail in ("いですね。", "いらしい。", "そうです。", "いこと", "くつとめた。", "いね。", "いかな？", "いから。", "いって言った。"):
+            self.assertTrue(convert("審査員長" + tail).spoken.startswith("shěncháyuán なが"))
 
     def test_costs_and_other_on_suffixes_after_a_known_compound(self) -> None:
         for form, written, pinyin in (

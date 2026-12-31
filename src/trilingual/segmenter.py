@@ -58,8 +58,13 @@ REVIEW_PREDICATE_RE = re.compile(
     # き and け can take another verb or auxiliary, as in 書き終わる and 書けそう.
     rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:[たてと]|ちゃ|ちま)|き(?!っと|れい)|け(?!ど|れど|っこう)|く|か{_GODAN_A}|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
     rf"|(?:外|表|費や)(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ{_GODAN_A}|そ(?=$|[^ぁ-ゖ]|[うっかよね]))"
-    # 審査員 + 長く is distinct from the title 審査員長 in 審査員長いますか.
-    r"|長(?:く(?!らい|ださ|れ|る|ん)|い(?![るたつてい]|な[いくけか]|ま(?!ま)|ら(?:っしゃ|な[いくけか]|ず)|かが|れば)|か(?:っ[たて]|ろう)|ければ|すぎ|過ぎ|そう|[さめ](?=[はがをでにもの]))"
+    # Only split the title when an adjective fits. いらしたら, くわしい
+    # and そう言う are separate words after 審査員長.
+    r"|長(?:く(?=$|[^ぁ-ゖ]|[てはも]|な[いくけかきらりるれろっ]|あ[りるれっ]|い[たるてら]|し[なてたま]|つとめ|や[っる]|はたら)"
+    r"|い(?=$|[^ぁ-ゖ]|あいだ|こと|まま|らし[いくかけ]|で[すし]|[ねぞ]|よ(?=$|[^ぁ-ゖ]|ね|な)"
+    r"|な(?=$|[^ぁ-ゖ]|[あぁのん])|ん[でだじ]|か(?=$|[^ぁ-ゖ]|[らも]|な(?:あ|ぁ|$|[^ぁ-ゖ]))|けど|けれど|の(?:で|に|が|は|$|[^ぁ-ゖ])|と(?:思|おも)|って(?=$|[^ぁ-ゖ]|[さね]))"
+    r"|そう(?=$|[。．、.!?！？…」』]|だ|で[すし]|な(?:ので|のに|ら|$|[^ぁ-ゖ]))"
+    r"|か(?:っ[たて]|ろう)|ければ|すぎ|過ぎ|[さめ](?=[はがをでにもの]))"
     rf"|{_COUNT_VERB}|[外表]れ|代(?:わ[らりるれろっ]|え)|上(?:が[らりるれろっ]|げ)"
 )
 REVIEW_PREDICATE_STEMS = {"長": "なが", "数": "かぞ", "書": "か", "外": "はず", "表": "あらわ", "代": "か", "上": "あ", "費": "つい"}
@@ -415,8 +420,16 @@ def _person_adjective_reading(word: str, text: str, end: int, lex: Lexicon) -> s
     return entry.get("reading", "").removesuffix("い") if entry else ""
 
 
+# だそうよ can be hearsay or an invitation to rescue someone.
+_BARE_HEARSAY = re.compile(r"だそう(?=$|[^ぁ-ゖ]|[よね])")
+_PERSON_OBJECT = re.compile(r"(?:[こそあど]の|[こそあど]んな|受け?取り?|[てで]い?[るた]|[っれし]た)\Z")
+
+
 def _person_verb_follows(word: str, text: str, end: int) -> bool:
     """Distinguish 人 + 助けて from the voiced noun 人助け after any prefix."""
+    if word == "人助け" and _BARE_HEARSAY.match(text, end):
+        start = end - len(word)
+        return bool(_PERSON_OBJECT.search(text, max(0, start - 4), start))
     if word.endswith(("け", "せ", "ね")) and word != "人だすけ":
         return bool(_ICHIDAN_CONTINUATION.match(text, end))
     return word in _PERSON_VERBAL_NOUN and not _PERSON_NOUN_OKURI.match(text, end - 1)
@@ -674,7 +687,9 @@ def segment(
         # 6. Kanji handling (single kanji & unseen multi-kanji runs)
         if _is_kanji(ch):
             # A native stem can precede a second kanji, as in 長過ぎる.
-            if ch in REVIEW_PREDICATE_STEMS and REVIEW_PREDICATE_RE.match(text, i):
+            # Once the title has been ruled out, 長い can modify kana nouns too.
+            standalone_long = ch == "長" and text.startswith(("長い", "長く", "長そう"), i)
+            if standalone_long or (ch in REVIEW_PREDICATE_STEMS and REVIEW_PREDICATE_RE.match(text, i)):
                 previous = tokens[-1].surface if tokens else ""
                 alias = previous + ("书" if ch == "書" else ch)
                 if ch in ("数", "長") or previous + ch in lex.kango_onyomi or alias in lex.simplified_kango:

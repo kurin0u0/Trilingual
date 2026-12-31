@@ -634,8 +634,12 @@
     const REVIEW_PREDICATE_RE = new RegExp("^(?:"
       + "書(?!" + DOCUMENT_REQUEST + ")(?:い(?:[たてと]|ちゃ|ちま)|き(?!っと|れい)|け(?!ど|れど|っこう)|く|か" + GODAN_A + "|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
       + "|(?:外|表|費や)(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ" + GODAN_A + "|そ(?=$|[^ぁ-ゖ]|[うっかよね]))"
-      // Split 審査員 + 長く, keeping the title in 審査員長いますか.
-      + "|長(?:く(?!らい|ださ|れ|る|ん)|い(?![るたつてい]|な[いくけか]|ま(?!ま)|ら(?:っしゃ|な[いくけか]|ず)|かが|れば)|か(?:っ[たて]|ろう)|ければ|すぎ|過ぎ|そう|[さめ](?=[はがをでにもの]))"
+      // Require an adjective. いらしたら, くわしい and そう言う can follow the title.
+      + "|長(?:く(?=$|[^ぁ-ゖ]|[てはも]|な[いくけかきらりるれろっ]|あ[りるれっ]|い[たるてら]|し[なてたま]|つとめ|や[っる]|はたら)"
+      + "|い(?=$|[^ぁ-ゖ]|あいだ|こと|まま|らし[いくかけ]|で[すし]|[ねぞ]|よ(?=$|[^ぁ-ゖ]|ね|な)"
+      + "|な(?=$|[^ぁ-ゖ]|[あぁのん])|ん[でだじ]|か(?=$|[^ぁ-ゖ]|[らも]|な(?:あ|ぁ|$|[^ぁ-ゖ]))|けど|けれど|の(?:で|に|が|は|$|[^ぁ-ゖ])|と(?:思|おも)|って(?=$|[^ぁ-ゖ]|[さね]))"
+      + "|そう(?=$|[。．、.!?！？…」』]|だ|で[すし]|な(?:ので|のに|ら|$|[^ぁ-ゖ]))"
+      + "|か(?:っ[たて]|ろう)|ければ|すぎ|過ぎ|[さめ](?=[はがをでにもの]))"
       + "|" + COUNT_VERB + "|[外表]れ|代(?:わ[らりるれろっ]|え)|上(?:が[らりるれろっ]|げ))");
     const REVIEW_PREDICATE_STEMS = {"長":"なが", "数":"かぞ", "書":"か", "外":"はず", "表":"あらわ", "代":"か", "上":"あ", "費":"つい"};
     // 額 and 数 need a whole-word match, e.g. 審査員数. Keep 一応数 native.
@@ -758,6 +762,11 @@
       return (JUKU[word + "い"]?.reading || "").replace(/い$/, "");
     }
     function personVerbFollows(word, text, end) {
+      // だそうよ can be hearsay or an invitation to rescue someone.
+      if (word === "人助け" && /^だそう(?=$|[^ぁ-ゖ]|[よね])/.test(text.slice(end))) {
+        const start = end - word.length;
+        return /(?:[こそあど]の|[こそあど]んな|受け?取り?|[てで]い?[るた]|[っれし]た)$/.test(text.slice(Math.max(0, start - 4), start));
+      }
       if (/[けせね]$/.test(word) && word !== "人だすけ") return ICHIDAN_CONTINUATION.test(text.slice(end));
       return PERSON_VERBAL_NOUN.has(word) && !PERSON_NOUN_OKURI.test(text.slice(end - 1));
     }
@@ -919,7 +928,9 @@
         if (KANJI_RE.test(text[i])) {
           // Split the native stem before another kanji in 長過ぎる.
           const ch = text[i];
-          if (REVIEW_PREDICATE_STEMS[ch] && REVIEW_PREDICATE_RE.test(restAll)) {
+          // After ruling out the title, 長い can modify kana nouns too.
+          const standaloneLong = ch === "長" && /^長(?:い|く|そう)/.test(restAll);
+          if (standaloneLong || (REVIEW_PREDICATE_STEMS[ch] && REVIEW_PREDICATE_RE.test(restAll))) {
             const previous = tokens.at(-1)?.surface || "";
             const alias = previous + (ch === "書" ? "书" : ch);
             if (ch === "数" || ch === "長" || KANGO[previous + ch] || simplifiedKango.has(alias)) {

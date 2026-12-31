@@ -357,7 +357,12 @@ test("plain 人 before 助けて and voiced 人助け have distinct readings", (
     ui.lintInput.set("受け取り人[rén]助け" + tail);
     assert.match(ui.lintScoreBox.innerHTML, /^FAIL/);
   }
-  for (const tail of ["出そう。", "だそう！", "だそうか？", "だそうとした。", "だそっか？", "だしました。"]) {
+  for (const tail of ["だそうよ。", "だそうね。", "だそうよね。", "だそう。", "だそうですよ。"]) {
+    ui.inputJa.set("彼の趣味は人助け" + tail);
+    assert.ok(ui.spokenOutput.textContent.endsWith("ひとだすけ" + tail));
+    assert.ok(ui.ssmlOutput.textContent.includes("ひとだすけ" + tail + "</lang>"));
+  }
+  for (const tail of ["出そう。", "だそう！", "だそうか？", "だそうよ。", "だそうね。", "だそうとした。", "だそっか？", "だしました。"]) {
     ui.inputJa.set("この人助け" + tail);
     assert.ok(ui.spokenOutput.textContent.endsWith("このひとたすけ" + tail), tail);
     ui.lintInput.set("受け取り人[rén]助け" + tail);
@@ -624,6 +629,32 @@ test("review chair title keeps its Mandarin ending unless 長 starts a native ad
         assert.match(ui.lintIssues.innerHTML, /<code>審査員長<[/]code>/);
       }
     }
+  }
+});
+
+test("chair title stays intact before an honorific or reported words", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const tail of ["いらしたら、教えてください。", "いらしてますか？", "いらっしゃった？", "いわく、",
+                      "そう言ってたよ。", "そう思う？", "そういう時は？", "そうおっしゃいました。", "いつもありがとう。",
+                     "いちばん先に来た。", "そう言っていました。", "いそがしい？", "くわしいね。",
+                     "いってらっしゃい。", "いかなかったの？", "いかがですか？"]) {
+    ui.inputJa.set("審査員長" + tail);
+    assert.match(ui.spokenOutput.textContent, /shěncháyuánzhǎng /, tail);
+    assert.match(ui.richOutput.innerHTML, /审查员长<rt>shěncháyuánzhǎng</);
+    assert.match(ui.ssmlOutput.textContent, /zh-CN">审查员长</);
+    ui.lintInput.set("審査員長" + tail);
+    assert.match(ui.lintIssues.innerHTML, /<code>審査員長<[/]code>/);
+    ui.lintInput.set("審査員長[shěncháyuánzhǎng]" + tail);
+    assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+  }
+  ui.inputJa.set("長いひも");
+  assert.ok(ui.spokenOutput.textContent.endsWith("ながいひも"));
+  ui.inputJa.set("もう審査員長いらしてますか？");
+  assert.match(ui.spokenOutput.textContent, /もう shěncháyuánzhǎng いらしてますか？$/);
+  for (const tail of ["いですね。", "いらしい。", "そうです。", "いこと", "くつとめた。", "いね。", "いかな？", "いから。", "いって言った。"]) {
+    ui.inputJa.set("審査員長" + tail);
+    assert.match(ui.spokenOutput.textContent, /shěncháyuán なが/);
   }
 });
 

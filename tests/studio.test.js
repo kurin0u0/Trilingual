@@ -522,6 +522,31 @@ test("noun particle に and verbal purpose or difficulty have different readings
   assert.doesNotMatch(ui.lintScoreBox.innerHTML, /^PASS/);
 });
 
+test("kana motion verbs keep the recipient before another word", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const tail of ["にいくつもりです。", "にいくべきだ。", "にくるはずです。", "にくるまで待って。",
+                      "にくるまえに。", "にくるつもり？", "にいくしかない。", "にくるしかない。", "にいくらしい。",
+                      "に来るの？", "に来んの？", "にくんの？", "にこんの？", "にこれる？", "にこねえ？"]) {
+    for (const recipient of ["受取人", "受取り人", "受け取り人"]) {
+      for (const verb of ["助け", "探し", "さがし"]) {
+        ui.inputJa.set(recipient + "を" + verb + tail);
+        const speech = ui.spokenOutput.textContent.replace(" rén を", " rén ");
+        ui.inputJa.set(recipient + verb + tail);
+        assert.equal(ui.spokenOutput.textContent, speech);
+        assert.ok(ui.ssmlOutput.textContent.includes('ja-JP">' + speech.split(" rén ")[1] + "</lang>"));
+        assert.match(ui.richOutput.innerHTML, /人<rt>rén/);
+        ui.lintInput.set(recipient + "[rén]" + verb + tail);
+        assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+      }
+    }
+  }
+  for (const tail of ["にいくつも", "にいくら使った？", "にくるまを出した。", "にくるしむ。", "にくるしかった。", "にこんなに"]) {
+    ui.inputJa.set("人助け" + tail);
+    assert.match(ui.spokenOutput.textContent, /^ひとだすけ/m);
+  }
+});
+
 test("known words and casual verbs after 受取人 do not start native compounds", () => {
   const ui = studio();
   for (const stem of ["受け取り", "受取り", "受取"]) {

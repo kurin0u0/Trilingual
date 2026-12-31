@@ -747,6 +747,33 @@ test("inflected or independent kana can follow the same kanji", () => {
   }
 });
 
+test("activity or role after receiving preserves native nouns and the contrastive copula", () => {
+  const ui = studio();
+  for (const line of readingCases.activity) {
+    ui.inputJa.set(line);
+    assert.ok(ui.spokenOutput.textContent.includes("ひとだすけ"), line);
+    assert.ok(ui.ssmlOutput.textContent.includes("ひとだすけ"), line);
+    ui.lintInput.set(line.replace("人", "人[rén]"));
+    assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/, line);
+  }
+  for (const stem of ["受取", "受取り", "受け取り"]) {
+    for (const tail of readingCases.role) {
+      const line = stem + "人" + tail;
+      ui.inputJa.set(line);
+      assert.ok(ui.spokenOutput.textContent.includes("うけとり rén "), line);
+      assert.ok(ui.ssmlOutput.textContent.includes('zh-CN">人</lang>'), line);
+      ui.lintInput.set(stem + "人[rén]" + tail);
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/, line);
+      ui.lintInput.set(stem + "人[rěn]" + tail);
+      assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/, line);
+    }
+    for (const tail of ["でなしと呼ばれた。", "でなしになった。", "でなしに会った。"]) {
+      ui.inputJa.set(stem + "人" + tail);
+      assert.ok(ui.spokenOutput.textContent.includes("うけとりひとでなし"), stem + tail);
+    }
+  }
+});
+
 test("independent clause after receiving keeps native 人 even without a second object", () => {
   const ui = studio();
   for (const key of ["independent", "recipient"]) {

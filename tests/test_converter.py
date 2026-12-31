@@ -518,6 +518,23 @@ class ConverterTests(unittest.TestCase):
                     if word != surface:
                         self.assertFalse(lint(word + "[" + convert(word).spoken + "]" + tail).passed)
 
+    def test_activity_and_role_after_receiving(self) -> None:
+        for line in READING_CASES["activity"]:
+            with self.subTest(line=line):
+                self.assertIn("ひとだすけ", convert(line).spoken)
+                self.assertTrue(any("ひとだすけ" in part.text for part in to_tts_segments(line)))
+                self.assertFalse(lint(line.replace("人", "人[rén]", 1)).passed)
+        for stem in ("受取", "受取り", "受け取り"):
+            for tail in READING_CASES["role"]:
+                line = stem + "人" + tail
+                with self.subTest(line=line):
+                    self.assertTrue(convert(line).spoken.startswith("うけとり rén "))
+                    self.assertEqual(to_tts_segments(line)[1].text, "人")
+                    self.assertTrue(lint(stem + "人[rén]" + tail).passed)
+                    self.assertFalse(lint(stem + "人[rěn]" + tail).passed)
+            for tail in ("でなしと呼ばれた。", "でなしになった。", "でなしに会った。"):
+                self.assertIn("うけとりひとでなし", convert(stem + "人" + tail).spoken)
+
     def test_independent_clause_after_receiving(self) -> None:
         for key in ("independent", "recipient"):
             recipient = key == "recipient"

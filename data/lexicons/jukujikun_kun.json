@@ -87,6 +87,7 @@
     {"surface": "行き方", "reading": "いきかた", "kind": "kun_compound", "note": "Kun'yomi compound; how to get there"},
     {"surface": "送り方", "reading": "おくりかた", "kind": "kun_compound", "note": "Kun'yomi compound; how to send something"},
     {"surface": "乗り方", "reading": "のりかた", "kind": "kun_compound", "note": "Kun'yomi compound; how to ride"},
+    {"surface": "手渡し方", "reading": "てわたしかた", "kind": "kun_compound", "note": "Kun'yomi compound; how to give something in person"},
     {"surface": "渡し方", "reading": "わたしかた", "kind": "kun_compound", "note": "Kun'yomi compound; how to hand something over"},
     {"surface": "送り仮名", "reading": "おくりがな", "kind": "kun_compound", "note": "Kana written after a kanji stem"},
     {"surface": "送り迎え", "reading": "おくりむかえ", "kind": "kun_compound", "note": "Taking someone somewhere and picking them up"},

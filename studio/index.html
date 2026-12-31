@@ -593,7 +593,7 @@
     const MEAL_VERB_START = new RegExp("^" + MEAL_VERB_RE.source);
     const COMPOUND_BOUNDARY_RE = /(?:[中書书表]|食[後后]|査[後会時外内上人]|查[后会时外内上人])$/;
     // Keep 報告書 intact before 下さい or 頂けますか, but split 審査 + 書類.
-    const DOCUMENT_CONTINUATION = new RegExp("(?!下さ|頂[いかきくけこ]|貰[いわうえおっ]|欲し)" + KANJI_RE.source);
+    const DOCUMENT_CONTINUATION = new RegExp("(?!下さ|頂[いかきくけこ]|貰[いわうえおっ]|欲し|見せ|送[っらりるれろ]|書[いかきくけこ])" + KANJI_RE.source);
     const compoundContinuation = word => /[書书表]$/.test(word) ? DOCUMENT_CONTINUATION : KANJI_RE;
     const LATIN_RE = /^[A-Za-z0-9][A-Za-z0-9_./:+#'-]*/;
     const PUNCT_RE = /^[\s、。，．！？!?,.;:：；「」『』（）()［］\[\]【】…—―・\-"'’”“\n\r\t]+/;
@@ -615,12 +615,12 @@
     const FOREIGN_ATEJI = {"珈琲":["coffee","Ateji for コーヒー"],"煙草":["tobacco","Ateji for タバコ"],"倶楽部":["club","Ateji for クラブ"],"硝子":["glass","Ateji for ガラス"],"麦酒":["beer","Ateji for ビール"]};
 
     // Don't split nouns before しか, すら, かな, くらい or けど.
-    const GODAN_A = "(?:な(?:い|く|かっ|け|きゃ)|[ずれせぬん])";
-    // くんない contracts くれない. Separate いただけますか from 書いた + だけ.
-    const DOCUMENT_REQUEST = "(?:く(?:ださ|れ|らい|ん(?:な(?:い|く|かっ|けれ|きゃ)|ね))|いただ(?:[いかきくこ]|け[るまなれそたて]))";
+    const GODAN_A = "(?:な(?:い|く|かっ|け|きゃ)|ね[ばえぇー]|にゃ|ざ[るらりれ]|され|[ずれせぬん])";
+    // くんない contracts くれない. Distinguish いただけない from 書いた + だけなのに.
+    const DOCUMENT_REQUEST = "(?:く(?:ださ|れ|らい|ん(?:な(?:い|く|かっ|けれ|きゃ)|ね))|いただ(?:[いかきくこ]|け(?:[るまれたてずぬん]|そう|な(?:い|く|かっ|け|きゃ|さそう))))";
     const REVIEW_VERB_RE = new RegExp("^(?:"
-      + "書(?!" + DOCUMENT_REQUEST + ")(?:い(?:[たてと]|ちゃ|ちま)|き(?!っと|れい)|け(?!ど|れど|っこう)|く|か" + GODAN_A + "|こ[うっ])"
-      + "|(?:外|表|費や)(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ" + GODAN_A + "|そ[うっ])"
+      + "書(?!" + DOCUMENT_REQUEST + ")(?:い(?:[たてと]|ちゃ|ちま)|き(?!っと|れい)|け(?!ど|れど|っこう)|く|か" + GODAN_A + "|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
+      + "|(?:外|表|費や)(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ" + GODAN_A + "|そ(?=$|[^ぁ-ゖ]|[うっかよね]))"
       + "|外れ|上(?:が[らりるれろっ]|げ))");
     const REVIEW_VERB_STEMS = {"書":"か", "外":"はず", "表":"あらわ", "上":"あ", "費":"つい"};
     // 額 and 数 need a whole-word match, e.g. 審査員数. Keep 一応数 native.
@@ -720,24 +720,37 @@
       "さん", "さま", "くん", "ちゃん", "どの", "あて", "むけ", "ばらい", "はらい",
       "たち", "ら", "すら", "ばかり", "くらい", "ぐらい", "こそ", "ひとり", "ふたり",
       "あたり", "いる", "いま", "いない", "いらっしゃ", "わか", "または", "および", "もしくは",
+      "これ", "それ", "あれ", "どれ", "こちら", "そちら", "あちら", "くれ", "くださ",
     ];
-    const RECIPIENT_LABELS = ["宛", "払", "向け", "向き", "控え", "扱い", "持ち", "渡し", "選び", "限り", "届出", "無し", "有り"];
+    const RECIPIENT_LABELS = ["宛", "払", "向け", "向き", "控え", "扱い", "持ち", "渡し", "選び", "限り", "届出", "無し", "有り", "代わり"];
     const PERSON_STEM = new RegExp("^" + KANJI_RE.source + "{1,3}(?=" + HIRA_RE.source + ")");
-    const FOLLOWING_VERB = /^(?:ん[だで]|[ぁ-ゖ]?(?:[てたる]|ま[すしせ]|な[いく]|よう|られ))/;
+    // 任せに ends a noun. In 決めといて, と is part of a contraction.
+    const NOUN_BOUNDARY = "(?=$|[^ぁ-ゖ]|[はがをにへのでだもやか]|と(?!い[てた]|[くけこか])|な(?:の|ん|ら|ど|$|[^ぁ-ゖ])"
+      + "|しか|さえ|すら|って|より|まで|ばかり|くらい|ぐらい|です|じゃ)";
+    const PERSON_NOUN_OKURI = new RegExp("^(?:[いきぎしじちびみりえけげせぜねべめれ]|[がわ][りせ]|し[いく])" + NOUN_BOUNDARY);
+    const PERSON_KANA_WORD = new RegExp("^(?:となり(?![、,，])|でなし)" + NOUN_BOUNDARY);
+    const PERSON_KANA_TAIL = new RegExp("^[ぁ-ゖ]{1,2}[いきぎしじちびみりえけげせぜねべめれ]" + NOUN_BOUNDARY);
     function startsPersonWord(text, pos) {
-      for (let end = pos + 2; end <= Math.min(text.length, pos + MAX_LEN); end++) {
-        if (ALL_MULTI.has(text.slice(pos, end))) return true;
-      }
       const tail = pos + 1;
+      for (let end = Math.min(text.length, tail + MAX_LEN); end > tail + 1; end--) {
+        const following = text.slice(tail, end);
+        if (ALL_MULTI.has(following) || simplifiedKango.has(following)) return false;
+      }
+      for (let end = Math.min(text.length, pos + MAX_LEN); end > tail; end--) {
+        const word = text.slice(pos, end);
+        if (ALL_MULTI.has(word)) return !word.endsWith("し") || PERSON_NOUN_OKURI.test(text.slice(end - 1));
+      }
       if (HIRA_RE.test(text[tail])) {
+        // Contrast 人となりを知る with 受取人となります.
+        if (PERSON_KANA_WORD.test(text.slice(tail))) return true;
         if ("ごお".includes(text[tail]) && KANJI_RE.test(text[tail + 1])) return false;
-        return !RECIPIENT_FOLLOWERS.some(s => text.startsWith(s, tail));
+        return !RECIPIENT_FOLLOWERS.some(s => text.startsWith(s, tail)) && PERSON_KANA_TAIL.test(text.slice(tail));
       }
       // Preserve unlisted 人使い, but keep 受取人払い and 受取人書いて intact.
       const stem = PERSON_STEM.exec(text.slice(tail, tail + 4));
       if (!stem || RECIPIENT_LABELS.some(s => text.startsWith(s, tail)) || ON_SUFFIXES.includes(text[tail])) return false;
-      const end = tail + stem[0].length;
-      return !RECIPIENT_FOLLOWERS.some(s => text.startsWith(s, end)) && !FOLLOWING_VERB.test(text.slice(end));
+      if (/^(?:取り|受け|引き|申し)/.test(text.slice(tail)) || REVIEW_VERB_RE.test(text.slice(tail))) return false;
+      return PERSON_NOUN_OKURI.test(text.slice(tail + stem[0].length));
     }
 
     function matchCurated(text, start, opts) {

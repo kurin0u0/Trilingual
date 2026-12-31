@@ -241,7 +241,7 @@ test("recipient readings stop before native words starting with 人", () => {
       ui.lintInput.set(stem + "人[rén]" + word.slice(1) + "です。");
       assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
     }
-    for (const word of ["人知れず", "人づかい", "人まね"]) {
+    for (const word of ["人知れず", "人づかい", "人まね", "人となりを知った。", "人でなしと呼ばれた。"]) {
       ui.inputJa.set(stem + word);
       assert.doesNotMatch(ui.ssmlOutput.textContent, /zh-CN/);
     }
@@ -255,7 +255,8 @@ test("recipient annotations require the recipient at the original position", () 
   ui.optRuby.checked = true;
   for (const [stem, literal] of [["受取", "受取[shòuqǔ]"], ["受取り", "受[shòu]取[qǔ]り"],
                                   ["受け取り", "受[shòu]け取[qǔ]り"]]) {
-    for (const tail of ["宛てに送る。", "払いです。", "向けの案内です。", "さんです。", "って誰？", "すらいない。", "あてです。", "です。"]) {
+    for (const tail of ["宛てに送る。", "払いです。", "向けの案内です。", "さんです。", "となります。", "となりたい。", "でなければ",
+                        "これでいい？", "こちらで合っていますか？", "って誰？", "すらいない。", "あてです。", "です。"]) {
       ui.inputJa.set(stem + "人" + tail);
       assert.match(ui.spokenOutput.textContent, /うけとり rén /);
       assert.match(ui.ssmlOutput.textContent, /zh-CN">人</);
@@ -264,7 +265,7 @@ test("recipient annotations require the recipient at the original position", () 
         assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
       }
     }
-    for (const tail of ["混みです。", "知れず。", "差し指です。", "づてに聞く。"]) {
+    for (const tail of ["混みです。", "知れず。", "差し指です。", "づてに聞く。", "となりを知った。", "でなしと呼ばれた。"]) {
       const bad = "荷物を" + literal + "人[rén]" + tail;
       for (const line of [bad, bad.replaceAll("[", "(").replaceAll("]", ")")]) {
         ui.lintInput.set(line);
@@ -290,6 +291,26 @@ test("unknown 人 compounds with okurigana stay separate from recipient suffixes
       ui.lintInput.set(stem + "人[rén]" + tail);
       assert.doesNotMatch(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
     }
+  }
+});
+
+test("known words and casual verbs after 受取人 do not start native compounds", () => {
+  const ui = studio();
+  for (const stem of ["受け取り", "受取り", "受取"]) {
+    for (const verb of ["確認しといてね。", "変更しといてね。", "書いといてね。", "決めといてね。",
+                        "選んどいてね。", "書くの？", "選ぶよ", "決めるよ", "教えといて", "探してね",
+                        "変えとこう", "書かなきゃ", "決まった？", "選ぼう", "覚えてる？",
+                         "取り消してね", "受け付けたよ"]) {
+      ui.inputJa.set(stem + "人" + verb);
+      assert.match(ui.spokenOutput.textContent, /うけとり rén /);
+      ui.lintInput.set(stem + "人[rén]" + verb);
+      assert.doesNotMatch(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+    }
+    ui.inputJa.set(stem + "人確認しといてね。");
+    assert.match(ui.spokenOutput.textContent, /うけとり rén quèrèn しといてね。$/);
+    assert.match(ui.ssmlOutput.textContent, /ja-JP">うけとり<.*zh-CN">人确认<.*ja-JP">しといてね。</);
+    ui.lintInput.set(stem + "人[rén]确认[quèrèn]しといてね。");
+    assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
   }
 });
 
@@ -437,7 +458,8 @@ test("compound verbs and casual contractions keep 書 in the verb", () => {
   const ui = studio();
   ui.optRuby.checked = true;
   for (const ending of ["き終わった？", "きに行く。", "き終えたよ。", "けそう？", "いといてね！", "いちゃった", "くだけ",
-                        "きなさい", "き直して", "ければ", "かなくて", "こうよ", "くつもり"]) {
+                        "きなさい", "き直して", "ければ", "かなくて", "こうよ", "くつもり",
+                        "かねばならない。", "かされる", "かざるを得ない", "こ！", "こっか？", "こか？"]) {
     ui.inputJa.set("報告書" + ending);
     assert.match(ui.richOutput.innerHTML, /报告<rt>bàogào</);
     assert.match(ui.spokenOutput.textContent, /bàogào か/);
@@ -451,15 +473,18 @@ test("compound verbs and casual contractions keep 書 in the verb", () => {
 test("requests for the report preserve 書 but writing the report keeps the verb", () => {
   const ui = studio();
   ui.optRuby.checked = true;
-  for (const tail of ["くんない？", "くんねえ？", "くんないかな？", "くれない？", "ください。",
-                      "いただけますか？", "いただきました。", "下さい。", "頂けますか？", "貰える？", "欲しい"]) {
+  for (const tail of ["くんない？", "くんねえ？", "くんないかな？", "こそ", "見せてね。", "送ってください。", "くれない？", "ください。",
+                      "いただけますか？", "いただきました。", "下さい。", "頂けますか？", "貰える？", "欲しい",
+                      "いただけない？", "いただけず困っています。", "いただけませんか？", "いただけなかった。",
+                      "いただければ", "いただけぬ", "いただけなくて", "いただけそうです。"]) {
     ui.inputJa.set("報告書" + tail);
     assert.match(ui.richOutput.innerHTML, /报告书<rt>bàogàoshū</);
     assert.match(ui.ssmlOutput.textContent, /zh-CN">报告书<.*ja-JP">/);
     ui.lintInput.set("報告書" + tail);
     assert.ok(ui.lintIssues.innerHTML.includes("<code>報告書</code>"));
   }
-  for (const tail of ["くんだよ。", "くんですか？", "くんなら", "いただけだよ。", "いてください。"]) {
+  for (const tail of ["くんだよ。", "くんですか？", "くんなら", "いただけだよ。", "いてください。",
+                      "いただけなのに、怒られた。", "いただけなんだ。", "いただけなんです。", "いただけなら"]) {
     ui.inputJa.set("報告書" + tail);
     assert.ok(ui.spokenOutput.textContent.endsWith("bàogào か" + tail));
   }

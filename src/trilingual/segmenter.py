@@ -22,7 +22,7 @@ COMPOUND_BOUNDARY_RE = re.compile(r"(?:[中書书表]|食[後后]|査[後会時�
 
 # A request can omit を before 下さい or 頂けますか. Don't split 報告書
 # in that case. The next kanji in 審査書類 belongs to 書類 instead.
-_DOCUMENT_CONTINUATION = re.compile(r"(?!下さ|頂[いかきくけこ]|貰[いわうえおっ]|欲し)" + _KANJI_RE.pattern)
+_DOCUMENT_CONTINUATION = re.compile(r"(?!下さ|頂[いかきくけこ]|貰[いわうえおっ]|欲し|見せ|送[っらりるれろ]|書[いかきくけこ])" + _KANJI_RE.pattern)
 
 
 def compound_continuation(word: str) -> re.Pattern[str]:
@@ -31,13 +31,13 @@ def compound_continuation(word: str) -> re.Pattern[str]:
 
 # Require evidence of a verb after an omitted を. The start of しか, すら,
 # かな, くらい or けど alone must not split a compound such as 報告書.
-_GODAN_A = r"(?:な(?:い|く|かっ|け|きゃ)|[ずれせぬん])"
-# くんない contracts くれない. Separate いただけますか from 書いた + だけ.
-_DOCUMENT_REQUEST = r"(?:く(?:ださ|れ|らい|ん(?:な(?:い|く|かっ|けれ|きゃ)|ね))|いただ(?:[いかきくこ]|け[るまなれそたて]))"
+_GODAN_A = r"(?:な(?:い|く|かっ|け|きゃ)|ね[ばえぇー]|にゃ|ざ[るらりれ]|され|[ずれせぬん])"
+# くんない contracts くれない. Distinguish いただけない from 書いた + だけなのに.
+_DOCUMENT_REQUEST = r"(?:く(?:ださ|れ|らい|ん(?:な(?:い|く|かっ|けれ|きゃ)|ね))|いただ(?:[いかきくこ]|け(?:[るまれたてずぬん]|そう|な(?:い|く|かっ|け|きゃ|さそう))))"
 REVIEW_VERB_RE = re.compile(
     # き and け can take another verb or auxiliary, as in 書き終わる and 書けそう.
-    rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:[たてと]|ちゃ|ちま)|き(?!っと|れい)|け(?!ど|れど|っこう)|く|か{_GODAN_A}|こ[うっ])"
-    rf"|(?:外|表|費や)(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ{_GODAN_A}|そ[うっ])"
+    rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:[たてと]|ちゃ|ちま)|き(?!っと|れい)|け(?!ど|れど|っこう)|く|か{_GODAN_A}|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
+    rf"|(?:外|表|費や)(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ{_GODAN_A}|そ(?=$|[^ぁ-ゖ]|[うっかよね]))"
     r"|外れ|上(?:が[らりるれろっ]|げ)"
 )
 _REVIEW_VERB_STEMS = {"書": "か", "外": "はず", "表": "あらわ", "上": "あ", "費": "つい"}
@@ -349,28 +349,50 @@ _RECIPIENT_FOLLOWERS = _GRAMMAR_FOLLOWERS + (
     "さん", "さま", "くん", "ちゃん", "どの", "あて", "むけ", "ばらい", "はらい",
     "たち", "ら", "すら", "ばかり", "くらい", "ぐらい", "こそ", "ひとり", "ふたり",
     "あたり", "いる", "いま", "いない", "いらっしゃ", "わか", "または", "および", "もしくは",
+    "これ", "それ", "あれ", "どれ", "こちら", "そちら", "あちら", "くれ", "くださ",
 )
-_RECIPIENT_LABELS = ("宛", "払", "向け", "向き", "控え", "扱い", "持ち", "渡し", "選び", "限り", "届出", "無し", "有り")
+_RECIPIENT_LABELS = ("宛", "払", "向け", "向き", "控え", "扱い", "持ち", "渡し", "選び", "限り", "届出", "無し", "有り", "代わり")
 _PERSON_STEM = re.compile(_KANJI_RE.pattern + r"{1,3}(?=" + _HIRA_RE.pattern + ")")
-_FOLLOWING_VERB = re.compile(r"(?:ん[だで]|[ぁ-ゖ]?(?:[てたる]|ま[すしせ]|な[いく]|よう|られ))")
+# Require a noun-like ending AND a boundary. In 決めといて the と belongs
+# to a contraction of ておいて, whereas 任せに ends the noun before に.
+_NOUN_BOUNDARY = (
+    r"(?=$|[^ぁ-ゖ]|[はがをにへのでだもやか]|と(?!い[てた]|[くけこか])|な(?:の|ん|ら|ど|$|[^ぁ-ゖ])"
+    r"|しか|さえ|すら|って|より|まで|ばかり|くらい|ぐらい|です|じゃ)"
+)
+_PERSON_NOUN_OKURI = re.compile(r"(?:[いきぎしじちびみりえけげせぜねべめれ]|[がわ][りせ]|し[いく])" + _NOUN_BOUNDARY)
+_PERSON_KANA_WORD = re.compile(r"(?:となり(?![、,，])|でなし)" + _NOUN_BOUNDARY)
+_PERSON_KANA_TAIL = re.compile(r"[ぁ-ゖ]{1,2}[いきぎしじちびみりえけげせぜねべめれ]" + _NOUN_BOUNDARY)
 
 
 def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
     """Distinguish 受け取り + 人混み from 受け取り人 + 用."""
-    if any(text[pos:end] in lex.all_surfaces
-           for end in range(pos + 2, min(len(text), pos + lex.max_surface_len) + 1)):
-        return True
     tail = pos + 1
+    limit = min(len(text), tail + lex.max_surface_len)
+    for end in range(limit, tail + 1, -1):
+        following = text[tail:end]
+        if following in lex.all_surfaces or following in lex.simplified_kango:
+            return False  # 受取人 + 確認 / 确认, even before しといて
+    for end in range(min(len(text), pos + lex.max_surface_len), tail, -1):
+        word = text[pos:end]
+        if word in lex.all_surfaces:
+            # 人探し is a noun, but 探して is an action following the recipient.
+            return not word.endswith("し") or bool(_PERSON_NOUN_OKURI.match(text, end - 1))
     if _HIRA_RE.match(text, tail):
+        # Match the whole noun before treating と or で as a particle.
+        # Contrast 人となりを知る with 受取人となります.
+        if _PERSON_KANA_WORD.match(text, tail):
+            return True
         if text[tail] in "ごお" and _KANJI_RE.match(text, tail + 1):
             return False  # 受取人ご本人
-        return not text.startswith(_RECIPIENT_FOLLOWERS, tail)  # 人づかい
+        return not text.startswith(_RECIPIENT_FOLLOWERS, tail) and bool(_PERSON_KANA_TAIL.match(text, tail))
     # An unlisted native noun can have a kanji stem before its kana (人使い).
     # Keep labels like 受取人払い and actions like 受取人書いて separate.
     stem = _PERSON_STEM.match(text, tail)
     if not stem or text.startswith(_RECIPIENT_LABELS, tail) or text[tail] in _ON_SUFFIXES:
         return False
-    return not (text.startswith(_RECIPIENT_FOLLOWERS, stem.end()) or _FOLLOWING_VERB.match(text, stem.end()))
+    if text.startswith(("取り", "受け", "引き", "申し"), tail) or REVIEW_VERB_RE.match(text, tail):
+        return False
+    return bool(_PERSON_NOUN_OKURI.match(text, stem.end()))
 
 
 def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) -> Token | None:

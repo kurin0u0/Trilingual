@@ -162,7 +162,7 @@ class ConverterTests(unittest.TestCase):
                                      [("ja", "うけとり" + reading)])
                     self.assertFalse(lint(stem + "人[rén]" + word[1:] + "です。").passed)
             self.assertEqual(convert(stem + "人用").spoken, "うけとり rén yòng")
-            for word in ("人知れず", "人づかい", "人まね"):
+            for word in ("人知れず", "人づかい", "人まね", "人となりを知った。", "人でなしと呼ばれた。"):
                 self.assertEqual([s.bucket for s in to_tts_segments(stem + word)], ["ja"])
         for text in ("荷物を受け取り人混みの中へ戻った。", "書類を受け取り人差し指でボタンを押した。"):
             self.assertNotIn("人[rén]", convert(text).ruby)
@@ -170,7 +170,8 @@ class ConverterTests(unittest.TestCase):
     def test_recipient_boundary_with_following_words_and_literal_annotations(self) -> None:
         for stem, literal in (("受取", "受取[shòuqǔ]"), ("受取り", "受[shòu]取[qǔ]り"),
                               ("受け取り", "受[shòu]け取[qǔ]り")):
-            for tail in ("宛てに送る。", "払いです。", "向けの案内です。", "さんです。", "って誰？", "すらいない。", "あてです。", "です。"):
+            for tail in ("宛てに送る。", "払いです。", "向けの案内です。", "さんです。", "となります。", "となりたい。", "でなければ",
+                        "これでいい？", "こちらで合っていますか？", "って誰？", "すらいない。", "あてです。", "です。"):
                 with self.subTest(stem=stem, tail=tail):
                     text = stem + "人" + tail
                     self.assertIn("人[rén]", convert(text).ruby)
@@ -178,7 +179,7 @@ class ConverterTests(unittest.TestCase):
                     self.assertEqual(to_tts_segments(text)[1].text, "人")
                     self.assertTrue(lint(stem + "人[rén]" + tail).passed)
                     self.assertTrue(lint(literal + "人[rén]" + tail).passed)
-            for tail in ("混みです。", "知れず。", "差し指です。", "づてに聞く。"):
+            for tail in ("混みです。", "知れず。", "差し指です。", "づてに聞く。", "となりを知った。", "でなしと呼ばれた。"):
                 bad = "荷物を" + literal + "人[rén]" + tail
                 self.assertFalse(lint(bad).passed, bad)
                 self.assertFalse(lint(bad.replace("[", "(").replace("]", ")")).passed, bad)
@@ -198,6 +199,24 @@ class ConverterTests(unittest.TestCase):
                     self.assertIn("人[rén]", convert(stem + "人" + tail).ruby)
                     issues = lint(stem + "人[rén]" + tail).issues
                     self.assertNotIn("WRONG_JUKUJIKUN_PINYIN", {i.code for i in issues})
+
+    def test_recipient_before_an_action_with_no_particle(self) -> None:
+        for stem in ("受け取り", "受取り", "受取"):
+            for verb in ("確認しといてね。", "変更しといてね。", "書いといてね。", "決めといてね。",
+                         "選んどいてね。", "書くの？", "選ぶよ", "決めるよ", "教えといて", "探してね",
+                         "変えとこう", "書かなきゃ", "決まった？", "選ぼう", "覚えてる？",
+                         "取り消してね", "受け付けたよ"):
+                with self.subTest(stem=stem, verb=verb):
+                    line = stem + "人" + verb
+                    result = convert(line)
+                    self.assertTrue(result.spoken.startswith("うけとり rén "))
+                    self.assertEqual(to_tts_segments(line)[1].bucket, "zh")
+                    self.assertTrue(lint(result.ruby).passed, result.ruby)
+            line = stem + "人確認しといてね。"
+            self.assertEqual(convert(line).spoken, "うけとり rén quèrèn しといてね。")
+            self.assertEqual([(s.bucket, s.text) for s in to_tts_segments(line)],
+                             [("ja", "うけとり"), ("zh", "人确认"), ("ja", "しといてね。")])
+            self.assertTrue(lint(stem + "人[rén]确认[quèrèn]しといてね。").passed)
 
     def test_clothes_with_particles_and_surname(self) -> None:
         for tail in ("っていいよね。", "すらない。", "ばかりです。", "しかない。", "くらい"):
@@ -342,7 +361,8 @@ class ConverterTests(unittest.TestCase):
 
     def test_report_before_inflected_write_is_not_a_document(self) -> None:
         for ending in ("き終わった？", "きに行く。", "き終えたよ。", "けそう？", "いといてね！", "いちゃった", "くだけ",
-                       "きなさい", "き直して", "ければ", "かなくて", "こうよ", "くつもり"):
+                       "きなさい", "き直して", "ければ", "かなくて", "こうよ", "くつもり",
+                        "かねばならない。", "かされる", "かざるを得ない", "こ！", "こっか？", "こか？"):
             with self.subTest(ending=ending):
                 text = "報告書" + ending
                 self.assertEqual(convert(text).ruby, "报告[bàogào]書" + ending)
@@ -353,8 +373,10 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(convert("先に報告書いといてね。").spoken, "先に bàogào かいといてね。")
 
     def test_requests_for_a_report_are_distinct_from_writing_one(self) -> None:
-        for tail in ("くんない？", "くんねえ？", "くんないかな？", "くれない？", "ください。",
-                     "いただけますか？", "いただきました。", "下さい。", "頂けますか？", "貰える？", "欲しい"):
+        for tail in ("くんない？", "くんねえ？", "くんないかな？", "こそ", "見せてね。", "送ってください。", "くれない？", "ください。",
+                     "いただけますか？", "いただきました。", "下さい。", "頂けますか？", "貰える？", "欲しい",
+                      "いただけない？", "いただけず困っています。", "いただけませんか？", "いただけなかった。",
+                      "いただければ", "いただけぬ", "いただけなくて", "いただけそうです。"):
             with self.subTest(tail=tail):
                 line = "報告書" + tail
                 self.assertEqual(convert(line).ruby, "报告书[bàogàoshū]" + tail)
@@ -362,7 +384,8 @@ class ConverterTests(unittest.TestCase):
                                  [("zh", "报告书"), ("ja", tail)])
                 self.assertEqual([i.span for i in lint(line).issues if i.code == "SHINJITAI_UNANNOTATED_KANGO"],
                                  ["報告書"])
-        for tail in ("くんだよ。", "くんですか？", "くんなら", "いただけだよ。", "いてください。"):
+        for tail in ("くんだよ。", "くんですか？", "くんなら", "いただけだよ。", "いてください。",
+                      "いただけなのに、怒られた。", "いただけなんだ。", "いただけなんです。", "いただけなら"):
             self.assertEqual(convert("報告書" + tail).spoken, "bàogào か" + tail)
 
     def test_numeric_hours_preserve_native_time_and_durations(self) -> None:

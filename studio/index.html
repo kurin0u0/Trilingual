@@ -739,6 +739,8 @@
     };
 
     const RECIPIENT_WORDS = ["受け取り人", "受取り人", "受取人"];
+    // In 手紙を受け取り人の優しさを知った, two objects mark separate actions.
+    const NEXT_OBJECT = /^(?:の(?:(?![をにへで]|から|まで)[ぁ-ゖァ-ヺー一-龯々])+|に[おご]?[一-龯々ァ-ヺー]+)?を(?!通[しじ]|介し|経[由て])/;
     const RECIPIENT_LABELS = ["宛", "払", "向け", "向き", "控え", "扱い", "持ち", "渡し", "選び", "限り", "届出", "無し", "有り", "代わり"];
     const PERSON_STEM = new RegExp("^" + KANJI_RE.source + "{1,3}(?=" + HIRA_RE.source + ")");
     // 任せに ends a noun. In 決めといて, と is part of a contraction.
@@ -753,10 +755,13 @@
       + "|き(?:ま[すしせ]|た[いくかけ]|な(?:よ|さい|$|[^ぁ-ゖ])|ゃ)"
       + "|く(?!らべ|べつ)|け(?=$|[^ぁ-ゖ]|[よねやなっとばるれてたず]|そう|ま[すしせ]|ん(?:[のだな]|$|[^ぁ-ゖ]))"
       + "|こ(?:う(?!い[うっ]|した)|(?=$|[^ぁ-ゖ]|[っかよねな])))";
+    // いくじ and 幾 + counter can take particles. Keep いくじかん and いくどころ verbal.
+    const IKU_NOMINAL = "ら(?!し[いくかけさそ])|つ(?!もり)|ばく|ぶん|たの|じなし"
+      + "|(?:じ|ど|にん|ねん|にち|せん|まん|おく|ひゃく)(?=$|[^ぁ-ゖ]|[をがはのにへでもとやだ]|か(?!ん)|な[らんど]|から|まで|って|しか|さえ)";
     // にくい and に行く can extend the verb. にくわしい starts with a particle.
     // いくつもり and くるまい start with a verb. いくつ and くるまいす are whole words.
     const NI_PURPOSE = new RegExp("^に(?:[行来][ぁ-ゖ]"
-      + "|いく(?!ら(?!し[いくかけさそ])|つ(?!もり))|ゆく"
+      + "|いく(?!" + IKU_NOMINAL + ")|ゆく"
       + "|くる(?!まい[すス]|ま(?![でえい]|もなく)|し(?:[いくさまみむめもん]|か[っろ]|けれ|そう))"
       + "|きた(?!い(?:し[なてたま]|す[るれ]|さ[せれ]|を)|え|な[いくかけさ]|く[すし])|こい(?=$|[^ぁ-ゖ]|[よねなぞぜかとのんもわがけっ])"
       + "|[いゆ](?:っ[たてちと]|き(?:ま[すしせ]|た[いくかけ]|な[がさよ])|か[なずれせぬん]|け[るたてなまばそ]|こ[うっ])"
@@ -839,6 +844,8 @@
     }
     function startsPersonWord(text, pos) {
       const tail = pos + 1;
+      if ((text.endsWith("を受け取り", pos) || text.endsWith("を受取り", pos))
+          && NEXT_OBJECT.test(text.slice(tail))) return true;
       const per = PER_RECIPIENT.exec(text.slice(tail));
       if (per) {
         const context = per[0] === "ごと" ? OTHER_PEOPLES_AFFAIRS : PERSONAL_MANNER;

@@ -146,6 +146,7 @@
     {"surface": "人影", "reading": "ひとかげ", "kind": "kun_compound", "note": "Kun'yomi compound; human figure"},
     {"surface": "人波", "reading": "ひとなみ", "kind": "kun_compound", "note": "Kun'yomi compound; crowd"},
     {"surface": "受け取り", "reading": "うけとり", "kind": "kun_compound", "note": "Kun'yomi compound; receipt"},
+    {"surface": "受取り", "reading": "うけとり", "kind": "kun_compound", "note": "Short spelling of 受け取り"},
     {"surface": "取り組み", "reading": "とりくみ", "kind": "kun_compound", "note": "Kun'yomi compound; initiative/effort"},
     {"surface": "組み合わせ", "reading": "くみあわせ", "kind": "kun_compound", "note": "Kun'yomi compound; combination"},
     {"surface": "問い合わせ", "reading": "といあわせ", "kind": "kun_compound", "note": "Kun'yomi compound; inquiry"},

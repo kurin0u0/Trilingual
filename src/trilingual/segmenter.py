@@ -375,6 +375,9 @@ def make_mixed_token(surface: str, entry: dict[str, Any], options: ConvertOption
 
 
 _RECIPIENT_WORDS = ("受け取り人", "受取り人", "受取人")
+# In 手紙を受け取り人の優しさを知った, two objects mark separate
+# actions even without a comma. Stop at a destination or clause break.
+_NEXT_OBJECT = re.compile(r"(?:の(?:(?![をにへで]|から|まで)[ぁ-ゖァ-ヺー一-龯々])+|に[おご]?[一-龯々ァ-ヺー]+)?を(?!通[しじ]|介し|経[由て])")
 _RECIPIENT_LABELS = ("宛", "払", "向け", "向き", "控え", "扱い", "持ち", "渡し", "選び", "限り", "届出", "無し", "有り", "代わり")
 _PERSON_STEM = re.compile(_KANJI_RE.pattern + r"{1,3}(?=" + _HIRA_RE.pattern + ")")
 # Require a noun-like ending AND a boundary. In 決めといて the と belongs
@@ -397,13 +400,19 @@ _TE_OKU = (
     r"|く(?!らべ|べつ)|け(?=$|[^ぁ-ゖ]|[よねやなっとばるれてたず]|そう|ま[すしせ]|ん(?:[のだな]|$|[^ぁ-ゖ]))"
     r"|こ(?:う(?!い[うっ]|した)|(?=$|[^ぁ-ゖ]|[っかよねな])))"
 )
+# いく can begin a noun (いくじ) or a quantity (幾 + counter).
+# Check the particle too: いくじかん is 行く + 時間, いくどころ is 行く + どころ.
+_IKU_NOMINAL = (
+    r"ら(?!し[いくかけさそ])|つ(?!もり)|ばく|ぶん|たの|じなし"
+    r"|(?:じ|ど|にん|ねん|にち|せん|まん|おく|ひゃく)(?=$|[^ぁ-ゖ]|[をがはのにへでもとやだ]|か(?!ん)|な[らんど]|から|まで|って|しか|さえ)"
+)
 # After に, require inflected にくい or a motion verb. A separate
 # word like くわしい or いくら can follow the particle on a noun.
 # The plain verb can modify another word (いくつもり, くるまで).
 # Check the entire noun くるまいす before interpreting くるまい as 来る + まい.
 _NI_PURPOSE = re.compile(
     r"に(?:[行来][ぁ-ゖ]"
-    r"|いく(?!ら(?!し[いくかけさそ])|つ(?!もり))|ゆく"
+    rf"|いく(?!{_IKU_NOMINAL})|ゆく"
     r"|くる(?!まい[すス]|ま(?![でえい]|もなく)|し(?:[いくさまみむめもん]|か[っろ]|けれ|そう))"
     r"|きた(?!い(?:し[なてたま]|す[るれ]|さ[せれ]|を)|え|な[いくかけさ]|く[すし])|こい(?=$|[^ぁ-ゖ]|[よねなぞぜかとのんもわがけっ])"
     r"|[いゆ](?:っ[たてちと]|き(?:ま[すしせ]|た[いくかけ]|な[がさよ])|か[なずれせぬん]|け[るたてなまばそ]|こ[うっ])"
@@ -519,6 +528,8 @@ def _person_verb_follows(word: str, text: str, end: int) -> bool:
 def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
     """Distinguish 受け取り + 人混み from 受け取り人 + 用."""
     tail = pos + 1
+    if text.endswith(("を受け取り", "を受取り"), 0, pos) and _NEXT_OBJECT.match(text, tail):
+        return True
     per = _PER_RECIPIENT.match(text, tail)
     if per:
         context = _OTHER_PEOPLES_AFFAIRS if per[0] == "ごと" else _PERSONAL_MANNER

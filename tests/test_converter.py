@@ -403,6 +403,33 @@ class ConverterTests(unittest.TestCase):
                 self.assertNotIn("人[rén]", convert(line).ruby)
                 self.assertFalse(lint(line.replace("人", "人[rén]")).passed)
 
+    def test_receiving_then_an_independent_person_without_a_comma(self) -> None:
+        for stem in ("受け取り", "受取り"):
+            for obj, tail in (("荷物", "を助けた。"), ("手紙", "の優しさを知った。"),
+                              ("本", "の気持ちを考えた。"), ("地図", "に道を聞いた。")):
+                left = obj + "を" + stem
+                line = left + "人" + tail
+                spaced = left + "、人" + tail
+                self.assertEqual(convert(line).spoken, convert(spaced).spoken.replace("、", ""))
+                self.assertIn("うけとりひと", convert(line).spoken)
+                self.assertTrue(any("うけとりひと" in s.text for s in to_tts_segments(line)))
+                self.assertFalse(lint(left + "人[rén]" + tail).passed)
+        for line in ("受け取り人を確認した。", "受け取り人の名前を聞いた。", "荷物を受け取り人に渡した。",
+                     "荷物を受け取り人の家に届けた。", "荷物を受け取り人に渡し、手紙を読んだ。"):
+            self.assertIn("人[rén]", convert(line).ruby)
+            self.assertTrue(lint(convert(line).ruby).passed)
+
+    def test_kana_iku_can_start_an_independent_word(self) -> None:
+        for tail in ("にいくじが必要だ。", "にいくばくかのお金を使った。", "にいくぶん慣れた。",
+                     "にいくども参加した。", "にいくにんもの大人が来た。"):
+            for prefix in ("", "荷物を受け取り"):
+                line = prefix + "人助け" + tail
+                self.assertIn("ひとだすけ", convert(line).spoken)
+                self.assertTrue(any("ひとだすけ" in s.text for s in to_tts_segments(line)))
+                self.assertFalse(lint(prefix + "人[rén]助け" + tail).passed)
+        for tail in ("にいくじかんだ。", "にいくじゅんびをする。", "にいくじゃん。", "にいくつもり。", "にいくどころじゃない。"):
+            self.assertEqual(convert("受取人助け" + tail).spoken, "うけとり rén たすけ" + tail)
+
     def test_kana_after_recipient_and_unpunctuated_continuations(self) -> None:
         for stem in ("受け取り", "受取り", "受取"):
             for word in ("人あしらいの良い店員", "人さわがせな話", "人づかいの荒い店",

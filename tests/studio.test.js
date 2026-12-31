@@ -565,6 +565,48 @@ test("the noun くるまいす keeps 人助け intact after 受け取り", () =>
   }
 });
 
+test("receiving something and acting on a person can omit the comma", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const stem of ["受け取り", "受取り"]) {
+    for (const [object, tail] of [["荷物", "を助けた。"], ["手紙", "の優しさを知った。"],
+                                  ["本", "の気持ちを考えた。"], ["地図", "に道を聞いた。"]]) {
+      const left = object + "を" + stem;
+      ui.inputJa.set(left + "、人" + tail);
+      const speech = ui.spokenOutput.textContent.replace("、", "");
+      ui.inputJa.set(left + "人" + tail);
+      assert.equal(ui.spokenOutput.textContent, speech);
+      assert.match(ui.spokenOutput.textContent, /うけとりひと/);
+      assert.match(ui.ssmlOutput.textContent, /うけとりひと/);
+      ui.lintInput.set(left + "人[rén]" + tail);
+      assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+    }
+  }
+  for (const line of ["受け取り人を確認した。", "受け取り人の名前を聞いた。", "荷物を受け取り人に渡した。",
+                      "荷物を受け取り人の家に届けた。", "荷物を受け取り人に渡し、手紙を読んだ。"]) {
+    ui.inputJa.set(line);
+    assert.match(ui.richOutput.innerHTML, /人<rt>rén/);
+  }
+});
+
+test("いくじ and いくばくか after a noun are distinct from いく before じかん", () => {
+  const ui = studio();
+  for (const tail of ["にいくじが必要だ。", "にいくばくかのお金を使った。", "にいくぶん慣れた。",
+                      "にいくども参加した。", "にいくにんもの大人が来た。"]) {
+    for (const prefix of ["", "荷物を受け取り"]) {
+      ui.inputJa.set(prefix + "人助け" + tail);
+      assert.match(ui.spokenOutput.textContent, /ひとだすけ/);
+      assert.match(ui.ssmlOutput.textContent, /ひとだすけ/);
+      ui.lintInput.set(prefix + "人[rén]助け" + tail);
+      assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+    }
+  }
+  for (const tail of ["にいくじかんだ。", "にいくじゅんびをする。", "にいくじゃん。", "にいくつもり。", "にいくどころじゃない。"]) {
+    ui.inputJa.set("受取人助け" + tail);
+    assert.ok(ui.spokenOutput.textContent.endsWith("うけとり rén たすけ" + tail));
+  }
+});
+
 test("known words and casual verbs after 受取人 do not start native compounds", () => {
   const ui = studio();
   for (const stem of ["受け取り", "受取り", "受取"]) {

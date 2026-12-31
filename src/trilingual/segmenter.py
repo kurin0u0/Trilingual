@@ -369,9 +369,13 @@ _PERSON_STEM = re.compile(_KANJI_RE.pattern + r"{1,3}(?=" + _HIRA_RE.pattern + "
 # Require a noun-like ending AND a boundary. In 決めといて the と belongs
 # to a contraction of ておいて, whereas 任せに ends the noun before に.
 # Common auxiliaries continue the preceding verb, including in
-# 探しにくい and 決め直す. They are not particles or a new clause.
+# 探しにくい, 探し出す and 助け出す. Both verb classes take these endings.
+_COMPOUND_VERB = (
+    r"(?:[出直]|起こ|なお)[さしすせそ]|だ(?:[さすせ]|そ[うっ]|し[たてまにち])|[合あ][わいうえおっ]|[上あ]げ"
+    r"|切[らりるれろっ]|抜[かきくけこい]|かけ|はじめ|終[わえ]|始め|続け|忘れ|すぎ|過ぎ|間違え|損ね"
+)
 _NOUN_BOUNDARY = (
-    r"(?!(?:にく|やす|がた)[いくかさ]|がち|かけ|はじめ|直[さしすせそ]|終[わえ]|始め|続け|忘れ|過ぎ|間違え|損ね)"
+    rf"(?!(?:にく|やす|がた)[いくかさ]|がち|{_COMPOUND_VERB})"
     r"(?=$|[^ぁ-ゖ]|[はがをにへのでだもやか]|と(?!い[てた]|[くけこか])|な(?:の|ん|ら|ど|$|[^ぁ-ゖ])"
     r"|しか|さえ|すら|こそ|って|より|まで|ばかり|くらい|ぐらい|です|じゃ)"
 )
@@ -393,7 +397,7 @@ _PERSON_VERBAL_NOUN = {"人探し", "人さがし", "人違い", "人ちがい",
 # A particle, copula or する can follow the noun 人助け or 人まね.
 _ICHIDAN_CONTINUATION = re.compile(
     r"(?:[るれろたてずぬん]|ま[すしせ]|な(?:い|く|かっ|け|きゃ|がら|さい|よ)|ね[ばえぇ]|られ|らん|させ|よう|よっ|そう"
-    r"|ちゃ|ちま|と(?:い[たて]|[くけこ]|か[なずね])|に(?:く|[来行][ぁ-ゖ]|い[くっきかけこ]|きて)|やす|づら|がた|かけ|すぎ|過ぎ|直[さしすせそ]|始め|続け|終[わえ]|忘れ|損ね)"
+    rf"|ちゃ|ちま|と(?:い[たて]|[くけこ]|か[なずね])|に(?:く|[来行][ぁ-ゖ]|い[くっきかけこ]|きて)|やす|づら|がた|{_COMPOUND_VERB})"
 )
 _ADJECTIVE_END = re.compile(r"く|か[っろ]|けれ|さ|そう|すぎ|過ぎ|げ|が[らりるれろっ]|め|[！!？?…]")
 
@@ -404,6 +408,13 @@ def _person_adjective_reading(word: str, text: str, end: int, lex: Lexicon) -> s
         return ""
     entry = lex.jukujikun_kun.get(word + "い")
     return entry.get("reading", "").removesuffix("い") if entry else ""
+
+
+def _person_verb_follows(word: str, text: str, end: int) -> bool:
+    """Distinguish 人 + 助けて from the voiced noun 人助け after any prefix."""
+    if word.endswith(("け", "せ", "ね")) and word != "人だすけ":
+        return bool(_ICHIDAN_CONTINUATION.match(text, end))
+    return word in _PERSON_VERBAL_NOUN and not _PERSON_NOUN_OKURI.match(text, end - 1)
 
 
 def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
@@ -425,11 +436,7 @@ def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
         word = text[pos:end]
         if word in lex.all_surfaces:
             # 人探し can be a noun, but 探して and 違います are predicates.
-            if word.endswith(("け", "せ", "ね")) and word != "人だすけ":
-                return not _ICHIDAN_CONTINUATION.match(text, end)
-            if word in _PERSON_VERBAL_NOUN:
-                return bool(_PERSON_NOUN_OKURI.match(text, end - 1))
-            return True
+            return not _person_verb_follows(word, text, end)
         if _person_adjective_reading(word, text, end, lex):
             return True
     if _HIRA_RE.match(text, tail):
@@ -454,6 +461,11 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
         if word == "服部" and text.startswith(("門", "分", "品", "署", "材", "屋", "隊"), start + length):
             continue
         if word in lex.jukujikun_kun:
+            if (word.startswith("人") and "人" in lex.jukujikun_kun and word[1:] in lex.jukujikun_kun
+                    and _person_verb_follows(word, text, start + length)):
+                # この人助けて separates ひと and たすけ. Let the next step
+                # match the unvoiced stem, just as it does after を.
+                word = "人"
             entry = lex.jukujikun_kun[word]
             kind = entry.get("kind", "kun_compound")
             return Token(

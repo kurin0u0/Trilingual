@@ -732,8 +732,9 @@
     const RECIPIENT_LABELS = ["宛", "払", "向け", "向き", "控え", "扱い", "持ち", "渡し", "選び", "限り", "届出", "無し", "有り", "代わり"];
     const PERSON_STEM = new RegExp("^" + KANJI_RE.source + "{1,3}(?=" + HIRA_RE.source + ")");
     // 任せに ends a noun. In 決めといて, と is part of a contraction.
-    // 探しにくい and 決め直す continue a verb.
-    const NOUN_BOUNDARY = "(?!(?:にく|やす|がた)[いくかさ]|がち|かけ|はじめ|直[さしすせそ]|終[わえ]|始め|続け|忘れ|過ぎ|間違え|損ね)"
+    // 探し出す and 助け出す share the same verb endings.
+    const COMPOUND_VERB = "(?:[出直]|起こ|なお)[さしすせそ]|だ(?:[さすせ]|そ[うっ]|し[たてまにち])|[合あ][わいうえおっ]|[上あ]げ|切[らりるれろっ]|抜[かきくけこい]|かけ|はじめ|終[わえ]|始め|続け|忘れ|すぎ|過ぎ|間違え|損ね";
+    const NOUN_BOUNDARY = "(?!(?:にく|やす|がた)[いくかさ]|がち|" + COMPOUND_VERB + ")"
       + "(?=$|[^ぁ-ゖ]|[はがをにへのでだもやか]|と(?!い[てた]|[くけこか])|な(?:の|ん|ら|ど|$|[^ぁ-ゖ])"
       + "|しか|さえ|すら|こそ|って|より|まで|ばかり|くらい|ぐらい|です|じゃ)";
     const PERSON_NOUN_OKURI = new RegExp("^(?:[いきぎしじちびみりえけげせぜねべめれ]|[がわ][りせ]|し[いく])" + NOUN_BOUNDARY);
@@ -745,11 +746,15 @@
     const PERSONAL_MANNER = /^(?:だけ|こそ)?[のがはもを]?(?:とても|すごく|あまり|かなり|たいへん|実に|特に|ずいぶん|わりと)?(?:[良よ悪][いくかさ]|いい|わる[いくかさ]|柔らか|やわらか|穏やか|おだやか|ソフト)/;
     const PERSON_VERBAL_NOUN = new Set(["人探し", "人さがし", "人違い", "人ちがい", "人あしらい", "人さらい"]);
     // 助けて and まねた are verbs, while 人助けを and 人まねする use the noun.
-    const ICHIDAN_CONTINUATION = /^(?:[るれろたてずぬん]|ま[すしせ]|な(?:い|く|かっ|け|きゃ|がら|さい|よ)|ね[ばえぇ]|られ|らん|させ|よう|よっ|そう|ちゃ|ちま|と(?:い[たて]|[くけこ]|か[なずね])|に(?:く|[来行][ぁ-ゖ]|い[くっきかけこ]|きて)|やす|づら|がた|かけ|すぎ|過ぎ|直[さしすせそ]|始め|続け|終[わえ]|忘れ|損ね)/;
+    const ICHIDAN_CONTINUATION = new RegExp("^(?:[るれろたてずぬん]|ま[すしせ]|な(?:い|く|かっ|け|きゃ|がら|さい|よ)|ね[ばえぇ]|られ|らん|させ|よう|よっ|そう|ちゃ|ちま|と(?:い[たて]|[くけこ]|か[なずね])|に(?:く|[来行][ぁ-ゖ]|い[くっきかけこ]|きて)|やす|づら|がた|" + COMPOUND_VERB + ")");
     // Use the same dictionary form for boundary detection and speech.
     function personAdjectiveReading(word, text, end) {
       if (!/[しこ]$/.test(word) || !/^(?:く|か[っろ]|けれ|さ|そう|すぎ|過ぎ|げ|が[らりるれろっ]|め|[！!？?…])/.test(text.slice(end))) return "";
       return (JUKU[word + "い"]?.reading || "").replace(/い$/, "");
+    }
+    function personVerbFollows(word, text, end) {
+      if (/[けせね]$/.test(word) && word !== "人だすけ") return ICHIDAN_CONTINUATION.test(text.slice(end));
+      return PERSON_VERBAL_NOUN.has(word) && !PERSON_NOUN_OKURI.test(text.slice(end - 1));
     }
     function startsPersonWord(text, pos) {
       const tail = pos + 1;
@@ -769,9 +774,7 @@
           if (personAdjectiveReading(word, text, end)) return true;
           continue;
         }
-        if (/[けせね]$/.test(word) && word !== "人だすけ") return !ICHIDAN_CONTINUATION.test(text.slice(end));
-        if (PERSON_VERBAL_NOUN.has(word)) return PERSON_NOUN_OKURI.test(text.slice(end - 1));
-        return true;
+        return !personVerbFollows(word, text, end);
       }
       // Never look through a kana predicate for a possible noun ending.
       if (HIRA_RE.test(text[tail])) return PERSON_KANA_WORD.test(text.slice(tail));
@@ -788,9 +791,12 @@
         // Don't read 制服部門 or 洋服部分 as the surname 服部.
         if (surface === "服部" && /[門分品署材屋隊]/.test(text[start + len])) continue;
         if (JUKU[surface]) {
-          const e = JUKU[surface];
+          // この人助けて keeps ひと and たすけ separate, even without を.
+          const split = surface[0] === "人" && JUKU["人"] && JUKU[surface.slice(1)] && personVerbFollows(surface, text, start + len);
+          const word = split ? "人" : surface;
+          const e = JUKU[word];
           const stratum = (e.kind === "jukujikun" || e.kind === "ateji") ? "ja_jukujikun" : "ja_kun";
-          return { surface, stratum, bucket: "ja", output: surface, reading_ja: e.reading || "", note: e.note || "" };
+          return { surface: word, stratum, bucket: "ja", output: word, reading_ja: e.reading || "", note: e.note || "" };
         }
         if (surface[0] === "人") {
           const reading = personAdjectiveReading(surface, text, start + len);

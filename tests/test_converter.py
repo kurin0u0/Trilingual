@@ -220,7 +220,8 @@ class ConverterTests(unittest.TestCase):
 
     def test_helping_a_recipient_is_distinct_from_the_noun_hito_dasuke(self) -> None:
         for stem in ("受取", "受取り", "受け取り"):
-            for tail in ("てあげて。", "られますか？", "るよ。", "なかった。", "にくい。", "といてね。", "よう！"):
+            for tail in ("てあげて。", "られますか？", "出して。", "だして。", "起こす。", "合った。",
+                         "るよ。", "なかった。", "にくい。", "といてね。", "よう！"):
                 for particle in ("", "を"):
                     with self.subTest(stem=stem, tail=tail, particle=particle):
                         line = stem + "人" + particle + "助け" + tail
@@ -236,10 +237,28 @@ class ConverterTests(unittest.TestCase):
                     line = stem + "人" + tail
                     self.assertTrue(convert(line).spoken.startswith("うけとりひと"))
                     self.assertFalse(lint(stem + "人[rén]" + tail).passed)
-            for action in ("助けに来て。", "助けねば。", "まねてみた。", "騒がせないで。", "さわがせた。", "まかせてね。", "たすけてね。"):
+            for action in ("探し出して。", "さがしだして。", "助けに来て。", "助けねば。", "まねてみた。", "騒がせないで。", "さわがせた。", "まかせてね。", "たすけてね。"):
                 self.assertIn("人[rén]", convert(stem + "人" + action).ruby)
         self.assertTrue(convert("荷物を受け取り人助けをした。").spoken.endswith("うけとりひとだすけをした。"))
         self.assertEqual(convert("人助け").spoken, "ひとだすけ")
+
+    def test_plain_person_before_help_and_voiced_noun(self) -> None:
+        for prefix in ("この", "その", "あの", "困っている"):
+            for particle in ("", "を"):
+                for ending in ("てください！", "てあげて。", "たい。", "られませんか？", "に来たよ。", "出して！", "出そう。"):
+                    with self.subTest(prefix=prefix, particle=particle, ending=ending):
+                        line = prefix + "人" + particle + "助け" + ending
+                        result = convert(line)
+                        spoken = prefix + "ひと" + particle + "たすけ" + ending
+                        self.assertEqual(result.spoken, spoken)
+                        self.assertEqual(result.ruby, line)
+                        self.assertEqual([(s.bucket, s.text) for s in to_tts_segments(line)], [("ja", spoken)])
+                        self.assertFalse(lint(line.replace("人", "人[rén]")).passed)
+        for tail in ("をした。", "になった。", "です。", "してる。", "ってなに？"):
+            self.assertEqual(convert("人助け" + tail).spoken, "ひとだすけ" + tail)
+        line = "この人助けて。受取人助けて。人助けをした。"
+        self.assertEqual(convert(line).spoken, "このひとたすけて。うけとり rén たすけて。ひとだすけをした。")
+        self.assertTrue(lint(convert(line).ruby).passed)
 
     def test_kana_after_recipient_and_unpunctuated_continuations(self) -> None:
         for stem in ("受け取り", "受取り", "受取"):

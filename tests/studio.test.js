@@ -301,7 +301,8 @@ test("helping a recipient keeps たすけ distinct from the noun ひとだすけ
   const ui = studio();
   ui.optRuby.checked = true;
   for (const stem of ["受取", "受取り", "受け取り"]) {
-    for (const tail of ["てあげて。", "られますか？", "るよ。", "なかった。", "にくい。", "といてね。", "よう！"]) {
+    for (const tail of ["てあげて。", "られますか？", "出して。", "だして。", "起こす。", "合った。",
+                         "るよ。", "なかった。", "にくい。", "といてね。", "よう！"]) {
       for (const particle of ["", "を"]) {
         ui.inputJa.set(stem + "人" + particle + "助け" + tail);
         assert.ok(ui.spokenOutput.textContent.endsWith("うけとり rén " + particle + "たすけ" + tail));
@@ -319,13 +320,38 @@ test("helping a recipient keeps たすけ distinct from the noun ひとだすけ
       ui.lintInput.set(stem + "人[rén]" + tail);
       assert.match(ui.lintScoreBox.innerHTML, /^FAIL/);
     }
-    for (const tail of ["助けに来て。", "助けねば。", "まねてみた。", "騒がせないで。", "さわがせた。", "まかせてね。", "たすけてね。"]) {
+    for (const tail of ["探し出して。", "さがしだして。", "助けに来て。", "助けねば。", "まねてみた。", "騒がせないで。", "さわがせた。", "まかせてね。", "たすけてね。"]) {
       ui.inputJa.set(stem + "人" + tail);
       assert.match(ui.spokenOutput.textContent, /うけとり rén /);
     }
   }
   ui.inputJa.set("荷物を受け取り人助けをした。");
   assert.match(ui.spokenOutput.textContent, /うけとりひとだすけをした。$/);
+});
+
+test("plain 人 before 助けて and voiced 人助け have distinct readings", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const prefix of ["この", "その", "あの", "困っている"]) {
+    for (const particle of ["", "を"]) {
+      for (const ending of ["てください！", "てあげて。", "たい。", "られませんか？", "に来たよ。", "出して！", "出そう。"]) {
+        const line = prefix + "人" + particle + "助け" + ending;
+        const spoken = prefix + "ひと" + particle + "たすけ" + ending;
+        ui.inputJa.set(line);
+        assert.ok(ui.spokenOutput.textContent.endsWith(spoken), line);
+        assert.ok(ui.ssmlOutput.textContent.includes('ja-JP">' + spoken + '</lang>'));
+        assert.doesNotMatch(ui.richOutput.innerHTML, /<rt>/);
+        ui.lintInput.set(line.replace("人", "人[rén]"));
+        assert.match(ui.lintScoreBox.innerHTML, /^FAIL/);
+      }
+    }
+  }
+  for (const tail of ["をした。", "になった。", "です。", "してる。", "ってなに？"]) {
+    ui.inputJa.set("人助け" + tail);
+    assert.ok(ui.spokenOutput.textContent.endsWith("ひとだすけ" + tail));
+  }
+  ui.inputJa.set("この人助けて。受取人助けて。人助けをした。");
+  assert.match(ui.spokenOutput.textContent, /このひとたすけて。うけとり rén たすけて。ひとだすけをした。$/);
 });
 
 test("known words and casual verbs after 受取人 do not start native compounds", () => {

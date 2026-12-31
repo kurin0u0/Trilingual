@@ -18,15 +18,18 @@ _SPACE_PUNCT_RE = re.compile(r"[\s、。，．！？!?,.;:：；「」『』（�
 
 # Before another kanji, the last character may begin the next compound
 # (審査書類 = 審査 + 書類). Conversion and annotation checks share the rule.
-COMPOUND_BOUNDARY_RE = re.compile(r"(?:[中書书表]|食[後后]|査[後会時外内上人]|查[后会时外内上人])$")
+COMPOUND_BOUNDARY_RE = re.compile(r"(?:[中書书表]|食[後后]|査[後会時外内上人順印歴局団証代期]|查[后会时外内上人顺印历局团证代期])$")
 
 # A request can omit を before 下さい or 頂けますか. Don't split 報告書
 # in that case. The next kanji in 審査書類 belongs to 書類 instead.
-_DOCUMENT_CONTINUATION = re.compile(r"(?!下さ|頂[いかきくけこ]|貰[いわうえおっ]|欲し|見せ|送[っらりるれろ]|書[いかきくけこ])" + _KANJI_RE.pattern)
+_DOCUMENT_CONTINUATION = re.compile(
+    r"(?!下さ|頂[いかきくけこ]|貰[いわうえおっ]|欲し|見せ|送[っらりるれろ]|書[いかきくけこ]"
+    r"|押[さしすせそ]|貼[っらりるれろ]|付け|教え|変え|決め|並べ|入れ|忘れ)" + _KANJI_RE.pattern
+)
 
 
 def compound_continuation(word: str) -> re.Pattern[str]:
-    return _DOCUMENT_CONTINUATION if word.endswith(("書", "书", "表")) else _KANJI_RE
+    return _DOCUMENT_CONTINUATION if word.endswith(("書", "书", "表", "順", "顺", "印")) else _KANJI_RE
 
 
 # Require evidence of a verb after an omitted を. The start of しか, すら,

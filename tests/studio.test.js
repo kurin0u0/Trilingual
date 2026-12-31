@@ -544,6 +544,48 @@ test("review forms and exclusions stop at the next noun", () => {
   assert.match(ui.spokenOutput.textContent, /shěnchá のそと$/);
 });
 
+test("review order and seal keep the last reading without splitting the next word", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const [word, output, reading] of [
+    ["審査順", "审查顺", "shěncháshùn"], ["審査印", "审查印", "shěncháyìn"],
+    ["審査歴", "审查历", "shěnchálì"], ["審査局", "审查局", "shěnchájú"],
+    ["審査団", "审查团", "shěnchátuán"], ["審査証", "审查证", "shěncházhèng"],
+    ["審査代", "审查代", "shěnchádài"], ["審査期", "审查期", "shěncháqī"]
+  ]) {
+    for (const spelling of [word, output]) {
+      ui.inputJa.set(spelling + "に");
+      assert.ok(ui.spokenOutput.textContent.endsWith(reading + " に"));
+      assert.ok(ui.richOutput.innerHTML.includes(output + "<rt>" + reading + "</rt>"));
+      assert.ok(ui.ssmlOutput.textContent.includes('zh-CN">' + output + '<'));
+    }
+    ui.lintInput.set(word + "です。");
+    assert.ok(ui.lintIssues.innerHTML.includes("<code>" + word + "</code>"));
+  }
+  for (const word of ["順位", "順序", "順番", "印刷", "印象", "印鑑", "歴史", "団体", "証明", "代行", "期間"]) {
+    ui.inputJa.set("審査" + word);
+    assert.ok(ui.tokenRows.innerHTML.includes(">" + word + "<"), word);
+    assert.doesNotMatch(ui.ssmlOutput.textContent, /<lang xml:lang="ja-JP">/);
+    ui.lintInput.set("審査" + word);
+    assert.ok(!ui.lintIssues.innerHTML.includes("<code>審査" + word[0] + "</code>"));
+  }
+  ui.inputJa.set("審査順に並べてください。審査印を押してください。");
+  assert.match(ui.spokenOutput.textContent, /shěncháshùn に.*shěncháyìn を/);
+  for (const [word, reading, tails] of [
+    ["審査順", "shěncháshùn", ["教えて。", "決めてね。", "変えたい。"]],
+    ["審査印", "shěncháyìn", ["押しといてね。", "下さい。", "付けてね。"]]
+  ]) {
+    for (const tail of tails) {
+      ui.inputJa.set(word + tail);
+      assert.ok(ui.spokenOutput.textContent.includes(reading + " "), tail);
+      ui.lintInput.set(word + tail);
+      assert.ok(ui.lintIssues.innerHTML.includes("<code>" + word + "</code>"));
+    }
+  }
+  ui.inputJa.set("印をつける。");
+  assert.doesNotMatch(ui.ssmlOutput.textContent, /zh-CN/);
+});
+
 test("particles after review nouns are distinct from verb endings", () => {
   const ui = studio();
   ui.optRuby.checked = true;

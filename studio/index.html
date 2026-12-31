@@ -591,10 +591,11 @@
     // Match 食べる, 食う, 食らう and 食む inflections, leaving 夜食らしい intact.
     const MEAL_VERB_RE = /[朝昼夕夜]食(?=べ|ら?(?:[うわえ]|い(?!かが)|おう|っ[たちと]|って(?!何|なに))|む|ん[だで]|ま[なずされ]|み(?:ながら|ま[すしせ])|め[ばる])/g;
     const MEAL_VERB_START = new RegExp("^" + MEAL_VERB_RE.source);
-    const COMPOUND_BOUNDARY_RE = /(?:[中書书表]|食[後后]|査[後会時外内上人]|查[后会时外内上人])$/;
+    const COMPOUND_BOUNDARY_RE = /(?:[中書书表]|食[後后]|査[後会時外内上人順印歴局団証代期]|查[后会时外内上人顺印历局团证代期])$/;
     // Keep 報告書 intact before 下さい or 頂けますか, but split 審査 + 書類.
-    const DOCUMENT_CONTINUATION = new RegExp("(?!下さ|頂[いかきくけこ]|貰[いわうえおっ]|欲し|見せ|送[っらりるれろ]|書[いかきくけこ])" + KANJI_RE.source);
-    const compoundContinuation = word => /[書书表]$/.test(word) ? DOCUMENT_CONTINUATION : KANJI_RE;
+    const DOCUMENT_CONTINUATION = new RegExp("(?!下さ|頂[いかきくけこ]|貰[いわうえおっ]|欲し|見せ|送[っらりるれろ]|書[いかきくけこ]"
+      + "|押[さしすせそ]|貼[っらりるれろ]|付け|教え|変え|決め|並べ|入れ|忘れ)" + KANJI_RE.source);
+    const compoundContinuation = word => /[書书表順顺印]$/.test(word) ? DOCUMENT_CONTINUATION : KANJI_RE;
     const LATIN_RE = /^[A-Za-z0-9][A-Za-z0-9_./:+#'-]*/;
     const PUNCT_RE = /^[\s、。，．！？!?,.;:：；「」『』（）()［］\[\]【】…—―・\-"'’”“\n\r\t]+/;
     const GRAMMAR_FOLLOWERS = ["は","が","を","に","で","と","も","の","へ","や","か","ね","よ","な","だ","です","ます","する","して","した","しない","します","され","させ","でき","すれば","じゃ","では","から","まで","より","けど","けれど","ので","のに","って","だけ","しか","さえ","ほど","など","なら","かも","かな","じゃん","たい","そう","っぽい","ごと"];

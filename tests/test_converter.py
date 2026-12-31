@@ -424,6 +424,38 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(convert("審査書ください").spoken, "shěncháshū ください")
         self.assertEqual(convert("審査外って").spoken, "shěncháwài って")
 
+    def test_review_order_and_seal_keep_the_last_reading(self) -> None:
+        for term, output, reading in (
+            ("審査順", "审查顺", "shěncháshùn"), ("審査印", "审查印", "shěncháyìn"),
+            ("審査歴", "审查历", "shěnchálì"), ("審査局", "审查局", "shěnchájú"),
+            ("審査団", "审查团", "shěnchátuán"), ("審査証", "审查证", "shěncházhèng"),
+            ("審査代", "审查代", "shěnchádài"), ("審査期", "审查期", "shěncháqī"),
+        ):
+            for spelling in (term, output):
+                with self.subTest(spelling=spelling):
+                    phrase = spelling + "に"
+                    self.assertEqual(convert(phrase).ruby, f"{output}[{reading}]に")
+                    self.assertEqual(convert(phrase).spoken, reading + " に")
+                    self.assertEqual([(s.bucket, s.text) for s in to_tts_segments(phrase)], [("zh", output), ("ja", "に")])
+            warnings = [i.span for i in lint(term + "です。").issues if i.code == "SHINJITAI_UNANNOTATED_KANGO"]
+            self.assertEqual(warnings, [term])
+        for word in ("順位", "順序", "順番", "印刷", "印象", "印鑑", "歴史", "団体", "証明", "代行", "期間"):
+            with self.subTest(word=word):
+                self.assertEqual([t.surface for t in convert("審査" + word).tokens], ["審査", word])
+                self.assertEqual([s.bucket for s in to_tts_segments("審査" + word)], ["zh"])
+                self.assertNotIn("審査" + word[0], [i.span for i in lint("審査" + word).issues])
+        self.assertTrue(convert("審査順に並べてください。").spoken.startswith("shěncháshùn に"))
+        self.assertTrue(convert("審査印を押してください。").spoken.startswith("shěncháyìn を"))
+        for term, reading, tails in (
+            ("審査順", "shěncháshùn", ("教えて。", "決めてね。", "変えたい。")),
+            ("審査印", "shěncháyìn", ("押しといてね。", "下さい。", "付けてね。")),
+        ):
+            for tail in tails:
+                with self.subTest(term=term, tail=tail):
+                    self.assertTrue(convert(term + tail).spoken.startswith(reading + " "))
+                    self.assertIn(term, [i.span for i in lint(term + tail).issues])
+        self.assertEqual([s.bucket for s in to_tts_segments("印をつける。")], ["ja"])
+
     def test_compound_nouns_keep_their_particles(self) -> None:
         for word, simplified, pinyin in (
             ("審査書", "审查书", "shěncháshū"), ("報告書", "报告书", "bàogàoshū"),

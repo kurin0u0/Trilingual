@@ -2666,6 +2666,83 @@
       "pos": "noun"
     },
     {
+      "surface": "審査順",
+      "reading": "しんさじゅん",
+      "zh_simp": "审查顺",
+      "pinyin": "shěncháshùn",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査印",
+      "reading": "しんさいん",
+      "zh_simp": "审查印",
+      "pinyin": "shěncháyìn",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査歴",
+      "reading": "しんされき",
+      "zh_simp": "审查历",
+      "pinyin": "shěnchálì",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査局",
+      "reading": "しんさきょく",
+      "zh_simp": "审查局",
+      "pinyin": "shěnchájú",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査団",
+      "reading": "しんさだん",
+      "zh_simp": "审查团",
+      "pinyin": "shěnchátuán",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査証",
+      "reading": "しんさしょう",
+      "zh_simp": "审查证",
+      "pinyin": "shěncházhèng",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査代",
+      "reading": "しんさだい",
+      "zh_simp": "审查代",
+      "pinyin": "shěnchádài",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査期",
+      "reading": "しんさき",
+      "zh_simp": "审查期",
+      "pinyin": "shěncháqī",
+      "pos": "noun"
+    },
+    {
+      "surface": "順序",
+      "reading": "じゅんじょ",
+      "zh_simp": "顺序",
+      "pinyin": "shùnxù",
+      "pos": "noun"
+    },
+    {
+      "surface": "順番",
+      "reading": "じゅんばん",
+      "zh_simp": "顺番",
+      "pinyin": "shùnfān",
+      "pos": "noun"
+    },
+    {
+      "surface": "印鑑",
+      "reading": "いんかん",
+      "zh_simp": "印鉴",
+      "pinyin": "yìnjiàn",
+      "pos": "noun"
+    },
+    {
       "surface": "審査中",
       "reading": "しんさちゅう",
       "zh_simp": "审查中",

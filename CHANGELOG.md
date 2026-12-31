@@ -27,7 +27,7 @@
 - 调整[翻译选词](skills/trilingual/references/translation.md)。中英文转译时优先选贴切的常用外来名词，保留日文原词和活用。同步短指令、Claude 命令与 Cursor 规则，补充安装回放和成对译稿对照。 [#32](https://github.com/kurin0u0/Trilingual/issues/32)（节点 text-translation）
 - 优化[三语并用翻译](skills/trilingual/references/translation.md)的日常用词。中英文转译时按语境选外来词和和语，保留必要的音读与已有日文。同步三个预设，补测同一请求的日语动词和朗读分段。 [#34](https://github.com/kurin0u0/Trilingual/issues/34)（节点 text-translation）
 - 修复「ご飯」「昼ご飯」「晩ご飯」中的音读，补齐「昼食」「昼飯」等餐食词与「午前」「午後」。Python、独立 Skill 和 Studio 在钟点中连读数字与「時」，保留「その時」「時間」并校验带注音的钟点。 [#36](https://github.com/kurin0u0/Trilingual/issues/36)（节点 text-translation）
-- 更新[翻译指南](skills/trilingual/references/translation.md)和短指令、Claude 命令、Cursor 规则。中英文转译按听者、目的与语气选词，独立核对关键动作和普通话音读。增加三种邀约、提醒与否定的安装回放和分段验证。修正「服」「審査」、星期全称与「受取人」的读音。保护「人数」「中止」「後半」等词界，补读「審査費」等词的音读后缀，统一混读词注音质检。修复朗读帮助中语速百分号导致的报错。 [#38](https://github.com/kurin0u0/Trilingual/issues/38)（节点 text-translation）
+- 更新[翻译指南](skills/trilingual/references/translation.md)和短指令、Claude 命令、Cursor 规则。中英文转译按听者、目的与语气选词，独立核对关键动作和普通话音读。增加三种邀约、提醒与否定的安装回放和分段验证。修正「服」「審査」、星期全称与「受取人」的读音。保护「人数」「中止」「後半」等词界，区分「審査費」「審査書」等整词和省略助词的动词，统一混读词注音质检。修复朗读帮助中语速百分号导致的报错。 [#38](https://github.com/kurin0u0/Trilingual/issues/38)（节点 text-translation）
 
 ## 2026-12-28 · trilingual-v1 · v0.2.0 · Astra
 

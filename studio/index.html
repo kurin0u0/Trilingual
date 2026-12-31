@@ -591,6 +591,7 @@
     // Match 食べる, 食う, 食らう and 食む inflections, leaving 夜食らしい intact.
     const MEAL_VERB_RE = /[朝昼夕夜]食(?=べ|ら?(?:[うわえ]|い(?!かが)|おう|っ[たちと]|って(?!何|なに))|む|ん[だで]|ま[なずされ]|み(?:ながら|ま[すしせ])|め[ばる])/g;
     const MEAL_VERB_START = new RegExp("^" + MEAL_VERB_RE.source);
+    const COMPOUND_BOUNDARY_RE = /(?:[中書书表]|食[後后]|査[後会時外内上人]|查[后会时外内上人])$/;
     const LATIN_RE = /^[A-Za-z0-9][A-Za-z0-9_./:+#'-]*/;
     const PUNCT_RE = /^[\s、。，．！？!?,.;:：；「」『』（）()［］\[\]【】…—―・\-"'’”“\n\r\t]+/;
     const GRAMMAR_FOLLOWERS = ["は","が","を","に","で","と","も","の","へ","や","か","ね","よ","な","だ","です","ます","する","して","した","しない","します","され","させ","でき","すれば","じゃ","では","から","まで","より","けど","けれど","ので","のに","って","だけ","しか","さえ","ほど","など","なら","かも","かな","じゃん","たい","そう","っぽい","ごと"];
@@ -611,6 +612,8 @@
     const FOREIGN_ATEJI = {"珈琲":["coffee","Ateji for コーヒー"],"煙草":["tobacco","Ateji for タバコ"],"倶楽部":["club","Ateji for クラブ"],"硝子":["glass","Ateji for ガラス"],"麦酒":["beer","Ateji for ビール"]};
 
     // 額 and 数 need a whole-word match, e.g. 審査員数. Keep 一応数 native.
+    const REVIEW_VERB_RE = /^(?:書(?:い[たて]|[きけ]|く(?!ださ|れ)|か[なずれせぬ]|こう)|(?:外|表|費や)(?:[すしせ]|さ[なずれせぬ]|そう)|外れ|上(?:が[らりるれろっ]|げ))/;
+    const REVIEW_VERB_STEMS = {"書":"か", "外":"はず", "表":"あらわ", "上":"あ", "費":"つい"};
     const ON_SUFFIXES = "料費用制式権室部課法別分";
     function takesOnSuffix(previous) {
       if (previous?.stratum === "mixed_reading") return true;
@@ -713,10 +716,11 @@
         }
         // Leave the 食 in 朝食べた and 昼食った to the native verb guard.
         if (len === 2 && MEAL_VERB_START.test(text.slice(start))) continue;
+        if (len >= 3 && KANGO[surface.slice(0, -1)] && REVIEW_VERB_RE.test(text.slice(start + len - 1))) continue;
         // Keep the date 一日 after a month, even in 四月一日中に or 四月一日中止.
         if (surface === "一日中" && text[start - 1] === "月") continue;
         // Keep following words intact in 会議中止, 審査後半 and 審査会議.
-        if (len >= 3 && /(?:中|食[後后]|査[後会時]|查[后会时])$/.test(surface) && KANJI_RE.test(text[start + len])) {
+        if (len >= 3 && COMPOUND_BOUNDARY_RE.test(surface) && KANJI_RE.test(text[start + len])) {
           const stem = surface.slice(0, -1);
           if (FF[stem] || KANGO[stem] || MIXED[stem] || simplifiedKango.has(stem)) continue;
         }
@@ -812,6 +816,10 @@
           while (j < n && KANJI_RE.test(text[j])) j++;
           const run = text.slice(i, j);
           const rest = text.slice(j);
+          if (REVIEW_VERB_STEMS[run] && tokens.length && KANGO[tokens.at(-1).surface + run] && REVIEW_VERB_RE.test(restAll)) {
+            tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, reading_ja: REVIEW_VERB_STEMS[run] });
+            i = j; continue;
+          }
           if (KUN_S_STEMS[run] && hasSVerbEnding(rest)) {
             tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, reading_ja: KUN_S_STEMS[run] });
             i = j; continue;
@@ -1055,7 +1063,7 @@
     function wordPattern(forms) {
       const words = new Set(forms);
       const patterns = [...words].sort((a, b) => b.length - a.length).map(word => {
-        const suffix = word.length >= 3 && /(?:中|食後|査[後会時])$/.test(word) && words.has(word.slice(0, -1));
+        const suffix = word.length >= 3 && COMPOUND_BOUNDARY_RE.test(word) && words.has(word.slice(0, -1));
         return word.replace(/[.*+?^{}()|[\]\\$]/g, "\\$&") + (suffix ? "(?!" + KANJI_RE.source + ")" : "");
       });
       return new RegExp(patterns.join("|") || "(?!)", "g");
@@ -1136,7 +1144,11 @@
       }
       const unannotated = new Set();
       for (const m of text.matchAll(KANGO_WORDS)) {
-        if (!ANNOTATION_START.test(text.slice(m.index + m[0].length))) unannotated.add(m[0]);
+        let word = m[0];
+        if (word.length >= 3 && KANGO[word.slice(0, -1)] && REVIEW_VERB_RE.test(text.slice(m.index + word.length - 1))) {
+          word = word.slice(0, -1);
+        }
+        if (!ANNOTATION_START.test(text.slice(m.index + word.length))) unannotated.add(word);
       }
       for (const [surf, e] of Object.entries(KANGO)) {
         if (surf.length >= 2 && surf !== e.zh_simp && unannotated.has(surf)) {

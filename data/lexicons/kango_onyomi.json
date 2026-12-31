@@ -2748,6 +2748,97 @@
       "zh_simp": "审查额",
       "pinyin": "shěnchá'é",
       "pos": "noun"
+    },
+    {
+      "surface": "審査書",
+      "reading": "しんさしょ",
+      "zh_simp": "审查书",
+      "pinyin": "shěncháshū",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査表",
+      "reading": "しんさひょう",
+      "zh_simp": "审查表",
+      "pinyin": "shěnchábiǎo",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査外",
+      "reading": "しんさがい",
+      "zh_simp": "审查外",
+      "pinyin": "shěncháwài",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査内",
+      "reading": "しんさない",
+      "zh_simp": "审查内",
+      "pinyin": "shěnchánèi",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査上",
+      "reading": "しんさじょう",
+      "zh_simp": "审查上",
+      "pinyin": "shěncháshàng",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査人",
+      "reading": "しんさにん",
+      "zh_simp": "审查人",
+      "pinyin": "shěnchárén",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査料金表",
+      "reading": "しんさりょうきんひょう",
+      "zh_simp": "审查料金表",
+      "pinyin": "shěncháliàojīnbiǎo",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査費用表",
+      "reading": "しんさひようひょう",
+      "zh_simp": "审查费用表",
+      "pinyin": "shěncháfèiyòngbiǎo",
+      "pos": "noun"
+    },
+    {
+      "surface": "結果表",
+      "reading": "けっかひょう",
+      "zh_simp": "结果表",
+      "pinyin": "jiéguǒbiǎo",
+      "pos": "noun"
+    },
+    {
+      "surface": "基準表",
+      "reading": "きじゅんひょう",
+      "zh_simp": "基准表",
+      "pinyin": "jīzhǔnbiǎo",
+      "pos": "noun"
+    },
+    {
+      "surface": "基準書",
+      "reading": "きじゅんしょ",
+      "zh_simp": "基准书",
+      "pinyin": "jīzhǔnshū",
+      "pos": "noun"
+    },
+    {
+      "surface": "通知書",
+      "reading": "つうちしょ",
+      "zh_simp": "通知书",
+      "pinyin": "tōngzhīshū",
+      "pos": "noun"
+    },
+    {
+      "surface": "報告書",
+      "reading": "ほうこくしょ",
+      "zh_simp": "报告书",
+      "pinyin": "bàogàoshū",
+      "pos": "noun"
     }
   ]
 }

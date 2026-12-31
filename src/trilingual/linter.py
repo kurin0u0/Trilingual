@@ -8,7 +8,8 @@ from collections.abc import Collection, Iterator
 from .lexicon import Lexicon, get_default_lexicon
 from .models import ConvertOptions, LintIssue, LintReport
 from .segmenter import (
-    KATA_RUN_RE, MEAL_VERB_RE, has_s_verb_ending, make_mixed_token, segment, segment_katakana,
+    COMPOUND_BOUNDARY_RE, KATA_RUN_RE, MEAL_VERB_RE, REVIEW_VERB_RE, has_s_verb_ending,
+    make_mixed_token, segment, segment_katakana,
 )
 
 _HIRA_RE = re.compile(r"[\u3041-\u3096]")
@@ -52,7 +53,7 @@ def _longest_matches(text: str, words: Collection[str]) -> Iterator[re.Match[str
     if present:
         patterns = []
         for word in present:
-            suffix = len(word) >= 3 and word.endswith(("中", "食後", "査後", "査会", "査時")) and word[:-1] in words
+            suffix = len(word) >= 3 and COMPOUND_BOUNDARY_RE.search(word) and word[:-1] in words
             patterns.append(re.escape(word) + (r"(?![\u3400-\u4DBF\u4E00-\u9FFF々])" if suffix else ""))
         yield from re.finditer("|".join(patterns), text)
 
@@ -169,10 +170,14 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
             )
 
     # 4. Warn once per unannotated Shinjitai kango with a distinct Simplified form.
-    unannotated = {
-        m.group() for m in _longest_matches(stripped, lex.kango_onyomi)
-        if not _ANNOTATION_START_RE.match(stripped, m.end())
-    }
+    unannotated = set()
+    for m in _longest_matches(stripped, lex.kango_onyomi):
+        word = m.group()
+        if (len(word) >= 3 and word[:-1] in lex.kango_onyomi
+                and REVIEW_VERB_RE.match(stripped, m.end() - 1)):
+            word = word[:-1]
+        if not _ANNOTATION_START_RE.match(stripped, m.start() + len(word)):
+            unannotated.add(word)
     for surface, entry in lex.kango_onyomi.items():
         if len(surface) >= 2 and surface != entry["zh_simp"] and surface in unannotated:
             issues.append(

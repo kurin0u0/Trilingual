@@ -16,6 +16,14 @@ _CLOCK_RE = re.compile(r"(?<![A-Za-zＡ-Ｚａ-ｚ0-9０-９_＿])([0-9０-９]{
 _LATIN_NUM_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_./:+#'-]*")
 _SPACE_PUNCT_RE = re.compile(r"[\s、。，．！？!?,.;:：；「」『』（）()［］\[\]【】…—―・\-\"'’”“\n\r\t]+")
 
+# Before another kanji, the last character may begin the next compound
+# (審査書類 = 審査 + 書類). Conversion and annotation checks share the rule.
+COMPOUND_BOUNDARY_RE = re.compile(r"(?:[中書书表]|食[後后]|査[後会時外内上人]|查[后会时外内上人])$")
+
+# Colloquial Japanese may omit を. Compare 審査書いて and 審査書を.
+REVIEW_VERB_RE = re.compile(r"書(?:い[たて]|[きけ]|く(?!ださ|れ)|か[なずれせぬ]|こう)|(?:外|表|費や)(?:[すしせ]|さ[なずれせぬ]|そう)|外れ|上(?:が[らりるれろっ]|げ)")
+_REVIEW_VERB_STEMS = {"書": "か", "外": "はず", "表": "あらわ", "上": "あ", "費": "つい"}
+
 # Native 食べる, 食う, 食らう and 食む after a time of day. Match the
 # inflection, not a bare ら or ま, to preserve 夜食らしい and 昼食まで.
 MEAL_VERB_RE = re.compile(
@@ -332,14 +340,15 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
                 reading_ja=entry.get("reading", ""),
                 note=entry.get("note", ""),
             )
+        if (length >= 3 and word[:-1] in lex.kango_onyomi
+                and REVIEW_VERB_RE.match(text, start + length - 1)):
+            continue
         if length == 2 and MEAL_VERB_RE.match(text, start):
             continue  # Let the native verb guard keep 朝食べた and 昼食った in Japanese.
         # A month makes 一日 a calendar date, even in 四月一日中に or 四月一日中止.
         if word == "一日中" and start > 0 and text[start - 1] == "月":
             continue
-        # Let the following word start at 中, 後 or 会 in 会議中止, 審査後半 or 審査会議.
-        if (length >= 3 and word.endswith(("中", "食後", "食后", "査後", "查后", "査会", "查会", "査時", "查时"))
-                and _KANJI_RE.match(text, start + length)
+        if (length >= 3 and _KANJI_RE.match(text, start + length) and COMPOUND_BOUNDARY_RE.search(word)
                 and (word[:-1] in lex.kango_onyomi or word[:-1] in lex.false_friends
                      or word[:-1] in lex.simplified_kango or word[:-1] in lex.mixed_readings)):
             continue
@@ -516,6 +525,11 @@ def segment(
                 j += 1
             run = text[i:j]
 
+            if (run in _REVIEW_VERB_STEMS and tokens and tokens[-1].surface + run in lex.kango_onyomi
+                    and REVIEW_VERB_RE.match(text, i)):
+                tokens.append(Token(surface=run, stratum=Stratum.JA_KUN, output=run, reading_ja=_REVIEW_VERB_STEMS[run]))
+                i = j
+                continue
             if run in _KUN_S_STEMS and has_s_verb_ending(text, j):
                 tokens.append(Token(surface=run, stratum=Stratum.JA_KUN, output=run, reading_ja=_KUN_S_STEMS[run]))
                 i = j

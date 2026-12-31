@@ -305,6 +305,32 @@ test("native 額 and 数 are independent of the preceding adverb", () => {
   assert.match(ui.spokenOutput.textContent, /shěncháyuánshù、shěnchá'é、shěncháshù$/);
 });
 
+test("review forms and exclusions stop at the next noun", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const spelling of ["審査書、審査表、審査外", "审查书、审查表、审查外"]) {
+    ui.inputJa.set(spelling + "です。");
+    assert.match(ui.spokenOutput.textContent, /shěncháshū、shěnchábiǎo、shěncháwài です。$/);
+    assert.match(ui.ssmlOutput.textContent, /zh-CN">审查书、审查表、审查外<.*ja-JP">です。</);
+    assert.match(ui.richOutput.innerHTML, /审查书<rt>shěncháshū</);
+  }
+  for (const word of ["書類", "表示", "外部", "内容", "上限", "人数"]) {
+    ui.inputJa.set("審査" + word);
+    assert.ok(ui.tokenRows.innerHTML.includes(">" + word + "<"));
+  }
+  ui.inputJa.set("審査書いてね。審査外れた。審査書ください。審査外って");
+  assert.match(ui.spokenOutput.textContent, /shěnchá かいてね。shěnchá はずれた。shěncháshū ください。shěncháwài って$/);
+  ui.lintInput.set("審査書いてね。審査外れた。");
+  assert.match(ui.lintIssues.innerHTML, /<code>審査<\/code>/);
+  assert.doesNotMatch(ui.lintIssues.innerHTML, /<code>審査[書外]<\/code>/);
+  ui.inputJa.set("審査料金表、審査結果通知書、審査報告書");
+  assert.match(ui.ssmlOutput.textContent, /zh-CN">审查料金表、审查结果通知书、审查报告书</);
+  ui.inputJa.set("審査料金表示、報告書いてね。報告書ください。");
+  assert.match(ui.spokenOutput.textContent, /shěncháliàojīn biǎoshì、bàogào かいてね。bàogàoshū ください。$/);
+  ui.inputJa.set("審査の外");
+  assert.match(ui.spokenOutput.textContent, /shěnchá のそと$/);
+});
+
 test("morning and meal suffixes leave 中止 and native 中 intact", () => {
   const ui = studio();
   ui.optRuby.checked = true;

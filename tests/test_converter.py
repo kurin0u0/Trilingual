@@ -230,6 +230,37 @@ class ConverterTests(unittest.TestCase):
                 self.assertEqual(convert(word).spoken, pinyin)
                 self.assertEqual([s.bucket for s in to_tts_segments(word)], ["zh"])
 
+    def test_review_nouns_end_before_the_next_word(self) -> None:
+        for word, expected, pinyin in [
+            ("審査書", "审查书", "shěncháshū"), ("審査表", "审查表", "shěnchábiǎo"),
+            ("審査外", "审查外", "shěncháwài"), ("審査内", "审查内", "shěnchánèi"),
+            ("審査上", "审查上", "shěncháshàng"), ("審査人", "审查人", "shěnchárén"),
+        ]:
+            for spelling in (word, expected):
+                with self.subTest(spelling=spelling):
+                    self.assertEqual(convert(spelling).ruby, f"{expected}[{pinyin}]")
+                    self.assertEqual(convert(spelling + "です。").spoken, f"{pinyin} です。")
+                    self.assertEqual([(s.bucket, s.text) for s in to_tts_segments(spelling + "を")],
+                                     [("zh", expected), ("ja", "を")])
+        for second in ("書類", "表示", "外部", "内容", "上限", "人数"):
+            with self.subTest(second=second):
+                self.assertEqual([t.surface for t in convert("審査" + second).tokens], ["審査", second])
+        for term in ("料金表", "費用表", "結果表", "基準表", "基準書", "結果通知書", "報告書"):
+            with self.subTest(term=term):
+                self.assertEqual([s.bucket for s in to_tts_segments("審査" + term)], ["zh"])
+        self.assertEqual(convert("審査料金表示").spoken, "shěncháliàojīn biǎoshì")
+        self.assertEqual(convert("報告書いてね").spoken, "bàogào かいてね")
+        self.assertEqual(convert("報告書ください").spoken, "bàogàoshū ください")
+        self.assertEqual(convert("審査の外").spoken, "shěnchá のそと")
+        for verb, reading in [("書いてね", "かいてね"), ("書いた", "かいた"), ("外れた", "はずれた"),
+                              ("外して", "はずして"), ("上がった", "あがった"), ("表す", "あらわす")]:
+            with self.subTest(verb=verb):
+                self.assertEqual(convert("審査" + verb).spoken, "shěnchá " + reading)
+                warned = [i.span for i in lint("審査" + verb).issues if i.code == "SHINJITAI_UNANNOTATED_KANGO"]
+                self.assertEqual(warned, ["審査"])
+        self.assertEqual(convert("審査書ください").spoken, "shěncháshū ください")
+        self.assertEqual(convert("審査外って").spoken, "shěncháwài って")
+
     def test_numeric_hours_preserve_native_time_and_durations(self) -> None:
         self.assertEqual(convert("午後3時").natural, "午后 3时")
         self.assertEqual(convert("3時").tokens[0].confidence, "heuristic")

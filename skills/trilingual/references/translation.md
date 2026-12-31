@@ -33,6 +33,7 @@ language ability. No translation service or installation is needed.
    Keep Japanese source wording and endings. In a mixed sentence, integrate
    just the non-Japanese parts and adjust connections as needed. Never
    leave English sentences intact merely because loanwords use English.
+   For the translated parts, [choose words in context](#choose-words-in-context).
 3. Apply the [language rules](./grammar-spec.md) to the Japanese draft.
    If using a converter, give it **only Japanese prose**. Keep protected
    spans outside the tool and restore them in their grammatical positions.
@@ -49,6 +50,29 @@ language ability. No translation service or installation is needed.
    intermediate draft, alternatives and explanation unless requested. A
    sentence may contain just Japanese when no words need converting.
 
+## Choose words in context
+
+Make the choice **while drafting Japanese**. When two expressions convey
+the same meaning and suit the speaker equally well, favor the familiar
+katakana loan, especially for nouns. There is no target share of English.
+
+- Start with what the speaker is talking about. A team meeting can be
+  ミーティング and a timetable can be スケジュール. A plan to go somewhere
+  is 行く予定. A board meeting needs the precision of 取締役会. Keep
+  official names, established terms and existing Japanese wording,
+  including 会議 in a mixed source.
+- Keep a term like コードレビュー together as `code review`. Let Japanese
+  carry the action and tone. Established forms like ログインできなかったら
+  become `login できなかったら`. Once you choose 確認しよう, render it as
+  `确认しよう`. Never swap an on’yomi reading for an English synonym.
+- Some other uses are idiomatic too. オンラインで becomes `online で`.
+  For “an important file”, 重要なファイル already sounds natural. Keep
+  `重要な file` and avoid inventing `important な file`.
+- Read the line as a whole. If several English words are linked only by
+  short particles, try a familiar compound. For a day's meeting calendar,
+  明日の会議スケジュール avoids repeating の. Keep the particles when they
+  distinguish whose schedule it is or which event it belongs to.
+
 ## Worked examples
 
 The middle column shows the intermediate step for checking the examples.
@@ -57,8 +81,16 @@ The user sees only the last column.
 | Source | Original | Japanese draft | View | Result |
 | --- | --- | --- | --- | --- |
 | zh | 别勉强自己。 | 無理しないで。 | natural | 无理しないで。 |
+| zh | 今天开会时，咱们确认一下明天的日程吧。 | 今日のミーティングで、明日のスケジュールを確認しよう。 | natural | 今日の meeting で、明日の schedule を确认しよう。 |
+| zh | 我们一起吃午饭吧。 | 一緒にランチを食べよう。 | natural | 一绪に lunch を食べよう。 |
+| zh | 明天我打算和朋友去看电影。 | 明日は友達と映画を見に行く予定です。 | natural | 明日は友達と映画を見に行く预定です。 |
+| en | I'll explain the code review results at tomorrow's meeting. | コードレビューの結果は、明日のミーティングで説明します。 | natural | code review の结果は、明日の meeting で说明します。 |
+| en | Can I join online? | オンラインで参加できますか？ | spoken | online で cānjiā できますか？ |
+| en | If you can’t log in, please get in touch. | ログインできなかったら、連絡してください。 | ruby | **login** できなかったら、连络[liánluò]してください。 |
 | en | Could you confirm it at today's meeting? | 今日のミーティングで確認していただけますか？ | natural | 今日の meeting で确认していただけますか？ |
 | ja | 今日はドキドキしたけど、テストはマジでダメだった。 | 今日はドキドキしたけど、テストはマジでダメだった。 | natural | 今日はドキドキしたけど、test はマジでダメだった。 |
+| ja | 明日の会議で確認します。 | 明日の会議で確認します。 | spoken | あしたの huìyì で quèrèn します。 |
+| mixed | 明日の会議で、请说明结果。 | 明日の会議で、結果を説明してください。 | natural | 明日の会议で、结果を说明してください。 |
 | mixed | 明天的 meeting で確認してください。 | 明日のミーティングで確認してください。 | natural | 明日の meeting で确认してください。 |
 | zh | 请在明天的会上确认。 | 明日のミーティングで確認してください。 | ruby | 明日の **meeting** で确认[quèrèn]してください。 |
 | en | Please don't run the tests yet. | まだテストを実行しないでください。 | spoken | まだ test を shíxíng しないでください。 |

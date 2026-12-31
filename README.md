@@ -34,7 +34,7 @@ Modern Japanese already lives across three vocabulary strata: native Japanese wo
 npx skills@1.12.2 add kurin0u0/Trilingual --skill trilingual
 ```
 
-**Translate into Trilingual** · Ask “$trilingual, translate ‘Could you confirm it at today's meeting?’ into Trilingual.” One possible result is `今日の meeting で确认していただけますか？` The question stays a question. The Skill in this checkout accepts Chinese, English, Japanese or any mix of the three. It gives one natural version by default. Ask for `ruby` or `spoken` for reading help. The agent translates the meaning first. The command-line converter takes Japanese text. See [examples with formatting](skills/trilingual/references/translation.md).
+**Translate into Trilingual** · Ask “$trilingual, translate ‘Could you confirm it at today's meeting?’ into Trilingual.” One possible result is `今日の meeting で确认していただけますか？` The question stays a question. The Skill in this checkout accepts Chinese, English, Japanese or any mix of the three. It gives one natural version by default. Ask for `ruby` or `spoken` for reading help. The agent translates the meaning first. The command-line converter takes Japanese text. Where meaning and tone match, the Skill favors familiar loanwords in new translations. A team meeting can be `meeting`, while 会議 in Japanese source text stays `会议`. See [examples with formatting](skills/trilingual/references/translation.md).
 
 **Mixed-language dictation (preview)** — Use the Skill from this checkout in an agent that can hear attachments. Attach a clip and ask “$trilingual, transcribe this exactly as spoken. Keep Mandarin, English and Japanese. Flag unclear words.” For example, “明天的 code review は何時ですか？” should keep all three languages in that order. If the agent only sees keyboard dictation, it can flag possible errors but cannot hear the lost audio. The [dictation guide](skills/trilingual/references/dictation.md) includes an optional WAV helper for hosts with a local SenseVoice installation. No server is needed. If your sentence uses Japanese grammar, mention that in your request so the agent can check particles and endings against the recording.
 
@@ -121,6 +121,10 @@ Want to contribute code, lexicons, or eval cases? Start with [CONTRIBUTING](CONT
 MIT License — see [LICENSE](LICENSE).
 
 ## Update history
+
+### 2026-12-31 · Choosing natural loanwords (Astra)
+
+Try translating “Let's confirm tomorrow's schedule at today's meeting.” You might get `今日の meeting で、明日の schedule を确认しよう。` The phrasing depends on context. [#32](https://github.com/kurin0u0/Trilingual/issues/32)
 
 ### 2026-12-29 · Checking short words in dictation (Astra)
 

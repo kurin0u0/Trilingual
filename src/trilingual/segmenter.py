@@ -400,10 +400,11 @@ _TE_OKU = (
 # After に, require inflected にくい or a motion verb. A separate
 # word like くわしい or いくら can follow the particle on a noun.
 # The plain verb can modify another word (いくつもり, くるまで).
-# Exclude overlapping words like いくつ and くるま rather than limiting what follows.
+# Check the entire noun くるまいす before interpreting くるまい as 来る + まい.
 _NI_PURPOSE = re.compile(
     r"に(?:[行来][ぁ-ゖ]"
-    r"|いく(?!ら(?!し[いくかけさそ])|つ(?!もり))|ゆく|くる(?!ま(?![でえい]|もなく)|し(?:[いくさまみむめもん]|か[っろ]|けれ|そう))"
+    r"|いく(?!ら(?!し[いくかけさそ])|つ(?!もり))|ゆく"
+    r"|くる(?!まい[すス]|ま(?![でえい]|もなく)|し(?:[いくさまみむめもん]|か[っろ]|けれ|そう))"
     r"|きた(?!い(?:し[なてたま]|す[るれ]|さ[せれ]|を)|え|な[いくかけさ]|く[すし])|こい(?=$|[^ぁ-ゖ]|[よねなぞぜかとのんもわがけっ])"
     r"|[いゆ](?:っ[たてちと]|き(?:ま[すしせ]|た[いくかけ]|な[がさよ])|か[なずれせぬん]|け[るたてなまばそ]|こ[うっ])"
     r"|き(?:て|ま[すしせ]|ち[ゃま]|と[くいこ]|なさい)|こ(?:な[いくかけき]|られ|れ[るたてなまそ]|ね[えぇー]|よう|ず)"

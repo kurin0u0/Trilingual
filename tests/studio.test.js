@@ -526,7 +526,7 @@ test("kana motion verbs keep the recipient before another word", () => {
   const ui = studio();
   ui.optRuby.checked = true;
   for (const tail of ["にいくつもりです。", "にいくべきだ。", "にくるはずです。", "にくるまで待って。",
-                      "にくるまえに。", "にくるつもり？", "にいくしかない。", "にくるしかない。", "にいくらしい。",
+                      "にくるまい。", "にくるまいし。", "にくるまいと", "にくるまえに。", "にくるつもり？", "にいくしかない。", "にくるしかない。", "にいくらしい。",
                       "に来るの？", "に来んの？", "にくんの？", "にこんの？", "にこれる？", "にこねえ？"]) {
     for (const recipient of ["受取人", "受取り人", "受け取り人"]) {
       for (const verb of ["助け", "探し", "さがし"]) {
@@ -544,6 +544,24 @@ test("kana motion verbs keep the recipient before another word", () => {
   for (const tail of ["にいくつも", "にいくら使った？", "にくるまを出した。", "にくるしむ。", "にくるしかった。", "にこんなに"]) {
     ui.inputJa.set("人助け" + tail);
     assert.match(ui.spokenOutput.textContent, /^ひとだすけ/m);
+  }
+});
+
+test("the noun くるまいす keeps 人助け intact after 受け取り", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const tail of ["にくるまいすを使う。", "にくるまいすが必要だ。", "にくるまイスを届けた。"]) {
+    ui.inputJa.set("人助け" + tail);
+    assert.match(ui.spokenOutput.textContent, /^ひとだすけ/m);
+    for (const stem of ["受取", "受取り", "受け取り"]) {
+      const line = "荷物を" + stem + "人助け" + tail;
+      ui.inputJa.set(line);
+      assert.match(ui.spokenOutput.textContent, /うけとりひとだすけ/);
+      assert.match(ui.ssmlOutput.textContent, /うけとりひとだすけ/);
+      assert.doesNotMatch(ui.richOutput.innerHTML, /人<rt>rén/);
+      ui.lintInput.set(line.replace("人", "人[rén]"));
+      assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+    }
   }
 });
 

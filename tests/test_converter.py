@@ -378,7 +378,7 @@ class ConverterTests(unittest.TestCase):
 
     def test_kana_motion_verbs_before_another_word(self) -> None:
         for tail in ("にいくつもりです。", "にいくべきだ。", "にくるはずです。", "にくるまで待って。",
-                     "にくるまえに。", "にくるつもり？", "にいくしかない。", "にくるしかない。", "にいくらしい。",
+                     "にくるまい。", "にくるまいし。", "にくるまいと", "にくるまえに。", "にくるつもり？", "にいくしかない。", "にくるしかない。", "にいくらしい。",
                      "に来るの？", "に来んの？", "にくんの？", "にこんの？", "にこれる？", "にこねえ？"):
             for recipient in ("受取人", "受取り人", "受け取り人"):
                 for verb in ("助け", "探し", "さがし"):
@@ -392,6 +392,16 @@ class ConverterTests(unittest.TestCase):
                         self.assertTrue(lint(recipient + "[rén]" + verb + tail).passed)
         for tail in ("にいくつも", "にいくら使った？", "にくるまを出した。", "にくるしむ。", "にくるしかった。", "にこんなに"):
             self.assertTrue(convert("人助け" + tail).spoken.startswith("ひとだすけ"))
+
+    def test_wheelchair_does_not_start_a_motion_verb(self) -> None:
+        for tail in ("にくるまいすを使う。", "にくるまいすが必要だ。", "にくるまイスを届けた。"):
+            self.assertTrue(convert("人助け" + tail).spoken.startswith("ひとだすけ"))
+            for stem in ("受取", "受取り", "受け取り"):
+                line = "荷物を" + stem + "人助け" + tail
+                self.assertIn("うけとりひとだすけ", convert(line).spoken)
+                self.assertTrue(any("うけとりひとだすけ" in s.text for s in to_tts_segments(line)))
+                self.assertNotIn("人[rén]", convert(line).ruby)
+                self.assertFalse(lint(line.replace("人", "人[rén]")).passed)
 
     def test_kana_after_recipient_and_unpunctuated_continuations(self) -> None:
         for stem in ("受け取り", "受取り", "受取"):

@@ -78,6 +78,10 @@ _GRAMMAR_FOLLOWERS = (
     "しか", "さえ", "ほど", "など", "なら", "かも", "かな", "じゃん", "たい", "そう", "っぽい", "ごと",
 )
 
+# Productive on suffixes that can remain after a compound has been matched.
+# Never extend this to ambiguous endings like 日 (び) or 者 (もの).
+_ON_SUFFIXES = "料費用制式数額権室部課法別分"
+
 # Foreign ateji kanji that correspond to katakana loanwords
 _FOREIGN_ATEJI: dict[str, tuple[str, str]] = {
     "珈琲": ("coffee", "Ateji kanji for コーヒー (coffee)"),
@@ -334,7 +338,7 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
         if word == "一日中" and start > 0 and text[start - 1] == "月":
             continue
         # Let the following word start at 中, 後 or 会 in 会議中止, 審査後半 or 審査会議.
-        if (length >= 3 and word.endswith(("中", "食後", "食后", "査後", "查后", "査会", "查会"))
+        if (length >= 3 and word.endswith(("中", "食後", "食后", "査後", "查后", "査会", "查会", "査時", "查时"))
                 and _KANJI_RE.match(text, start + length)
                 and (word[:-1] in lex.kango_onyomi or word[:-1] in lex.false_friends
                      or word[:-1] in lex.simplified_kango or word[:-1] in lex.mixed_readings)):
@@ -564,6 +568,16 @@ def segment(
                             note=entry.get("note", ""),
                         )
                     )
+                    i = j
+                    continue
+
+                # 会議費 leaves 費 after 会議. Respect stronger lexical matches and
+                # okurigana, including the や of 費やす when を is omitted.
+                if (run in _ON_SUFFIXES and run in lex.kanji_chars and tokens
+                        and tokens[-1].stratum in (Stratum.ZH_ONYOMI, Stratum.ZH_FALSE_FRIEND, Stratum.MIXED_READING)
+                        and not (run == "分" and text.startswith(("か", "け", "つ", "ち", "た"), j))
+                        and not (run == "費" and text.startswith("や", j) and has_s_verb_ending(text, j + 1))):
+                    tokens.extend(_fallback_kanji(run, lex, opts))
                     i = j
                     continue
 

@@ -610,6 +610,7 @@
     const ON_VERB_ENDINGS = ["じる","じて","じた","じない","じます","じられ","じさせ","じよう","じれ","ずる","ぜず","する","して","した","しない","します","され","させ","しよう","すれば","せず","す"];
     const FOREIGN_ATEJI = {"珈琲":["coffee","Ateji for コーヒー"],"煙草":["tobacco","Ateji for タバコ"],"倶楽部":["club","Ateji for クラブ"],"硝子":["glass","Ateji for ガラス"],"麦酒":["beer","Ateji for ビール"]};
 
+    const ON_SUFFIXES = "料費用制式数額権室部課法別分";
     const startsGrammar = (rest) => {
       if (!rest || !HIRA_RE.test(rest[0])) return true;
       if (OKURI_REJECT.some((p) => rest.startsWith(p))) return false;
@@ -708,7 +709,7 @@
         // Keep the date 一日 after a month, even in 四月一日中に or 四月一日中止.
         if (surface === "一日中" && text[start - 1] === "月") continue;
         // Keep following words intact in 会議中止, 審査後半 and 審査会議.
-        if (len >= 3 && /(?:中|食[後后]|査[後会]|查[后会])$/.test(surface) && KANJI_RE.test(text[start + len])) {
+        if (len >= 3 && /(?:中|食[後后]|査[後会時]|查[后会时])$/.test(surface) && KANJI_RE.test(text[start + len])) {
           const stem = surface.slice(0, -1);
           if (FF[stem] || KANGO[stem] || MIXED[stem] || simplifiedKango.has(stem)) continue;
         }
@@ -823,6 +824,14 @@
               let reading = JUKU[run].reading || "";
               if (run === "何" && reading === "なに" && (text.startsWith("です", j) || text.startsWith("だ", j))) reading = "なん";
               tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, reading_ja: reading, note: JUKU[run].note || "" });
+              i = j; continue;
+            }
+            // Use the compound fallback in 会議費, but keep 費やす Japanese.
+            if (ON_SUFFIXES.includes(run) && CHARS[run] &&
+                ["zh_onyomi", "zh_false_friend", "mixed_reading"].includes(tokens.at(-1)?.stratum) &&
+                !(run === "分" && /^[かけつちた]/.test(rest)) &&
+                !(run === "費" && rest.startsWith("や") && hasSVerbEnding(rest.slice(1)))) {
+              appendFallback(tokens, run, opts);
               i = j; continue;
             }
             tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run });
@@ -1039,7 +1048,7 @@
     function wordPattern(forms) {
       const words = new Set(forms);
       const patterns = [...words].sort((a, b) => b.length - a.length).map(word => {
-        const suffix = word.length >= 3 && /(?:中|食後|査[後会])$/.test(word) && words.has(word.slice(0, -1));
+        const suffix = word.length >= 3 && /(?:中|食後|査[後会時])$/.test(word) && words.has(word.slice(0, -1));
         return word.replace(/[.*+?^{}()|[\]\\$]/g, "\\$&") + (suffix ? "(?!" + KANJI_RE.source + ")" : "");
       });
       return new RegExp(patterns.join("|") || "(?!)", "g");

@@ -2664,6 +2664,69 @@
       "zh_simp": "审查员长",
       "pinyin": "shěncháyuánzhǎng",
       "pos": "noun"
+    },
+    {
+      "surface": "審査料",
+      "reading": "しんさりょう",
+      "zh_simp": "审查料",
+      "pinyin": "shěncháliào",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査費",
+      "reading": "しんさひ",
+      "zh_simp": "审查费",
+      "pinyin": "shěncháfèi",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査料金",
+      "reading": "しんさりょうきん",
+      "zh_simp": "审查料金",
+      "pinyin": "shěncháliàojīn",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査費用",
+      "reading": "しんさひよう",
+      "zh_simp": "审查费用",
+      "pinyin": "shěncháfèiyòng",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査時",
+      "reading": "しんさじ",
+      "zh_simp": "审查时",
+      "pinyin": "shěncháshí",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査者",
+      "reading": "しんさしゃ",
+      "zh_simp": "审查者",
+      "pinyin": "shěncházhě",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査官",
+      "reading": "しんさかん",
+      "zh_simp": "审查官",
+      "pinyin": "shěncháguān",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査票",
+      "reading": "しんさひょう",
+      "zh_simp": "审查票",
+      "pinyin": "shěnchápiào",
+      "pos": "noun"
+    },
+    {
+      "surface": "期間中",
+      "reading": "きかんちゅう",
+      "zh_simp": "期间中",
+      "pinyin": "qījiānzhōng",
+      "pos": "noun"
     }
   ]
 }

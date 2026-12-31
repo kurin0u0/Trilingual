@@ -181,6 +181,39 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(convert("審査の中").spoken, "shěnchá のなか")
         self.assertEqual(convert("審査の後").spoken, "shěnchá のあと")
 
+    def test_costs_and_other_on_suffixes_after_a_known_compound(self) -> None:
+        for form, written, pinyin in (
+            ("審査料", "审查料", "shěncháliào"), ("審査費", "审查费", "shěncháfèi"),
+            ("審査料金", "审查料金", "shěncháliàojīn"), ("審査費用", "审查费用", "shěncháfèiyòng"),
+        ):
+            for spelling in (form, written):
+                with self.subTest(spelling=spelling):
+                    phrase = spelling + "を確認してね。"
+                    self.assertEqual(convert(phrase).ruby, f"{written}[{pinyin}]を确认[quèrèn]してね。")
+                    self.assertEqual(convert(phrase).spoken, f"{pinyin} を quèrèn してね。")
+                    spans = to_tts_segments(phrase)
+                    self.assertEqual([(s.bucket, s.text) for s in spans],
+                                     [("zh", written), ("ja", "を"), ("zh", "确认"), ("ja", "してね。")])
+        for stem, ending, pinyin in [
+            ("会議", "費", "fèi"), ("会議", "室", "shì"), ("登録", "料", "liào"),
+            ("審査", "用", "yòng"), ("審査", "制", "zhì"), ("審査員", "数", "shù"),
+            ("受取人", "用", "yòng"), ("受取人", "別", "bié"), ("土曜日", "分", "fēn"),
+            ("審査", "時", "shí"), ("審査", "者", "zhě"), ("審査", "官", "guān"),
+            ("審査", "票", "piào"), ("審査期間", "中", "zhōng"),
+        ]:
+            with self.subTest(stem=stem, ending=ending):
+                self.assertTrue(convert(stem + ending).spoken.endswith(pinyin))
+        self.assertEqual(convert("時間費やした").spoken, "shíjiān 費やした")
+        self.assertTrue(convert("意味分からない").spoken.endswith("分からない"))
+        self.assertEqual(convert("審査時間").spoken, "shěnchá shíjiān")
+        self.assertEqual(convert("審査時点").spoken, "shěnchá shídiǎn")
+        self.assertEqual(convert("その時").spoken, "そのとき")
+        self.assertEqual(convert("審査前に").spoken, "shěnchá まえに")
+        self.assertNotIn("rì", convert("審査日に").spoken)
+        self.assertNotIn("dài", convert("審査待ち").spoken)
+        self.assertEqual(convert("費やす").spoken, "費やす")
+        self.assertEqual(convert("審査員の数").spoken, "shěncháyuán の数")
+
     def test_numeric_hours_preserve_native_time_and_durations(self) -> None:
         self.assertEqual(convert("午後3時").natural, "午后 3时")
         self.assertEqual(convert("3時").tokens[0].confidence, "heuristic")

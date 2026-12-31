@@ -269,6 +269,27 @@ test("count, deadline and review suffixes respect neighboring words", () => {
   assert.match(ui.spokenOutput.textContent, /shěnchá のなか、shěnchá のあと$/);
 });
 
+test("review fees and on suffixes keep their Mandarin readings without swallowing native verbs", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const spelling of ["審査料", "审查料", "審査費", "审查费"]) {
+    ui.inputJa.set(spelling + "を確認してね。");
+    const fee = spelling.endsWith("料");
+    assert.ok(ui.richOutput.innerHTML.includes(fee ? "审查料<rt>shěncháliào<" : "审查费<rt>shěncháfèi<"));
+    assert.match(ui.ssmlOutput.textContent, /zh-CN">审查[料费]<.*ja-JP">を<.*zh-CN">确认</);
+  }
+  ui.inputJa.set("審査料金、審査費用、審査用、審査員数");
+  assert.match(ui.spokenOutput.textContent, /shěncháliàojīn、shěncháfèiyòng、shěnchá yòng、shěncháyuán shù$/);
+  ui.inputJa.set("会議費、受取人用");
+  assert.match(ui.ssmlOutput.textContent, /zh-CN">会议费、<.*ja-JP">うけとり<.*zh-CN">人用</);
+  ui.inputJa.set("審査時、審査時間、審査時点、審査期間中、その時");
+  assert.match(ui.spokenOutput.textContent, /shěncháshí、shěnchá shíjiān、shěnchá shídiǎn、shěnchá qījiānzhōng、そのとき$/);
+  ui.inputJa.set("土曜日分、意味分からない");
+  assert.match(ui.spokenOutput.textContent, /び fēn、.*分からない$/);
+  ui.inputJa.set("時間費やした。審査前に審査待ち。");
+  assert.match(ui.spokenOutput.textContent, /shíjiān 費やした。shěnchá まえに shěnchá 待ち。$/);
+});
+
 test("morning and meal suffixes leave 中止 and native 中 intact", () => {
   const ui = studio();
   ui.optRuby.checked = true;

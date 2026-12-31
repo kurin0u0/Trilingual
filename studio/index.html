@@ -738,6 +738,7 @@
       };
     };
 
+    const RECIPIENT_WORDS = ["受け取り人", "受取り人", "受取人"];
     const RECIPIENT_LABELS = ["宛", "払", "向け", "向き", "控え", "扱い", "持ち", "渡し", "選び", "限り", "届出", "無し", "有り", "代わり"];
     const PERSON_STEM = new RegExp("^" + KANJI_RE.source + "{1,3}(?=" + HIRA_RE.source + ")");
     // 任せに ends a noun. In 決めといて, と is part of a contraction.
@@ -764,17 +765,21 @@
       if (!/[しこ]$/.test(word) || !/^(?:く|か[っろ]|けれ|さ|そう|すぎ|過ぎ|げ|が[らりるれろっ]|め|[！!？?…])/.test(text.slice(end))) return "";
       return (JUKU[word + "い"]?.reading || "").replace(/い$/, "");
     }
-    const HELP_TOPIC = /(?:[こそあど]れ|趣味|目的|日課|特技|仕事)(?:[はがも]|こそ)/;
-    // A new clause can start without an explicit punctuation mark.
-    const HELP_CLAUSE_ENDS = ["人助けだそう", "けど", "けれど", "ともかく", "ったら", "したら", "いたら", "んだら",
-                              "いいから", "良いから", "ですから", "だから"];
+    // Group 1 opens a topic. Skip non-clausal uses in group 2, e.g. 遠くから.
+    // Conditionals, causes and contrasts otherwise reset the topic.
+    const HELP_CONTEXT = new RegExp(
+      "((?:[こそあど]れ|趣味|目的|日課|特技|仕事)(?:[はがも]|こそ))"
+      + "|((?:[遠近古早]く|とおく|ちかく)から|例えば|たとえば)"
+      + "|けれ?ど|ともかく|さておき|まずは|それより|なら(?![ぬなずん])ば?|[えけげせぜてでねべめれ]ば"
+      + "|(?:[っいしきえけせてねべめれ一-龯]た|[いん]だ)ら"
+      + "|(?:[いうくぐすつぬぶむるただな]|ません)(?:ので|から(?![でもには]|こそ))", "g");
     const HELP_NOUN_MODIFIER = /(?:(?:[私僕俺君彼]|彼女|あなた|自分)(?:たち|ら)?の|(?:ただ|本当|一種|ため)の|ちょっとした|(?:でも|ずに|だけで)(?:でき|出来)る)$/;
     function helpIsReported(text, start) {
       // Keep the topic across a long modifier, stopping at the previous clause.
       let begin = start;
       while (begin) {
         const ch = text[begin - 1];
-        if ("。！？!?；;：:「」『』“”\r\n".includes(ch) || HELP_CLAUSE_ENDS.some(end => text.endsWith(end, begin))) break;
+        if ("。！？!?；;：:「」『』“”\r\n".includes(ch) || text.endsWith("人助けだそう", begin)) break;
         // Keep これは、… and かけずに、… together. Ignore number separators.
         if ("、,，.．".includes(ch)) {
           const prev = text[begin - 2];
@@ -784,7 +789,16 @@
         begin--;
       }
       const clause = text.slice(begin, start);
-      return HELP_TOPIC.test(clause) || HELP_NOUN_MODIFIER.test(clause);
+      if (HELP_NOUN_MODIFIER.test(clause)) return true;
+      let topic = false, reported = false;
+      for (const cue of clause.matchAll(HELP_CONTEXT)) {
+        if (!cue[2]) {
+          reported = Boolean(cue[1]);
+          topic = topic || reported;
+        }
+      }
+      // これはスマホがあれば始められる人助け describes the activity itself.
+      return reported || (topic && /(?:できる|出来る|始められる|続けられる|行える)$/.test(clause));
     }
     function personVerbFollows(word, text, end) {
       // だそうよ can be hearsay or an invitation to rescue someone.
@@ -792,7 +806,10 @@
         const start = end - word.length;
         // Relative clauses, adjectives and の can pick out the person to rescue.
         const before = text.slice(Math.max(0, start - 4), start);
-        return /(?:受け?取り?|[のないうくぐすつぬぶむるた]|[いん]だ)$/.test(before)
+        // A direct reference to a person takes precedence over a remote topic.
+        if (RECIPIENT_WORDS.some(form => text.endsWith(form, start + 1))
+            || /(?:[こそあど]の|目の前の|にい[るた])$/.test(before)) return true;
+        return /(?:[のないうくぐすつぬぶむるた]|[いん]だ)$/.test(before)
           && !helpIsReported(text, start);
       }
       if (/[けせね]$/.test(word) && word !== "人だすけ") return ICHIDAN_CONTINUATION.test(text.slice(end));
@@ -860,7 +877,7 @@
           if (FF[stem] || KANGO[stem] || MIXED[stem] || simplifiedKango.has(stem)) continue;
         }
         // 人 can start a new word in 受け取り人混み. Longer 人数 matched first.
-        if (MIXED[surface] && ["受け取り人", "受取り人", "受取人"].includes(surface)
+        if (MIXED[surface] && RECIPIENT_WORDS.includes(surface)
             && startsPersonWord(text, start + len - 1)) {
           const stem = surface.slice(0, -1);
           return { surface: stem, stratum: "ja_kun", bucket: "ja", output: stem,

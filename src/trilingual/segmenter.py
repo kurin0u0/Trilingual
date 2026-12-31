@@ -374,6 +374,7 @@ def make_mixed_token(surface: str, entry: dict[str, Any], options: ConvertOption
     )
 
 
+_RECIPIENT_WORDS = ("受け取り人", "受取り人", "受取人")
 _RECIPIENT_LABELS = ("宛", "払", "向け", "向き", "控え", "扱い", "持ち", "渡し", "選び", "限り", "届出", "無し", "有り", "代わり")
 _PERSON_STEM = re.compile(_KANJI_RE.pattern + r"{1,3}(?=" + _HIRA_RE.pattern + ")")
 # Require a noun-like ending AND a boundary. In 決めといて the と belongs
@@ -427,13 +428,19 @@ def _person_adjective_reading(word: str, text: str, end: int, lex: Lexicon) -> s
 _BARE_HEARSAY = re.compile(r"だそう(?=$|[^ぁ-ゖ]|[よね])")
 # A relative clause, adjective or の can pick out the person to rescue.
 # In それは彼の人助けだそうよ the noun is the reported predicate.
-_PERSON_OBJECT = re.compile(r"(?:受け?取り?|[のないうくぐすつぬぶむるた]|[いん]だ)\Z")
-_HELP_TOPIC = re.compile(r"(?:[こそあど]れ|趣味|目的|日課|特技|仕事)(?:[はがも]|こそ)")
-# A new clause can start without an explicit punctuation mark.
-_HELP_CLAUSE_ENDS = (
-    "人助けだそう", "けど", "けれど", "ともかく", "ったら", "したら", "いたら", "んだら",
-    "いいから", "良いから", "ですから", "だから",
+_PERSON_OBJECT = re.compile(r"(?:[のないうくぐすつぬぶむるた]|[いん]だ)\Z")
+# A direct reference to a person takes precedence over a remote topic.
+_PERSON_REFERENCE = re.compile(r"(?:[こそあど]の|目の前の|にい[るた])\Z")
+# Group 1 opens a topic. Skip non-clausal uses in group 2, e.g. 遠くから.
+# Conditionals, causes and contrasts otherwise reset the topic.
+_HELP_CONTEXT = re.compile(
+    r"((?:[こそあど]れ|趣味|目的|日課|特技|仕事)(?:[はがも]|こそ))"
+    r"|((?:[遠近古早]く|とおく|ちかく)から|例えば|たとえば)"
+    r"|けれ?ど|ともかく|さておき|まずは|それより|なら(?![ぬなずん])ば?|[えけげせぜてでねべめれ]ば"
+    r"|(?:[っいしきえけせてねべめれ一-龯]た|[いん]だ)ら"
+    r"|(?:[いうくぐすつぬぶむるただな]|ません)(?:ので|から(?![でもには]|こそ))"
 )
+_HELP_ACTIVITY = re.compile(r"(?:できる|出来る|始められる|続けられる|行える)\Z")
 _HELP_NOUN_MODIFIER = re.compile(
     r"(?:(?:[私僕俺君彼]|彼女|あなた|自分)(?:たち|ら)?の|(?:ただ|本当|一種|ため)の|ちょっとした"
     r"|(?:でも|ずに|だけで)(?:でき|出来)る)\Z"
@@ -445,7 +452,7 @@ def _help_is_reported(text: str, start: int) -> bool:
     begin = start
     while begin:
         ch = text[begin - 1]
-        if ch in "。！？!?；;：:「」『』“”\r\n" or text.endswith(_HELP_CLAUSE_ENDS, 0, begin):
+        if ch in "。！？!?；;：:「」『』“”\r\n" or text.endswith("人助けだそう", 0, begin):
             break
         # Keep これは、… and かけずに、… together. Ignore number separators.
         if ch in "、,，.．":
@@ -454,14 +461,26 @@ def _help_is_reported(text: str, start: int) -> bool:
             if not number and (ch in ".．" or prev not in "はがもそにずてでし"):
                 break
         begin -= 1
-    return bool(_HELP_TOPIC.search(text, begin, start) or _HELP_NOUN_MODIFIER.search(text, begin, start))
+    if _HELP_NOUN_MODIFIER.search(text, begin, start):
+        return True
+    topic = reported = False
+    for cue in _HELP_CONTEXT.finditer(text, begin, start):
+        if not cue[2]:
+            reported = bool(cue[1])
+            topic = topic or reported
+    # In これはスマホがあれば始められる人助け, the condition belongs
+    # to the description of the activity rather than a new request.
+    return reported or (topic and bool(_HELP_ACTIVITY.search(text, begin, start)))
 
 
 def _person_verb_follows(word: str, text: str, end: int) -> bool:
     """Distinguish 人 + 助けて from the voiced noun 人助け after any prefix."""
     if word == "人助け" and _BARE_HEARSAY.match(text, end):
         start = end - len(word)
-        return bool(_PERSON_OBJECT.search(text, max(0, start - 4), start)
+        if (text.endswith(_RECIPIENT_WORDS, 0, start + 1)
+                or _PERSON_REFERENCE.search(text, max(0, start - 4), start)):
+            return True
+        return bool(_PERSON_OBJECT.search(text, max(0, start - 2), start)
                     and not _help_is_reported(text, start))
     if word.endswith(("け", "せ", "ね")) and word != "人だすけ":
         return bool(_ICHIDAN_CONTINUATION.match(text, end))
@@ -548,7 +567,7 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
         if word in lex.mixed_readings:
             entry = lex.mixed_readings[word]
             # Longer 人数 matched first. Only split off 人 when it begins a word.
-            if word in ("受け取り人", "受取り人", "受取人") and _starts_person_word(text, start + length - 1, lex):
+            if word in _RECIPIENT_WORDS and _starts_person_word(text, start + length - 1, lex):
                 stem = word[:-1]
                 return Token(surface=stem, stratum=Stratum.JA_KUN, output=stem,
                              reading_ja=entry["parts"][0].get("reading", ""))

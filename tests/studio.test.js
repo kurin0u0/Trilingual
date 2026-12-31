@@ -398,7 +398,9 @@ test("reported help follows the clause even with long modifiers", () => {
   for (const prefix of ["これはお金をかけずにできる", "これは、道具もお金もかけずに誰でもできる",
                         "それは時間をかけずに、遠くからでも無理なくできる",
                         "彼の趣味は週末に仲間と集まって街で続けている",
-                       "これは1,000円から誰でも始められる", "これは以前からやっていて、今でも続けている", "これは" + "とても".repeat(20) + "小さな"]) {
+                       "これは1,000円から誰でも始められる", "これは以前からやっていて、今でも続けている",
+                       "これは毎日遠くからでも仲間と一緒に行える", "これはこれからも無理なく続けられる",
+                       "これはスマホがあれば今すぐ始められる", "これは遠くから仲間と続けている", "これは" + "とても".repeat(20) + "小さな"]) {
     ui.inputJa.set(prefix + "人助けだそうよ。");
     assert.ok(ui.spokenOutput.textContent.endsWith("ひとだすけだそうよ。"), prefix);
     assert.ok(ui.ssmlOutput.textContent.includes("ひとだすけだそうよ。</lang>"));
@@ -411,6 +413,31 @@ test("reported help follows the clause even with long modifiers", () => {
     ui.inputJa.set(prefix + "あそこにいる人助けだそうよ。");
     assert.ok(ui.spokenOutput.textContent.endsWith("ひとたすけだそうよ。"), prefix);
     assert.ok(ui.ssmlOutput.textContent.includes("ひとたすけだそうよ。</lang>"));
+  }
+});
+
+test("a prior topic cannot turn the recipient into a voiced 人助け noun", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const prefix of ["これが終わればまずは", "これは後回しにして、まずは", "これが済めば", "それはさておき、",
+                       "これは終わったので", "これは片付いたから", "これは終わったんだから", "それが済んだら"]) {
+    for (const stem of ["受取", "受取り", "受け取り"]) {
+      for (const particle of ["", "を"]) {
+        const line = prefix + stem + "人" + particle + "助けだそうよ。";
+        ui.inputJa.set(line);
+        assert.ok(ui.spokenOutput.textContent.endsWith("うけとり rén " + particle + "たすけだそうよ。"), line);
+        assert.ok(ui.richOutput.innerHTML.includes("人<rt>rén</rt>"));
+        assert.ok(ui.ssmlOutput.textContent.includes('zh-CN">人</lang><lang xml:lang="ja-JP">' + particle + "たすけだそうよ。</lang>"));
+        ui.lintInput.set(line.replace("人", "人[rén]"));
+        assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+        ui.lintInput.set(line.replace("人", "人[rěn]"));
+        assert.match(ui.lintScoreBox.innerHTML, /^FAIL/);
+      }
+    }
+    for (const person of ["この人", "目の前の人", "あそこにいる人", "助けを求める人"]) {
+      ui.inputJa.set(prefix + person + "助けだそうよ。");
+      assert.ok(ui.spokenOutput.textContent.endsWith("ひとたすけだそうよ。"), prefix + person);
+    }
   }
 });
 

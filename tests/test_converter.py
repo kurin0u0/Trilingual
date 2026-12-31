@@ -293,6 +293,8 @@ class ConverterTests(unittest.TestCase):
                        "それは時間をかけずに、遠くからでも無理なくできる",
                        "彼の趣味は週末に仲間と集まって街で続けている",
                        "これは1,000円から誰でも始められる", "これは以前からやっていて、今でも続けている",
+                       "これは毎日遠くからでも仲間と一緒に行える", "これはこれからも無理なく続けられる",
+                       "これはスマホがあれば今すぐ始められる", "これは遠くから仲間と続けている",
                        "これは" + "とても" * 20 + "小さな"):
             with self.subTest(prefix=prefix):
                 line = prefix + "人助けだそうよ。"
@@ -305,6 +307,23 @@ class ConverterTests(unittest.TestCase):
             line = prefix + "あそこにいる人助けだそうよ。"
             self.assertTrue(convert(line).spoken.endswith("ひとたすけだそうよ。"))
             self.assertTrue(to_tts_segments(line)[-1].text.endswith("ひとたすけだそうよ。"))
+
+    def test_prior_topic_cannot_relabel_the_recipient_in_a_rescue_request(self) -> None:
+        for prefix in ("これが終わればまずは", "これは後回しにして、まずは", "これが済めば", "それはさておき、",
+                       "これは終わったので", "これは片付いたから", "これは終わったんだから", "それが済んだら"):
+            for stem in ("受取", "受取り", "受け取り"):
+                for particle in ("", "を"):
+                    with self.subTest(prefix=prefix, stem=stem, particle=particle):
+                        line = prefix + stem + "人" + particle + "助けだそうよ。"
+                        result = convert(line)
+                        self.assertTrue(result.spoken.endswith("うけとり rén " + particle + "たすけだそうよ。"))
+                        self.assertIn("人[rén]", result.ruby)
+                        self.assertEqual([(s.bucket, s.text) for s in to_tts_segments(line)[-2:]],
+                                         [("zh", "人"), ("ja", particle + "たすけだそうよ。")])
+                        self.assertTrue(lint(result.ruby).passed)
+                        self.assertFalse(lint(result.ruby.replace("rén", "rěn")).passed)
+            for person in ("この人", "目の前の人", "あそこにいる人", "助けを求める人"):
+                self.assertTrue(convert(prefix + person + "助けだそうよ。").spoken.endswith("ひとたすけだそうよ。"))
 
     def test_kana_after_recipient_and_unpunctuated_continuations(self) -> None:
         for stem in ("受け取り", "受取り", "受取"):

@@ -37,8 +37,11 @@ language ability. No translation service or installation is needed.
 3. Apply the [language rules](./grammar-spec.md) to the Japanese draft.
    If using a converter, give it **only Japanese prose**. Keep protected
    spans outside the tool and restore them in their grammatical positions.
-   Check readings and unresolved terms in context. Use the same rules by
-   hand without tools. The default literal reading applies to Japanese
+   Check readings in context even when the tool gives no warning. For
+   example, 時 in 3時 is the clock suffix じ (on’yomi), so it takes a
+   Mandarin reading. The native とき has a different use. Resolve unknown
+   terms and apply the same rules by hand without tools.
+   The default literal reading applies to Japanese
    vocabulary *after* translation. Chinese 勉强 in 别勉强自己 means pushing
    yourself. Japanese 勉強 means studying.
 4. Check each source unit against the result. Verify numbers, polarity,
@@ -52,15 +55,25 @@ language ability. No translation service or installation is needed.
 
 ## Choose words in context
 
-Make the choice **while drafting Japanese**. When two expressions convey
-the same meaning and suit the speaker equally well, favor the familiar
-katakana loan, especially for nouns. There is no target share of English.
+Choose words **while drafting Japanese from Chinese or English**. Preserve
+meaning, register and established terminology first. When equally suitable,
+prefer either a familiar loanword or a native Japanese expression over an
+on’yomi term. Between the two, use the phrasing that fits the situation.
+There is no target share for any language.
 
 - Start with what the speaker is talking about. A team meeting can be
   ミーティング and a timetable can be スケジュール. A plan to go somewhere
   is 行く予定. Use 総会 for a formal general assembly. Keep
   official names, established terms and existing Japanese wording,
   including 会議 in a mixed source.
+- Listen for a string of formal verbs ending in する. Everyday actions
+  often sound better with native verbs. For “send it when the test ends”,
+  try 終わったら and 送ってください in place of 終了したら and 送信してください.
+  Keep normal Japanese spelling, including the kanji in 送って (おくって).
+  Match the original politeness, tense, conditions and negation.
+- Keep on’yomi where it is idiomatic or more precise. “Take a quick look”
+  can be ちょっと見てください. “Confirm the results” calls for 結果を確認してください.
+  Both 結果 and 確認 take Mandarin readings even when close together.
 - Keep a term like コードレビュー together as `code review`. Let Japanese
   carry the action and tone. Established forms like ログインできなかったら
   become `login できなかったら`. Once you choose 確認しよう, render it as
@@ -80,6 +93,13 @@ The user sees only the last column.
 
 | Source | Original | Japanese draft | View | Result |
 | --- | --- | --- | --- | --- |
+| zh | 测试结束后，请把结果发过来。 | テストが終わったら、結果を送ってください。 | natural | test が終わったら、结果を送ってください。 |
+| mixed | テストが終了したら、请把结果发过来。 | テストが終了したら、結果を送ってください。 | natural | test が终了したら、结果を送ってください。 |
+| ja | テストが終了したら、結果を送信してください。 | テストが終了したら、結果を送信してください。 | natural | test が终了したら、结果を送信してください。 |
+| en | Let's decide at tomorrow's team meeting. | 明日のチームミーティングで決めましょう。 | natural | 明日の team meeting で決めましょう。 |
+| en | Please don't use this app. | このアプリを使わないでください。 | natural | この app を使わないでください。 |
+| zh | 请看一眼测试结果。 | テストの結果をちょっと見てください。 | natural | test の结果をちょっと見てください。 |
+| zh | 请确认测试结果。 | テストの結果を確認してください。 | ruby | **test** の结果[jiéguǒ]を确认[quèrèn]してください。 |
 | zh | 别勉强自己。 | 無理しないで。 | natural | 无理しないで。 |
 | zh | 今天开会时，咱们确认一下明天的日程吧。 | 今日のミーティングで、明日のスケジュールを確認しよう。 | natural | 今日の meeting で、明日の schedule を确认しよう。 |
 | zh | 我们一起吃午饭吧。 | 一緒にランチを食べよう。 | natural | 一绪に lunch を食べよう。 |

@@ -7,10 +7,23 @@ import sys
 import tempfile
 import unittest
 
+from trilingual import to_tts_segments
 from trilingual.installer import install_skill
 
 
 class TranslationSkillTests(unittest.TestCase):
+    def test_readings_follow_the_chosen_japanese_verbs(self):
+        # A translated clause can use a native verb. Source Japanese keeps its wording.
+        for draft, mandarin in (
+            ("テストが終わったら、結果を送ってください。", ["结果"]),
+            ("テストが終了したら、結果を送ってください。", ["终了", "结果"]),
+            ("テストが終了したら、結果を送信してください。", ["终了", "结果", "送信"]),
+        ):
+            with self.subTest(draft=draft):
+                spans = to_tts_segments(draft)
+                self.assertEqual([s.text for s in spans if s.bucket == "zh"], mandarin)
+                self.assertEqual([s.text for s in spans if s.bucket == "en"], ["test"])
+
     def test_installed_translation_examples(self):
         with tempfile.TemporaryDirectory() as tmp:
             action, = install_skill("codex", project_dir=Path(tmp) / "翻訳 project")

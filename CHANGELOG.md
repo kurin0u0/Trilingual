@@ -25,6 +25,7 @@
 - 新增 [Skill 文本翻译](skills/trilingual/references/translation.md)，先按原意组织日语，再应用三语规则。同步短指令、Claude 命令、Cursor 规则、安装清单与 wheel，独立脚本回放六组日语稿。 [#24](https://github.com/kurin0u0/Trilingual/issues/24)（节点 text-translation）
 - 改进[混说复听](skills/trilingual/references/dictation.md)，分开核对实词、日语助词和句尾。新增可选短窗和独立的日语提示候选，默认脚本输出不变。 [#28](https://github.com/kurin0u0/Trilingual/issues/28)（节点 voice-input）
 - 调整[翻译选词](skills/trilingual/references/translation.md)。中英文转译时优先选贴切的常用外来名词，保留日文原词和活用。同步短指令、Claude 命令与 Cursor 规则，补充安装回放和成对译稿对照。 [#32](https://github.com/kurin0u0/Trilingual/issues/32)（节点 text-translation）
+- 优化[三语并用翻译](skills/trilingual/references/translation.md)的日常用词。中英文转译时按语境选外来词和和语，保留必要的音读与已有日文。同步三个预设，补测同一请求的日语动词和朗读分段。 [#34](https://github.com/kurin0u0/Trilingual/issues/34)（节点 text-translation）
 
 ## 2026-12-28 · trilingual-v1 · v0.2.0 · Astra
 

@@ -519,6 +519,10 @@ class ConverterTests(unittest.TestCase):
                         self.assertFalse(lint(word + "[" + convert(word).spoken + "]" + tail).passed)
 
     def test_activity_and_role_after_receiving(self) -> None:
+        for line in READING_CASES["help"]:
+            with self.subTest(line=line):
+                self.assertIn("ひとたすけ", convert(line).spoken)
+                self.assertTrue(any("ひとたすけ" in part.text for part in to_tts_segments(line)))
         for line in READING_CASES["activity"]:
             with self.subTest(line=line):
                 self.assertIn("ひとだすけ", convert(line).spoken)
@@ -536,6 +540,13 @@ class ConverterTests(unittest.TestCase):
                 self.assertIn("うけとりひとでなし", convert(stem + "人" + tail).spoken)
 
     def test_independent_clause_after_receiving(self) -> None:
+        for line, recipient in READING_CASES["modified"]:
+            with self.subTest(line=line):
+                result = convert(line)
+                self.assertEqual("人[rén]" in result.ruby, recipient)
+                marked = result.ruby if recipient else result.ruby.replace("人", "人[rén]", 1)
+                self.assertEqual(lint(marked).passed, recipient)
+                self.assertEqual(any("うけとりひと" in s.text for s in to_tts_segments(line)), not recipient)
         for key in ("independent", "recipient"):
             recipient = key == "recipient"
             for stem in ("受け取り", "受取り"):

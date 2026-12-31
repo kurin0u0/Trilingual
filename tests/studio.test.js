@@ -749,6 +749,11 @@ test("inflected or independent kana can follow the same kanji", () => {
 
 test("activity or role after receiving preserves native nouns and the contrastive copula", () => {
   const ui = studio();
+  for (const line of readingCases.help) {
+    ui.inputJa.set(line);
+    assert.ok(ui.spokenOutput.textContent.includes("ひとたすけ"), line);
+    assert.ok(ui.ssmlOutput.textContent.includes("ひとたすけ"), line);
+  }
   for (const line of readingCases.activity) {
     ui.inputJa.set(line);
     assert.ok(ui.spokenOutput.textContent.includes("ひとだすけ"), line);
@@ -776,6 +781,13 @@ test("activity or role after receiving preserves native nouns and the contrastiv
 
 test("independent clause after receiving keeps native 人 even without a second object", () => {
   const ui = studio();
+  for (const [line, recipient] of readingCases.modified) {
+    ui.inputJa.set(line);
+    assert.equal(ui.spokenOutput.textContent.includes("うけとり rén "), recipient, line);
+    assert.equal(ui.ssmlOutput.textContent.includes("うけとりひと"), !recipient, line);
+    ui.lintInput.set(line.replace("人", "人[rén]"));
+    assert.equal(ui.lintScoreBox.innerHTML.startsWith("PASS"), recipient, line);
+  }
   for (const key of ["independent", "recipient"]) {
     const recipient = key === "recipient";
     for (const stem of ["受け取り", "受取り"]) {

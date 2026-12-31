@@ -38,6 +38,7 @@ _NOUN_CONTINUATIONS = {
         ("団团", "体員员長长結结地隊队子扇"),
         ("証证", "明拠据券言人跡迹憑凭紙纸印"),
         ("代", "行理金表替用価价償偿官数名署車车休納纳謝谢"),
+        ("方", "法式向針针面策位案言角程眼形正"),
         ("期", "間间日限末中初首待別别数年刊前後后"),
     )
     for suffix in suffixes
@@ -64,15 +65,17 @@ _INFLECTED_END = (
 _PLAIN_END = (
     r"(?=$|[^ぁ-ゖ]|[のぜぞが]|ん(?=$|[^ぁ-ゖ]|[のだでじかよ]|な(?!り))|わ(?=$|[^ぁ-ゖ]|[ねよ])|ね(?:$|[^ぁ-ゖ]|え)|よ(?:$|[^ぁ-ゖ]|[ねなう])|って|なら|なんて|なの|な(?=$|[^ぁ-ゖ]|[よねあぁ])"
     r"|か(?=$|[^ぁ-ゖ]|[らなもいど])|と(?:$|[^ぁ-ゖ]|き|こ|[いお]|して|は|か)|[だた]け|だろ|ため|たび|つもり|まで|まえ|まま|まい|しか"
+    r"|そう(?:[でだなよね]|$|[^ぁ-ゖ])|みた[いくかけ]|みて[ぇえ]|わけ|より|で(?:す|しょ|は)|うち|に(?:は|も|して|つ[れい]|あた|しろ|せよ|かぎ)|ほか|ばかり|たんび|くらい|ぐらい|ついで|べく|べから|さえ|なんか|たって|くせに"
     r"|はず|べき|べし|こと|もの|ほど|ほう|けど|けれど|どころ|らし[いくけかさそ]|よう|ひと|ひま|じかん|あいだ|じゃ|し(?=$|[^ぁ-ゖ]))"
 )
-# Keep independent kana words like きちんと, けさ and くわしく after
-# 報告書. A following kana verb may itself have a compound stem.
-# Require an auxiliary, a compound verb or a clear boundary after the stem.
-_KANA_PREDICATE = r"[ぁ-ゖ]{0,9}?" + _INFLECTED_END
+# In 書きそびれた the second verb must attach directly. Do not
+# skip an unrelated kana noun and its particle (報告書きずがついた).
+_KANA_COMPOUND = r"(?:[あいおかきけこさすただつとぬひほまやよ]|あぐ|あた|あつ|あらた|あらわ|あわ|うつ|おさ|おと|おこ|おわ|おろ|かえ|かさ|かた|きざ|くたび|くず|くる|くわ|こぼ|こな|しあ|しる|すす|すご|そび|そこな?|そん|たお|つか|つく|つづ|つな|つら|とお|とど|なお|なぐ|なら|のこ|はじ|はら|ひろ|まく|まちが|まと|みだ|もど|もら|わす|わた)" + _INFLECTED_END
+# An adverbial adjective can modify a separate predicate (長くがんばる).
+_LENGTH_PREDICATE = r"(?:(?!を|が(?!ん)|[のでに][はも])[ぁ-ゖ]){0,6}?" + _INFLECTED_END
 _I_END = (
     r"(?=$|[^ぁ-ゖ]|ま[すしせ]|た[いくけが]|たか[っろ]|な(?:がら|さい|よ|$|[^ぁ-ゖ])|さえ|はし|もし|もせ|っぱなし|つつ|そう"
-    rf"|に(?:い[くっ]|く|き[たて]|[行来])|やす|づら|がた|すぎ|かけ|ゃ|{_KANA_PREDICATE})"
+    rf"|に(?:い[くっ]|く|き[たて]|[行来])|やす|づら|がた|すぎ|かけ|ゃ|{_KANA_COMPOUND})"
 )
 _WRITE_I = (
     r"き(?!ち(?:んと|っと)|っ(?:と|ちり|かり|かけ|ぱり)|れい|らい|たな[いくかけさ]|ょ[うお]|のう|み(?=$|[のはがにもをへ])|ゅう|ぼう|た(?=$"
@@ -88,7 +91,7 @@ _GODAN_E_END = (
 _VOLITIONAL_END = r"(?=$|[^ぁ-ゖ]|う(?!言[いうえおわっ]|思[いうえおわっ])(?=$|[^ぁ-ゖ]|[かとねよぜぞなっが]|じゃ|では|にも|も(?:の|ん|し|な|と|$|[^ぁ-ゖ])|まい|たって)|っ?(?:か|よ|ね)(?=$|[^ぁ-ゖ]|[なあぁいよね])|っ(?=$|[^ぁ-ゖ]))"
 # After 翌日, distinguish the timetable suffix 発 from the verb 発つ.
 _DEPARTURE = re.compile(
-    rf"発(?:つ|ち|た{_GODAN_A}|っ(?:た|て(?!本当|何|どういう)|ち[ゃま]|と[いくかけこき])|て{_GODAN_E_END}|とう)"
+    rf"発(?:つ|ち|た{_GODAN_A}|っ(?:た|て(?!(?:本当|ほんと|何|なに|どう|[事話]|こと|コト|意味|わけ|[聞書言訊思読知見載表示記発決連報伝]|[きか]い[たて]|いう|いって[たい]|かんじ|おも|うそ|嘘|マジ|まじ|[知し]っ|いつ|どこ|誰|だれ|な[んの]|の[はがに]|[確本]か))|ち[ゃま]|と[いくかけこき])|て{_GODAN_E_END}|とう)"
 )
 _KU_WORD_BOUNDARY = (
     r"く(?!る|れ|じ(?:$|[^ぁ-ゖ]|[にをがでとはのも]|びき|ら|け|く|い[たて])|だ(?:さ|ら[なぬん]|け[たるて])|まな[くいかけ]|ら[いべぶしすさせそっやく]|わ[しえ]"
@@ -104,7 +107,7 @@ REVIEW_PREDICATE_RE = re.compile(
     rf"|(?:外|表|費や(?!す(?:[いくまみむめもん]|か[っろ]|けれ|さ|そう|すぎ|過ぎ)))(?:す{_PLAIN_END}|し(?!か(?!け)|っ|ばらく|ま[いうえおわっ]|ん|たに[置入あお])(?:[たて]|ち[ゃま]|と[いくかけこき]|{_I_END})|せ{_GODAN_E_END}|さ{_GODAN_A}|そ{_VOLITIONAL_END})"
     # Only split the title when an adjective fits. いらしたら, くわしい
     # and そう言う are separate words after 審査員長.
-    rf"|長(?:(?!くん){_KU_WORD_BOUNDARY}(?=$|[^ぁ-ゖ]|[ても]|は|な[いくかけさ]|じっ|ありま|{_KANA_PREDICATE})"
+    rf"|長(?:(?!くん){_KU_WORD_BOUNDARY}(?=$|[^ぁ-ゖ]|[ても]|は|な[いくかけさ]|じっ|ありま|{_LENGTH_PREDICATE})"
     r"|い(?=$|[^ぁ-ゖ]|あいだ|こと|まま|はず|じゃ[んな]|らし[いくかけ]|で[すし]|[ねぞ]|よ(?=$|[^ぁ-ゖ]|ね|な)"
     r"|な(?=$|[^ぁ-ゖ]|[あぁのん])|ん[でだじ]|か(?=$|[^ぁ-ゖ]|[らも]|な(?:あ|ぁ|$|[^ぁ-ゖ]))|けど|けれど"
     r"|の(?:で|に|が|は|$|[^ぁ-ゖ])|と(?:思|おも)|って(?=$|[^ぁ-ゖ]|[さね])|し(?=$|[。．、.!?！？…」』]))"
@@ -417,6 +420,9 @@ def make_mixed_token(surface: str, entry: dict[str, Any], options: ConvertOption
 
 
 _RECIPIENT_WORDS = ("受け取り人", "受取り人", "受取人")
+# A time, place or manner can intervene after を. Stop at a
+# completed predicate or clause break before the recipient noun.
+_RECEIVED_OBJECT = re.compile(r"を(?:(?![っしき]て|[読飲呼遊頼]んで|[書聞届]いて|[っいしき]た(?![いくか])|[んい]だ|ま[すし]|する|受け取る|送る|渡す|受け?取り人)[^を\s、,，。．.!！?？…「」『』：:；;])*受け?取り\Z")
 # In 手紙を受け取り人の優しさを知った, two objects mark separate
 # actions even without a comma. The second object can have modifiers
 # (人に駅までの道を聞いた). Do not look past a delivery to the recipient.
@@ -487,6 +493,8 @@ _NI_PURPOSE = re.compile(
     r"|きた(?!い(?:し[なてたま]|す[るれ]|さ[せれ]|を)|え|な[いくかけさ]|く[すし])|こい(?=$|[^ぁ-ゖ]|[よねなぞぜかとのんもわがけっ])"
     r"|[行いゆ](?:っ[たてちと]|き(?:ま[すしせ]|た[いくかけ]|な[がさよ])|か[なずれせぬん]|け[るたてなまばそ]|こ[うっ])"
     r"|き(?:て|ま[すしせ]|ち[ゃま]|と[くいこ]|なさい)|こ(?:な[いくかけき]|られ|れ[るたてなまそ]|ね[えぇー]|よう|ず)"
+    r"|(?:(?:出|で)(?:か|掛)け|(?:駆|か)け(?:付|つ)け|出|(?:戻|もど)ってき)(?:[たてるろよずぬん]|ま[すしせ]|な[いくかけ]|られ|れ[ばる]|ち[ゃま]|と[いく])"
+    r"|(?:向|む)か(?:[うえ]|い(?=$|[^ぁ-ゖ]|[たまなそ])|っ[たてちと]|お[うっ]|わ[なずせぬん])|(?:戻|もど|走|はし|帰|かえ|(?:駆|か)け[寄よ])(?:る|れ[るたてば]|っ[たてちと]|ろ[うっ]|ら[なずせぬん]|り[たまなそ])"
     r"|くれば|くんな|[くこ]ん(?=$|[^ぁ-ゖ]|[のだかじよねわけと]))"
 )
 # がたい is an adjective. がたいせつ and がたくさん start with a particle.
@@ -566,7 +574,7 @@ _HELP_CONTEXT = re.compile(
 )
 _HELP_ACTIVITY = re.compile(r"(?:できる|出来る|始められる|続けられる|行える)\Z")
 # A demonstrative or location can pick out the person rather than the activity.
-_POINTED_PERSON = re.compile(r"(?:[こそあど]の|[こそど]この|あそこの|(?:目の前|向こう|むこう|近く|ちかく|そば|[隣前後横隅奥上中下]|うしろ|後ろ|となり|左|右|隣席|反対側|あっち|こっち|そっち|[左右]側)の)\Z")
+_POINTED_PERSON = re.compile(r"(?:[こそあど]の|[こそど]この|あそこの|(?:目の前|向こう|むこう|近く|ちかく|そば|[隣前後横隅奥上中下]|うしろ|後ろ|となり|左|右|隣席|反対側|あっち|こっち|そっち|[左右]側|寝たきり|ねたきり|病[気气]|びょうき|大?(?:怪我|けが|ケガ)|負傷|重[傷症体]|意識不明|体調不良|病床|高[齢龄]|お年寄り|一人暮らし|独り暮らし|車(?:椅子|いす)|くるまいす|迷子|逃げ遅れ|要[介救]護|遭難|被災|水没|避難中|一人|ひとり|独り|入院中|療養中|妊娠中)の)\Z")
 _HELP_NOUN_MODIFIER = re.compile(
     r"(?:(?:[私僕俺君彼]|彼女|あなた|自分)(?:たち|ら)?の|(?:ただ|本当|一種|ため|ならでは|趣味|日課|恒例|善意|いつも|ボランティア)の|ちょっとした"
     r"|(?:でも|ずに|だけで)(?:でき|出来)る)\Z"
@@ -614,7 +622,7 @@ def _person_verb_follows(word: str, text: str, end: int) -> bool:
         # In 受取人助けに行く the speaker dropped を before the verb.
         start = end - len(word)
         if text.endswith("の", 0, start):
-            return bool(_POINTED_PERSON.search(text, max(0, start - 5), start))
+            return bool(_POINTED_PERSON.search(text, max(0, start - 8), start))
         return not _HELP_NOUN_MODIFIER.search(text, max(0, start - 8), start)
     if ichidan:
         return bool(_ICHIDAN_CONTINUATION.match(text, end))
@@ -681,7 +689,8 @@ def _separate_person_event(text: str, tail: int) -> bool:
 def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
     """Distinguish 受け取り + 人混み from 受け取り人 + 用."""
     tail = pos + 1
-    if text.endswith(("を受け取り", "を受取り"), 0, pos):
+    marker = text.rfind("を", 0, pos)
+    if marker >= 0 and _RECEIVED_OBJECT.match(text, marker, pos):
         obj = _NEXT_OBJECT.match(text, tail)
         if obj:
             phrase = obj[1] or ""
@@ -783,6 +792,11 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
                 # match the unvoiced stem, just as it does after を.
                 word = "人"
             entry = lex.jukujikun_kun[word]
+            # In 手渡し方法 only 手渡し is native. Leave 方 for 方法.
+            if (word.endswith("方") and entry.get("reading", "").endswith("かた")
+                    and compound_continuation(word).match(text, start + length)):
+                stem = word[:-1]
+                return Token(surface=stem, stratum=Stratum.JA_KUN, output=stem, reading_ja=entry["reading"][:-2])
             kind = entry.get("kind", "kun_compound")
             return Token(
                 surface=word,
@@ -1028,6 +1042,9 @@ def segment(
                     continue
             j = i
             while j < n and _is_kanji(text[j]):
+                # Do not absorb 受 into the preceding time word (朝受け取り人).
+                if j > i and text[j] == "受" and text.startswith(("受け取り", "受取り", "受取人"), j):
+                    break
                 j += 1
             run = text[i:j]
 

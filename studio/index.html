@@ -604,6 +604,7 @@
       ["団团", /[体員员長长結结地隊队子扇]/],
       ["証证", /[明拠据券言人跡迹憑凭紙纸印]/],
       ["代", /[行理金表替用価价償偿官数名署車车休納纳謝谢]/],
+      ["方", /[法式向針针面策位案言角程眼形正]/],
       ["期", /[間间日限末中初首待別别数年刊前後后]/]
     ].flatMap(([suffixes, following]) => Array.from(suffixes, ch => [ch, following])));
     NOUN_CONTINUATIONS.set("人", new RegExp("(?!" + COUNT_VERB + ")" + KANJI_RE.source));
@@ -638,11 +639,14 @@
     // A plain verb can end a clause or modify a following noun. Match a particle or grammatical continuation, not the start of すばやく.
     const PLAIN_END = "(?=$|[^ぁ-ゖ]|[のぜぞが]|ん(?=$|[^ぁ-ゖ]|[のだでじかよ]|な(?!り))|わ(?=$|[^ぁ-ゖ]|[ねよ])|ね(?:$|[^ぁ-ゖ]|え)|よ(?:$|[^ぁ-ゖ]|[ねなう])|って|なら|なんて|なの|な(?=$|[^ぁ-ゖ]|[よねあぁ])"
       + "|か(?=$|[^ぁ-ゖ]|[らなもいど])|と(?:$|[^ぁ-ゖ]|き|こ|[いお]|して|は|か)|[だた]け|だろ|ため|たび|つもり|まで|まえ|まま|まい|しか"
+      + "|そう(?:[でだなよね]|$|[^ぁ-ゖ])|みた[いくかけ]|みて[ぇえ]|わけ|より|で(?:す|しょ|は)|うち|に(?:は|も|して|つ[れい]|あた|しろ|せよ|かぎ)|ほか|ばかり|たんび|くらい|ぐらい|ついで|べく|べから|さえ|なんか|たって|くせに"
       + "|はず|べき|べし|こと|もの|ほど|ほう|けど|けれど|どころ|らし[いくけかさそ]|よう|ひと|ひま|じかん|あいだ|じゃ|し(?=$|[^ぁ-ゖ]))";
-    // Require an auxiliary, a compound verb or a clear boundary after the stem.
-    const KANA_PREDICATE = "[ぁ-ゖ]{0,9}?" + INFLECTED_END;
+    // 書きそびれた needs an adjacent stem. Do not cross きずが in 報告書きずがついた.
+    const KANA_COMPOUND = "(?:[あいおかきけこさすただつとぬひほまやよ]|あぐ|あた|あつ|あらた|あらわ|あわ|うつ|おさ|おと|おこ|おわ|おろ|かえ|かさ|かた|きざ|くたび|くず|くる|くわ|こぼ|こな|しあ|しる|すす|すご|そび|そこな?|そん|たお|つか|つく|つづ|つな|つら|とお|とど|なお|なぐ|なら|のこ|はじ|はら|ひろ|まく|まちが|まと|みだ|もど|もら|わす|わた)" + INFLECTED_END;
+    // 長く can modify a separate predicate.
+    const LENGTH_PREDICATE = "(?:(?!を|が(?!ん)|[のでに][はも])[ぁ-ゖ]){0,6}?" + INFLECTED_END;
     const I_END = "(?=$|[^ぁ-ゖ]|ま[すしせ]|た[いくけが]|たか[っろ]|な(?:がら|さい|よ|$|[^ぁ-ゖ])|さえ|はし|もし|もせ|っぱなし|つつ|そう"
-      + "|に(?:い[くっ]|く|き[たて]|[行来])|やす|づら|がた|すぎ|かけ|ゃ|" + KANA_PREDICATE + ")";
+      + "|に(?:い[くっ]|く|き[たて]|[行来])|やす|づら|がた|すぎ|かけ|ゃ|" + KANA_COMPOUND + ")";
     const WRITE_I = "き(?!ち(?:んと|っと)|っ(?:と|ちり|かり|かけ|ぱり)|れい|らい|たな[いくかけさ]|ょ[うお]|のう|み(?=$|[のはがにもをへ])|ゅう|ぼう|た(?=$"
       + "|[^ぁ-ゖ]|[よのねらん]|か(?![っろ]))|て(?:る|い[たまる])|に(?:い[らりるれろっ]|な[らりるれろっ])|けん|びし"
       + "|づ[かきくけこい]|こえ|つ(?:い(?![だで])|く(?![らりるれろっさしすせそ])|かっ|さ|そう)|げん)";
@@ -651,7 +655,7 @@
     // 書こっか is a volitional, こっち and そっと begin separate words.
     const VOLITIONAL_END = "(?=$|[^ぁ-ゖ]|う(?!言[いうえおわっ]|思[いうえおわっ])(?=$|[^ぁ-ゖ]|[かとねよぜぞなっが]|じゃ|では|にも|も(?:の|ん|し|な|と|$|[^ぁ-ゖ])|まい|たって)|っ?(?:か|よ|ね)(?=$|[^ぁ-ゖ]|[なあぁいよね])|っ(?=$|[^ぁ-ゖ]))";
     // Distinguish the timetable suffix 発 in 翌日発の便 from 発つ.
-    const DEPARTURE = new RegExp("^発(?:つ|ち|た" + GODAN_A + "|っ(?:た|て(?!本当|何|どういう)|ち[ゃま]|と[いくかけこき])|て" + GODAN_E_END + "|とう)");
+    const DEPARTURE = new RegExp("^発(?:つ|ち|た" + GODAN_A + "|っ(?:た|て(?!(?:本当|ほんと|何|なに|どう|[事話]|こと|コト|意味|わけ|[聞書言訊思読知見載表示記発決連報伝]|[きか]い[たて]|いう|いって[たい]|かんじ|おも|うそ|嘘|マジ|まじ|[知し]っ|いつ|どこ|誰|だれ|な[んの]|の[はがに]|[確本]か))|ち[ゃま]|と[いくかけこき])|て" + GODAN_E_END + "|とう)");
     const KU_WORD_BOUNDARY = "く(?!る|れ|じ(?:$|[^ぁ-ゖ]|[にをがでとはのも]|びき|ら|け|く|い[たて])|だ(?:さ|ら[なぬん]|け[たるて])|まな[くいかけ]|ら[いべぶしすさせそっやく]|わ[しえ]"
       + "|や[しむまみめもん]|す(?:り|くす|っと)|しゃ(?:み|くしゃ)|っ[つき]|いしん|ふう|た(?:ば|び|くた)|ず[れさしすせそ]|び[をがにな]"
       + "|ち[をがにこ]|も[りる]|ろう|うき|つ(?:ろ|が|を|下|した|ひも)|よくよ|ちびる|り(?:かえ|すま|あ)|さ(?:[いく]|かっ|けれ|そう"
@@ -661,7 +665,7 @@
       + "書(?!" + DOCUMENT_REQUEST + ")(?:い(?:た(?!ずら)|[てと]|ちゃ|ちま)|" + WRITE_I + I_END + "|け" + GODAN_E_END + "|く" + PLAIN_END + "|か" + GODAN_A + "|こ" + VOLITIONAL_END + ")"
       + "|(?:外|表|費や(?!す(?:[いくまみむめもん]|か[っろ]|けれ|さ|そう|すぎ|過ぎ)))(?:す" + PLAIN_END + "|し(?!か(?!け)|っ|ばらく|ま[いうえおわっ]|ん|たに[置入あお])(?:[たて]|ち[ゃま]|と[いくかけこき]|" + I_END + ")|せ" + GODAN_E_END + "|さ" + GODAN_A + "|そ" + VOLITIONAL_END + ")"
       // Require an adjective. いらしたら, くわしい and そう言う can follow the title.
-      + "|長(?:(?!くん)" + KU_WORD_BOUNDARY + "(?=$|[^ぁ-ゖ]|[ても]|は|な[いくかけさ]|じっ|ありま|" + KANA_PREDICATE + ")"
+      + "|長(?:(?!くん)" + KU_WORD_BOUNDARY + "(?=$|[^ぁ-ゖ]|[ても]|は|な[いくかけさ]|じっ|ありま|" + LENGTH_PREDICATE + ")"
       + "|い(?=$|[^ぁ-ゖ]|あいだ|こと|まま|はず|じゃ[んな]|らし[いくかけ]|で[すし]|[ねぞ]|よ(?=$|[^ぁ-ゖ]|ね|な)"
       + "|な(?=$|[^ぁ-ゖ]|[あぁのん])|ん[でだじ]|か(?=$|[^ぁ-ゖ]|[らも]|な(?:あ|ぁ|$|[^ぁ-ゖ]))|けど|けれど"
       + "|の(?:で|に|が|は|$|[^ぁ-ゖ])|と(?:思|おも)|って(?=$|[^ぁ-ゖ]|[さね])|し(?=$|[。．、.!?！？…」』]))"
@@ -770,6 +774,8 @@
     const RECIPIENT_WORDS = ["受け取り人", "受取り人", "受取人"];
     // In 手紙を受け取り人の優しさを知った, two objects mark separate actions.
     // 駅までの道 can be the second object. An intervening delivery ends the clause.
+    // Allow time, place and manner between を and 受け取り within the clause.
+    const RECEIVED_OBJECT = /^を(?:(?![っしき]て|[読飲呼遊頼]んで|[書聞届]いて|[っいしき]た(?![いくか])|[んい]だ|ま[すし]|する|受け取る|送る|渡す|受け?取り人)[^を\s、,，。．.!！?？…「」『』：:；;])*受け?取り$/;
     const NEXT_OBJECT = /^([のにとへ][^を\s、,，。．.!！?？…「」『』：:；;]+)?を(?!通[しじ]|介し|経[由て])/;
     // A delivery needs a destination and a clause link. 渡す in 人の渡す手紙
     // modifies the following noun, and 送り迎え is a noun itself.
@@ -820,6 +826,8 @@
       + "|きた(?!い(?:し[なてたま]|す[るれ]|さ[せれ]|を)|え|な[いくかけさ]|く[すし])|こい(?=$|[^ぁ-ゖ]|[よねなぞぜかとのんもわがけっ])"
       + "|[行いゆ](?:っ[たてちと]|き(?:ま[すしせ]|た[いくかけ]|な[がさよ])|か[なずれせぬん]|け[るたてなまばそ]|こ[うっ])"
       + "|き(?:て|ま[すしせ]|ち[ゃま]|と[くいこ]|なさい)|こ(?:な[いくかけき]|られ|れ[るたてなまそ]|ね[えぇー]|よう|ず)"
+      + "|(?:(?:出|で)(?:か|掛)け|(?:駆|か)け(?:付|つ)け|出|(?:戻|もど)ってき)(?:[たてるろよずぬん]|ま[すしせ]|な[いくかけ]|られ|れ[ばる]|ち[ゃま]|と[いく])"
+      + "|(?:向|む)か(?:[うえ]|い(?=$|[^ぁ-ゖ]|[たまなそ])|っ[たてちと]|お[うっ]|わ[なずせぬん])|(?:戻|もど|走|はし|帰|かえ|(?:駆|か)け[寄よ])(?:る|れ[るたてば]|っ[たてちと]|ろ[うっ]|ら[なずせぬん]|り[たまなそ])"
       + "|くれば|くんな|[くこ]ん(?=$|[^ぁ-ゖ]|[のだかじよねわけと]))");
     // がたい is an adjective, がたいせつ begins with a particle.
     const DIFFICULTY = "(?:にく|がた(?!め)|づら|やす)(?:い(?=$|[^ぁ-ゖ]|[ねよがとものんぞなわは]|し(?=$|[^ぁ-ゖ])|です|だ|けど|けれど|から|かも|か(?=$|[^ぁ-ゖ])|らし|って|でしょう)"
@@ -861,7 +869,7 @@
       + "|けれ?ど|ともかく|さておき|まずは|それより|なら(?![ぬなずん])ば?|[えけげせぜてでねべめれ]ば"
       + "|(?:[っいしきえけせてねべめれ一-龯]た|[いん]だ)ら"
       + "|(?:[いうくぐすつぬぶむるただな]|ません)(?:ので|から(?![でもには]|こそ))", "g");
-    const POINTED_PERSON = /(?:[こそあど]の|[こそど]この|あそこの|(?:目の前|向こう|むこう|近く|ちかく|そば|[隣前後横隅奥上中下]|うしろ|後ろ|となり|左|右|隣席|反対側|あっち|こっち|そっち|[左右]側)の)$/;
+    const POINTED_PERSON = /(?:[こそあど]の|[こそど]この|あそこの|(?:目の前|向こう|むこう|近く|ちかく|そば|[隣前後横隅奥上中下]|うしろ|後ろ|となり|左|右|隣席|反対側|あっち|こっち|そっち|[左右]側|寝たきり|ねたきり|病[気气]|びょうき|大?(?:怪我|けが|ケガ)|負傷|重[傷症体]|意識不明|体調不良|病床|高[齢龄]|お年寄り|一人暮らし|独り暮らし|車(?:椅子|いす)|くるまいす|迷子|逃げ遅れ|要[介救]護|遭難|被災|水没|避難中|一人|ひとり|独り|入院中|療養中|妊娠中)の)$/;
     const HELP_NOUN_MODIFIER = /(?:(?:[私僕俺君彼]|彼女|あなた|自分)(?:たち|ら)?の|(?:ただ|本当|一種|ため|ならでは|趣味|日課|恒例|善意|いつも|ボランティア)の|ちょっとした|(?:でも|ずに|だけで)(?:でき|出来)る)$/;
     function helpIsReported(text, start) {
       // Keep the topic across a long modifier, stopping at the previous clause.
@@ -949,7 +957,8 @@
     }
     function startsPersonWord(text, pos) {
       const tail = pos + 1;
-      if (text.endsWith("を受け取り", pos) || text.endsWith("を受取り", pos)) {
+      const marker = text.lastIndexOf("を", pos - 1);
+      if (marker >= 0 && RECEIVED_OBJECT.test(text.slice(marker, pos))) {
         const obj = NEXT_OBJECT.exec(text.slice(tail));
         if (obj) {
           const phrase = obj[1] || "";
@@ -1028,6 +1037,11 @@
           const split = surface[0] === "人" && JUKU["人"] && JUKU[surface.slice(1)] && personVerbFollows(surface, text, start + len);
           const word = split ? "人" : surface;
           const e = JUKU[word];
+          // In 手渡し方法 leave 方 for 方法, preserving the stem 手渡し.
+          if (word.endsWith("方") && e.reading?.endsWith("かた") && compoundContinuation(word).test(text[start + len] || "")) {
+            const stem = word.slice(0, -1);
+            return { surface: stem, stratum: "ja_kun", bucket: "ja", output: stem, reading_ja: e.reading.slice(0, -2) };
+          }
           const stratum = (e.kind === "jukujikun" || e.kind === "ateji") ? "ja_jukujikun" : "ja_kun";
           return { surface: word, stratum, bucket: "ja", output: word, reading_ja: e.reading || "", note: e.note || "" };
         }
@@ -1180,7 +1194,11 @@
             }
           }
           let j = i;
-          while (j < n && KANJI_RE.test(text[j])) j++;
+          while (j < n && KANJI_RE.test(text[j])) {
+            // Keep the recipient boundary after time words like 朝.
+            if (j > i && text[j] === "受" && /^受(?:け?取り|取人)/.test(text.slice(j))) break;
+            j++;
+          }
           const run = text.slice(i, j);
           const rest = text.slice(j);
           if (KUN_S_STEMS[run] && hasSVerbEnding(rest)) {

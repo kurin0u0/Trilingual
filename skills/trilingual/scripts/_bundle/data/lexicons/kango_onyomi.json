@@ -2958,6 +2958,34 @@
       "zh_simp": "报告书",
       "pinyin": "bàogàoshū",
       "pos": "noun"
+    },
+    {
+      "surface": "領収",
+      "reading": "りょうしゅう",
+      "zh_simp": "领收",
+      "pinyin": "lǐngshōu",
+      "pos": "noun"
+    },
+    {
+      "surface": "領収書",
+      "reading": "りょうしゅうしょ",
+      "zh_simp": "领收书",
+      "pinyin": "lǐngshōushū",
+      "pos": "noun"
+    },
+    {
+      "surface": "受領",
+      "reading": "じゅりょう",
+      "zh_simp": "受领",
+      "pinyin": "shòulǐng",
+      "pos": "noun"
+    },
+    {
+      "surface": "受領書",
+      "reading": "じゅりょうしょ",
+      "zh_simp": "受领书",
+      "pinyin": "shòulǐngshū",
+      "pos": "noun"
     }
   ]
 }

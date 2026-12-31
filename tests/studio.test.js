@@ -657,6 +657,77 @@ test("らしい and みたい follow native nouns without starting a predicate",
   }
 });
 
+test("compound predicates after a recipient can omit を", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const form of ["受取人", "受取り人", "受け取り人"]) {
+    for (const stem of ["探し", "さがし"]) {
+      for (const tail of ["つかれた。", "あるいたよ。", "あぐねている。", "疲れました。", "歩いた。", "あぐねた。",
+                          "まどった。", "わびていた。", "つかれない。", "つかれるよ。", "歩きます。"]) {
+        ui.inputJa.set(form + "を" + stem + tail);
+        const expected = ui.spokenOutput.textContent.replace(" rén を", " rén ");
+        ui.inputJa.set(form + stem + tail);
+        assert.equal(ui.spokenOutput.textContent, expected, form + stem + tail);
+        assert.match(ui.ssmlOutput.textContent, /zh-CN">人<[/]lang>/);
+        ui.lintInput.set(form + "[rén]" + stem + tail);
+        assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+      }
+      for (const tail of ["みたいだった。", "らしくなった。", "をしている。", "してみた。", "に疲れた。",
+                          "にあきた。", "のためだ。", "だってできる。", "するつもり。", "までした。", "ごっこをした。", "ばっかりしてた。"]) {
+        ui.inputJa.set("荷物を" + form + stem + tail);
+        assert.doesNotMatch(ui.richOutput.innerHTML, /人<rt>rén/);
+      }
+    }
+  }
+});
+
+test("an apparent conditional inside the next object is not a delivery", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const stem of ["受け取り", "受取り"]) {
+    const left = "荷物を" + stem;
+    for (const obj of ["だらしなさ", "だらしないところ", "たらい回し", "いたらなさ", "あたたかさ"]) {
+      const line = left + "人の" + obj + "を知った。";
+      ui.inputJa.set(line.replace("人の", "、人の"));
+      const expected = ui.spokenOutput.textContent.replace("、", "");
+      ui.inputJa.set(line);
+      assert.equal(ui.spokenOutput.textContent, expected, line);
+      assert.match(ui.ssmlOutput.textContent, /うけとりひとの/);
+      ui.lintInput.set(line.replace("人", "人[rén]"));
+      assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+    }
+    for (const tail of ["に渡したら電話をください。", "に送ったので伝票を捨てた。", "に届けたあと手紙を読んだ。"]) {
+      ui.inputJa.set(left + "人" + tail);
+      assert.match(ui.richOutput.innerHTML, /人<rt>rén/);
+    }
+  }
+});
+
+test("native methods and formal receipts use distinct whole-word readings", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const [word, reading] of [["行き方", "いきかた"], ["乗り方", "のりかた"], ["送り方", "おくりかた"], ["渡し方", "わたしかた"]]) {
+    ui.inputJa.set(word);
+    assert.ok(ui.spokenOutput.textContent.endsWith(reading));
+    assert.ok(ui.ssmlOutput.textContent.includes('ja-JP">' + reading + '</lang>'));
+    assert.doesNotMatch(ui.richOutput.innerHTML, /<rt>/);
+  }
+  for (const [word, output, reading] of [["領収書", "领收书", "lǐngshōushū"], ["受領書", "受领书", "shòulǐngshū"]]) {
+    for (const surface of [word, output]) {
+      ui.inputJa.set(surface + "をください。");
+      assert.ok(ui.richOutput.innerHTML.includes(output + "<rt>" + reading));
+      assert.ok(ui.spokenOutput.textContent.endsWith(reading + " をください。"));
+      assert.ok(ui.ssmlOutput.textContent.includes('zh-CN">' + output + '</lang>'));
+      ui.lintInput.set(output + "[" + reading + "]をください。");
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+    }
+    ui.inputJa.set(word + "類");
+    assert.match(ui.richOutput.innerHTML, /书类<rt>shūlèi/);
+    ui.inputJa.set(word + "いてね。");
+    assert.ok(ui.spokenOutput.textContent.endsWith(reading.slice(0, -3) + " かいてね。"));
+  }
+});
+
 test("ゆくえ is a noun and ゆく can express purpose", () => {
   const ui = studio();
   for (const prefix of ["", "荷物を受け取り"]) {

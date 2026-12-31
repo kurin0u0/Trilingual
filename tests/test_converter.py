@@ -459,6 +459,47 @@ class ConverterTests(unittest.TestCase):
                          "探しまわる。", "探し当てた。", "探し求めて。", "探しつづけた。"):
                 self.assertIn("人[rén]", convert(stem + "人" + verb).ruby)
 
+    def test_compound_predicate_after_an_omitted_recipient_particle(self) -> None:
+        for form in ("受取人", "受取り人", "受け取り人"):
+            for stem in ("探し", "さがし"):
+                for tail in ("つかれた。", "あるいたよ。", "あぐねている。", "疲れました。", "歩いた。", "あぐねた。",
+                             "まどった。", "わびていた。", "つかれない。", "つかれるよ。", "歩きます。"):
+                    line = form + stem + tail
+                    expected = convert(form + "を" + stem + tail).spoken.replace(" rén を", " rén ")
+                    self.assertEqual(convert(line).spoken, expected, line)
+                    self.assertEqual([s.text for s in to_tts_segments(line)][:2], ["うけとり", "人"])
+                    self.assertTrue(lint(form + "[rén]" + stem + tail).passed)
+                for tail in ("みたいだった。", "らしくなった。", "をしている。", "してみた。", "に疲れた。",
+                             "にあきた。", "のためだ。", "だってできる。", "するつもり。", "までした。", "ごっこをした。", "ばっかりしてた。"):
+                    self.assertNotIn("人[rén]", convert("荷物を" + form + stem + tail).ruby)
+
+    def test_object_with_an_apparent_conditional_inside_a_word(self) -> None:
+        for stem in ("受け取り", "受取り"):
+            left = "荷物を" + stem
+            for obj in ("だらしなさ", "だらしないところ", "たらい回し", "いたらなさ", "あたたかさ"):
+                line = left + "人の" + obj + "を知った。"
+                other = line.replace("人の", "、人の")
+                self.assertEqual(convert(line).spoken, convert(other).spoken.replace("、", ""), line)
+                self.assertIn("うけとりひとの", convert(line).spoken)
+                self.assertFalse(lint(line.replace("人", "人[rén]")).passed)
+            for tail in ("に渡したら電話をください。", "に送ったので伝票を捨てた。", "に届けたあと手紙を読んだ。"):
+                self.assertIn("人[rén]", convert(left + "人" + tail).ruby)
+
+    def test_native_method_suffix_and_formal_receipts(self) -> None:
+        for word, reading in (("行き方", "いきかた"), ("乗り方", "のりかた"), ("送り方", "おくりかた"), ("渡し方", "わたしかた")):
+            self.assertEqual(convert(word).spoken, reading)
+            self.assertEqual(convert(word).ruby, word)
+            self.assertEqual([(s.bucket, s.text) for s in to_tts_segments(word)], [("ja", reading)])
+        for word, output, reading in (("領収書", "领收书", "lǐngshōushū"), ("受領書", "受领书", "shòulǐngshū")):
+            for surface in (word, output):
+                line = surface + "をください。"
+                self.assertEqual(convert(line).ruby, output + "[" + reading + "]をください。")
+                self.assertEqual(convert(line).spoken, reading + " をください。")
+                self.assertEqual([(s.bucket, s.text) for s in to_tts_segments(line)], [("zh", output), ("ja", "をください。")])
+                self.assertTrue(lint(convert(line).ruby).passed)
+            self.assertEqual(convert(word + "類").tokens[-1].surface, "書類")
+            self.assertEqual(convert(word + "いてね。").spoken, reading[:-3] + " かいてね。")
+
     def test_yukue_and_yuku_after_help(self) -> None:
         for prefix in ("", "荷物を受け取り"):
             line = prefix + "人助けにゆくえ不明者の情報を使う。"

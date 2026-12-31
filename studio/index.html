@@ -742,8 +742,7 @@
     // In 手紙を受け取り人の優しさを知った, two objects mark separate actions.
     // 駅までの道 can be the second object. An intervening delivery ends the clause.
     const NEXT_OBJECT = /^(?:[のに]([^を\s、,，。．.!！?？…「」『』：:；;]+))?を(?!通[しじ]|介し|経[由て])/;
-    const DELIVERY_BREAK = new RegExp("[てで]から|[ただ](?:ら|後|あと|ので)|それから|そして"
-      + "|(?:渡[しすさせそ]|[送配][らりるれろっ]|届け|預け|(?:返|託|差し出)[しすさせそ]|わた[しすさせそ]|おく[らりるれろっ]|とどけ)(?!方|かた|先|状|物|もの)"
+    const DELIVERY_BREAK = new RegExp("(?:渡[しすさせそ]|[送配][らりるれろっ]|届け|預け|(?:返|託|差し出)[しすさせそ]|わた(?:し(?![のはがをにへともで])|[すさせそ])|おく[らりるれろっ]|とどけ)(?!方|かた|先|状|物|もの)"
       + "|(?:配達|配送|発送|転送|送付|郵送|手渡し)(?:し|す[るれ]|さ[れせ])");
     const RECIPIENT_LABELS = ["宛", "払", "向け", "向き", "控え", "扱い", "持ち", "渡し", "選び", "限り", "届出", "無し", "有り", "代わり"];
     const PERSON_STEM = new RegExp("^" + KANJI_RE.source + "{1,3}(?=" + HIRA_RE.source + ")");
@@ -774,7 +773,7 @@
     const NI_DIFFICULTY = "にく(?:[いく]|か[っろ]|けれ|さ|そう|すぎ|過ぎ|め|[！!？?…])";
     const NOUN_BOUNDARY = "(?!" + NI_DIFFICULTY + "|(?:やす|がた)[いくかさ]|がち|" + TE_OKU + "|" + COMPOUND_VERB + ")"
       + "(?=$|[^ぁ-ゖ]|[はがをにへのでだもやかと]|な(?:の|ん|ら|ど|$|[^ぁ-ゖ])"
-      + "|しか|さえ|すら|こそ|って|より|まで|ばかり|くらい|ぐらい|です|じゃ|らし|みた[いくかけ]|みて[えぇ]|っぽ|ほど|なんて)";
+      + "|しか|さえ|すら|こそ|って|より|まで|ば(?:かり|っか|かし)|くらい|ぐらい|です|じゃ|らし|みた[いくかけ]|みて[えぇ]|っぽ|ほど|なんて)";
     const PERSON_NOUN_OKURI = new RegExp("^(?:[いきぎしじちびみりえけげせぜねべめれ]|[がわ][りせ]|し[いく])" + NOUN_BOUNDARY);
     // となり配送 connects clauses even without a comma. 人となりを ends a noun.
     const PERSON_KANA_WORD = new RegExp("^(?:となり(?!はじ|だし|のち)(?=$|[ぁ-ゖ。．.!?！？…」』])|でなし)" + NOUN_BOUNDARY);
@@ -785,6 +784,10 @@
     const PERSON_VERBAL_NOUN = new Set(["人探し", "人さがし", "人違い", "人ちがい", "人あしらい", "人さらい"]);
     // 人探しみたい is nominal. Require a verb ending before splitting the noun.
     const SEARCH_CONTINUATION = /^(?:[てた]|ち[ゃま]|な(?=$|[^ぁ-ゖ])|(?:回|まわ|まく|おわ)[らりるれろっ]|(?:当|あ)て|求め|もとめ|つづけ|おえ|き[らりるれろっ]|わすれ)/;
+    // The second verb in 探しつかれた or 探し歩いた can itself be inflected.
+    const SEARCH_PREDICATE = new RegExp("^(?:[一-龯々][ぁ-わん-ゖ]{0,5}|(?!し|す[るれ]|さ[れせ]|せ[ずぬん]|ごっこ)[ぁ-わん-ゖ]{1,6})"
+      + "(?:[たて]|[いん][だで]|ま[すしせ]|な(?:い|く|かっ|け|がら)|ず|れば|よう"
+      + "|[うくぐすつぬぶむる](?=$|[^ぁ-ゖ]|[なよねぞわかともがしけのらんはべだ]))");
     const GODAN_CONTINUATION = new RegExp("^(?:ま[すしせ]|た(?:[いく]|か[っろ]|けれ|が[らりるれろっ])|な(?:がら|さい|よ)|つつ|そう|っぱなし"
       + "|やす|づら|がた|がち|" + NI_DIFFICULTY + "|" + TE_OKU + "|" + COMPOUND_VERB + ")");
     // 助けて and まねた are verbs, while 人助けを and 人まねする use the noun.
@@ -849,8 +852,12 @@
       }
       if (ichidan) return ICHIDAN_CONTINUATION.test(text.slice(end));
       if (!PERSON_VERBAL_NOUN.has(word)) return false;
-      if (word.endsWith("し") && SEARCH_CONTINUATION.test(text.slice(end))) return true;
-      return GODAN_CONTINUATION.test(text.slice(end));
+      const rest = text.slice(end);
+      if (GODAN_CONTINUATION.test(rest)) return true;
+      if (!word.endsWith("し")) return false;
+      if (SEARCH_CONTINUATION.test(rest)) return true;
+      if (HIRA_RE.test(text[end] || "") && PERSON_NOUN_OKURI.test(text.slice(end - 1))) return false;
+      return SEARCH_PREDICATE.test(rest);
     }
     function startsPersonWord(text, pos) {
       const tail = pos + 1;

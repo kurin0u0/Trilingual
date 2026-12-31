@@ -380,8 +380,7 @@ _RECIPIENT_WORDS = ("受け取り人", "受取り人", "受取人")
 # (人に駅までの道を聞いた). Do not look past a delivery to the recipient.
 _NEXT_OBJECT = re.compile(r"(?:[のに]([^を\s、,，。．.!！?？…「」『』：:；;]+))?を(?!通[しじ]|介し|経[由て])")
 _DELIVERY_BREAK = re.compile(
-    r"[てで]から|[ただ](?:ら|後|あと|ので)|それから|そして"
-    r"|(?:渡[しすさせそ]|[送配][らりるれろっ]|届け|預け|(?:返|託|差し出)[しすさせそ]|わた[しすさせそ]|おく[らりるれろっ]|とどけ)(?!方|かた|先|状|物|もの)"
+    r"(?:渡[しすさせそ]|[送配][らりるれろっ]|届け|預け|(?:返|託|差し出)[しすさせそ]|わた(?:し(?![のはがをにへともで])|[すさせそ])|おく[らりるれろっ]|とどけ)(?!方|かた|先|状|物|もの)"
     r"|(?:配達|配送|発送|転送|送付|郵送|手渡し)(?:し|す[るれ]|さ[れせ])"
 )
 _RECIPIENT_LABELS = ("宛", "払", "向け", "向き", "控え", "扱い", "持ち", "渡し", "選び", "限り", "届出", "無し", "有り", "代わり")
@@ -429,7 +428,7 @@ _NI_DIFFICULTY = r"にく(?:[いく]|か[っろ]|けれ|さ|そう|すぎ|過ぎ
 _NOUN_BOUNDARY = (
     rf"(?!{_NI_DIFFICULTY}|(?:やす|がた)[いくかさ]|がち|{_TE_OKU}|{_COMPOUND_VERB})"
     r"(?=$|[^ぁ-ゖ]|[はがをにへのでだもやかと]|な(?:の|ん|ら|ど|$|[^ぁ-ゖ])"
-    r"|しか|さえ|すら|こそ|って|より|まで|ばかり|くらい|ぐらい|です|じゃ|らし|みた[いくかけ]|みて[えぇ]|っぽ|ほど|なんて)"
+    r"|しか|さえ|すら|こそ|って|より|まで|ば(?:かり|っか|かし)|くらい|ぐらい|です|じゃ|らし|みた[いくかけ]|みて[えぇ]|っぽ|ほど|なんて)"
 )
 _PERSON_NOUN_OKURI = re.compile(r"(?:[いきぎしじちびみりえけげせぜねべめれ]|[がわ][りせ]|し[いく])" + _NOUN_BOUNDARY)
 # となり can also connect two clauses. Prefer that reading before new
@@ -448,6 +447,13 @@ _PERSON_VERBAL_NOUN = {"人探し", "人さがし", "人違い", "人ちがい",
 # A known noun like 人探し can be followed by らしい or みたい.
 # Only split off the person for an actual verb form, e.g. 探しています.
 _SEARCH_CONTINUATION = re.compile(r"[てた]|ち[ゃま]|な(?=$|[^ぁ-ゖ])|(?:回|まわ|まく|おわ)[らりるれろっ]|(?:当|あ)て|求め|もとめ|つづけ|おえ|き[らりるれろっ]|わすれ")
+# The second verb in 探しつかれた or 探し歩いた can itself be
+# inflected. Check a short stem and its ending without crossing a particle.
+_SEARCH_PREDICATE = re.compile(
+    r"(?:[一-龯々][ぁ-わん-ゖ]{0,5}|(?!し|す[るれ]|さ[れせ]|せ[ずぬん]|ごっこ)[ぁ-わん-ゖ]{1,6})"
+    r"(?:[たて]|[いん][だで]|ま[すしせ]|な(?:い|く|かっ|け|がら)|ず|れば|よう"
+    r"|[うくぐすつぬぶむる](?=$|[^ぁ-ゖ]|[なよねぞわかともがしけのらんはべだ]))"
+)
 _GODAN_CONTINUATION = re.compile(
     r"(?:ま[すしせ]|た(?:[いく]|か[っろ]|けれ|が[らりるれろっ])|な(?:がら|さい|よ)|つつ|そう|っぱなし"
     rf"|やす|づら|がた|がち|{_NI_DIFFICULTY}|{_TE_OKU}|{_COMPOUND_VERB})"
@@ -538,9 +544,15 @@ def _person_verb_follows(word: str, text: str, end: int) -> bool:
     if word not in _PERSON_VERBAL_NOUN:
         return False
     # 探して keeps し, while 違って no longer contains the noun's final い.
-    if word.endswith("し") and _SEARCH_CONTINUATION.match(text, end):
+    if _GODAN_CONTINUATION.match(text, end):
         return True
-    return bool(_GODAN_CONTINUATION.match(text, end))
+    if not word.endswith("し"):
+        return False
+    if _SEARCH_CONTINUATION.match(text, end):
+        return True
+    if _HIRA_RE.match(text, end) and _PERSON_NOUN_OKURI.match(text, end - 1):
+        return False
+    return bool(_SEARCH_PREDICATE.match(text, end))
 
 
 def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:

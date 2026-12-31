@@ -441,6 +441,23 @@ test("a prior topic cannot turn the recipient into a voiced 人助け noun", () 
   }
 });
 
+test("ならでは keeps the topic while a real conditional ends it", () => {
+  const ui = studio();
+  for (const prefix of ["これは彼ならではの", "これは彼ならではの発想で続けている",
+                        "それは学生ならではの方法で行う", "彼ならではの"]) {
+    for (const tail of ["だそうよ。", "だそうね。"]) {
+      ui.inputJa.set(prefix + "人助け" + tail);
+      assert.ok(ui.spokenOutput.textContent.endsWith("ひとだすけ" + tail), prefix);
+      assert.ok(ui.ssmlOutput.textContent.includes("ひとだすけ" + tail + "</lang>"));
+    }
+  }
+  for (const prefix of ["これが最後の機会なら", "これが最後の機会ならば", "これは彼ならではの仕事だけど"]) {
+    ui.inputJa.set(prefix + "助けを求める人助けだそうよ。");
+    assert.ok(ui.spokenOutput.textContent.endsWith("ひとたすけだそうよ。"), prefix);
+    assert.ok(ui.ssmlOutput.textContent.includes("ひとたすけだそうよ。</lang>"));
+  }
+});
+
 test("known words and casual verbs after 受取人 do not start native compounds", () => {
   const ui = studio();
   for (const stem of ["受け取り", "受取り", "受取"]) {

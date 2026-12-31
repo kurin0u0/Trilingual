@@ -765,15 +765,15 @@
       if (!/[しこ]$/.test(word) || !/^(?:く|か[っろ]|けれ|さ|そう|すぎ|過ぎ|げ|が[らりるれろっ]|め|[！!？?…])/.test(text.slice(end))) return "";
       return (JUKU[word + "い"]?.reading || "").replace(/い$/, "");
     }
-    // Group 1 opens a topic. Skip non-clausal uses in group 2, e.g. 遠くから.
+    // Group 1 opens a topic. Skip 遠くから and fixed expressions like ならでは in group 2.
     // Conditionals, causes and contrasts otherwise reset the topic.
     const HELP_CONTEXT = new RegExp(
       "((?:[こそあど]れ|趣味|目的|日課|特技|仕事)(?:[はがも]|こそ))"
-      + "|((?:[遠近古早]く|とおく|ちかく)から|例えば|たとえば)"
+      + "|((?:[遠近古早]く|とおく|ちかく)から|例えば|たとえば|ならでは)"
       + "|けれ?ど|ともかく|さておき|まずは|それより|なら(?![ぬなずん])ば?|[えけげせぜてでねべめれ]ば"
       + "|(?:[っいしきえけせてねべめれ一-龯]た|[いん]だ)ら"
       + "|(?:[いうくぐすつぬぶむるただな]|ません)(?:ので|から(?![でもには]|こそ))", "g");
-    const HELP_NOUN_MODIFIER = /(?:(?:[私僕俺君彼]|彼女|あなた|自分)(?:たち|ら)?の|(?:ただ|本当|一種|ため)の|ちょっとした|(?:でも|ずに|だけで)(?:でき|出来)る)$/;
+    const HELP_NOUN_MODIFIER = /(?:(?:[私僕俺君彼]|彼女|あなた|自分)(?:たち|ら)?の|(?:ただ|本当|一種|ため|ならでは)の|ちょっとした|(?:でも|ずに|だけで)(?:でき|出来)る)$/;
     function helpIsReported(text, start) {
       // Keep the topic across a long modifier, stopping at the previous clause.
       let begin = start;

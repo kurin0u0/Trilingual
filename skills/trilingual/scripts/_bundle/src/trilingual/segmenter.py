@@ -431,18 +431,18 @@ _BARE_HEARSAY = re.compile(r"だそう(?=$|[^ぁ-ゖ]|[よね])")
 _PERSON_OBJECT = re.compile(r"(?:[のないうくぐすつぬぶむるた]|[いん]だ)\Z")
 # A direct reference to a person takes precedence over a remote topic.
 _PERSON_REFERENCE = re.compile(r"(?:[こそあど]の|目の前の|にい[るた])\Z")
-# Group 1 opens a topic. Skip non-clausal uses in group 2, e.g. 遠くから.
+# Group 1 opens a topic. Skip 遠くから and fixed expressions like ならでは in group 2.
 # Conditionals, causes and contrasts otherwise reset the topic.
 _HELP_CONTEXT = re.compile(
     r"((?:[こそあど]れ|趣味|目的|日課|特技|仕事)(?:[はがも]|こそ))"
-    r"|((?:[遠近古早]く|とおく|ちかく)から|例えば|たとえば)"
+    r"|((?:[遠近古早]く|とおく|ちかく)から|例えば|たとえば|ならでは)"
     r"|けれ?ど|ともかく|さておき|まずは|それより|なら(?![ぬなずん])ば?|[えけげせぜてでねべめれ]ば"
     r"|(?:[っいしきえけせてねべめれ一-龯]た|[いん]だ)ら"
     r"|(?:[いうくぐすつぬぶむるただな]|ません)(?:ので|から(?![でもには]|こそ))"
 )
 _HELP_ACTIVITY = re.compile(r"(?:できる|出来る|始められる|続けられる|行える)\Z")
 _HELP_NOUN_MODIFIER = re.compile(
-    r"(?:(?:[私僕俺君彼]|彼女|あなた|自分)(?:たち|ら)?の|(?:ただ|本当|一種|ため)の|ちょっとした"
+    r"(?:(?:[私僕俺君彼]|彼女|あなた|自分)(?:たち|ら)?の|(?:ただ|本当|一種|ため|ならでは)の|ちょっとした"
     r"|(?:でも|ずに|だけで)(?:でき|出来)る)\Z"
 )
 

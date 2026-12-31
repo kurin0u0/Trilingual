@@ -325,6 +325,18 @@ class ConverterTests(unittest.TestCase):
             for person in ("この人", "目の前の人", "あそこにいる人", "助けを求める人"):
                 self.assertTrue(convert(prefix + person + "助けだそうよ。").spoken.endswith("ひとたすけだそうよ。"))
 
+    def test_naradeha_keeps_the_topic_but_a_real_conditional_ends_it(self) -> None:
+        for prefix in ("これは彼ならではの", "これは彼ならではの発想で続けている",
+                       "それは学生ならではの方法で行う", "彼ならではの"):
+            for tail in ("だそうよ。", "だそうね。"):
+                line = prefix + "人助け" + tail
+                self.assertTrue(convert(line).spoken.endswith("ひとだすけ" + tail))
+                self.assertTrue(to_tts_segments(line)[-1].text.endswith("ひとだすけ" + tail))
+        for prefix in ("これが最後の機会なら", "これが最後の機会ならば", "これは彼ならではの仕事だけど"):
+            line = prefix + "助けを求める人助けだそうよ。"
+            self.assertTrue(convert(line).spoken.endswith("ひとたすけだそうよ。"))
+            self.assertTrue(to_tts_segments(line)[-1].text.endswith("ひとたすけだそうよ。"))
+
     def test_kana_after_recipient_and_unpunctuated_continuations(self) -> None:
         for stem in ("受け取り", "受取り", "受取"):
             for word in ("人あしらいの良い店員", "人さわがせな話", "人づかいの荒い店",

@@ -38,12 +38,13 @@ class LinterTests(unittest.TestCase):
         self.assertIn("MISSING_JA_BACKBONE", codes)
 
     def test_short_japanese_inflections_supply_a_backbone(self) -> None:
-        for text in ("寝る。", "行く。", "寒い。", "今日だ。", "見た。", "見て。"):
+        for text in ("寝る。", "行く。", "寒い。", "今日だ。", "見た。", "見て。",
+                     "報告書こ！", "报告[bàogào]書こ！", "書こ", "外そ！", "表そ？"):
             with self.subTest(text=text):
                 report = lint(text)
                 self.assertTrue(report.passed)
                 self.assertGreater(report.ja_hits, 0)
-        for text in ("今天。", "It is cold.", "今天 meeting。"):
+        for text in ("今天。", "It is cold.", "今天 meeting。", "报告こ！", "報告書。", "こ！", "そ？"):
             with self.subTest(text=text):
                 self.assertIn("MISSING_JA_BACKBONE", {i.code for i in lint(text).issues})
 

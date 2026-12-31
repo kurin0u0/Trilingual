@@ -218,6 +218,30 @@ class ConverterTests(unittest.TestCase):
                              [("ja", "うけとり"), ("zh", "人确认"), ("ja", "しといてね。")])
             self.assertTrue(lint(stem + "人[rén]确认[quèrèn]しといてね。").passed)
 
+    def test_kana_after_recipient_and_unpunctuated_continuations(self) -> None:
+        for stem in ("受け取り", "受取り", "受取"):
+            for word in ("人あしらいの良い店員", "人さわがせな話", "人づかいの荒い店",
+                         "人となりを知る", "人となりがわかる", "人となりこそ", "人でなしと呼ぶ"):
+                with self.subTest(stem=stem, word=word):
+                    text = "荷物を" + stem + word
+                    self.assertNotIn("人[rén]", convert(text).ruby)
+                    bad = lint("荷物を" + stem + "人[rén]" + word[1:])
+                    self.assertIn("WRONG_JUKUJIKUN_PINYIN", {i.code for i in bad.issues})
+            self.assertEqual(convert(stem + "人あしらい").spoken, "うけとりひとあしらい")
+            self.assertEqual([s.bucket for s in to_tts_segments(stem + "人さわがせな")], ["ja"])
+            for tail in ("となり配送を待った。", "となり、配送を待った。", "となりメールを待った。", "となり2日が過ぎた。",
+                         "となります。", "となりたい。", "おしえてね。", "えらんでね。", "きめといてね。",
+                         "かいてください。", "きまってない。", "まちがえないで。",
+                         "きめてくださいね。", "おしえるね。", "えらんどくね。", "となりかけた。"):
+                with self.subTest(stem=stem, tail=tail):
+                    prefix = "私は" + stem + "人"
+                    text = prefix + tail
+                    self.assertIn("人[rén]", convert(text).ruby)
+                    self.assertEqual(to_tts_segments(text)[1].text, "人")
+                    annotated = convert(text).ruby
+                    self.assertTrue(lint(annotated).passed, annotated)
+                    self.assertFalse(lint(annotated.replace("[rén]", "[rěn]")).passed)
+
     def test_clothes_with_particles_and_surname(self) -> None:
         for tail in ("っていいよね。", "すらない。", "ばかりです。", "しかない。", "くらい"):
             self.assertEqual(convert("服" + tail).spoken, "fú " + tail)

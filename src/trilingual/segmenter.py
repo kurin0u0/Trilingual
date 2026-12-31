@@ -350,6 +350,8 @@ _RECIPIENT_FOLLOWERS = _GRAMMAR_FOLLOWERS + (
     "たち", "ら", "すら", "ばかり", "くらい", "ぐらい", "こそ", "ひとり", "ふたり",
     "あたり", "いる", "いま", "いない", "いらっしゃ", "わか", "または", "および", "もしくは",
     "これ", "それ", "あれ", "どれ", "こちら", "そちら", "あちら", "くれ", "くださ",
+    "こっち", "そっち", "あっち", "どっち", "うち", "ありがとう", "おねがい",
+    "まちが", "うけと", "たしかめ", "さいかくにん",
 )
 _RECIPIENT_LABELS = ("宛", "払", "向け", "向き", "控え", "扱い", "持ち", "渡し", "選び", "限り", "届出", "無し", "有り", "代わり")
 _PERSON_STEM = re.compile(_KANJI_RE.pattern + r"{1,3}(?=" + _HIRA_RE.pattern + ")")
@@ -357,11 +359,17 @@ _PERSON_STEM = re.compile(_KANJI_RE.pattern + r"{1,3}(?=" + _HIRA_RE.pattern + "
 # to a contraction of ておいて, whereas 任せに ends the noun before に.
 _NOUN_BOUNDARY = (
     r"(?=$|[^ぁ-ゖ]|[はがをにへのでだもやか]|と(?!い[てた]|[くけこか])|な(?:の|ん|ら|ど|$|[^ぁ-ゖ])"
-    r"|しか|さえ|すら|って|より|まで|ばかり|くらい|ぐらい|です|じゃ)"
+    r"|しか|さえ|すら|こそ|って|より|まで|ばかり|くらい|ぐらい|です|じゃ)"
 )
 _PERSON_NOUN_OKURI = re.compile(r"(?:[いきぎしじちびみりえけげせぜねべめれ]|[がわ][りせ]|し[いく])" + _NOUN_BOUNDARY)
-_PERSON_KANA_WORD = re.compile(r"(?:となり(?![、,，])|でなし)" + _NOUN_BOUNDARY)
-_PERSON_KANA_TAIL = re.compile(r"[ぁ-ゖ]{1,2}[いきぎしじちびみりえけげせぜねべめれ]" + _NOUN_BOUNDARY)
+# となり can also connect two clauses. Prefer that reading before new
+# content (となり配送を待つ), even without a comma. The noun 人となり
+# takes a particle, a copula or a sentence end.
+_PERSON_KANA_WORD = re.compile(r"(?:となり(?!はじ|かけ|がち|だし|のち)(?=$|[ぁ-ゖ。．.!?！？…」』])|でなし)" + _NOUN_BOUNDARY)
+# Seek the first noun ending without a length limit. Final ね is usually
+# a particle after a verb. Lexical forms such as 人まね matched earlier.
+_PERSON_KANA_TAIL = re.compile(r"[ぁ-ゖ]+?[いきぎしじちびみりえけげせぜべめれ]" + _NOUN_BOUNDARY)
+_KANA_PREDICATE = re.compile(r"(?:ください|くれ|ほしい|[なた]い)$")
 
 
 def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
@@ -384,7 +392,10 @@ def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
             return True
         if text[tail] in "ごお" and _KANJI_RE.match(text, tail + 1):
             return False  # 受取人ご本人
-        return not text.startswith(_RECIPIENT_FOLLOWERS, tail) and bool(_PERSON_KANA_TAIL.match(text, tail))
+        if text.startswith(_RECIPIENT_FOLLOWERS, tail):
+            return False
+        noun = _PERSON_KANA_TAIL.match(text, tail)
+        return bool(noun and not _KANA_PREDICATE.search(noun[0]))
     # An unlisted native noun can have a kanji stem before its kana (人使い).
     # Keep labels like 受取人払い and actions like 受取人書いて separate.
     stem = _PERSON_STEM.match(text, tail)

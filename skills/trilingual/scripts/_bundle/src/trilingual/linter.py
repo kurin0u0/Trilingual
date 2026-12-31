@@ -17,6 +17,9 @@ _CJK_RE = re.compile(r"[\u4E00-\u9FFF]")
 _LATIN_WORD_RE = re.compile(r"\b[A-Za-z][A-Za-z'-]{1,}\b")
 _JA_GRAMMAR_RE = re.compile(
     r"(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない|だ"
+    # A colloquial volitional can drop its final う. Require a matching
+    # stem and a sentence end so a bare こ or そ cannot pass as a verb.
+    r"|(?:書こ|[外表]そ)(?=$|[。．.!?！？…」』])"
     r"|(?<=[\u3400-\u4DBF\u4E00-\u9FFF])[うくぐすつぬぶむるいたて])"
 )
 # Pattern matching explicit pinyin annotations like 今日(jīnrì) or 部屋[bùwū]

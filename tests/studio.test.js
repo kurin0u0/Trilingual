@@ -78,14 +78,17 @@ test("lint and conversion agree on complete compounds, unknown words and Japanes
   ui.lintInput.set("今日のコードレビューで確認する。");
   assert.match(ui.lintScoreBox.innerHTML, /^FAIL/);
   assert.match(ui.lintIssues.innerHTML, /LEAKED_KATAKANA_LOANWORD.*コードレビュー.*code review/);
-  for (const sample of ["ドキドキした。", "モフモフだ。", "バスケットボールを見る。", "寝る。", "見た。", "見て。", "寒くてフルフル震えた。"]) {
+  for (const sample of ["ドキドキした。", "モフモフだ。", "バスケットボールを見る。", "寝る。", "見た。", "見て。", "寒くてフルフル震えた。",
+                        "報告書こ！", "报告[bàogào]書こ！", "書こ", "外そ！", "表そ？"]) {
     ui.lintInput.set(sample);
     assert.match(ui.lintScoreBox.innerHTML, /^PASS/, sample);
   }
   ui.inputJa.set("寒くてフルフル震えた。");
   assert.match(ui.spokenOutput.textContent, /フルフル/);
-  ui.lintInput.set("今天讨论了 project。");
-  assert.match(ui.lintIssues.innerHTML, /MISSING_JA_BACKBONE/);
+  for (const sample of ["今天讨论了 project。", "报告こ！", "報告書。", "こ！", "そ？"]) {
+    ui.lintInput.set(sample);
+    assert.match(ui.lintIssues.innerHTML, /MISSING_JA_BACKBONE/);
+  }
   ui.lintInput.set("  ");
   assert.match(ui.lintScoreBox.textContent, /^FAIL · Flow Score 0\/100/);
   assert.match(ui.lintIssues.innerHTML, /EMPTY_INPUT/);
@@ -311,6 +314,38 @@ test("known words and casual verbs after 受取人 do not start native compounds
     assert.match(ui.ssmlOutput.textContent, /ja-JP">うけとり<.*zh-CN">人确认<.*ja-JP">しといてね。</);
     ui.lintInput.set(stem + "人[rén]确认[quèrèn]しといてね。");
     assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+  }
+});
+
+test("long kana nouns and unpunctuated clauses after the recipient stay distinct", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const stem of ["受け取り", "受取り", "受取"]) {
+    for (const word of ["人あしらいの良い店員", "人さわがせな話", "人づかいの荒い店",
+                        "人となりを知る", "人となりがわかる", "人となりこそ", "人でなしと呼ぶ"]) {
+      ui.inputJa.set("荷物を" + stem + word);
+      assert.doesNotMatch(ui.richOutput.innerHTML, /<rt>rén/);
+      ui.lintInput.set("荷物を" + stem + "人[rén]" + word.slice(1));
+      assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+    }
+    ui.inputJa.set(stem + "人あしらい");
+    assert.match(ui.spokenOutput.textContent, /うけとりひとあしらい$/);
+    ui.inputJa.set(stem + "人さわがせな");
+    assert.doesNotMatch(ui.ssmlOutput.textContent, /zh-CN/);
+    for (const tail of ["となり配送を待った。", "となり、配送を待った。", "となりメールを待った。", "となり2日が過ぎた。",
+                        "となります。", "となりたい。", "おしえてね。", "えらんでね。", "きめといてね。",
+                        "かいてください。", "きまってない。", "まちがえないで。",
+                        "きめてくださいね。", "おしえるね。", "えらんどくね。", "となりかけた。"]) {
+      const prefix = "私は" + stem + "人";
+      ui.inputJa.set(prefix + tail);
+      assert.match(ui.spokenOutput.textContent, /うけとり rén /);
+      assert.match(ui.ssmlOutput.textContent, /zh-CN">人</);
+      const annotated = prefix + "[rén]" + tail.replace("メール", " email ");
+      ui.lintInput.set(annotated);
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+      ui.lintInput.set(annotated.replace("[rén]", "[rěn]"));
+      assert.match(ui.lintScoreBox.innerHTML, /^FAIL/);
+    }
   }
 });
 

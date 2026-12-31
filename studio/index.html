@@ -721,15 +721,19 @@
       "たち", "ら", "すら", "ばかり", "くらい", "ぐらい", "こそ", "ひとり", "ふたり",
       "あたり", "いる", "いま", "いない", "いらっしゃ", "わか", "または", "および", "もしくは",
       "これ", "それ", "あれ", "どれ", "こちら", "そちら", "あちら", "くれ", "くださ",
+      "こっち", "そっち", "あっち", "どっち", "うち", "ありがとう", "おねがい",
+      "まちが", "うけと", "たしかめ", "さいかくにん",
     ];
     const RECIPIENT_LABELS = ["宛", "払", "向け", "向き", "控え", "扱い", "持ち", "渡し", "選び", "限り", "届出", "無し", "有り", "代わり"];
     const PERSON_STEM = new RegExp("^" + KANJI_RE.source + "{1,3}(?=" + HIRA_RE.source + ")");
     // 任せに ends a noun. In 決めといて, と is part of a contraction.
     const NOUN_BOUNDARY = "(?=$|[^ぁ-ゖ]|[はがをにへのでだもやか]|と(?!い[てた]|[くけこか])|な(?:の|ん|ら|ど|$|[^ぁ-ゖ])"
-      + "|しか|さえ|すら|って|より|まで|ばかり|くらい|ぐらい|です|じゃ)";
+      + "|しか|さえ|すら|こそ|って|より|まで|ばかり|くらい|ぐらい|です|じゃ)";
     const PERSON_NOUN_OKURI = new RegExp("^(?:[いきぎしじちびみりえけげせぜねべめれ]|[がわ][りせ]|し[いく])" + NOUN_BOUNDARY);
-    const PERSON_KANA_WORD = new RegExp("^(?:となり(?![、,，])|でなし)" + NOUN_BOUNDARY);
-    const PERSON_KANA_TAIL = new RegExp("^[ぁ-ゖ]{1,2}[いきぎしじちびみりえけげせぜねべめれ]" + NOUN_BOUNDARY);
+    // となり配送 connects clauses even without a comma. 人となりを ends a noun.
+    const PERSON_KANA_WORD = new RegExp("^(?:となり(?!はじ|かけ|がち|だし|のち)(?=$|[ぁ-ゖ。．.!?！？…」』])|でなし)" + NOUN_BOUNDARY);
+    const PERSON_KANA_TAIL = new RegExp("^[ぁ-ゖ]+?[いきぎしじちびみりえけげせぜべめれ]" + NOUN_BOUNDARY);
+    const KANA_PREDICATE = /(?:ください|くれ|ほしい|[なた]い)$/;
     function startsPersonWord(text, pos) {
       const tail = pos + 1;
       for (let end = Math.min(text.length, tail + MAX_LEN); end > tail + 1; end--) {
@@ -744,7 +748,9 @@
         // Contrast 人となりを知る with 受取人となります.
         if (PERSON_KANA_WORD.test(text.slice(tail))) return true;
         if ("ごお".includes(text[tail]) && KANJI_RE.test(text[tail + 1])) return false;
-        return !RECIPIENT_FOLLOWERS.some(s => text.startsWith(s, tail)) && PERSON_KANA_TAIL.test(text.slice(tail));
+        if (RECIPIENT_FOLLOWERS.some(s => text.startsWith(s, tail))) return false;
+        const noun = PERSON_KANA_TAIL.exec(text.slice(tail));
+        return !!noun && !KANA_PREDICATE.test(noun[0]);
       }
       // Preserve unlisted 人使い, but keep 受取人払い and 受取人書いて intact.
       const stem = PERSON_STEM.exec(text.slice(tail, tail + 4));
@@ -1104,7 +1110,7 @@
     function stopSpeaking() { player.stop(); }
 
     // Linter
-    const JA_GRAM_RE = /(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない|だ|[\u3400-\u4DBF\u4E00-\u9FFF][うくぐすつぬぶむるいたて])/g;
+    const JA_GRAM_RE = /(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない|だ|(?:書こ|[外表]そ)(?=$|[。．.!?！？…」』])|[\u3400-\u4DBF\u4E00-\u9FFF][うくぐすつぬぶむるいたて])/g;
     const PINYIN_ANNO = /([\u4E00-\u9FFF]{1,4})[\p{White_Space}\u001c-\u001f]*[(\[（]([a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'\p{White_Space}\u001c-\u001f]+)[)\]）]/gu;
     const ANNOTATION_START = /^[\p{White_Space}\u001c-\u001f]*[(\[（<]/u;
     // A kun character may be annotated inside a complete literal-on compound.

@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "description": "Curated mixed-reading kanji compounds: jubako-yomi (on+kun) and yuto-yomi (kun+on) with per-morpheme annotations.",
+  "description": "Curated compounds with on, kun and kana readings annotated per morpheme.",
   "entries": [
     {
       "surface": "場所",
@@ -101,6 +101,46 @@
         {"surface": "本", "reading": "ほん", "type": "on", "zh_simp": "本", "pinyin": "běn"}
       ],
       "note": "Yutō-yomi (te + hon): model/example"
+    },
+    {
+      "surface": "夕食後",
+      "reading": "ゆうしょくご",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "夕", "reading": "ゆう", "type": "kun", "zh_simp": "夕", "pinyin": "xī"},
+        {"surface": "食後", "reading": "しょくご", "type": "on", "zh_simp": "食后", "pinyin": "shíhòu"}
+      ],
+      "note": "After dinner"
+    },
+    {
+      "surface": "夕食中",
+      "reading": "ゆうしょくちゅう",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "夕", "reading": "ゆう", "type": "kun", "zh_simp": "夕", "pinyin": "xī"},
+        {"surface": "食中", "reading": "しょくちゅう", "type": "on", "zh_simp": "食中", "pinyin": "shízhōng"}
+      ],
+      "note": "During dinner"
+    },
+    {
+      "surface": "夕食",
+      "reading": "ゆうしょく",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "夕", "reading": "ゆう", "type": "kun", "zh_simp": "夕", "pinyin": "xī"},
+        {"surface": "食", "reading": "しょく", "type": "on", "zh_simp": "食", "pinyin": "shí"}
+      ],
+      "note": "Evening meal"
+    },
+    {
+      "surface": "晩飯",
+      "reading": "ばんめし",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "晩", "reading": "ばん", "type": "on", "zh_simp": "晚", "pinyin": "wǎn"},
+        {"surface": "飯", "reading": "めし", "type": "kun", "zh_simp": "饭", "pinyin": "fàn"}
+      ],
+      "note": "Dinner (casual)"
     },
     {
       "surface": "夕飯",
@@ -266,19 +306,36 @@
       "note": "Mixed (asa + go-han): breakfast"
     },
     {
+      "surface": "ご飯",
+      "reading": "ごはん",
+      "pattern": "kana+on",
+      "parts": [
+        {"surface": "ご", "reading": "ご", "type": "kana"},
+        {"surface": "飯", "reading": "はん", "type": "on", "zh_simp": "饭", "pinyin": "fàn"}
+      ],
+      "note": "Meal or cooked rice"
+    },
+    {
+      "surface": "昼ご飯",
+      "reading": "ひるごはん",
+      "pattern": "kun+kana+on",
+      "parts": [
+        {"surface": "昼", "reading": "ひる", "type": "kun", "zh_simp": "昼", "pinyin": "zhòu"},
+        {"surface": "ご", "reading": "ご", "type": "kana"},
+        {"surface": "飯", "reading": "はん", "type": "on", "zh_simp": "饭", "pinyin": "fàn"}
+      ],
+      "note": "Lunch"
+    },
+    {
       "surface": "晩ご飯",
       "reading": "ばんごはん",
-      "pattern": "on+kun",
+      "pattern": "on+kana+on",
       "parts": [
         {"surface": "晩", "reading": "ばん", "type": "on", "zh_simp": "晚", "pinyin": "wǎn"},
-        {"surface": "ご飯", "reading": "ごはん", "type": "kun"}
-      ],
-      "literal_parts": [
-        {"surface": "晩", "reading": "ばん", "type": "on", "zh_simp": "晚", "pinyin": "wǎn"},
         {"surface": "ご", "reading": "ご", "type": "kana"},
-        {"surface": "飯", "reading": "はん", "type": "kun", "zh_simp": "饭", "pinyin": "fàn"}
+        {"surface": "飯", "reading": "はん", "type": "on", "zh_simp": "饭", "pinyin": "fàn"}
       ],
-      "note": "Mixed: dinner"
+      "note": "Dinner"
     },
     {
       "surface": "切符",

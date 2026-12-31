@@ -122,6 +122,10 @@ MIT License — see [LICENSE](LICENSE).
 
 ## Update history
 
+### 2026-12-31 · Dinner and clock readings (Astra)
+
+Read `晩ご飯` as `wǎn ご fàn` and `午後3時` as `wǔhòu sānshí`. The same 時 in `その時` keeps its Japanese reading, `とき`. [#36](https://github.com/kurin0u0/Trilingual/issues/36)
+
 ### 2026-12-31 · Everyday verbs in translation (Astra)
 
 Try “When the test ends, please send the results.” One option is `test が終わったら、结果を送ってください。` The everyday verbs keep the request polite. [#34](https://github.com/kurin0u0/Trilingual/issues/34)

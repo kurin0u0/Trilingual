@@ -160,6 +160,87 @@ test("speech requires a confirmed local voice for every language before speaking
   }
 });
 
+test("the meal prefix stays Japanese between two Mandarin readings", () => {
+  const ui = studio();
+  ui.inputJa.set("朝食、昼食、夕食、夜食、朝飯、昼飯、晩飯");
+  assert.match(ui.spokenOutput.textContent, /zhāoshí、zhòushí、ゆう shí、yèshí、あさめし、ひるめし、wǎn めし$/);
+  ui.inputJa.set("ご飯、朝ご飯、昼ご飯、晩ご飯");
+  assert.match(ui.spokenOutput.textContent, /ご fàn、あさご fàn、ひるご fàn、wǎn ご fàn$/);
+  ui.inputJa.set("晩ご飯");
+  assert.match(ui.ssmlOutput.textContent, /zh-CN">晚<.*ja-JP">ご<.*zh-CN">饭</);
+  ui.optMixed.value = "keep-ja";
+  ui.inputJa.set("晩ご飯");
+  assert.match(ui.spokenOutput.textContent, /ばんごはん$/);
+});
+
+test("native 食 verb inflections take precedence over meal nouns", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const phrase of ["朝食べた", "昼食べよう", "夜食べないで", "夕食う", "朝食いたい",
+                        "昼食った", "夜食ってから", "昼食わない", "夜食える", "昼食おう",
+                        "夜食らう", "夜食らった", "夜食らわない", "昼食っといて", "夜食らっちゃった", "昼食らって", "夜食らえば",
+                        "朝食む", "昼食んで", "夜食まない", "朝食みながら"]) {
+    ui.inputJa.set(phrase);
+    assert.ok(ui.spokenOutput.textContent.endsWith(phrase));
+    assert.doesNotMatch(ui.richOutput.innerHTML, /<ruby/);
+    assert.doesNotMatch(ui.ssmlOutput.textContent, /zh-CN/);
+  }
+  ui.inputJa.set("夜食らったパンチが痛い。");
+  assert.doesNotMatch(ui.ssmlOutput.textContent, /zh-CN/);
+  ui.lintInput.set("夜食らった punch があまりにも痛かったから、もういやだよ。");
+  assert.match(ui.lintIssues.innerHTML, /LOW_TRILINGUAL_DENSITY/);
+  ui.inputJa.set("夜食らしい。昼食まで");
+  assert.match(ui.spokenOutput.textContent, /yèshí らしい。zhòushí まで$/);
+  ui.inputJa.set("パンは朝食べる。朝食べたパン");
+  assert.match(ui.spokenOutput.textContent, /bread は朝食べる。朝食べた bread$/);
+  ui.lintInput.set("朝食べた bread はとってもおいしかったから、また食べたいです。");
+  assert.match(ui.lintIssues.innerHTML, /LOW_TRILINGUAL_DENSITY/);
+  ui.lintInput.set("昼食を食べるなら、おいしい bread をまた食べたいです。");
+  assert.doesNotMatch(ui.lintIssues.innerHTML, /LOW_TRILINGUAL_DENSITY/);
+  ui.inputJa.set("朝食おいしいね！昼食いかがですか？夜食って何？");
+  assert.match(ui.spokenOutput.textContent, /zhāoshí おいしいね！zhòushí いかがですか？yèshí って/);
+  ui.inputJa.set("朝食を食べる。昼食を食べる。");
+  assert.match(ui.spokenOutput.textContent, /zhāoshí を食べる。zhòushí を食べる。$/);
+  assert.match(ui.richOutput.innerHTML, /昼食<rt>zhòushí</);
+});
+
+test("morning and meal suffixes leave 中止 and native 中 intact", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  ui.inputJa.set("午前中に");
+  assert.match(ui.spokenOutput.textContent, /wǔqiánzhōng に$/);
+  assert.match(ui.ssmlOutput.textContent, /zh-CN">午前中<.*ja-JP">に</);
+  assert.match(ui.richOutput.innerHTML, /午前中<rt>wǔqiánzhōng</);
+  ui.inputJa.set("朝食後、昼食後、夕食後、夜食後");
+  assert.match(ui.spokenOutput.textContent, /zhāoshíhòu、zhòushíhòu、ゆう shíhòu、yèshíhòu$/);
+  ui.inputJa.set("昼食後半");
+  assert.match(ui.tokenRows.innerHTML, />後半</);
+  ui.inputJa.set("朝食中、昼食中、夕食中、夜食中、部屋の中");
+  assert.match(ui.spokenOutput.textContent, /zhāoshízhōng、zhòushízhōng、ゆう shízhōng、yèshízhōng、へやのなか$/);
+  for (const stem of ["午前", "朝食", "昼食", "夕食", "夜食"]) {
+    ui.inputJa.set(stem + "中止");
+    assert.match(ui.tokenRows.innerHTML, />中止</);
+  }
+});
+
+test("numeric hours use Mandarin without changing native time or a duration", () => {
+  const ui = studio();
+  ui.optScript.value = "shinjitai";
+  ui.inputJa.set("午後3時です。午前０９時半、12時、24時、その時、3時間、3時計");
+  assert.match(ui.spokenOutput.textContent, /wǔhòu sānshí です。wǔqián jiǔshíbàn、shíèrshí、èrshísìshí、そのとき、3 shíjiān、3 とけい$/);
+  assert.match(ui.ssmlOutput.textContent, /zh-CN">午后3时<.*ja-JP">です。/);
+  ui.inputJa.set("25時、123時、１２３時、A3時、A３時、Ａ３時、Ａ＿３時、A-3時");
+  assert.doesNotMatch(ui.spokenOutput.textContent, /shí/);
+  ui.lintInput.set("午後[wǔhòu]3時[sānshí]です。午前(wǔqián)１１時(shíyīshí)です。");
+  assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+  ui.lintInput.set("3時間[shíjiān]です。3時[sānshí]です。");
+  assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+  ui.lintInput.set("3時[sānshí]間です。3時(sānshí)計です。A-3時[sānshí]です。Ａ３時[sānshí]です。Ａ＿３時[sānshí]です。");
+  assert.equal(ui.lintIssues.innerHTML.match(/WRONG_JUKUJIKUN_PINYIN/g).length, 5);
+  ui.lintInput.set("その時[shí]です。3時[sìshí]です。123時[sānshí]です。");
+  assert.equal(ui.lintIssues.innerHTML.match(/WRONG_JUKUJIKUN_PINYIN/g).length, 3);
+});
+
 test("literal-on gives kanji Mandarin readings but leaves kana in Japanese", () => {
   const ui = studio();
   ui.optMixed.value = "literal-on";

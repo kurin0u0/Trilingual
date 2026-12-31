@@ -7,7 +7,9 @@ from collections.abc import Collection, Iterator
 
 from .lexicon import Lexicon, get_default_lexicon
 from .models import ConvertOptions, LintIssue, LintReport
-from .segmenter import KATA_RUN_RE, has_s_verb_ending, make_mixed_token, segment_katakana
+from .segmenter import (
+    KATA_RUN_RE, MEAL_VERB_RE, has_s_verb_ending, make_mixed_token, segment, segment_katakana,
+)
 
 _HIRA_RE = re.compile(r"[\u3041-\u3096]")
 _CJK_RE = re.compile(r"[\u4E00-\u9FFF]")
@@ -49,7 +51,7 @@ def _longest_matches(text: str, words: Collection[str]) -> Iterator[re.Match[str
     if present:
         patterns = []
         for word in present:
-            suffix = len(word) >= 3 and word.endswith("中") and word[:-1] in words
+            suffix = len(word) >= 3 and word.endswith(("中", "食後")) and word[:-1] in words
             patterns.append(re.escape(word) + (r"(?![\u3400-\u4DBF\u4E00-\u9FFF々])" if suffix else ""))
         yield from re.finditer("|".join(patterns), text)
 
@@ -106,9 +108,21 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         )
 
     # 3. Detect jukujikun or kun'yomi wrongly annotated with Mandarin Pinyin (e.g., 今日(jīnrì), 部屋[bùwū])
+    # Match 時 by its position in the unannotated sentence. This excludes
+    # 3時[sānshí]間 and A-3時[sānshí], even though both look like hours locally.
+    hours = {}
+    if "時" in grammar_text and grammar_text != stripped:
+        end = 0
+        for token in segment(grammar_text, options, lex):
+            end += len(token.surface)
+            if token.surface.endswith("時") and token.surface[:-1].isdecimal():
+                hours[end - 1] = token.pinyin
+    annotation_length = 0
     forms = _mixed_annotations(stripped, lex)
     mixed_end = 0
     for m in _PINYIN_ANNO_RE.finditer(stripped):
+        word_start = m.start() - annotation_length
+        annotation_length += len(m[0]) - len(m[1])
         if m.start() < mixed_end:
             continue
         # Match only at the start of a complete annotation. For example, 朝
@@ -119,6 +133,8 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
             continue
         kanji_word, anno = m.group(1), m.group(2).strip()
         if kanji_word == "訳" and anno == "yì" and has_s_verb_ending(stripped, m.end()):
+            continue
+        if kanji_word == "時" and hours.get(word_start) == anno:
             continue
         if kanji_word in lex.jukujikun_kun:
             entry = lex.jukujikun_kun[kanji_word]
@@ -168,8 +184,9 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
 
     # 6. Estimate ZH and EN stratum presence
     zh_hits = 0
+    kango_text = MEAL_VERB_RE.sub(" ", stripped)
     for surface, entry in lex.kango_onyomi.items():
-        if len(surface) >= 2 and (entry["zh_simp"] in stripped or surface in stripped):
+        if len(surface) >= 2 and (entry["zh_simp"] in kango_text or surface in kango_text):
             zh_hits += 1
     for surface, entry in lex.false_friends.items():
         if entry["literal_zh"] in stripped or entry["semantic_zh"] in stripped or surface in stripped:

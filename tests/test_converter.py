@@ -273,6 +273,21 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(convert(line).spoken, "このひとたすけて。うけとり rén たすけて。ひとだすけをした。")
         self.assertTrue(lint(convert(line).ruby).passed)
 
+    def test_help_invitation_after_a_description_of_the_person(self) -> None:
+        for prefix in ("あそこにいる", "目の前の", "泣きそうな", "おぼれかけた", "助けを求める", "倒れていた",
+                       "水に落ちた", "困った", "声を上げて叫ぶ", "向こうの", "泳げない", "まずは目の前の"):
+            for tail in ("だそう。", "だそうよ。", "だそうね。"):
+                with self.subTest(prefix=prefix, tail=tail):
+                    line = prefix + "人助け" + tail
+                    explicit = prefix + "人を助け" + tail
+                    spoken = convert(line).spoken
+                    self.assertTrue(spoken.endswith("ひとたすけ" + tail))
+                    self.assertEqual(spoken, convert(explicit).spoken.replace("ひとをたすけ", "ひとたすけ"))
+                    self.assertTrue(to_tts_segments(line)[-1].text.endswith("ひとたすけ" + tail))
+                    self.assertFalse(lint(prefix + "人[rén]助け" + tail).passed)
+        for prefix in ("", "彼の趣味は", "それは彼の", "これはただの", "あれは立派な", "彼の趣味はちょっとした", "趣味は小さな"):
+            self.assertTrue(convert(prefix + "人助けだそうよ。").spoken.endswith("ひとだすけだそうよ。"))
+
     def test_kana_after_recipient_and_unpunctuated_continuations(self) -> None:
         for stem in ("受け取り", "受取り", "受取"):
             for word in ("人あしらいの良い店員", "人さわがせな話", "人づかいの荒い店",
@@ -468,6 +483,18 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(convert("もう審査員長いらしてますか？").spoken, "もう shěncháyuánzhǎng いらしてますか？")
         for tail in ("いですね。", "いらしい。", "そうです。", "いこと", "くつとめた。", "いね。", "いかな？", "いから。", "いって言った。"):
             self.assertTrue(convert("審査員長" + tail).spoken.startswith("shěncháyuán なが"))
+
+    def test_length_of_service_before_kana_verbs(self) -> None:
+        for tail in ("やらない。", "やりたい。", "やりたくない。", "やる。", "やれば", "やろう。", "やってきた。",
+                     "つづけたい。", "つづけています。", "つづけてきた。", "つとめました。", "いよう。", "しよう。"):
+            with self.subTest(tail=tail):
+                line = "私も審査員長く" + tail
+                self.assertEqual(convert(line).spoken, "わたしも shěncháyuán ながく" + tail)
+                self.assertEqual(to_tts_segments(line)[-1].text, "ながく" + tail)
+                self.assertTrue(lint("私も審査員[shěncháyuán]長く" + tail).passed)
+                self.assertFalse(lint("私も審査員長[shěncháyuánzhǎng]く" + tail).passed)
+        for tail in ("くやしいですか？", "くやまないで。", "くれぐれも", "くじを引いて。", "くるかな？"):
+            self.assertTrue(convert("審査員長" + tail).spoken.startswith("shěncháyuánzhǎng "))
 
     def test_costs_and_other_on_suffixes_after_a_known_compound(self) -> None:
         for form, written, pinyin in (

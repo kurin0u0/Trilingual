@@ -60,9 +60,12 @@ REVIEW_PREDICATE_RE = re.compile(
     rf"|(?:外|表|費や)(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ{_GODAN_A}|そ(?=$|[^ぁ-ゖ]|[うっかよね]))"
     # Only split the title when an adjective fits. いらしたら, くわしい
     # and そう言う are separate words after 審査員長.
-    r"|長(?:く(?=$|[^ぁ-ゖ]|[てはも]|な[いくけかきらりるれろっ]|あ[りるれっ]|い[たるてら]|し[なてたま]|つとめ|や[っる]|はたら)"
-    r"|い(?=$|[^ぁ-ゖ]|あいだ|こと|まま|らし[いくかけ]|で[すし]|[ねぞ]|よ(?=$|[^ぁ-ゖ]|ね|な)"
-    r"|な(?=$|[^ぁ-ゖ]|[あぁのん])|ん[でだじ]|か(?=$|[^ぁ-ゖ]|[らも]|な(?:あ|ぁ|$|[^ぁ-ゖ]))|けど|けれど|の(?:で|に|が|は|$|[^ぁ-ゖ])|と(?:思|おも)|って(?=$|[^ぁ-ゖ]|[さね]))"
+    # 長く can precede kana verbs. Match all forms of やる, but not くやしい.
+    r"|長(?:く(?=$|[^ぁ-ゖ]|[てはも]|って|な[いくけかきらりるれろっさ]|あ[らりるれろっ]|い[たるてらなまよれ]"
+    r"|し[なてたまよ]|す[るれ]|せず|や[らりるれろっ]|つづ[かきくけこい]|つとめ|すご[さしすせそ])"
+    r"|い(?=$|[^ぁ-ゖ]|あいだ|こと|まま|はず|らし[いくかけ]|で[すし]|[ねぞ]|よ(?=$|[^ぁ-ゖ]|ね|な)"
+    r"|な(?=$|[^ぁ-ゖ]|[あぁのん])|ん[でだじ]|か(?=$|[^ぁ-ゖ]|[らも]|な(?:あ|ぁ|$|[^ぁ-ゖ]))|けど|けれど"
+    r"|の(?:で|に|が|は|$|[^ぁ-ゖ])|と(?:思|おも)|って(?=$|[^ぁ-ゖ]|[さね])|し(?=$|[。．、.!?！？…」』]))"
     r"|そう(?=$|[。．、.!?！？…」』]|だ|で[すし]|な(?:ので|のに|ら|$|[^ぁ-ゖ]))"
     r"|か(?:っ[たて]|ろう)|ければ|すぎ|過ぎ|[さめ](?=[はがをでにもの]))"
     rf"|{_COUNT_VERB}|[外表]れ|代(?:わ[らりるれろっ]|え)|上(?:が[らりるれろっ]|げ)"
@@ -422,14 +425,21 @@ def _person_adjective_reading(word: str, text: str, end: int, lex: Lexicon) -> s
 
 # だそうよ can be hearsay or an invitation to rescue someone.
 _BARE_HEARSAY = re.compile(r"だそう(?=$|[^ぁ-ゖ]|[よね])")
-_PERSON_OBJECT = re.compile(r"(?:[こそあど]の|[こそあど]んな|受け?取り?|[てで]い?[るた]|[っれし]た)\Z")
+# A relative clause, adjective or の can pick out the person to rescue.
+# In それは彼の人助けだそうよ the noun is the reported predicate.
+_PERSON_OBJECT = re.compile(r"(?:受け?取り?|[のないうくぐすつぬぶむるた]|[いん]だ)\Z")
+_REPORTED_HELP = re.compile(
+    r"(?:(?:[こそあど]れ|趣味|目的|日課|特技|仕事)(?:[はがも]|こそ)[ぁ-ゖ\u4E00-\u9FFF々]{0,8}"
+    r"|(?:[私僕俺君彼]|彼女|あなた|自分)(?:たち|ら)?の|(?:ただ|本当|一種|ため)の|ちょっとした)\Z"
+)
 
 
 def _person_verb_follows(word: str, text: str, end: int) -> bool:
     """Distinguish 人 + 助けて from the voiced noun 人助け after any prefix."""
     if word == "人助け" and _BARE_HEARSAY.match(text, end):
         start = end - len(word)
-        return bool(_PERSON_OBJECT.search(text, max(0, start - 4), start))
+        return bool(_PERSON_OBJECT.search(text, max(0, start - 4), start)
+                    and not _REPORTED_HELP.search(text, max(0, start - 12), start))
     if word.endswith(("け", "せ", "ね")) and word != "人だすけ":
         return bool(_ICHIDAN_CONTINUATION.match(text, end))
     return word in _PERSON_VERBAL_NOUN and not _PERSON_NOUN_OKURI.match(text, end - 1)

@@ -635,9 +635,12 @@
       + "書(?!" + DOCUMENT_REQUEST + ")(?:い(?:[たてと]|ちゃ|ちま)|き(?!っと|れい)|け(?!ど|れど|っこう)|く|か" + GODAN_A + "|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
       + "|(?:外|表|費や)(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ" + GODAN_A + "|そ(?=$|[^ぁ-ゖ]|[うっかよね]))"
       // Require an adjective. いらしたら, くわしい and そう言う can follow the title.
-      + "|長(?:く(?=$|[^ぁ-ゖ]|[てはも]|な[いくけかきらりるれろっ]|あ[りるれっ]|い[たるてら]|し[なてたま]|つとめ|や[っる]|はたら)"
-      + "|い(?=$|[^ぁ-ゖ]|あいだ|こと|まま|らし[いくかけ]|で[すし]|[ねぞ]|よ(?=$|[^ぁ-ゖ]|ね|な)"
-      + "|な(?=$|[^ぁ-ゖ]|[あぁのん])|ん[でだじ]|か(?=$|[^ぁ-ゖ]|[らも]|な(?:あ|ぁ|$|[^ぁ-ゖ]))|けど|けれど|の(?:で|に|が|は|$|[^ぁ-ゖ])|と(?:思|おも)|って(?=$|[^ぁ-ゖ]|[さね]))"
+      // 長く can precede kana verbs. Match all forms of やる, but not くやしい.
+      + "|長(?:く(?=$|[^ぁ-ゖ]|[てはも]|って|な[いくけかきらりるれろっさ]|あ[らりるれろっ]|い[たるてらなまよれ]"
+      + "|し[なてたまよ]|す[るれ]|せず|や[らりるれろっ]|つづ[かきくけこい]|つとめ|すご[さしすせそ])"
+      + "|い(?=$|[^ぁ-ゖ]|あいだ|こと|まま|はず|らし[いくかけ]|で[すし]|[ねぞ]|よ(?=$|[^ぁ-ゖ]|ね|な)"
+      + "|な(?=$|[^ぁ-ゖ]|[あぁのん])|ん[でだじ]|か(?=$|[^ぁ-ゖ]|[らも]|な(?:あ|ぁ|$|[^ぁ-ゖ]))|けど|けれど"
+      + "|の(?:で|に|が|は|$|[^ぁ-ゖ])|と(?:思|おも)|って(?=$|[^ぁ-ゖ]|[さね])|し(?=$|[。．、.!?！？…」』]))"
       + "|そう(?=$|[。．、.!?！？…」』]|だ|で[すし]|な(?:ので|のに|ら|$|[^ぁ-ゖ]))"
       + "|か(?:っ[たて]|ろう)|ければ|すぎ|過ぎ|[さめ](?=[はがをでにもの]))"
       + "|" + COUNT_VERB + "|[外表]れ|代(?:わ[らりるれろっ]|え)|上(?:が[らりるれろっ]|げ))");
@@ -761,11 +764,16 @@
       if (!/[しこ]$/.test(word) || !/^(?:く|か[っろ]|けれ|さ|そう|すぎ|過ぎ|げ|が[らりるれろっ]|め|[！!？?…])/.test(text.slice(end))) return "";
       return (JUKU[word + "い"]?.reading || "").replace(/い$/, "");
     }
+    // A short predicate after a topic can instead describe the act of helping.
+    const REPORTED_HELP = /(?:(?:[こそあど]れ|趣味|目的|日課|特技|仕事)(?:[はがも]|こそ)[ぁ-ゖ\u4E00-\u9FFF々]{0,8}|(?:[私僕俺君彼]|彼女|あなた|自分)(?:たち|ら)?の|(?:ただ|本当|一種|ため)の|ちょっとした)$/;
     function personVerbFollows(word, text, end) {
       // だそうよ can be hearsay or an invitation to rescue someone.
       if (word === "人助け" && /^だそう(?=$|[^ぁ-ゖ]|[よね])/.test(text.slice(end))) {
         const start = end - word.length;
-        return /(?:[こそあど]の|[こそあど]んな|受け?取り?|[てで]い?[るた]|[っれし]た)$/.test(text.slice(Math.max(0, start - 4), start));
+        // Relative clauses, adjectives and の can pick out the person to rescue.
+        const before = text.slice(Math.max(0, start - 12), start);
+        return /(?:受け?取り?|[のないうくぐすつぬぶむるた]|[いん]だ)$/.test(before)
+          && !REPORTED_HELP.test(before);
       }
       if (/[けせね]$/.test(word) && word !== "人だすけ") return ICHIDAN_CONTINUATION.test(text.slice(end));
       return PERSON_VERBAL_NOUN.has(word) && !PERSON_NOUN_OKURI.test(text.slice(end - 1));

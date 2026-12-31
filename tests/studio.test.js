@@ -372,6 +372,27 @@ test("plain 人 before 助けて and voiced 人助け have distinct readings", (
   assert.match(ui.spokenOutput.textContent, /このひとたすけて。うけとり rén たすけて。ひとだすけをした。$/);
 });
 
+test("an invitation to help a described person can omit を", () => {
+  const ui = studio();
+  for (const prefix of ["あそこにいる", "目の前の", "泣きそうな", "おぼれかけた", "助けを求める", "倒れていた",
+                        "水に落ちた", "困った", "声を上げて叫ぶ", "向こうの", "泳げない", "まずは目の前の"]) {
+    for (const tail of ["だそう。", "だそうよ。", "だそうね。"]) {
+      ui.inputJa.set(prefix + "人を助け" + tail);
+      const explicit = ui.spokenOutput.textContent;
+      ui.inputJa.set(prefix + "人助け" + tail);
+      assert.ok(ui.spokenOutput.textContent.endsWith("ひとたすけ" + tail), prefix);
+      assert.equal(ui.spokenOutput.textContent, explicit.replace("ひとをたすけ", "ひとたすけ"));
+      assert.ok(ui.ssmlOutput.textContent.includes("ひとたすけ" + tail + "</lang>"));
+      ui.lintInput.set(prefix + "人[rén]助け" + tail);
+      assert.match(ui.lintScoreBox.innerHTML, /^FAIL/);
+    }
+  }
+  for (const prefix of ["", "彼の趣味は", "それは彼の", "これはただの", "あれは立派な", "彼の趣味はちょっとした", "趣味は小さな"]) {
+    ui.inputJa.set(prefix + "人助けだそうよ。");
+    assert.ok(ui.spokenOutput.textContent.endsWith("ひとだすけだそうよ。"));
+  }
+});
+
 test("known words and casual verbs after 受取人 do not start native compounds", () => {
   const ui = studio();
   for (const stem of ["受け取り", "受取り", "受取"]) {
@@ -655,6 +676,24 @@ test("chair title stays intact before an honorific or reported words", () => {
   for (const tail of ["いですね。", "いらしい。", "そうです。", "いこと", "くつとめた。", "いね。", "いかな？", "いから。", "いって言った。"]) {
     ui.inputJa.set("審査員長" + tail);
     assert.match(ui.spokenOutput.textContent, /shěncháyuán なが/);
+  }
+});
+
+test("length of service before kana verbs keeps 長く in Japanese", () => {
+  const ui = studio();
+  for (const tail of ["やらない。", "やりたい。", "やりたくない。", "やる。", "やれば", "やろう。", "やってきた。",
+                      "つづけたい。", "つづけています。", "つづけてきた。", "つとめました。", "いよう。", "しよう。"]) {
+    ui.inputJa.set("私も審査員長く" + tail);
+    assert.ok(ui.spokenOutput.textContent.endsWith("わたしも shěncháyuán ながく" + tail), tail);
+    assert.ok(ui.ssmlOutput.textContent.includes('ja-JP">ながく' + tail + "</lang>"), tail);
+    ui.lintInput.set("私も審査員[shěncháyuán]長く" + tail);
+    assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+    ui.lintInput.set("私も審査員長[shěncháyuánzhǎng]く" + tail);
+    assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+  }
+  for (const tail of ["くやしいですか？", "くやまないで。", "くれぐれも", "くじを引いて。", "くるかな？"]) {
+    ui.inputJa.set("審査員長" + tail);
+    assert.match(ui.spokenOutput.textContent, /shěncháyuánzhǎng /, tail);
   }
 });
 

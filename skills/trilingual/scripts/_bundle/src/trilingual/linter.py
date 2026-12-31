@@ -124,6 +124,7 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
     recipients = {}
     # A pinyin annotation must not consume the native stem in 数えて or 長く.
     native_stems = {}
+    method_suffixes = set()
     if grammar_text != stripped:
         end = 0
         for token in segment(grammar_text, options, lex):
@@ -131,6 +132,10 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
             if ((token.surface.endswith("時") and token.surface[:-1].isdecimal())
                     or (token.surface == "中" and token.pinyin)):
                 on_readings[end - 1] = token.pinyin
+            elif token.surface == "力" and token.pinyin == "lì" and token.reading_ja == "りき":
+                on_readings[end - 1] = token.pinyin
+            elif token.surface.endswith("方") and token.reading_ja.endswith("かた"):
+                method_suffixes.add(end - 1)
             elif token.reading_ja and REVIEW_PREDICATE_STEMS.get(token.surface) == token.reading_ja:
                 native_stems[end] = token
             elif token.subtokens:
@@ -148,6 +153,20 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         kanji_word, anno = m.group(1), m.group(2).strip()
         # The annotation regex sees 受取人, but just 人 after 受け取り.
         word_end = word_start + len(kanji_word)
+        # The annotation may include an unannotated 方 before the
+        # next word, e.g. 書き方正解[zhèngjiě]. Do not read 方 as fāng.
+        if word_start in method_suffixes and anno.startswith("fāng") and not kanji_word.startswith("方方"):
+            issues.append(LintIssue(
+                code="WRONG_JUKUJIKUN_PINYIN", severity="error", span=m.group(0),
+                message="Keep the suffix 方 in Japanese (かた).",
+            ))
+            continue
+        if kanji_word.endswith("力") and on_readings.get(word_end - 1) == "lì" and anno != "lì":
+            issues.append(LintIssue(
+                code="WRONG_JUKUJIKUN_PINYIN", severity="error", span=m.group(0),
+                message="Annotate the verb stem 力 separately as 力[lì].",
+            ))
+            continue
         if word_end in native_stems:
             stem = native_stems[word_end]
             issues.append(LintIssue(

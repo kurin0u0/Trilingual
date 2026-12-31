@@ -719,6 +719,28 @@ test("productive compounds keep the last reading in the same voice", () => {
       assert.doesNotMatch(ui.lintIssues.innerHTML, /SHINJITAI_UNANNOTATED_KANGO/, word);
     }
   }
+  for (const tail of readingCases.rikimu) {
+    ui.inputJa.set("審査力" + tail);
+    assert.match(ui.richOutput.innerHTML, /审查<rt>shěnchá<\/rt>/, tail);
+    assert.match(ui.richOutput.innerHTML, /力<rt>lì<\/rt>/, tail);
+    ui.lintInput.set("審査[shěnchá]力[lì]" + tail);
+    assert.match(ui.lintScoreBox.innerHTML, /^PASS/, tail);
+    ui.lintInput.set("審査力[shěnchálì]" + tail);
+    assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/, tail);
+  }
+  ui.inputJa.set("力を抜いて。");
+  assert.doesNotMatch(ui.richOutput.innerHTML, /力<rt>lì/);
+  ui.inputJa.set("審査力を高める。");
+  assert.match(ui.richOutput.innerHTML, /审查力<rt>shěnchálì/);
+  for (const [line, reading] of readingCases.methods) {
+    ui.inputJa.set(line);
+    assert.ok(ui.spokenOutput.textContent.includes(reading), line);
+    assert.ok(ui.ssmlOutput.textContent.includes(reading), line);
+    assert.doesNotMatch(ui.richOutput.innerHTML, /<rt>fāng/, line);
+    const index = line.indexOf("方") + 2;
+    ui.lintInput.set(line.slice(0, index) + "[fāng]" + line.slice(index));
+    assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/, line);
+  }
   for (const [word, kana] of readingCases.native) {
     ui.inputJa.set(word);
     assert.ok(ui.spokenOutput.textContent.endsWith(kana), word);

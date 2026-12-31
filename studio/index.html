@@ -604,7 +604,6 @@
       ["団团", /[体員员長长結结地隊队子扇]/],
       ["証证", /[明拠据券言人跡迹憑凭紙纸印]/],
       ["代", /[行理金表替用価价償偿官数名署車车休納纳謝谢]/],
-      ["方", /[法式向針针面策位案言角程眼形正]/],
       ["期", /[間间日限末中初首待別别数年刊前後后]/]
     ].flatMap(([suffixes, following]) => Array.from(suffixes, ch => [ch, following])));
     NOUN_CONTINUATIONS.set("人", new RegExp("(?!" + COUNT_VERB + ")" + KANJI_RE.source));
@@ -628,8 +627,10 @@
     const ON_VERB_ENDINGS = ["じる","じて","じた","じない","じます","じられ","じさせ","じよう","じれ","ずる","ぜず","する","して","した","しない","します","され","させ","しよう","すれば","せず","す"];
     const FOREIGN_ATEJI = {"珈琲":["coffee","Ateji for コーヒー"],"煙草":["tobacco","Ateji for タバコ"],"倶楽部":["club","Ateji for クラブ"],"硝子":["glass","Ateji for ガラス"],"麦酒":["beer","Ateji for ビール"]};
 
+    // A noun like 方法 needs a right boundary. Keep かた before 面倒 and 向いて.
+    const METHOD_NOUN = /^方(?:[法式針针位面]|向(?![いきけ]|か(?:[いうわえっおずせぬ]|な[いくかけ])|こう|く(?!らい)))(?=$|[^一-龯々]|[性別别名等案欄栏]|[変变]更|[確确][認认]|教え|[説说]明|[指標标]示|[選选][択择]|一[覧览])/;
     // Don't split nouns before しか, すら, かな, くらい or けど.
-    const GODAN_A = "(?:な(?:い|く|かっ|け|きゃ|さそう|そ[うっ])|ね[ばえぇー]|にゃ|ざ[るらりれ]|され|[ずれせぬん])";
+    const GODAN_A = "(?:な(?:い|く|かっ|け|きゃ|さそう|そ[うっ])|ね[ばえぇー]|にゃ|ざ[るらりれ]|され|[ずれせぬ]|ん(?!たん|がえ|じ(?:[るたてがのはに]|です|だ)|り|けい|ぺき|せい|ちが|こう|ばん|こく|しん))";
     // くんない contracts くれない. Distinguish いただけない from 書いた + だけなのに.
     const DOCUMENT_REQUEST = "(?:く(?:ださ|れ|らい|ん(?:な(?:い|く|かっ|けれ|きゃ)|ね))|いただ(?:[いかきくこ]|け(?:[るまれたてずぬん]|そう|な(?:い|く|かっ|け|きゃ|さそう))))";
     // A verb ending can license an additional kana stem (書きそびれた, 探し歩いた).
@@ -642,37 +643,47 @@
       + "|そう(?:[でだなよね]|$|[^ぁ-ゖ])|みた[いくかけ]|みて[ぇえ]|わけ|より|で(?:す|しょ|は)|うち|に(?:は|も|して|つ[れい]|あた|しろ|せよ|かぎ)|ほか|ばかり|たんび|くらい|ぐらい|ついで|べく|べから|さえ|なんか|たって|くせに"
       + "|はず|べき|べし|こと|もの|ほど|ほう|けど|けれど|どころ|らし[いくけかさそ]|よう|ひと|ひま|じかん|あいだ|じゃ|し(?=$|[^ぁ-ゖ]))";
     // 書きそびれた needs an adjacent stem. Do not cross きずが in 報告書きずがついた.
-    const KANA_COMPOUND = "(?:[あいおかきけこさすただつとぬひほまやよ]|あぐ|あた|あつ|あらた|あらわ|あわ|うつ|おさ|おと|おこ|おわ|おろ|かえ|かさ|かた|きざ|くたび|くず|くる|くわ|こぼ|こな|しあ|しる|すす|すご|そび|そこな?|そん|たお|つか|つく|つづ|つな|つら|とお|とど|なお|なぐ|なら|のこ|はじ|はら|ひろ|まく|まちが|まと|みだ|もど|もら|わす|わた)" + INFLECTED_END;
+    const KANA_COMPOUND = "(?:[あいうえおかきくけこさしすせそただちつてとなにぬねのはひふへほまみむめもやゆよわ](?:(?![をはの]|が(?![えらりるれろっ])|に[はも]|で[はも]|だ[っろ]|[っん][たてだで])[ぁ-ゖ]){0,2}?|のが|あらため)" + INFLECTED_END;
     // 長く can modify a separate predicate.
+    const LENGTH_ADVERB = "(?:[ぁ-ゖ]{1,8}[りくにとで]|ひたすら|よく|ずっと|もっと|きっと|ちゃんと|ずいぶん|たいへん|いっしょうけんめい)[一-龯々]{1,4}(?=[あいうえおかきぎくけがしすせさつちたてでとっらりるれろなまみむめもんわ])";
     const LENGTH_PREDICATE = "(?:(?!を|が(?!ん)|[のでに][はも])[ぁ-ゖ]){0,6}?" + INFLECTED_END;
     const I_END = "(?=$|[^ぁ-ゖ]|ま[すしせ]|た[いくけが]|たか[っろ]|な(?:がら|さい|よ|$|[^ぁ-ゖ])|さえ|はし|もし|もせ|っぱなし|つつ|そう"
       + "|に(?:い[くっ]|く|き[たて]|[行来])|やす|づら|がた|すぎ|かけ|ゃ|" + KANA_COMPOUND + ")";
-    const WRITE_I = "き(?!ち(?:んと|っと)|っ(?:と|ちり|かり|かけ|ぱり)|れい|らい|たな[いくかけさ]|ょ[うお]|のう|み(?=$|[のはがにもをへ])|ゅう|ぼう|た(?=$"
-      + "|[^ぁ-ゖ]|[よのねらん]|か(?![っろ]))|て(?:る|い[たまる])|に(?:い[らりるれろっ]|な[らりるれろっ])|けん|びし"
+    const WRITE_I = "き(?!ち(?:んと|っと)|っ(?:と|ちり|かり|かけ|ぱり)|れい|らい|い[てた]|ま[らりるれろっ]|たな[いくかけさ]|ょ[うお]|のう|み(?=$|[のはがにもをへ])|ゅう|ぼう|た(?=$"
+      + "|[^ぁ-ゖ]|[よのねらん]|か(?![っろ]))|て(?:る|い[たまる])|に(?:い[らりるれろっ]|な[らりるれろっ]|[しす]|かけ|せず)|けん|びし"
       + "|づ[かきくけこい]|こえ|つ(?:い(?![だで])|く(?![らりるれろっさしすせそ])|かっ|さ|そう)|げん)";
     const GODAN_E_END = "(?=$|[^ぁ-ゖ]|[たてるずぬ]|ん(?=$|[^ぁ-ゖ]|[のだでかよなわけ]|じゃ)|れ(?:ば|る)|りゃ|ま[しすせ]|な(?:い|く|かっ|け|きゃ|さそう|そ[うっ])"
       + "|ね[えぇー]|よ(?=$|[^ぁ-ゖ]|[うねな])|ば|そう|さえ|と(?=$|[^ぁ-ゖ]|[い言思])|っ(?=$|[^ぁ-ゖ]|て|たら)|ち[ゃま])";
     // 書こっか is a volitional, こっち and そっと begin separate words.
     const VOLITIONAL_END = "(?=$|[^ぁ-ゖ]|う(?!言[いうえおわっ]|思[いうえおわっ])(?=$|[^ぁ-ゖ]|[かとねよぜぞなっが]|じゃ|では|にも|も(?:の|ん|し|な|と|$|[^ぁ-ゖ])|まい|たって)|っ?(?:か|よ|ね)(?=$|[^ぁ-ゖ]|[なあぁいよね])|っ(?=$|[^ぁ-ゖ]))";
+    // 力む has an on'yomi stem and Japanese inflection. Keep 審査力を together.
+    const RIKIMU = new RegExp("^力(?:む(?=$|[^ぁ-ゖ]|[とんかなのよねぞがしけま]|って|なら|ため|わけ|たび|べき|らし|そう|よう|より|ほど)"
+      + "|ま(?:ず(?=$|[^ぁ-ゖ]|に|と[もは]|じ)|な[いくかけき]|ね[ばえぇ]|[せれぬん]|ざ[るられ])|ん(?:[だで]|じ[ゃま]|ど[いく])"
+      + "|み(?=$|[^ぁ-ゖ]|ながら|た[くかけ]|ま[しすせ]|すぎ|そう|やす|にく|つつ)"
+      + "|め(?=$|[^ぁ-ゖ]|[たてるばよなずぬ]|ま[すしせ]|れ[ばる])|も(?:う(?=$|[^ぁ-ゖ]|[とかよねな])|っか))");
+    const NATIVE_TAIL = new RegExp("^(?:率い(?:[るたてろずぬ]|ま[しすせ]|な[いくかけ]|れ[ばる]|られ|よう|ち[ゃま])"
+      + "|量(?:る|り(?=$|[^ぁ-ゖ]|[になたまそ]|すぎ|つつ)"
+      + "|ら(?:な[いくかけき]|[れせずぬん]|ねば)|れ(?=$|[^ぁ-ゖ]|[たてばるずぬよ]|ま[すしせ]|な[いくかけ])|ろ[うっ]|っ[たてちと]))");
     // Distinguish the timetable suffix 発 in 翌日発の便 from 発つ.
     const DEPARTURE = new RegExp("^発(?:つ|ち|た" + GODAN_A + "|っ(?:た|て(?!(?:本当|ほんと|何|なに|どう|[事話]|こと|コト|意味|わけ|[聞書言訊思読知見載表示記発決連報伝]|[きか]い[たて]|いう|いって[たい]|かんじ|おも|うそ|嘘|マジ|まじ|[知し]っ|いつ|どこ|誰|だれ|な[んの]|の[はがに]|[確本]か))|ち[ゃま]|と[いくかけこき])|て" + GODAN_E_END + "|とう)");
     const KU_WORD_BOUNDARY = "く(?!る|れ|じ(?:$|[^ぁ-ゖ]|[にをがでとはのも]|びき|ら|け|く|い[たて])|だ(?:さ|ら[なぬん]|け[たるて])|まな[くいかけ]|ら[いべぶしすさせそっやく]|わ[しえ]"
       + "|や[しむまみめもん]|す(?:り|くす|っと)|しゃ(?:み|くしゃ)|っ[つき]|いしん|ふう|た(?:ば|び|くた)|ず[れさしすせそ]|び[をがにな]"
       + "|ち[をがにこ]|も[りる]|ろう|うき|つ(?:ろ|が|を|下|した|ひも)|よくよ|ちびる|り(?:かえ|すま|あ)|さ(?:[いく]|かっ|けれ|そう"
-      + "|さ[がはをの])|せ(?:に|が|を)|ぐ[らりるれろっ]|ば[らりるれろっ]|わず|もくも|ねくね|らくら)";
+      + "|さ[がはをの])|せ(?:に|が|を)|ぐ[らりるれろっ]|ば[らりるれろっ]|わず|もくも|ねくね|らくら"
+      + "|(?:ぼ|す|も|や|るし|る|やし)[まみむめもん]|も[らりるれろっ]|さ[らりるれろっ]|じけ|だ[かきくけこい]|ち[ずづ]さ[まみむめもん]|く(?:[らるれろっ]|り(?!かえ|返))|っ(?:つ|てかか)|ち[づず]け|ず[さしすせそ])";
     // Keep reduplicated words like くどくど and きらきら intact.
     const REVIEW_PREDICATE_RE = new RegExp("^(?![長書表外]([きくしす][ぁ-ゖ]{1,2})\\1)(?:"
       + "書(?!" + DOCUMENT_REQUEST + ")(?:い(?:た(?!ずら)|[てと]|ちゃ|ちま)|" + WRITE_I + I_END + "|け" + GODAN_E_END + "|く" + PLAIN_END + "|か" + GODAN_A + "|こ" + VOLITIONAL_END + ")"
       + "|(?:外|表|費や(?!す(?:[いくまみむめもん]|か[っろ]|けれ|さ|そう|すぎ|過ぎ)))(?:す" + PLAIN_END + "|し(?!か(?!け)|っ|ばらく|ま[いうえおわっ]|ん|たに[置入あお])(?:[たて]|ち[ゃま]|と[いくかけこき]|" + I_END + ")|せ" + GODAN_E_END + "|さ" + GODAN_A + "|そ" + VOLITIONAL_END + ")"
       // Require an adjective. いらしたら, くわしい and そう言う can follow the title.
-      + "|長(?:(?!くん)" + KU_WORD_BOUNDARY + "(?=$|[^ぁ-ゖ]|[ても]|は|な[いくかけさ]|じっ|ありま|" + LENGTH_PREDICATE + ")"
+      + "|長(?:(?!くん)" + KU_WORD_BOUNDARY + "(?=$|[^ぁ-ゖ]|[ても]|は|な[いくかけさ]|じっ|ありま|" + LENGTH_ADVERB + "|" + LENGTH_PREDICATE + ")"
       + "|い(?=$|[^ぁ-ゖ]|あいだ|こと|まま|はず|じゃ[んな]|らし[いくかけ]|で[すし]|[ねぞ]|よ(?=$|[^ぁ-ゖ]|ね|な)"
       + "|な(?=$|[^ぁ-ゖ]|[あぁのん])|ん[でだじ]|か(?=$|[^ぁ-ゖ]|[らも]|な(?:あ|ぁ|$|[^ぁ-ゖ]))|けど|けれど"
       + "|の(?:で|に|が|は|$|[^ぁ-ゖ])|と(?:思|おも)|って(?=$|[^ぁ-ゖ]|[さね])|し(?=$|[。．、.!?！？…」』]))"
       + "|そう(?=$|[。．、.!?！？…」』]|だ|で[すし]|な(?:ので|のに|ら|$|[^ぁ-ゖ]))"
       + "|か(?:っ[たて]|ろう)|ければ|すぎ|過ぎ|[さめ](?=[はがをでにもの]))"
       + "|" + COUNT_VERB + "|[外表]れ|代(?:わ[らりるれろっ]|え)|上(?:が[らりるれろっ]|げ))");
-    const REVIEW_PREDICATE_STEMS = {"長":"なが", "数":"かぞ", "書":"か", "外":"はず", "表":"あらわ", "代":"か", "上":"あ", "費":"つい", "発":"た"};
+    const REVIEW_PREDICATE_STEMS = {"長":"なが", "数":"かぞ", "書":"か", "外":"はず", "表":"あらわ", "代":"か", "上":"あ", "費":"つい", "発":"た", "率":"ひき", "量":"はか"};
     // 額 and 数 need a whole-word match, e.g. 審査員数. Keep 一応数 native.
     const ON_SUFFIXES = "料費用制式権室部課法別分";
     // Match the head noun and exclude native predicates before taking a suffix.
@@ -775,8 +786,15 @@
     // In 手紙を受け取り人の優しさを知った, two objects mark separate actions.
     // 駅までの道 can be the second object. An intervening delivery ends the clause.
     // Allow time, place and manner between を and 受け取り within the clause.
-    const RECEIVED_OBJECT = /^を(?:(?![っしき]て|[読飲呼遊頼]んで|[書聞届]いて|[っいしき]た(?![いくか])|[んい]だ|ま[すし]|する|受け取る|送る|渡す|受け?取り人)[^を\s、,，。．.!！?？…「」『』：:；;])*受け?取り$/;
-    const NEXT_OBJECT = /^([のにとへ][^を\s、,，。．.!！?？…「」『』：:；;]+)?を(?!通[しじ]|介し|経[由て])/;
+    const PRIOR_OBJECT_ACTION = "(?:(?:[片両]?手|胸|腕|脇|元|参考|頼り|中心)に|[一-龯々]{2}し(?=受け?取り)"
+      + "|(?:失く|なく|落と|探|渡(?!しで)|出|返|差し出|通|見直|用意|[準准][備备]|[確确][認认]|受[領领]|送付|配送|[発发]送|[郵邮]送|手配|整理|[開开]封|受理|[処处]理|[紛纷]失|保管|[購购]入|注文|破[棄弃]|作成)し"
+      + "|[書届開]き|[読よ]み|[持も]ち(?!帰りで|込[みん]で)|[拾貰失]い|[破送取]り(?!に|忘れず)|受け取[りっ]|渡さず|(?:開|預|あ)け(?!方)|抱え|握り|見せ|捨て|見て"
+      + "|[っしき]て|[読飲呼遊頼]んで|[書聞届]いて|[っいしき]た(?![いくか])|[んい]だ|ま[すし]|する|受け取る|送る|渡す|受け?取り人)";
+    const RECEIVED_OBJECT = new RegExp("^を(?:(?!" + PRIOR_OBJECT_ACTION + ")[^を\\s、,，。．.!！?？…「」『』：:；;])*受け?取り$");
+    const FOCUS = "(?:だけ|のみ|しか|すら|さえ|こそ|ばかり|まで|ぐらい|くらい|ほど|など|なんか|だって|なんて|ばっかり)";
+    const CASE = "(?:から|より|[にとへはもが])";
+    const CLAUSE_TEXT = /[^を\s、,，。．.!！?？…「」『』：:；;]+/.source;
+    const NEXT_OBJECT = new RegExp("^((?:[のにとへ]|から|より|" + FOCUS + ")" + CLAUSE_TEXT + ")?を(?!通[しじ]|介し|経[由て])");
     // A delivery needs a destination and a clause link. 渡す in 人の渡す手紙
     // modifies the following noun, and 送り迎え is a noun itself.
     const DELIVERY_DESTINATION = /[にへで]/;
@@ -926,7 +944,8 @@
       return SEARCH_PREDICATE.test(rest);
     }
     // Inspect the first predicate even when adverbs intervene after 人に or 人と.
-    const PERSON_CLAUSE = /^[にとがはも]([^を\s、,，。．.!！?？…「」『』：:；;]+)/;
+    // Consume だけが but leave the も in ともらった with the verb.
+    const PERSON_CLAUSE = new RegExp("^(" + FOCUS + CASE + "?|" + CASE + ")(" + CLAUSE_TEXT + ")");
     const PERSON_EVENT = new RegExp("(?:出|で)?(?:[会逢][いうえおわっ]|あ(?:っ[たて]|おう|い(?=$|[^ぁ-ゖ]|[にまなそ]|た[いくかけ])|え[たてるまなそ]|わ[なずせ]|う(?=$|[^ぁ-ゖ]|[かことねよのまな])))|[話话]しかけ|はなしかけ|近[づ付]|出くわ|ぶつか|すれ違|見つか|助けられ"
       + "|(?:感[謝谢]|挨拶|あいさつ|会[釈释]|電話|电话|相談|商谈|連絡|连络|合流|握手|再会|お辞儀|お礼)(?:[しすさ]|でき)"
       + "|(?:頼|たよ)[らりるれろっ]|(?:褒め|ほめ|叱|怒|笑わ|追いかけ)られ|目が(?:合|あ)[いうえおわっ]");
@@ -946,13 +965,14 @@
       + "|(?:受け?取|引き取|取|うけと|破)[らるれろっ]|(?:もら|拾|失)[うえおわっ]|[読读よ][まむめもん]|持[たつてとっ]"
       + "|開[いかく]|書[かくけこい]|預[かけ]|(?:開け|あけ(?!まして)|捨て|引き受け|見|み)(?=[たてるろずぬ]|ま[すしせ]|な[いくけか]|られ|よう|ち[ゃま])");
     function separatePersonEvent(text, tail) {
-      const rest = PERSON_CLAUSE.exec(text.slice(tail))?.[1];
-      if (!rest) return false;
-      if (text[tail] === "に") {
+      const clause = PERSON_CLAUSE.exec(text.slice(tail));
+      if (!clause) return false;
+      const [, particle, rest] = clause;
+      if (particle.includes("に")) {
         const event = PERSON_EVENT.exec(rest);
         return !!event && !DELIVERY_ACTION.test(rest.slice(0, event.index));
       }
-      if (text[tail] === "と" && /^(?:なり|なっ|なる|して|する)/.test(rest)) return false;
+      if (particle === "と" && /^(?:なり|なっ|なる|して|する)/.test(rest)) return false;
       return !(DELIVERY_ACTION.test(rest) || OBJECT_ACTION.test(rest));
     }
     function startsPersonWord(text, pos) {
@@ -1021,7 +1041,8 @@
       } else return;
       if (!allowed.includes(suffix) || !CHARS[suffix]) return;
       if ((suffix === "発" && DEPARTURE.test(text.slice(end - 1)))
-          || (suffix === "量" && /^(?:[るりられろ]|った|って)/.test(text.slice(end)))) return;
+          || (suffix === "力" && RIKIMU.test(text.slice(end - 1)))
+          || NATIVE_TAIL.test(text.slice(end - 1))) return;
       if (suffix === "分" && /^(?:か(?:[りるれろっ]|ら(?:な|せ|ず|ん|れ|ぬ))|け(?!ど|れど)|つ(?!もり)|ち[合あ]|た[れなず])/.test(text.slice(end))) return;
       const [ch, py] = CHARS[suffix];
       return makeKangoTok(surface, {zh_simp: entry.zh_simp + ch, pinyin: entry.pinyin + (suffix === "長" ? "zhǎng" : py)}, opts);
@@ -1038,7 +1059,7 @@
           const word = split ? "人" : surface;
           const e = JUKU[word];
           // In 手渡し方法 leave 方 for 方法, preserving the stem 手渡し.
-          if (word.endsWith("方") && e.reading?.endsWith("かた") && compoundContinuation(word).test(text[start + len] || "")) {
+          if (word.endsWith("方") && e.reading?.endsWith("かた") && METHOD_NOUN.test(text.slice(start + len - 1))) {
             const stem = word.slice(0, -1);
             return { surface: stem, stratum: "ja_kun", bucket: "ja", output: stem, reading_ja: e.reading.slice(0, -2) };
           }
@@ -1185,10 +1206,15 @@
           // After ruling out the title, 長い can modify kana nouns too.
           const standaloneLong = ch === "長" && /^長(?:い|く|そう)/.test(restAll);
           const departure = ch === "発" && text.endsWith("翌日", i) && DEPARTURE.test(restAll);
-          if (departure || standaloneLong || (REVIEW_PREDICATE_STEMS[ch] && REVIEW_PREDICATE_RE.test(restAll))) {
+          if (ch === "力" && RIKIMU.test(restAll)) {
+            tokens.push(makeKangoTok(ch, {zh_simp: ch, reading: "りき", pinyin: "lì"}, opts));
+            i += 1; continue;
+          }
+          const nativeTail = (ch === "量" || ch === "率") && NATIVE_TAIL.test(restAll);
+          if (nativeTail || departure || standaloneLong || (REVIEW_PREDICATE_STEMS[ch] && REVIEW_PREDICATE_RE.test(restAll))) {
             const previous = tokens.at(-1)?.surface || "";
             const alias = previous + (ch === "書" ? "书" : ch);
-            if (departure || ch === "数" || ch === "長" || KANGO[previous + ch] || simplifiedKango.has(alias)) {
+            if (nativeTail || departure || ch === "数" || ch === "長" || KANGO[previous + ch] || simplifiedKango.has(alias)) {
               tokens.push({ surface: ch, stratum: "ja_kun", bucket: "ja", output: ch, reading_ja: REVIEW_PREDICATE_STEMS[ch] });
               i += 1; continue;
             }
@@ -1220,7 +1246,7 @@
               appendFallback(tokens, run, opts);
               i = j; continue;
             }
-            if (rest && HIRA_RE.test(rest[0]) && !startsGrammar(rest)) {
+            if (rest && HIRA_RE.test(rest[0]) && !startsGrammar(rest) && !(run === "人" && PERSON_CLAUSE.test(rest))) {
               tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, note: "Kanji stem with okurigana (kun'yomi)" });
               i = j; continue;
             }
@@ -1496,6 +1522,7 @@
       }
       // Match clock 時, activity 中 and recipient 人 at their positions in the original text.
       const onReadings = new Map(), recipients = new Map(), nativeStems = new Map();
+      const methodSuffixes = new Set();
       if (grammarText !== text) {
         let end = 0;
         for (const token of segment(grammarText, {script: "simplified", wasei: "natural"})) {
@@ -1504,7 +1531,11 @@
           if (/^[0-9０-９]+時$/.test(token.surface) || (token.surface === "中" && token.pinyin)) {
             onReadings.set(end - 1, token.pinyin);
           }
-          else if (token.reading_ja && REVIEW_PREDICATE_STEMS[token.surface] === token.reading_ja) {
+          else if (token.surface === "力" && token.pinyin === "lì" && token.reading_ja === "りき") {
+            onReadings.set(end - 1, token.pinyin);
+          } else if (token.surface.endsWith("方") && token.reading_ja?.endsWith("かた")) {
+            methodSuffixes.add(end - 1);
+          } else if (token.reading_ja && REVIEW_PREDICATE_STEMS[token.surface] === token.reading_ja) {
             nativeStems.set(end, token);
           } else if (last?.pinyin && (last.surface === "人" || last.surface === "人数")) {
             for (let pos = end - last.surface.length + 1; pos <= end; pos++) recipients.set(pos, last);
@@ -1517,6 +1548,16 @@
         annotationLength += m[0].length - m[1].length;
         let kw = m[1];
         const wordEnd = wordStart + kw.length;
+        if (methodSuffixes.has(wordStart) && stripPythonSpace(m[2]).startsWith("fāng") && !kw.startsWith("方方")) {
+          issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0],
+            message: "Keep the suffix 方 in Japanese (かた)." });
+          continue;
+        }
+        if (kw.endsWith("力") && onReadings.get(wordEnd - 1) === "lì" && stripPythonSpace(m[2]) !== "lì") {
+          issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0],
+            message: "Annotate the verb stem 力 separately as 力[lì]." });
+          continue;
+        }
         if (nativeStems.has(wordEnd)) {
           const stem = nativeStems.get(wordEnd);
           issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0],

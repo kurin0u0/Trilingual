@@ -498,6 +498,25 @@ class ConverterTests(unittest.TestCase):
                     self.assertEqual(convert(line).ruby, simple + "[" + reading + "]です。")
                     self.assertEqual(to_tts_segments(line)[0].text, simple)
                     self.assertFalse(lint(word + "[" + reading + "]です。").issues)
+        for tail in READING_CASES["rikimu"]:
+            line = "審査力" + tail
+            with self.subTest(line=line):
+                result = convert(line)
+                self.assertEqual([t.surface for t in result.tokens[:2]], ["審査", "力"])
+                self.assertTrue(result.ruby.startswith("审查[shěnchá]力[lì]"))
+                self.assertTrue(lint(result.ruby).passed)
+                self.assertFalse(lint("審査力[shěnchálì]" + tail).passed)
+                self.assertTrue(convert("力" + tail).spoken.startswith("lì "))
+        self.assertEqual(convert("力を抜いて。").ruby, "力を抜いて。")
+        self.assertIn("审查力[shěnchálì]", convert("審査力を高める。").ruby)
+        for line, reading in READING_CASES["methods"]:
+            with self.subTest(line=line):
+                result = convert(line)
+                self.assertIn(reading, result.spoken)
+                self.assertTrue(any(reading in s.text for s in to_tts_segments(line)))
+                self.assertTrue(lint(result.ruby).passed, result.ruby)
+                index = line.index("方") + 2
+                self.assertFalse(lint(line[:index] + "[fāng]" + line[index:]).passed)
         for word, reading in READING_CASES["native"]:
             self.assertTrue(convert(word).spoken.endswith(reading), word)
             if word.startswith("今") and word.endswith("。"):

@@ -527,7 +527,7 @@ test("kana motion verbs keep the recipient before another word", () => {
   ui.optRuby.checked = true;
   for (const tail of ["にいくつもりです。", "にいくべきだ。", "にくるはずです。", "にくるまで待って。",
                       "にくるまい。", "にくるまいし。", "にくるまいと", "にくるまえに。", "にくるつもり？", "にいくしかない。", "にくるしかない。", "にいくらしい。",
-                      "に来るの？", "に来んの？", "にくんの？", "にこんの？", "にこれる？", "にこねえ？"]) {
+                      "に来るの？", "に来んの？", "に行きゃいい。", "にくんの？", "にこんの？", "にこれる？", "にこねえ？"]) {
     for (const recipient of ["受取人", "受取り人", "受け取り人"]) {
       for (const verb of ["助け", "探し", "さがし"]) {
         ui.inputJa.set(recipient + "を" + verb + tail);
@@ -865,7 +865,8 @@ test("the second verb of 探し歩いちゃった can take a contracted auxiliar
   for (const form of ["受取人", "受け取り人", "受取り人"]) {
     for (const stem of ["探し", "さがし"]) {
       for (const tail of ["疲れちゃった。", "歩いちゃった。", "つかれちゃうよ。", "あるいちまった。", "あぐねちゃって。",
-                          "疲れちまった。", "歩いちゃって。", "歩いてしまった。", "疲れてしまった。", "歩きたかった。"]) {
+                          "疲れちまった。", "歩いちゃって。", "歩いてしまった。", "疲れてしまった。", "歩きたかった。",
+                          "歩き回った。", "あるきまわった。", "疲れ果てた。", "つかれはてた。", "あるき回っていた。"]) {
         ui.inputJa.set(form + "を" + stem + tail);
         const expected = ui.spokenOutput.textContent.replace(" rén を", " rén ");
         ui.inputJa.set(form + stem + tail);
@@ -886,7 +887,7 @@ test("activity suffixes and copulas preserve the search noun", () => {
   for (const prefix of ["", "荷物を受け取り", "手紙を受取り"]) {
     for (const noun of ["人探し", "人さがし"]) {
       for (const tail of ["中だった。", "中です。", "中に", "中止です。", "済みだった。", "済みでした。",
-                          "中じゃなかった。", "ずみだった。", "役だった。", "中の話をした。"]) {
+                          "中じゃなかった。", "ずみだった。", "役だった。", "役じゃなかった。", "役になった。", "好きになった。", "中の話をした。"]) {
         const line = prefix + noun + tail;
         ui.inputJa.set(line);
         assert.match(ui.spokenOutput.textContent, /ひとさがし/, line);

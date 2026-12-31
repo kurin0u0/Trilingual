@@ -67,16 +67,18 @@ _WRITE_E = (
     r"け(?=$|[^ぁ-ゖ]|[たてるずぬん]|れ(?:ば|る)|りゃ|ま[しすせ]|な(?:い|く|かっ|け|きゃ|さそう|そ[うっ])"
     r"|ね[えぇー]|よ(?=$|[^ぁ-ゖ]|[うねな])|ば|そう|さえ|と(?=$|[^ぁ-ゖ]|[い言思])|っ(?=$|[^ぁ-ゖ]|て|たら)|ち[ゃま])"
 )
+# 書こっか is a volitional, こっち and そっと begin separate words.
+_VOLITIONAL_END = r"(?=$|[^ぁ-ゖ]|う(?=$|[^ぁ-ゖ]|[かとねよじゃぜぞなっが])|っ?(?:か|よ|ね)(?=$|[^ぁ-ゖ]|[なあぁいよね])|っ(?=$|[^ぁ-ゖ]))"
 _KU_WORD_BOUNDARY = (
-    r"く(?!る|れ|じ(?:$|[^ぁ-ゖ]|[にをがでとはのも]|びき|ら|け|く|い[たて])|ださ|ら[いべぶしすさせそっやく]|わ[しえ]"
+    r"く(?!る|れ|じ(?:$|[^ぁ-ゖ]|[にをがでとはのも]|びき|ら|け|く|い[たて])|だ(?:さ|ら[なぬん]|け[たるて])|まな[くいかけ]|ら[いべぶしすさせそっやく]|わ[しえ]"
     r"|や[しむまみめもん]|す(?:り|くす|っと)|しゃ(?:み|くしゃ)|っ[つき]|いしん|ふう|た(?:ば|び|くた)|ず[れさしすせそ]|び[をがにな]"
     r"|ち[をがにこ]|も[りる]|ろう|うき|つ(?:ろ|が|を|下|した|ひも)|よくよ|ちびる|り(?:かえ|すま|あ)|さ(?:[いく]|かっ|けれ|そう"
     r"|さ[がはをの])|せ(?:に|が|を)|ぐ[らりるれろっ]|ば[らりるれろっ]|わず|もくも|ねくね|らくら)"
 )
 REVIEW_PREDICATE_RE = re.compile(
     # き and け can take another verb or auxiliary, as in 書き終わる and 書けそう.
-    rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:[たてと]|ちゃ|ちま)|{_WRITE_I}|{_WRITE_E}|く(?=らし(?:[いくけかさそ]|[！!？?…]))|{_KU_WORD_BOUNDARY}|か{_GODAN_A}|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
-    rf"|(?:外|表|費や(?!す(?:[いくまみむめもん]|か[っろ]|けれ|さ|そう|すぎ|過ぎ)))(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ{_GODAN_A}|そ(?=$|[^ぁ-ゖ]|[うっかよね]))"
+    rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:[たてと]|ちゃ|ちま)|{_WRITE_I}|{_WRITE_E}|く(?=らし(?:[いくけかさそ]|[！!？?…]))|{_KU_WORD_BOUNDARY}|か{_GODAN_A}|こ{_VOLITIONAL_END})"
+    rf"|(?:外|表|費や(?!す(?:[いくまみむめもん]|か[っろ]|けれ|さ|そう|すぎ|過ぎ)))(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ{_GODAN_A}|そ{_VOLITIONAL_END})"
     # Only split the title when an adjective fits. いらしたら, くわしい
     # and そう言う are separate words after 審査員長.
     rf"|長(?:(?!くん){_KU_WORD_BOUNDARY}"
@@ -449,16 +451,18 @@ _IKU_NOMINAL = (
     r"ら(?!し[いくかけさそ])|つ(?!もり)|ばく|ぶん|たの|じなし"
     r"|(?:じ|ど|にん|ねん|にち|せん|まん|おく|ひゃく)(?=$|[^ぁ-ゖ]|[をがはのにへでもとやだ]|か(?!ん)|な[らんど]|から|まで|って|しか|さえ)"
 )
+# Match a motion inflection, not the 行き in 行き先 or 行き詰まる.
 # After に, require inflected にくい or a motion verb. A separate
 # word like くわしい or いくら can follow the particle on a noun.
 # The plain verb can modify another word (いくつもり, くるまで).
 # Check the entire noun くるまいす before interpreting くるまい as 来る + まい.
 _NI_PURPOSE = re.compile(
-    r"に(?:だけ|ばかり|さえ|すら|こそ|まで|くらい|ぐらい)?(?:[はも]|でも|だって|しか|なんて)?(?:[行来][ぁ-ゖ]"
+    r"に(?:だけ|ばかり|さえ|すら|こそ|まで|くらい|ぐらい)?(?:[はも]|でも|だって|しか|なんて)?(?:行(?:く(?!先|末|手|え|さき|すえ)|き(?=$|[、，。！？!?…ゃ]|つつ|そう|たが|はし)|け(?=$|[^ぁ-ゖ]|[よねっずぬ])|こ(?=$|[^ぁ-ゖ]))"
+    r"|来(?:る|た(?!る)|て|い|ま[すしせ]|ち[ゃま]|と[くいこ]|な[いくかけきさ]|[ずぬん]|ね[えぇーば]|ら[れん]|れ[ればるたてなまそ]|よ[うっ])"
     rf"|いく(?!{_IKU_NOMINAL})|ゆく(?!え|すえ|ゆく)"
     r"|くる(?!まい[すス]|ま(?![でえい]|もなく)|し(?:[いくさまみむめもん]|か[っろ]|けれ|そう))"
     r"|きた(?!い(?:し[なてたま]|す[るれ]|さ[せれ]|を)|え|な[いくかけさ]|く[すし])|こい(?=$|[^ぁ-ゖ]|[よねなぞぜかとのんもわがけっ])"
-    r"|[いゆ](?:っ[たてちと]|き(?:ま[すしせ]|た[いくかけ]|な[がさよ])|か[なずれせぬん]|け[るたてなまばそ]|こ[うっ])"
+    r"|[行いゆ](?:っ[たてちと]|き(?:ま[すしせ]|た[いくかけ]|な[がさよ])|か[なずれせぬん]|け[るたてなまばそ]|こ[うっ])"
     r"|き(?:て|ま[すしせ]|ち[ゃま]|と[くいこ]|なさい)|こ(?:な[いくかけき]|られ|れ[るたてなまそ]|ね[えぇー]|よう|ず)"
     r"|くれば|くんな|[くこ]ん(?=$|[^ぁ-ゖ]|[のだかじよねわけと]))"
 )
@@ -486,11 +490,12 @@ _PERSON_VERBAL_NOUN = {"人探し", "人さがし", "人違い", "人ちがい",
 # Only split off the person for an actual verb form, e.g. 探しています.
 _SEARCH_CONTINUATION = re.compile(r"[てた]|ち[ゃま]|な(?=$|[^ぁ-ゖ])|(?:回|まわ|まく|おわ)[らりるれろっ]|(?:当|あ)て|求め|もとめ|つづけ|おえ|き[らりるれろっ]|わすれ")
 # The second verb in 探しつかれた or 探し歩いた can itself be
-# inflected. Check a short stem and its ending without crossing a particle.
+# inflected or joined to one more verb, as in 探し歩き回った.
 # Match okurigana directly after the kanji. Do not skip a noun
 # suffix or read the copula in 中だった or 済みでした as an inflection.
 _SEARCH_PREDICATE = re.compile(
-    r"(?!中|済み|ずみ|ちゅう|ごっこ|し|す[るれ]|さ[れせ]|せ[ずぬん])"
+    r"(?!中|済み|ずみ|ちゅう|ごっこ|好き|ずき|し|す[るれ]|さ[れせ]|せ[ずぬん])"
+    r"(?:(?:[一-龯々]|(?:(?!だ[っろ]|で[しす]|じゃ)[ぁ-ゑん-ゖ]){1,4})(?!じゃ)[いきぎしじちびみりえけげせぜてねへべめれ])?"
     r"(?:[一-龯々]|(?:(?!だ[っろ]|で[しす]|じゃ)[ぁ-ゑん-ゖ]){1,4})"
     r"(?:[っいし](?:[たて]|ち[ゃま]|と[いくかけこき])|[いん](?:[だで]|じ[ゃま]|ど[いくかけこき])|[いきぎじちにびみりえけげせぜてねへべめれ](?:[たてずぬるろ]|な[いくかけ]|れば|よう|ち[ゃま]|と[いくかけこき]|そう|られ|させ)"
     r"|[いきぎしじちにびみりえけげせぜてねへべめれ](?:ま[すしせ]|な(?:がら|さい)|た[いくかけ]|つつ|そう|やす|づら|にく)|[わかがさたなばまら](?:な[いくかけ]|[ずれせぬん])|[おこごそとのぼもろ]う"
@@ -599,11 +604,11 @@ def _person_verb_follows(word: str, text: str, end: int) -> bool:
 
 # Inspect the predicate, not the number or kind of intervening adverbs.
 # 会う cannot take 手紙を, but a delivery earlier in the same clause can.
-_PERSON_CLAUSE = re.compile(r"[にと]([^を\s、,，。．.!！?？…「」『』：:；;]+)")
+_PERSON_CLAUSE = re.compile(r"[にとがはも]([^を\s、,，。．.!！?？…「」『』：:；;]+)")
 _PERSON_EVENT = re.compile(
     r"(?:出|で)?(?:[会逢][いうえおわっ]|あ(?:っ[たて]|おう|い(?=$|[^ぁ-ゖ]|[にまなそ]|た[いくかけ])|え[たてるまなそ]|わ[なずせ]|う(?=$|[^ぁ-ゖ]|[かことねよのまな])))|[話话]しかけ|はなしかけ|近[づ付]|出くわ|ぶつか|すれ違|見つか|助けられ"
     r"|(?:感[謝谢]|挨拶|あいさつ|会[釈释]|電話|电话|相談|商谈|連絡|连络|合流|握手|再会|お辞儀|お礼)(?:[しすさ]|でき)"
-    r"|(?:頼|たよ)[らりるれろっ]|目が(?:合|あ)[いうえおわっ]"
+    r"|(?:頼|たよ)[らりるれろっ]|(?:褒め|ほめ|叱|怒|笑わ|追いかけ)られ|目が(?:合|あ)[いうえおわっ]"
 )
 _PERSON_TO_EVENT = re.compile(
     r"(?:[話话]|はな)[さしすせそ]|(?:[別别]|わか)れ|(?:一[緒绪]|いっしょ)に|(?:帰|かえ)[らりるれろっ]|出かけ|歩[きくい]|笑[っいう]"
@@ -614,15 +619,26 @@ _DELIVERY_ACTION = re.compile(
 )
 
 
+# With は / が / も / と, a new clause is the default after を受け取り.
+# Keep the recipient if the predicate can take the preceding object,
+# even in 手紙を受け取り人と一緒に読んだ.
+_OBJECT_ACTION = re.compile(
+    r"受け?取|うけと[らりるれろっ]|もら[いうえおわっ]|[読读よ][まみむめもん]|見[たてるまな]|み(?:[てる]|た(?!い)|ま[すしせ]|な[いくけか])|開[けいかきく]|あけ(?!まして)|"
+    r"拾[いうえおわっ]|捨て|預[かけ]|持[たちつてとっ]|取[らりるれろっ]|書[かきくけこい]|破[らりるれろっ]|失[いうえおわっ]|保管|受[領领]|受理|[確确][認认]|[開开]封|[返転转]送|[紛纷]失|[検检]査|保存|[処处]理|引き取|引き受け"
+)
+
+
 def _separate_person_event(text: str, tail: int) -> bool:
     clause = _PERSON_CLAUSE.match(text, tail)
     if not clause:
         return False
     rest = clause[1]
-    event = _PERSON_EVENT.search(rest)
-    if not event and text[tail] == "と":
-        event = _PERSON_TO_EVENT.search(rest)
-    return bool(event and not _DELIVERY_ACTION.search(rest, 0, event.start()))
+    if text[tail] == "に":
+        event = _PERSON_EVENT.search(rest)
+        return bool(event and not _DELIVERY_ACTION.search(rest, 0, event.start()))
+    if text[tail] == "と" and rest.startswith(("なり", "なっ", "なる", "して", "する")):
+        return False
+    return not (_DELIVERY_ACTION.search(rest) or _OBJECT_ACTION.search(rest))
 
 
 def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
@@ -675,10 +691,10 @@ def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
 # suffixes. Curated words and predicate boundaries take priority.
 _DELIVERY_TERMS = {"配達", "配达", "配送", "発送", "发送", "転送", "转送", "郵送", "邮送", "送付"}
 _DELIVERY_KUN = {"先": "さき", "元": "もと", "日": "び"}
-_ON_TAILS = "中後時料費員数量率者品用件室部課別期地状所証法業車人網国局代分可順表図間外内上印年型種機次案制権書額"
-_TAIL_ALIASES = str.maketrans("后时费员课别证业车网顺图间机种权书额长", "後時費員課別証業車網順図間機種権書額長")
+_ON_TAILS = "中後時料費員数量率者品用件室部課別期地状所証法業車人網国局代分可順表図間外内上印年型種機次案制権書額力金差版"
+_TAIL_ALIASES = str.maketrans("后时费员课别证业车网顺图间机种权书额长发", "後時費員課別証業車網順図間機種権書額長発")
 _FORM_HEADS = {"受領", "領収", "伝票", "部門", "順番", "順序", "印鑑"}
-_FORM_TAILS = "中後時員数者用件別期状所証法分可順表図間外内上印年型種次案制権書額"
+_FORM_TAILS = "中後時員数者用件別期状所証法分可順表図間外内上印年型種次案制権書額力量率版"
 
 
 def extended_kango(text: str, start: int, word: str, lex: Lexicon, opts: ConvertOptions) -> Token | None:
@@ -694,12 +710,18 @@ def extended_kango(text: str, start: int, word: str, lex: Lexicon, opts: Convert
     if head in _DELIVERY_TERMS or (head == "完了" and text[max(0, start - 2):start] in _DELIVERY_TERMS):
         allowed = _ON_TAILS
     elif head == "翌日":
-        allowed = "中"
+        allowed = "中発分版"
+    elif head == "審査":
+        allowed = "力量率品件所地業図間案金点差能種次版型"
     elif head in _FORM_HEADS or (len(head) >= 3 and head.endswith(("書", "表"))):
         allowed = _FORM_TAILS + ("長" if head == "部門" else "")
     else:
         return None
     if suffix not in allowed or suffix not in lex.kanji_chars:
+        return None
+    # A following verb such as 翌日発った or 量る is a separate word.
+    if (suffix == "発" and text.startswith(("つ", "ち", "った", "って", "たな", "てば", "とう"), end)
+            or suffix == "量" and text.startswith(("る", "り", "ら", "れ", "ろ", "った", "って"), end)):
         return None
     # 分かる, 分ける and friends start an independent word.
     if suffix == "分" and re.match(r"(?:か(?:[りるれろっ]|ら(?:な|せ|ず|ん|れ|ぬ))|け(?!ど|れど)|つ(?!もり)|ち[合あ]|た[れなず])", text[end:end + 4]):

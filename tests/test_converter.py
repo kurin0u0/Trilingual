@@ -383,7 +383,7 @@ class ConverterTests(unittest.TestCase):
     def test_kana_motion_verbs_before_another_word(self) -> None:
         for tail in ("にいくつもりです。", "にいくべきだ。", "にくるはずです。", "にくるまで待って。",
                      "にくるまい。", "にくるまいし。", "にくるまいと", "にくるまえに。", "にくるつもり？", "にいくしかない。", "にくるしかない。", "にいくらしい。",
-                     "に来るの？", "に来んの？", "にくんの？", "にこんの？", "にこれる？", "にこねえ？"):
+                     "に来るの？", "に来んの？", "に行きゃいい。", "にくんの？", "にこんの？", "にこれる？", "にこねえ？"):
             for recipient in ("受取人", "受取り人", "受け取り人"):
                 for verb in ("助け", "探し", "さがし"):
                     with self.subTest(recipient=recipient, verb=verb, tail=tail):
@@ -600,7 +600,8 @@ class ConverterTests(unittest.TestCase):
         for form in ("受取人", "受け取り人", "受取り人"):
             for stem in ("探し", "さがし"):
                 for tail in ("疲れちゃった。", "歩いちゃった。", "つかれちゃうよ。", "あるいちまった。", "あぐねちゃって。",
-                             "疲れちまった。", "歩いちゃって。", "歩いてしまった。", "疲れてしまった。", "歩きたかった。"):
+                             "疲れちまった。", "歩いちゃって。", "歩いてしまった。", "疲れてしまった。", "歩きたかった。",
+                             "歩き回った。", "あるきまわった。", "疲れ果てた。", "つかれはてた。", "あるき回っていた。"):
                     line = form + stem + tail
                     speech = convert(form + "を" + stem + tail).spoken
                     self.assertEqual(convert(line).spoken, speech.replace(" rén を", " rén "), line)
@@ -612,7 +613,7 @@ class ConverterTests(unittest.TestCase):
         for prefix in ("", "荷物を受け取り", "手紙を受取り"):
             for noun in ("人探し", "人さがし"):
                 for tail in ("中だった。", "中です。", "中に", "中止です。", "済みだった。", "済みでした。",
-                             "中じゃなかった。", "ずみだった。", "役だった。", "中の話をした。"):
+                             "中じゃなかった。", "ずみだった。", "役だった。", "役じゃなかった。", "役になった。", "好きになった。", "中の話をした。"):
                     line = prefix + noun + tail
                     result = convert(line)
                     self.assertIn("ひとさがし", result.spoken, line)

@@ -122,12 +122,15 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
     # permit Mandarin where standalone 時 (とき) and 人 (ひと) do not.
     hours = {}
     recipients = {}
-    if grammar_text != stripped and ("時" in grammar_text or "人" in grammar_text):
+    native_counts = set()
+    if grammar_text != stripped and any(ch in grammar_text for ch in "時人数"):
         end = 0
         for token in segment(grammar_text, options, lex):
             end += len(token.surface)
             if token.surface.endswith("時") and token.surface[:-1].isdecimal():
                 hours[end - 1] = token.pinyin
+            elif token.surface == "数" and token.reading_ja == "かぞ":
+                native_counts.add(end)
             elif token.subtokens:
                 suffix = token.subtokens[-1]
                 if suffix.surface in ("人", "人数") and suffix.pinyin:
@@ -142,7 +145,15 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         annotation_length += len(m[0]) - len(m[1])
         kanji_word, anno = m.group(1), m.group(2).strip()
         # The annotation regex sees 受取人, but just 人 after 受け取り.
-        suffix = recipients.get(word_start + len(kanji_word))
+        word_end = word_start + len(kanji_word)
+        if word_end in native_counts:
+            issues.append(LintIssue(
+                code="WRONG_JUKUJIKUN_PINYIN", severity="error", span=m.group(0),
+                message="The 数 in 数える is part of a Japanese verb.",
+                suggestion="Keep 数え in Japanese (かぞえ) and annotate only the preceding noun.",
+            ))
+            continue
+        suffix = recipients.get(word_end)
         if suffix:
             if not kanji_word.endswith(suffix.surface) or anno != suffix.pinyin:
                 issues.append(LintIssue(

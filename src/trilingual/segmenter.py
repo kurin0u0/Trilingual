@@ -20,6 +20,9 @@ _SPACE_PUNCT_RE = re.compile(r"[\s、。，．！？!?,.;:：；「」『』（�
 # (審査書類 = 審査 + 書類). Conversion and annotation checks share the rule.
 COMPOUND_BOUNDARY_RE = re.compile(r"(?:[中書书表]|食[後后]|査[後会時外内上人順印歴局団証代期]|查[后会时外内上人顺印历局团证代期])$")
 
+# えらんで selects a headcount, 数えらんない is a contracted negative.
+_COUNT_VERB = r"数え(?!ら(?:[ばびぶべぼ]|ん[だでどじ])|っと)"
+
 # A following kanji can start a predicate with an omitted particle
 # (審査代払って, 報告書送信). Split these suffixes only for known overlaps
 # like 審査 + 代金 or 審査 + 書類. Include the simplified display forms.
@@ -33,12 +36,13 @@ _NOUN_CONTINUATIONS = {
         ("歴历", "史代年程"),
         ("局", "長长面部員员所番地勢势"),
         ("団团", "体員员長长結结地隊队子扇"),
-        ("証证", "明書书拠据券言人跡迹憑凭紙纸印"),
+        ("証证", "明拠据券言人跡迹憑凭紙纸印"),
         ("代", "行理金表替用価价償偿官数名署車车休納纳謝谢"),
         ("期", "間间日限末中初首待別别数年刊前後后"),
     )
     for suffix in suffixes
 }
+_NOUN_CONTINUATIONS["人"] = re.compile(rf"(?!{_COUNT_VERB})" + _KANJI_RE.pattern)
 
 
 def compound_continuation(word: str) -> re.Pattern[str]:
@@ -54,9 +58,9 @@ REVIEW_VERB_RE = re.compile(
     # き and け can take another verb or auxiliary, as in 書き終わる and 書けそう.
     rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:[たてと]|ちゃ|ちま)|き(?!っと|れい)|け(?!ど|れど|っこう)|く|か{_GODAN_A}|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
     rf"|(?:外|表|費や)(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ{_GODAN_A}|そ(?=$|[^ぁ-ゖ]|[うっかよね]))"
-    r"|[外表]れ|代(?:わ[らりるれろっ]|え)|上(?:が[らりるれろっ]|げ)"
+    rf"|{_COUNT_VERB}|[外表]れ|代(?:わ[らりるれろっ]|え)|上(?:が[らりるれろっ]|げ)"
 )
-_REVIEW_VERB_STEMS = {"書": "か", "外": "はず", "表": "あらわ", "代": "か", "上": "あ", "費": "つい"}
+_REVIEW_VERB_STEMS = {"数": "かぞ", "書": "か", "外": "はず", "表": "あらわ", "代": "か", "上": "あ", "費": "つい"}
 
 # Native 食べる, 食う, 食らう and 食む after a time of day. Match the
 # inflection, not a bare ら or ま, to preserve 夜食らしい and 昼食まで.
@@ -450,8 +454,12 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
             )
         if word[0] == "人" and (reading := _person_adjective_reading(word, text, start + length, lex)):
             return Token(surface=word, stratum=Stratum.JA_KUN, output=word, reading_ja=reading)
-        if (length >= 3 and (word[:-1] in lex.kango_onyomi or word[:-1] in lex.simplified_kango)
-                and REVIEW_VERB_RE.match(text, start + length - 1)):
+        # Test for an omitted particle before accepting a longer entry,
+        # including mixed nouns such as 受取人数 in 受取人数えて.
+        if (length >= 3 and word[-1] in _REVIEW_VERB_STEMS
+                and REVIEW_VERB_RE.match(text, start + length - 1)
+                and (word[:-1] in lex.kango_onyomi or word[:-1] in lex.simplified_kango
+                     or word[:-1] in lex.mixed_readings)):
             continue
         if length == 2 and MEAL_VERB_RE.match(text, start):
             continue  # Let the native verb guard keep 朝食べた and 昼食った in Japanese.
@@ -642,12 +650,13 @@ def segment(
                 j += 1
             run = text[i:j]
 
-            if (run in _REVIEW_VERB_STEMS and tokens and REVIEW_VERB_RE.match(text, i)
-                    and (tokens[-1].surface + run in lex.kango_onyomi
-                         or tokens[-1].surface + run in lex.simplified_kango)):
-                tokens.append(Token(surface=run, stratum=Stratum.JA_KUN, output=run, reading_ja=_REVIEW_VERB_STEMS[run]))
-                i = j
-                continue
+            if run in _REVIEW_VERB_STEMS and REVIEW_VERB_RE.match(text, i):
+                previous = tokens[-1].surface if tokens else ""
+                alias = previous + ("书" if run == "書" else run)
+                if run == "数" or previous + run in lex.kango_onyomi or alias in lex.simplified_kango:
+                    tokens.append(Token(surface=run, stratum=Stratum.JA_KUN, output=run, reading_ja=_REVIEW_VERB_STEMS[run]))
+                    i = j
+                    continue
             if run in _KUN_S_STEMS and has_s_verb_ending(text, j):
                 tokens.append(Token(surface=run, stratum=Stratum.JA_KUN, output=run, reading_ja=_KUN_S_STEMS[run]))
                 i = j

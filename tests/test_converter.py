@@ -344,6 +344,32 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(convert("審査の中").spoken, "shěnchá のなか")
         self.assertEqual(convert("審査の後").spoken, "shěnchá のあと")
 
+    def test_counting_recipients_keeps_the_verb_in_japanese(self) -> None:
+        for stem in ("受取", "受取り", "受け取り"):
+            for ending in ("えてね。", "え直して。", "えた？", "えられる？", "えらんない。", "えないで。", "えよう。"):
+                with self.subTest(stem=stem, ending=ending):
+                    line = stem + "人数" + ending
+                    result = convert(line)
+                    self.assertEqual(result.spoken, "うけとり rén かぞ" + ending)
+                    self.assertEqual(result.ruby, stem + "人[rén]数" + ending)
+                    self.assertEqual([(s.bucket, s.text) for s in to_tts_segments(line)],
+                                     [("ja", "うけとり"), ("zh", "人"), ("ja", "かぞ" + ending)])
+                    self.assertTrue(lint(result.ruby).passed)
+                    self.assertTrue(lint(convert(line, ConvertOptions(mixed="literal-on")).ruby).passed)
+                    for wrong in ("人数[rénshù]", "人[rén]数[shù]", "人[rěn]数", "人数(rénshù)"):
+                        self.assertFalse(lint(stem + wrong + ending).passed, wrong)
+            for tail in ("を確認してね。", "えらんでね。", "が多い。", "って何人？"):
+                line = stem + "人数" + tail
+                self.assertTrue(convert(line).spoken.startswith("うけとり rénshù "))
+                self.assertTrue(lint(stem + "人数[rénshù]" + tail).passed)
+                self.assertFalse(lint(stem + "人[rén]数" + tail).passed)
+            self.assertEqual(convert(stem + "人を数えてね。").spoken, "うけとり rén をかぞえてね。")
+        self.assertEqual(convert("審査人数えてね。").spoken, "shěnchárén かぞえてね。")
+        self.assertEqual(convert("審査員数えた？").spoken, "shěncháyuán かぞえた？")
+        self.assertEqual(convert("審査数を確認してね。").spoken, "shěncháshù を quèrèn してね。")
+        self.assertTrue(lint("受取人数[rénshù]を見て、受取人[rén]数えてね。").passed)
+        self.assertFalse(lint("受取人数[rénshù]を見て、受取人数[rénshù]えてね。").passed)
+
     def test_costs_and_other_on_suffixes_after_a_known_compound(self) -> None:
         for form, written, pinyin in (
             ("審査料", "审查料", "shěncháliào"), ("審査費", "审查费", "shěncháfèi"),
@@ -462,6 +488,7 @@ class ConverterTests(unittest.TestCase):
             ("審査代", "审查代", "shěnchádài", "を払ってね。"),
             ("審査代", "审查代", "shěnchádài", "わかる？"),
             ("審査証", "审查证", "shěncházhèng", "見せてね。"),
+            ("審査証", "审查证", "shěncházhèng", "書いてね。"),
             ("審査印", "审查印", "shěncháyìn", "確認しといて。"),
             ("審査順", "审查顺", "shěncháshùn", "変更して。"),
             ("審査歴", "审查历", "shěnchálì", "教えて。"),
@@ -492,6 +519,8 @@ class ConverterTests(unittest.TestCase):
                         self.assertIn(f'zh-CN">{output}</lang><lang xml:lang="ja-JP">{kana}{ending}</lang>', to_ssml(line))
                 self.assertEqual([i.span for i in lint(noun + stem + ending).issues
                                   if i.code == "SHINJITAI_UNANNOTATED_KANGO"], [noun])
+        self.assertEqual(convert("審査証書いてね。").spoken, "shěncházhèng かいてね。")
+        self.assertEqual([s.text for s in to_tts_segments("審査証書を見せて。")], ["审查证书", "を見せて。"])
         self.assertEqual(convert("今日の審査代わってくれない？").spoken, "きょうの shěnchá かわってくれない？")
         self.assertEqual(convert("テストの結果表れてきた。").spoken, "test の jiéguǒ あらわれてきた。")
         self.assertEqual(convert("審査代わりにチェックした。").spoken, "shěnchá かわりに check した。")

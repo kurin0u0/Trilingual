@@ -593,6 +593,7 @@
     const MEAL_VERB_START = new RegExp("^" + MEAL_VERB_RE.source);
     const COMPOUND_BOUNDARY_RE = /(?:[中書书表]|食[後后]|査[後会時外内上人順印歴局団証代期]|查[后会时外内上人顺印历局团证代期])$/;
     // Split known overlaps (審査 + 代金), keeping the noun before a predicate (審査代払って).
+    const COUNT_VERB = "数え(?!ら(?:[ばびぶべぼ]|ん[だでどじ])|っと)";
     const NOUN_CONTINUATIONS = new Map([
       ["書书", /[類类籍面式状店道法記记物庫库評评名架簡简房留体斎画誌士]/],
       ["表", /[示現现情面紙纸記记彰題题明裏里演象計计決决層层]/],
@@ -601,10 +602,11 @@
       ["歴历", /[史代年程]/],
       ["局", /[長长面部員员所番地勢势]/],
       ["団团", /[体員员長长結结地隊队子扇]/],
-      ["証证", /[明書书拠据券言人跡迹憑凭紙纸印]/],
+      ["証证", /[明拠据券言人跡迹憑凭紙纸印]/],
       ["代", /[行理金表替用価价償偿官数名署車车休納纳謝谢]/],
       ["期", /[間间日限末中初首待別别数年刊前後后]/]
     ].flatMap(([suffixes, following]) => Array.from(suffixes, ch => [ch, following])));
+    NOUN_CONTINUATIONS.set("人", new RegExp("(?!" + COUNT_VERB + ")" + KANJI_RE.source));
     const compoundContinuation = word => NOUN_CONTINUATIONS.get(word.at(-1)) || KANJI_RE;
     const LATIN_RE = /^[A-Za-z0-9][A-Za-z0-9_./:+#'-]*/;
     const PUNCT_RE = /^[\s、。，．！？!?,.;:：；「」『』（）()［］\[\]【】…—―・\-"'’”“\n\r\t]+/;
@@ -632,8 +634,8 @@
     const REVIEW_VERB_RE = new RegExp("^(?:"
       + "書(?!" + DOCUMENT_REQUEST + ")(?:い(?:[たてと]|ちゃ|ちま)|き(?!っと|れい)|け(?!ど|れど|っこう)|く|か" + GODAN_A + "|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
       + "|(?:外|表|費や)(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ" + GODAN_A + "|そ(?=$|[^ぁ-ゖ]|[うっかよね]))"
-      + "|[外表]れ|代(?:わ[らりるれろっ]|え)|上(?:が[らりるれろっ]|げ))");
-    const REVIEW_VERB_STEMS = {"書":"か", "外":"はず", "表":"あらわ", "代":"か", "上":"あ", "費":"つい"};
+      + "|" + COUNT_VERB + "|[外表]れ|代(?:わ[らりるれろっ]|え)|上(?:が[らりるれろっ]|げ))");
+    const REVIEW_VERB_STEMS = {"数":"かぞ", "書":"か", "外":"はず", "表":"あらわ", "代":"か", "上":"あ", "費":"つい"};
     // 額 and 数 need a whole-word match, e.g. 審査員数. Keep 一応数 native.
     const ON_SUFFIXES = "料費用制式権室部課法別分";
     function takesOnSuffix(previous) {
@@ -792,13 +794,16 @@
         }
         // Leave the 食 in 朝食べた and 昼食った to the native verb guard.
         if (len === 2 && MEAL_VERB_START.test(text.slice(start))) continue;
-        if (len >= 3 && (KANGO[surface.slice(0, -1)] || simplifiedKango.has(surface.slice(0, -1)))
-            && REVIEW_VERB_RE.test(text.slice(start + len - 1))) continue;
+        // 数えて counts people. Keep 人数 together for the noun, even before えらんで.
+        if (len >= 3 && REVIEW_VERB_STEMS[surface.at(-1)] && REVIEW_VERB_RE.test(text.slice(start + len - 1))) {
+          const stem = surface.slice(0, -1);
+          if (KANGO[stem] || simplifiedKango.has(stem) || MIXED[stem]) continue;
+        }
         // Keep the date 一日 after a month, even in 四月一日中に or 四月一日中止.
         if (surface === "一日中" && text[start - 1] === "月") continue;
         // Keep following words intact in 会議中止, 審査後半 and 審査会議.
         if (len >= 3 && COMPOUND_BOUNDARY_RE.test(surface)
-            && text.slice(start + len, start + len + 2).search(compoundContinuation(surface)) === 0) {
+            && text.slice(start + len, start + len + 5).search(compoundContinuation(surface)) === 0) {
           const stem = surface.slice(0, -1);
           if (FF[stem] || KANGO[stem] || MIXED[stem] || simplifiedKango.has(stem)) continue;
         }
@@ -901,10 +906,13 @@
           while (j < n && KANJI_RE.test(text[j])) j++;
           const run = text.slice(i, j);
           const rest = text.slice(j);
-          if (REVIEW_VERB_STEMS[run] && tokens.length && REVIEW_VERB_RE.test(restAll)
-              && (KANGO[tokens.at(-1).surface + run] || simplifiedKango.has(tokens.at(-1).surface + run))) {
-            tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, reading_ja: REVIEW_VERB_STEMS[run] });
-            i = j; continue;
+          if (REVIEW_VERB_STEMS[run] && REVIEW_VERB_RE.test(restAll)) {
+            const previous = tokens.at(-1)?.surface || "";
+            const alias = previous + (run === "書" ? "书" : run);
+            if (run === "数" || KANGO[previous + run] || simplifiedKango.has(alias)) {
+              tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, reading_ja: REVIEW_VERB_STEMS[run] });
+              i = j; continue;
+            }
           }
           if (KUN_S_STEMS[run] && hasSVerbEnding(rest)) {
             tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, reading_ja: KUN_S_STEMS[run] });
@@ -1196,13 +1204,14 @@
         }
       }
       // Match clock 時 and recipient 人 at their positions in the original text.
-      const hours = new Map(), recipients = new Map();
-      if (grammarText !== text && (grammarText.includes("時") || grammarText.includes("人"))) {
+      const hours = new Map(), recipients = new Map(), nativeCounts = new Set();
+      if (grammarText !== text && /[時人数]/.test(grammarText)) {
         let end = 0;
         for (const token of segment(grammarText, {script: "simplified", wasei: "natural"})) {
           end += token.surface.length;
           const last = token.subtokens?.at(-1);
           if (/^[0-9０-９]+時$/.test(token.surface)) hours.set(end - 1, token.pinyin);
+          else if (token.surface === "数" && token.reading_ja === "かぞ") nativeCounts.add(end);
           else if (last?.pinyin && (last.surface === "人" || last.surface === "人数")) {
             for (let pos = end - last.surface.length + 1; pos <= end; pos++) recipients.set(pos, last);
           }
@@ -1213,7 +1222,13 @@
         const wordStart = m.index - annotationLength;
         annotationLength += m[0].length - m[1].length;
         let kw = m[1];
-        const suffix = recipients.get(wordStart + kw.length);
+        const wordEnd = wordStart + kw.length;
+        if (nativeCounts.has(wordEnd)) {
+          issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0],
+            message: "Keep 数え in Japanese (かぞえ) and annotate only the preceding noun." });
+          continue;
+        }
+        const suffix = recipients.get(wordEnd);
         if (suffix) {
           if (!kw.endsWith(suffix.surface) || stripPythonSpace(m[2]) !== suffix.pinyin) {
             issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0],

@@ -482,6 +482,43 @@ test("count, deadline and review suffixes respect neighboring words", () => {
   assert.match(ui.spokenOutput.textContent, /shěnchá のなか、shěnchá のあと$/);
 });
 
+test("counting recipients keeps the verb in Japanese even without を", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const stem of ["受取", "受取り", "受け取り"]) {
+    for (const ending of ["えてね。", "え直して。", "えた？", "えられる？", "えらんない。", "えないで。", "えよう。"]) {
+      ui.inputJa.set(stem + "人数" + ending);
+      assert.ok(ui.spokenOutput.textContent.endsWith("うけとり rén かぞ" + ending));
+      assert.match(ui.richOutput.innerHTML, /人<rt>rén</);
+      assert.ok(ui.ssmlOutput.textContent.includes('zh-CN">人</lang><lang xml:lang="ja-JP">かぞ' + ending));
+      ui.lintInput.set(stem + "人[rén]数" + ending);
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+      for (const wrong of ["人数[rénshù]", "人[rén]数[shù]", "人[rěn]数", "人数(rénshù)"]) {
+        ui.lintInput.set(stem + wrong + ending);
+        assert.match(ui.lintScoreBox.innerHTML, /^FAIL/, wrong);
+      }
+    }
+    for (const tail of ["を確認してね。", "えらんでね。", "が多い。", "って何人？"]) {
+      ui.inputJa.set(stem + "人数" + tail);
+      assert.match(ui.spokenOutput.textContent, /うけとり rénshù /);
+      ui.lintInput.set(stem + "人数[rénshù]" + tail);
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+      ui.lintInput.set(stem + "人[rén]数" + tail);
+      assert.match(ui.lintScoreBox.innerHTML, /^FAIL/);
+    }
+    ui.inputJa.set(stem + "人を数えてね。");
+    assert.match(ui.spokenOutput.textContent, /うけとり rén をかぞえてね。$/);
+  }
+  ui.inputJa.set("審査人数えてね。");
+  assert.match(ui.spokenOutput.textContent, /shěnchárén かぞえてね。$/);
+  ui.inputJa.set("審査員数えた？審査数を確認してね。");
+  assert.match(ui.spokenOutput.textContent, /shěncháyuán かぞえた？shěncháshù を quèrèn してね。$/);
+  ui.lintInput.set("受取人数[rénshù]を見て、受取人[rén]数えてね。");
+  assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+  ui.lintInput.set("受取人数[rénshù]を見て、受取人数[rénshù]えてね。");
+  assert.match(ui.lintScoreBox.innerHTML, /^FAIL/);
+});
+
 test("review fees and on suffixes keep their Mandarin readings without swallowing native verbs", () => {
   const ui = studio();
   ui.optRuby.checked = true;
@@ -594,6 +631,7 @@ test("review nouns before actions and native stems have distinct voice boundarie
     ["審査代", "审查代", "shěnchádài", "を払ってね。"],
     ["審査代", "审查代", "shěnchádài", "わかる？"],
     ["審査証", "审查证", "shěncházhèng", "見せてね。"],
+    ["審査証", "审查证", "shěncházhèng", "書いてね。"],
     ["審査印", "审查印", "shěncháyìn", "確認しといて。"],
     ["審査順", "审查顺", "shěncháshùn", "変更して。"],
     ["審査歴", "审查历", "shěnchálì", "教えて。"],
@@ -628,6 +666,9 @@ test("review nouns before actions and native stems have distinct voice boundarie
       assert.ok(!ui.lintIssues.innerHTML.includes("<code>" + noun + stem + "</code>"));
     }
   }
+  ui.inputJa.set("審査証書いてね。審査証書を見せて。");
+  assert.match(ui.spokenOutput.textContent, /shěncházhèng かいてね。/);
+  assert.match(ui.ssmlOutput.textContent, /zh-CN">审查证书<.*ja-JP">を見せて。</);
   ui.inputJa.set("今日の審査代わってくれない？テストの結果表れてきた。審査代わりにチェックした。");
   assert.match(ui.spokenOutput.textContent, /きょうの shěnchá かわってくれない？test の jiéguǒ あらわれてきた。shěnchá かわりに check した。$/);
 });

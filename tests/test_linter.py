@@ -95,6 +95,15 @@ class LinterTests(unittest.TestCase):
             result = convert(sentence, ConvertOptions(pinyin="inline", script="shinjitai"))
             for annotated in (result.ruby, result.natural):
                 self.assertTrue(lint(annotated).passed, annotated)
+            for bad in ("[rěn]", "(rèn)", "（rénn）"):
+                report = lint(f"{spelling}{bad}です。")
+                self.assertFalse(report.passed)
+                error, = [i for i in report.issues if i.severity == "error"]
+                self.assertIn("rén", error.suggestion)
+                self.assertNotIn("ひと", error.message + error.suggestion)
+            self.assertTrue(lint(spelling + "数[rénshù]です。").passed)
+            self.assertFalse(lint(spelling + "[rén]数です。").passed)
+        self.assertFalse(lint("受取[shòuqǔ]人[rén]数です。").passed)
         text = "受け取り人[rén]と人[rén]と受取り人(rěn)と受け取り、人[rén]です。"
         errors = [i.span for i in lint(text).issues if i.code == "WRONG_JUKUJIKUN_PINYIN"]
         self.assertEqual(errors, ["人[rén]", "人(rěn)", "人[rén]"])

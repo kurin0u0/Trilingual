@@ -70,6 +70,17 @@ class TranslationSkillTests(unittest.TestCase):
             self.assertIn(f"](./{guide})", entry)
             examples = (skill / guide).read_text(encoding="utf-8")
             tool = skill / "scripts/trilingual_tool.py"
+            # The installed speech command must describe and emit the same readings.
+            speech = [sys.executable, "-ISB", "-X", "utf8", str(tool), "ssml"]
+            help_text = subprocess.check_output([*speech, "--help"], cwd=tmp, encoding="utf-8")
+            self.assertIn("95%, 110%", " ".join(help_text.split()))
+            segments = subprocess.check_output(
+                [*speech, "--segments", "カジュアルな服でいいよ！"], cwd=tmp, encoding="utf-8",
+            )
+            self.assertEqual(
+                [(s["bucket"], s["text"]) for s in json.loads(segments)],
+                [("en", "casual"), ("ja", "な"), ("zh", "服"), ("ja", "でいいよ！")],
+            )
             languages = set()
             views = set()
 

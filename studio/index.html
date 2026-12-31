@@ -707,8 +707,8 @@
         if (len === 2 && MEAL_VERB_START.test(text.slice(start))) continue;
         // Keep the date 一日 after a month, even in 四月一日中に or 四月一日中止.
         if (surface === "一日中" && text[start - 1] === "月") continue;
-        // 中 starts a new compound in 会議中止, but ends a suffix in 会議中です.
-        if (len >= 3 && /(?:中|食[後后])$/.test(surface) && KANJI_RE.test(text[start + len])) {
+        // Keep following words intact in 会議中止, 審査後半 and 審査会議.
+        if (len >= 3 && /(?:中|食[後后]|査[後会]|查[后会])$/.test(surface) && KANJI_RE.test(text[start + len])) {
           const stem = surface.slice(0, -1);
           if (FF[stem] || KANGO[stem] || MIXED[stem] || simplifiedKango.has(stem)) continue;
         }
@@ -1033,11 +1033,13 @@
         }
       }
     }
+    // Check 土曜日中 before its shorter prefix 土曜日 in either notation.
+    const longestMixedFirst = [...mixedAnnotations].sort((a, b) => b.length - a.length);
     // Match whole entries left to right, preferring 会議中 over its prefix 会議.
     function wordPattern(forms) {
       const words = new Set(forms);
       const patterns = [...words].sort((a, b) => b.length - a.length).map(word => {
-        const suffix = word.length >= 3 && /(?:中|食後)$/.test(word) && words.has(word.slice(0, -1));
+        const suffix = word.length >= 3 && /(?:中|食後|査[後会])$/.test(word) && words.has(word.slice(0, -1));
         return word.replace(/[.*+?^{}()|[\]\\$]/g, "\\$&") + (suffix ? "(?!" + KANJI_RE.source + ")" : "");
       });
       return new RegExp(patterns.join("|") || "(?!)", "g");
@@ -1077,31 +1079,41 @@
         }
       }
       // Match clock 時 and recipient 人 at their positions in the original text.
-      const suffixReadings = new Map();
-      if (grammarText !== text && (grammarText.includes("時") || grammarText.includes("り人"))) {
+      const hours = new Map(), recipients = new Map();
+      if (grammarText !== text && (grammarText.includes("時") || grammarText.includes("人"))) {
         let end = 0;
         for (const token of segment(grammarText, {script: "simplified", wasei: "natural"})) {
           end += token.surface.length;
           const last = token.subtokens?.at(-1);
-          if (/^[0-9０-９]+時$/.test(token.surface)) suffixReadings.set(end - 1, token.pinyin);
-          else if (last?.surface === "人") suffixReadings.set(end - 1, last.pinyin);
+          if (/^[0-9０-９]+時$/.test(token.surface)) hours.set(end - 1, token.pinyin);
+          else if (last?.pinyin && (last.surface === "人" || last.surface === "人数")) {
+            for (let pos = end - last.surface.length + 1; pos <= end; pos++) recipients.set(pos, last);
+          }
         }
       }
       let mixedEnd = 0, annotationLength = 0;
       for (const m of text.matchAll(PINYIN_ANNO)) {
         const wordStart = m.index - annotationLength;
         annotationLength += m[0].length - m[1].length;
+        const kw = m[1];
+        const suffix = recipients.get(wordStart + kw.length);
+        if (suffix) {
+          if (!kw.endsWith(suffix.surface) || stripPythonSpace(m[2]) !== suffix.pinyin) {
+            issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0],
+              message: "Annotate the whole recipient suffix as " + suffix.surface + "[" + suffix.pinyin + "]." });
+          }
+          continue;
+        }
         if (m.index < mixedEnd) continue;
-        for (const form of mixedAnnotations) {
+        for (const form of longestMixedFirst) {
           if (text.startsWith(form, m.index)) {
             mixedEnd = m.index + form.length;
             break;
           }
         }
         if (m.index < mixedEnd) continue;
-        const kw = m[1];
         if (kw === "訳" && stripPythonSpace(m[2]) === "yì" && hasSVerbEnding(text.slice(m.index + m[0].length))) continue;
-        if (kw.length === 1 && suffixReadings.get(wordStart) === stripPythonSpace(m[2])) continue;
+        if (kw === "時" && hours.get(wordStart) === stripPythonSpace(m[2])) continue;
         if (JUKU[kw]) {
           issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0], message: `'${kw}' is ${JUKU[kw].kind} (${JUKU[kw].reading}), not on'yomi — keep it Japanese!` });
         }

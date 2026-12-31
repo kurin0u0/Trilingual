@@ -2629,6 +2629,41 @@
       "zh_simp": "审查",
       "pinyin": "shěnchá",
       "pos": "noun"
+    },
+    {
+      "surface": "審査中",
+      "reading": "しんさちゅう",
+      "zh_simp": "审查中",
+      "pinyin": "shěncházhōng",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査後",
+      "reading": "しんさご",
+      "zh_simp": "审查后",
+      "pinyin": "shěncháhòu",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査員",
+      "reading": "しんさいん",
+      "zh_simp": "审查员",
+      "pinyin": "shěncháyuán",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査会",
+      "reading": "しんさかい",
+      "zh_simp": "审查会",
+      "pinyin": "shěncháhuì",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査員長",
+      "reading": "しんさいんちょう",
+      "zh_simp": "审查员长",
+      "pinyin": "shěncháyuánzhǎng",
+      "pos": "noun"
     }
   ]
 }

@@ -228,6 +228,47 @@ test("invitations and reminders preserve the language of each reading", () => {
   }
 });
 
+test("count, deadline and review suffixes respect neighboring words", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const stem of ["受取", "受取り", "受け取り"]) {
+    ui.inputJa.set(stem + "人数を確認してね。");
+    assert.match(ui.spokenOutput.textContent, /うけとり rénshù を quèrèn してね。$/);
+    assert.match(ui.ssmlOutput.textContent, /ja-JP">うけとり<.*zh-CN">人数</);
+    ui.lintInput.set(stem + "人[rěn]です。");
+    assert.match(ui.lintScoreBox.innerHTML, /^FAIL/);
+    assert.match(ui.lintIssues.innerHTML, /rén/);
+    assert.doesNotMatch(ui.lintIssues.innerHTML, /ひと/);
+    ui.lintInput.set(stem + "人[rén]です。");
+    assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+    ui.lintInput.set(stem + "人数[rénshù]です。");
+    assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+    ui.lintInput.set(stem + "人[rén]数です。");
+    assert.match(ui.lintScoreBox.innerHTML, /^FAIL/);
+  }
+  for (const day of "月火水木金土日") {
+    ui.inputJa.set(day + "曜日中に");
+    assert.match(ui.spokenOutput.textContent, /び zhōng に$/);
+    assert.match(ui.ssmlOutput.textContent, /ja-JP">び<.*zh-CN">中<.*ja-JP">に</);
+    ui.inputJa.set(day + "曜日中止");
+    assert.match(ui.tokenRows.innerHTML, />中止</);
+  }
+  ui.lintInput.set("土曜[tǔyào]日[rì]中[zhōng]に送ってね。");
+  assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+  ui.lintInput.set("受取[shòuqǔ]人[rén]数です。");
+  assert.match(ui.lintScoreBox.innerHTML, /^FAIL/);
+  ui.inputJa.set("審査中、審査後、審査員、審査会");
+  assert.match(ui.spokenOutput.textContent, /shěncházhōng、shěncháhòu、shěncháyuán、shěncháhuì$/);
+  ui.inputJa.set("审查中、审查后、审查员、审查会");
+  assert.match(ui.ssmlOutput.textContent, /zh-CN">审查中、审查后、审查员、审查会</);
+  for (const word of ["中止", "後半", "会議"]) {
+    ui.inputJa.set("審査" + word);
+    assert.ok(ui.tokenRows.innerHTML.includes(">" + word + "<"));
+  }
+  ui.inputJa.set("審査の中、審査の後");
+  assert.match(ui.spokenOutput.textContent, /shěnchá のなか、shěnchá のあと$/);
+});
+
 test("morning and meal suffixes leave 中止 and native 中 intact", () => {
   const ui = studio();
   ui.optRuby.checked = true;

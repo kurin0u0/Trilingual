@@ -333,8 +333,9 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
         # A month makes 一日 a calendar date, even in 四月一日中に or 四月一日中止.
         if word == "一日中" and start > 0 and text[start - 1] == "月":
             continue
-        # In 会議中止, 中 starts the next compound. Keep the suffix in 会議中です.
-        if (length >= 3 and word.endswith(("中", "食後", "食后")) and _KANJI_RE.match(text, start + length)
+        # Let the following word start at 中, 後 or 会 in 会議中止, 審査後半 or 審査会議.
+        if (length >= 3 and word.endswith(("中", "食後", "食后", "査後", "查后", "査会", "查会"))
+                and _KANJI_RE.match(text, start + length)
                 and (word[:-1] in lex.kango_onyomi or word[:-1] in lex.false_friends
                      or word[:-1] in lex.simplified_kango or word[:-1] in lex.mixed_readings)):
             continue

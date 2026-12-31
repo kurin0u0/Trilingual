@@ -25,7 +25,7 @@ _PINYIN_ANNO_RE = re.compile(
 _ANNOTATION_START_RE = re.compile(r"\s*[(\[（<]")
 
 
-def _mixed_annotations(text: str, lex: Lexicon) -> set[str]:
+def _mixed_annotations(text: str, lex: Lexicon) -> list[str]:
     """Recognize exact, fully annotated compounds in either display script."""
     forms: set[str] = set()
     for left, right in ("()", "[]"):
@@ -42,7 +42,8 @@ def _mixed_annotations(text: str, lex: Lexicon) -> set[str]:
                     for p in parts
                 )
                 forms.add(word)
-    return forms
+    # Check 土曜日中 before its shorter prefix 土曜日 in either notation.
+    return sorted(forms, key=len, reverse=True)
 
 
 def _longest_matches(text: str, words: Collection[str]) -> Iterator[re.Match[str]]:
@@ -51,7 +52,7 @@ def _longest_matches(text: str, words: Collection[str]) -> Iterator[re.Match[str
     if present:
         patterns = []
         for word in present:
-            suffix = len(word) >= 3 and word.endswith(("中", "食後")) and word[:-1] in words
+            suffix = len(word) >= 3 and word.endswith(("中", "食後", "査後", "査会")) and word[:-1] in words
             patterns.append(re.escape(word) + (r"(?![\u3400-\u4DBF\u4E00-\u9FFF々])" if suffix else ""))
         yield from re.finditer("|".join(patterns), text)
 
@@ -110,21 +111,39 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
     # 3. Detect jukujikun or kun'yomi wrongly annotated with Mandarin Pinyin (e.g., 今日(jīnrì), 部屋[bùwū])
     # Match the suffix at its original position. A clock hour and a recipient
     # permit Mandarin where standalone 時 (とき) and 人 (ひと) do not.
-    suffix_readings = {}
-    if grammar_text != stripped and ("時" in grammar_text or "り人" in grammar_text):
+    hours = {}
+    recipients = {}
+    if grammar_text != stripped and ("時" in grammar_text or "人" in grammar_text):
         end = 0
         for token in segment(grammar_text, options, lex):
             end += len(token.surface)
             if token.surface.endswith("時") and token.surface[:-1].isdecimal():
-                suffix_readings[end - 1] = ("時", token.pinyin)
-            elif token.subtokens and token.subtokens[-1].surface == "人":
-                suffix_readings[end - 1] = ("人", token.subtokens[-1].pinyin)
+                hours[end - 1] = token.pinyin
+            elif token.subtokens:
+                suffix = token.subtokens[-1]
+                if suffix.surface in ("人", "人数") and suffix.pinyin:
+                    # An annotation after just 人 in 人数 is incomplete.
+                    for pos in range(end - len(suffix.surface) + 1, end + 1):
+                        recipients[pos] = suffix
     annotation_length = 0
     forms = _mixed_annotations(stripped, lex)
     mixed_end = 0
     for m in _PINYIN_ANNO_RE.finditer(stripped):
         word_start = m.start() - annotation_length
         annotation_length += len(m[0]) - len(m[1])
+        kanji_word, anno = m.group(1), m.group(2).strip()
+        # The annotation regex sees 受取人, but just 人 after 受け取り.
+        suffix = recipients.get(word_start + len(kanji_word))
+        if suffix:
+            if not kanji_word.endswith(suffix.surface) or anno != suffix.pinyin:
+                issues.append(LintIssue(
+                    code="WRONG_JUKUJIKUN_PINYIN",
+                    severity="error",
+                    span=m.group(0),
+                    message=f"The recipient suffix {suffix.surface} takes Mandarin {suffix.pinyin}.",
+                    suggestion=f"Annotate the whole suffix as {suffix.surface}[{suffix.pinyin}].",
+                ))
+            continue
         if m.start() < mixed_end:
             continue
         # Match only at the start of a complete annotation. For example, 朝
@@ -133,10 +152,9 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         if form:
             mixed_end = m.start() + len(form)
             continue
-        kanji_word, anno = m.group(1), m.group(2).strip()
         if kanji_word == "訳" and anno == "yì" and has_s_verb_ending(stripped, m.end()):
             continue
-        if suffix_readings.get(word_start) == (kanji_word, anno):
+        if kanji_word == "時" and hours.get(word_start) == anno:
             continue
         if kanji_word in lex.jukujikun_kun:
             entry = lex.jukujikun_kun[kanji_word]

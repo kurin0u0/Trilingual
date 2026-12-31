@@ -150,6 +150,37 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(convert("受け取りました").spoken, "うけとりました")
         self.assertEqual(convert("人です").spoken, "ひとです")
 
+    def test_translation_compounds_keep_their_suffixes(self) -> None:
+        for form in ("受取", "受取り", "受け取り"):
+            with self.subTest(form=form):
+                result = convert(form + "人数を確認してね。")
+                self.assertEqual(result.ruby, form + "人数[rénshù]を确认[quèrèn]してね。")
+                self.assertEqual(result.spoken, "うけとり rénshù を quèrèn してね。")
+                self.assertEqual([s.text for s in to_tts_segments(form + "人数")], ["うけとり", "人数"])
+        for day in "月火水木金土日":
+            with self.subTest(day=day):
+                word = day + "曜日中に"
+                self.assertTrue(convert(word).spoken.endswith("び zhōng に"))
+                self.assertTrue(convert(word).ruby.endswith("日中[zhōng]に"))
+                self.assertEqual([(s.bucket, s.text) for s in to_tts_segments(word)],
+                                 [("zh", day + "曜"), ("ja", "び"), ("zh", "中"), ("ja", "に")])
+                self.assertIn("中止", [t.surface for t in convert(day + "曜日中止").tokens])
+        for word, natural, pinyin in [
+            ("審査中", "审查中", "shěncházhōng"), ("審査後", "审查后", "shěncháhòu"),
+            ("審査員", "审查员", "shěncháyuán"), ("審査会", "审查会", "shěncháhuì"),
+            ("審査員長", "审查员长", "shěncháyuánzhǎng"),
+        ]:
+            for spelling in (word, natural):
+                with self.subTest(spelling=spelling):
+                    self.assertEqual(convert(spelling).ruby, f"{natural}[{pinyin}]")
+                    self.assertEqual([(s.bucket, s.text) for s in to_tts_segments(spelling)], [("zh", natural)])
+        for first in ("審査", "审查"):
+            for second in ("中止", "後半", "会議"):
+                with self.subTest(first=first, second=second):
+                    self.assertEqual([p.surface for p in convert(first + second).tokens], [first, second])
+        self.assertEqual(convert("審査の中").spoken, "shěnchá のなか")
+        self.assertEqual(convert("審査の後").spoken, "shěnchá のあと")
+
     def test_numeric_hours_preserve_native_time_and_durations(self) -> None:
         self.assertEqual(convert("午後3時").natural, "午后 3时")
         self.assertEqual(convert("3時").tokens[0].confidence, "heuristic")
@@ -200,6 +231,7 @@ class ConverterTests(unittest.TestCase):
                 result = convert(surface, opts)
                 parts = result.tokens[0].subtokens
                 self.assertEqual("".join(part.surface for part in parts), surface)
+                self.assertEqual("".join(part.reading_ja for part in parts), entry["reading"])
                 if any(p["type"] == "kun" for p in entry["parts"]):
                     self.assertNotEqual(result.spoken, convert(surface).spoken)
                 else:

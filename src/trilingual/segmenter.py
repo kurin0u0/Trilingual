@@ -20,16 +20,29 @@ _SPACE_PUNCT_RE = re.compile(r"[\s、。，．！？!?,.;:：；「」『』（�
 # (審査書類 = 審査 + 書類). Conversion and annotation checks share the rule.
 COMPOUND_BOUNDARY_RE = re.compile(r"(?:[中書书表]|食[後后]|査[後会時外内上人順印歴局団証代期]|查[后会时外内上人顺印历局团证代期])$")
 
-# A request can omit を before 下さい or 頂けますか. Don't split 報告書
-# in that case. The next kanji in 審査書類 belongs to 書類 instead.
-_DOCUMENT_CONTINUATION = re.compile(
-    r"(?!下さ|頂[いかきくけこ]|貰[いわうえおっ]|欲し|見せ|送[っらりるれろ]|書[いかきくけこ]"
-    r"|押[さしすせそ]|貼[っらりるれろ]|付け|教え|変え|決め|並べ|入れ|忘れ)" + _KANJI_RE.pattern
-)
+# A following kanji can start a predicate with an omitted particle
+# (審査代払って, 報告書送信). Split these suffixes only for known overlaps
+# like 審査 + 代金 or 審査 + 書類. Include the simplified display forms.
+_NOUN_CONTINUATIONS = {
+    suffix: re.compile(f"[{following}]")
+    for suffixes, following in (
+        ("書书", "類类籍面式状店道法記记物庫库評评名架簡简房留体斎画誌士"),
+        ("表", "示現现情面紙纸記记彰題题明裏里演象計计決决層层"),
+        ("順顺", "位序番調调延次路応应守当當逆不風风列"),
+        ("印", "刷象章鑑鉴紙纸字影税判面記记画肉璽"),
+        ("歴历", "史代年程"),
+        ("局", "長长面部員员所番地勢势"),
+        ("団团", "体員员長长結结地隊队子扇"),
+        ("証证", "明書书拠据券言人跡迹憑凭紙纸印"),
+        ("代", "行理金表替用価价償偿官数名署車车休納纳謝谢"),
+        ("期", "間间日限末中初首待別别数年刊前後后"),
+    )
+    for suffix in suffixes
+}
 
 
 def compound_continuation(word: str) -> re.Pattern[str]:
-    return _DOCUMENT_CONTINUATION if word.endswith(("書", "书", "表", "順", "顺", "印")) else _KANJI_RE
+    return _NOUN_CONTINUATIONS.get(word[-1], _KANJI_RE)
 
 
 # Require evidence of a verb after an omitted を. The start of しか, すら,
@@ -41,9 +54,9 @@ REVIEW_VERB_RE = re.compile(
     # き and け can take another verb or auxiliary, as in 書き終わる and 書けそう.
     rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:[たてと]|ちゃ|ちま)|き(?!っと|れい)|け(?!ど|れど|っこう)|く|か{_GODAN_A}|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
     rf"|(?:外|表|費や)(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ{_GODAN_A}|そ(?=$|[^ぁ-ゖ]|[うっかよね]))"
-    r"|外れ|上(?:が[らりるれろっ]|げ)"
+    r"|[外表]れ|代(?:わ[らりるれろっ]|え)|上(?:が[らりるれろっ]|げ)"
 )
-_REVIEW_VERB_STEMS = {"書": "か", "外": "はず", "表": "あらわ", "上": "あ", "費": "つい"}
+_REVIEW_VERB_STEMS = {"書": "か", "外": "はず", "表": "あらわ", "代": "か", "上": "あ", "費": "つい"}
 
 # Native 食べる, 食う, 食らう and 食む after a time of day. Match the
 # inflection, not a bare ら or ま, to preserve 夜食らしい and 昼食まで.
@@ -437,7 +450,7 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
             )
         if word[0] == "人" and (reading := _person_adjective_reading(word, text, start + length, lex)):
             return Token(surface=word, stratum=Stratum.JA_KUN, output=word, reading_ja=reading)
-        if (length >= 3 and word[:-1] in lex.kango_onyomi
+        if (length >= 3 and (word[:-1] in lex.kango_onyomi or word[:-1] in lex.simplified_kango)
                 and REVIEW_VERB_RE.match(text, start + length - 1)):
             continue
         if length == 2 and MEAL_VERB_RE.match(text, start):
@@ -629,8 +642,9 @@ def segment(
                 j += 1
             run = text[i:j]
 
-            if (run in _REVIEW_VERB_STEMS and tokens and tokens[-1].surface + run in lex.kango_onyomi
-                    and REVIEW_VERB_RE.match(text, i)):
+            if (run in _REVIEW_VERB_STEMS and tokens and REVIEW_VERB_RE.match(text, i)
+                    and (tokens[-1].surface + run in lex.kango_onyomi
+                         or tokens[-1].surface + run in lex.simplified_kango)):
                 tokens.append(Token(surface=run, stratum=Stratum.JA_KUN, output=run, reading_ja=_REVIEW_VERB_STEMS[run]))
                 i = j
                 continue

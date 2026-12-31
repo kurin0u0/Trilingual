@@ -586,6 +586,52 @@ test("review order and seal keep the last reading without splitting the next wor
   assert.doesNotMatch(ui.ssmlOutput.textContent, /zh-CN/);
 });
 
+test("review nouns before actions and native stems have distinct voice boundaries", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const [noun, output, reading, tail] of [
+    ["審査代", "审查代", "shěnchádài", "払ってね。"],
+    ["審査代", "审查代", "shěnchádài", "を払ってね。"],
+    ["審査代", "审查代", "shěnchádài", "わかる？"],
+    ["審査証", "审查证", "shěncházhèng", "見せてね。"],
+    ["審査印", "审查印", "shěncháyìn", "確認しといて。"],
+    ["審査順", "审查顺", "shěncháshùn", "変更して。"],
+    ["審査歴", "审查历", "shěnchálì", "教えて。"],
+    ["審査局", "审查局", "shěnchájú", "探して。"],
+    ["審査団", "审查团", "shěnchátuán", "来たよ。"],
+    ["審査期", "审查期", "shěncháqī", "決めてね。"],
+    ["報告書", "报告书", "bàogàoshū", "送信しました。"],
+    ["結果表", "结果表", "jiéguǒbiǎo", "受け取った？"]
+  ]) {
+    for (const form of [noun, output]) {
+      ui.inputJa.set(form + tail);
+      assert.ok(ui.spokenOutput.textContent.includes(reading + " "), form + tail);
+      assert.ok(ui.richOutput.innerHTML.includes(output + "<rt>" + reading + "</rt>"));
+      assert.ok(ui.ssmlOutput.textContent.includes('zh-CN">' + output));
+    }
+    ui.lintInput.set(noun + tail);
+    assert.ok(ui.lintIssues.innerHTML.includes("<code>" + noun + "</code>"));
+  }
+  for (const [noun, output, reading, stem, kana, endings] of [
+    ["審査", "审查", "shěnchá", "代", "か", ["わってくれない？", "われる？", "わりに", "わらない", "わろう", "えた"]],
+    ["結果", "结果", "jiéguǒ", "表", "あらわ", ["れてきた。", "れる？", "れなかった", "れそう"]]
+  ]) {
+    for (const ending of endings) {
+      for (const form of [noun, output]) {
+        ui.inputJa.set(form + stem + ending);
+        assert.ok(ui.spokenOutput.textContent.endsWith(reading + " " + kana + ending));
+        assert.ok(ui.richOutput.innerHTML.includes(output + "<rt>" + reading + "</rt>"));
+        assert.ok(ui.ssmlOutput.textContent.includes('zh-CN">' + output + '</lang><lang xml:lang="ja-JP">' + kana + ending + '<'));
+      }
+      ui.lintInput.set(noun + stem + ending);
+      assert.ok(ui.lintIssues.innerHTML.includes("<code>" + noun + "</code>"));
+      assert.ok(!ui.lintIssues.innerHTML.includes("<code>" + noun + stem + "</code>"));
+    }
+  }
+  ui.inputJa.set("今日の審査代わってくれない？テストの結果表れてきた。審査代わりにチェックした。");
+  assert.match(ui.spokenOutput.textContent, /きょうの shěnchá かわってくれない？test の jiéguǒ あらわれてきた。shěnchá かわりに check した。$/);
+});
+
 test("particles after review nouns are distinct from verb endings", () => {
   const ui = studio();
   ui.optRuby.checked = true;

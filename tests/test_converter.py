@@ -9,7 +9,7 @@ from trilingual.converter import convert
 from trilingual.linter import lint
 from trilingual.lexicon import Lexicon
 from trilingual.models import ConvertOptions
-from trilingual.tts import to_tts_segments
+from trilingual.tts import to_ssml, to_tts_segments
 
 
 class ConverterTests(unittest.TestCase):
@@ -455,6 +455,46 @@ class ConverterTests(unittest.TestCase):
                     self.assertTrue(convert(term + tail).spoken.startswith(reading + " "))
                     self.assertIn(term, [i.span for i in lint(term + tail).issues])
         self.assertEqual([s.bucket for s in to_tts_segments("印をつける。")], ["ja"])
+
+    def test_review_nouns_before_actions_and_native_stems(self) -> None:
+        for noun, output, reading, tail in (
+            ("審査代", "审查代", "shěnchádài", "払ってね。"),
+            ("審査代", "审查代", "shěnchádài", "を払ってね。"),
+            ("審査代", "审查代", "shěnchádài", "わかる？"),
+            ("審査証", "审查证", "shěncházhèng", "見せてね。"),
+            ("審査印", "审查印", "shěncháyìn", "確認しといて。"),
+            ("審査順", "审查顺", "shěncháshùn", "変更して。"),
+            ("審査歴", "审查历", "shěnchálì", "教えて。"),
+            ("審査局", "审查局", "shěnchájú", "探して。"),
+            ("審査団", "审查团", "shěnchátuán", "来たよ。"),
+            ("審査期", "审查期", "shěncháqī", "決めてね。"),
+            ("報告書", "报告书", "bàogàoshū", "送信しました。"),
+            ("結果表", "结果表", "jiéguǒbiǎo", "受け取った？"),
+        ):
+            for form in (noun, output):
+                with self.subTest(form=form, tail=tail):
+                    result = convert(form + tail)
+                    self.assertEqual(result.tokens[0].surface, form)
+                    self.assertTrue(result.spoken.startswith(reading + " "))
+                    self.assertTrue(result.ruby.startswith(f"{output}[{reading}]"))
+                    self.assertTrue(to_tts_segments(form + tail)[0].text.startswith(output))
+            self.assertIn(noun, [i.span for i in lint(noun + tail).issues])
+        for noun, output, reading, stem, kana, endings in (
+            ("審査", "审查", "shěnchá", "代", "か", ("わってくれない？", "われる？", "わりに", "わらない", "わろう", "えた")),
+            ("結果", "结果", "jiéguǒ", "表", "あらわ", ("れてきた。", "れる？", "れなかった", "れそう")),
+        ):
+            for ending in endings:
+                for form in (noun, output):
+                    with self.subTest(form=form, stem=stem, ending=ending):
+                        line = form + stem + ending
+                        self.assertEqual(convert(line).ruby, f"{output}[{reading}]{stem}{ending}")
+                        self.assertEqual(convert(line).spoken, f"{reading} {kana}{ending}")
+                        self.assertIn(f'zh-CN">{output}</lang><lang xml:lang="ja-JP">{kana}{ending}</lang>', to_ssml(line))
+                self.assertEqual([i.span for i in lint(noun + stem + ending).issues
+                                  if i.code == "SHINJITAI_UNANNOTATED_KANGO"], [noun])
+        self.assertEqual(convert("今日の審査代わってくれない？").spoken, "きょうの shěnchá かわってくれない？")
+        self.assertEqual(convert("テストの結果表れてきた。").spoken, "test の jiéguǒ あらわれてきた。")
+        self.assertEqual(convert("審査代わりにチェックした。").spoken, "shěnchá かわりに check した。")
 
     def test_compound_nouns_keep_their_particles(self) -> None:
         for word, simplified, pinyin in (

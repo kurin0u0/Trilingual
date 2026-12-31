@@ -592,10 +592,20 @@
     const MEAL_VERB_RE = /[朝昼夕夜]食(?=べ|ら?(?:[うわえ]|い(?!かが)|おう|っ[たちと]|って(?!何|なに))|む|ん[だで]|ま[なずされ]|み(?:ながら|ま[すしせ])|め[ばる])/g;
     const MEAL_VERB_START = new RegExp("^" + MEAL_VERB_RE.source);
     const COMPOUND_BOUNDARY_RE = /(?:[中書书表]|食[後后]|査[後会時外内上人順印歴局団証代期]|查[后会时外内上人顺印历局团证代期])$/;
-    // Keep 報告書 intact before 下さい or 頂けますか, but split 審査 + 書類.
-    const DOCUMENT_CONTINUATION = new RegExp("(?!下さ|頂[いかきくけこ]|貰[いわうえおっ]|欲し|見せ|送[っらりるれろ]|書[いかきくけこ]"
-      + "|押[さしすせそ]|貼[っらりるれろ]|付け|教え|変え|決め|並べ|入れ|忘れ)" + KANJI_RE.source);
-    const compoundContinuation = word => /[書书表順顺印]$/.test(word) ? DOCUMENT_CONTINUATION : KANJI_RE;
+    // Split known overlaps (審査 + 代金), keeping the noun before a predicate (審査代払って).
+    const NOUN_CONTINUATIONS = new Map([
+      ["書书", /[類类籍面式状店道法記记物庫库評评名架簡简房留体斎画誌士]/],
+      ["表", /[示現现情面紙纸記记彰題题明裏里演象計计決决層层]/],
+      ["順顺", /[位序番調调延次路応应守当當逆不風风列]/],
+      ["印", /[刷象章鑑鉴紙纸字影税判面記记画肉璽]/],
+      ["歴历", /[史代年程]/],
+      ["局", /[長长面部員员所番地勢势]/],
+      ["団团", /[体員员長长結结地隊队子扇]/],
+      ["証证", /[明書书拠据券言人跡迹憑凭紙纸印]/],
+      ["代", /[行理金表替用価价償偿官数名署車车休納纳謝谢]/],
+      ["期", /[間间日限末中初首待別别数年刊前後后]/]
+    ].flatMap(([suffixes, following]) => Array.from(suffixes, ch => [ch, following])));
+    const compoundContinuation = word => NOUN_CONTINUATIONS.get(word.at(-1)) || KANJI_RE;
     const LATIN_RE = /^[A-Za-z0-9][A-Za-z0-9_./:+#'-]*/;
     const PUNCT_RE = /^[\s、。，．！？!?,.;:：；「」『』（）()［］\[\]【】…—―・\-"'’”“\n\r\t]+/;
     const GRAMMAR_FOLLOWERS = ["は","が","を","に","で","と","も","の","へ","や","か","ね","よ","な","だ","です","ます","する","して","した","しない","します","され","させ","でき","すれば","じゃ","では","から","まで","より","けど","けれど","ので","のに","って","だけ","しか","さえ","ほど","など","なら","かも","かな","じゃん","たい","そう","っぽい","ごと"];
@@ -622,8 +632,8 @@
     const REVIEW_VERB_RE = new RegExp("^(?:"
       + "書(?!" + DOCUMENT_REQUEST + ")(?:い(?:[たてと]|ちゃ|ちま)|き(?!っと|れい)|け(?!ど|れど|っこう)|く|か" + GODAN_A + "|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
       + "|(?:外|表|費や)(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ" + GODAN_A + "|そ(?=$|[^ぁ-ゖ]|[うっかよね]))"
-      + "|外れ|上(?:が[らりるれろっ]|げ))");
-    const REVIEW_VERB_STEMS = {"書":"か", "外":"はず", "表":"あらわ", "上":"あ", "費":"つい"};
+      + "|[外表]れ|代(?:わ[らりるれろっ]|え)|上(?:が[らりるれろっ]|げ))");
+    const REVIEW_VERB_STEMS = {"書":"か", "外":"はず", "表":"あらわ", "代":"か", "上":"あ", "費":"つい"};
     // 額 and 数 need a whole-word match, e.g. 審査員数. Keep 一応数 native.
     const ON_SUFFIXES = "料費用制式権室部課法別分";
     function takesOnSuffix(previous) {
@@ -782,7 +792,8 @@
         }
         // Leave the 食 in 朝食べた and 昼食った to the native verb guard.
         if (len === 2 && MEAL_VERB_START.test(text.slice(start))) continue;
-        if (len >= 3 && KANGO[surface.slice(0, -1)] && REVIEW_VERB_RE.test(text.slice(start + len - 1))) continue;
+        if (len >= 3 && (KANGO[surface.slice(0, -1)] || simplifiedKango.has(surface.slice(0, -1)))
+            && REVIEW_VERB_RE.test(text.slice(start + len - 1))) continue;
         // Keep the date 一日 after a month, even in 四月一日中に or 四月一日中止.
         if (surface === "一日中" && text[start - 1] === "月") continue;
         // Keep following words intact in 会議中止, 審査後半 and 審査会議.
@@ -890,7 +901,8 @@
           while (j < n && KANJI_RE.test(text[j])) j++;
           const run = text.slice(i, j);
           const rest = text.slice(j);
-          if (REVIEW_VERB_STEMS[run] && tokens.length && KANGO[tokens.at(-1).surface + run] && REVIEW_VERB_RE.test(restAll)) {
+          if (REVIEW_VERB_STEMS[run] && tokens.length && REVIEW_VERB_RE.test(restAll)
+              && (KANGO[tokens.at(-1).surface + run] || simplifiedKango.has(tokens.at(-1).surface + run))) {
             tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, reading_ja: REVIEW_VERB_STEMS[run] });
             i = j; continue;
           }

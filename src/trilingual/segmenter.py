@@ -388,9 +388,18 @@ _COMPOUND_VERB = (
     r"|だ(?:[さすせ]|そ(?:う(?=$|[^ぁ-ゖ]|[とかよねぜぞっ])|っか)|し(?:[たて]|ま[すしせ]|に[行来]|ち[ゃま]))"
     r"|[合あ][わいうえおっ]|[上あ]げ|切[らりるれろっ]|抜[かきくけこい]|かけ|はじめ|終[わえ]|始め|続け|忘れ|すぎ|過ぎ|間違え|損ね"
 )
+# とかね and とかなら follow a noun. A contraction of ておく takes a
+# verb ending, as in 助けとかなきゃ. Share this test with 探しとかなきゃ.
+_TE_OKU = (
+    r"と(?:い(?:て|た(?!わ[らりるれろっ]|しま[すしせ]))"
+    r"|か(?:な(?:い|く|かっ|け|きゃ|あかん|$|[^ぁ-ゖ])|ね[ばえぇー]|ず|んと)"
+    r"|き(?:ま[すしせ]|た[いくかけ]|な(?:よ|さい|$|[^ぁ-ゖ])|ゃ)"
+    r"|く(?!らべ|べつ)|け(?=$|[^ぁ-ゖ]|[よねやなっとばるれてたず]|そう|ま[すしせ]|ん(?:[のだな]|$|[^ぁ-ゖ]))"
+    r"|こ(?:う(?!い[うっ]|した)|(?=$|[^ぁ-ゖ]|[っかよねな])))"
+)
 _NOUN_BOUNDARY = (
-    rf"(?!(?:にく|やす|がた)[いくかさ]|がち|{_COMPOUND_VERB})"
-    r"(?=$|[^ぁ-ゖ]|[はがをにへのでだもやか]|と(?!い[てた]|[くけこか])|な(?:の|ん|ら|ど|$|[^ぁ-ゖ])"
+    rf"(?!(?:にく|やす|がた)[いくかさ]|がち|{_TE_OKU}|{_COMPOUND_VERB})"
+    r"(?=$|[^ぁ-ゖ]|[はがをにへのでだもやかと]|な(?:の|ん|ら|ど|$|[^ぁ-ゖ])"
     r"|しか|さえ|すら|こそ|って|より|まで|ばかり|くらい|ぐらい|です|じゃ)"
 )
 _PERSON_NOUN_OKURI = re.compile(r"(?:[いきぎしじちびみりえけげせぜねべめれ]|[がわ][りせ]|し[いく])" + _NOUN_BOUNDARY)
@@ -411,7 +420,7 @@ _PERSON_VERBAL_NOUN = {"人探し", "人さがし", "人違い", "人ちがい",
 # A particle, copula or する can follow the noun 人助け or 人まね.
 _ICHIDAN_CONTINUATION = re.compile(
     r"(?:[るれろたてずぬん]|ま[すしせ]|な(?:い|く|かっ|け|きゃ|がら|さい|よ)|ね[ばえぇ]|られ|らん|させ|よう|よっ|そう"
-    rf"|ちゃ|ちま|と(?:い[たて]|[くけこ]|か[なずね])|に(?:く|[来行][ぁ-ゖ]|い[くっきかけこ]|きて)|やす|づら|がた|{_COMPOUND_VERB})"
+    rf"|ちゃ|ちま|{_TE_OKU}|に(?:く|[来行][ぁ-ゖ]|い[くっきかけこ]|きて)|やす|づら|がた|{_COMPOUND_VERB})"
 )
 _ADJECTIVE_END = re.compile(r"く|か[っろ]|けれ|さ|そう|すぎ|過ぎ|げ|が[らりるれろっ]|め|[！!？?…]")
 
@@ -424,8 +433,8 @@ def _person_adjective_reading(word: str, text: str, end: int, lex: Lexicon) -> s
     return entry.get("reading", "").removesuffix("い") if entry else ""
 
 
-# だそうよ can be hearsay or an invitation to rescue someone.
-_BARE_HEARSAY = re.compile(r"だそう(?=$|[^ぁ-ゖ]|[よね])")
+# Sentence-final だそうよ, とかな and とかねえ can follow the noun or the verb.
+_AMBIGUOUS_HELP_END = re.compile(r"(?:だそう(?=$|[^ぁ-ゖ]|[よね])|とか(?:な|ね[えぇー]+)(?=$|[^ぁ-ゖ]))")
 # A relative clause, adjective or の can pick out the person to rescue.
 # In それは彼の人助けだそうよ the noun is the reported predicate.
 _PERSON_OBJECT = re.compile(r"(?:[のないうくぐすつぬぶむるた]|[いん]だ)\Z")
@@ -475,7 +484,7 @@ def _help_is_reported(text: str, start: int) -> bool:
 
 def _person_verb_follows(word: str, text: str, end: int) -> bool:
     """Distinguish 人 + 助けて from the voiced noun 人助け after any prefix."""
-    if word == "人助け" and _BARE_HEARSAY.match(text, end):
+    if word == "人助け" and _AMBIGUOUS_HELP_END.match(text, end):
         start = end - len(word)
         if (text.endswith(_RECIPIENT_WORDS, 0, start + 1)
                 or _PERSON_REFERENCE.search(text, max(0, start - 4), start)):

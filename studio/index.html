@@ -747,8 +747,14 @@
     const COMPOUND_VERB = "(?:[出直]|起こ|なお)[さしすせそ]"
       + "|だ(?:[さすせ]|そ(?:う(?=$|[^ぁ-ゖ]|[とかよねぜぞっ])|っか)|し(?:[たて]|ま[すしせ]|に[行来]|ち[ゃま]))"
       + "|[合あ][わいうえおっ]|[上あ]げ|切[らりるれろっ]|抜[かきくけこい]|かけ|はじめ|終[わえ]|始め|続け|忘れ|すぎ|過ぎ|間違え|損ね";
-    const NOUN_BOUNDARY = "(?!(?:にく|やす|がた)[いくかさ]|がち|" + COMPOUND_VERB + ")"
-      + "(?=$|[^ぁ-ゖ]|[はがをにへのでだもやか]|と(?!い[てた]|[くけこか])|な(?:の|ん|ら|ど|$|[^ぁ-ゖ])"
+    // とかね follows a noun. Both 助けとかなきゃ and 探しとかなきゃ contract ておく.
+    const TE_OKU = "と(?:い(?:て|た(?!わ[らりるれろっ]|しま[すしせ]))"
+      + "|か(?:な(?:い|く|かっ|け|きゃ|あかん|$|[^ぁ-ゖ])|ね[ばえぇー]|ず|んと)"
+      + "|き(?:ま[すしせ]|た[いくかけ]|な(?:よ|さい|$|[^ぁ-ゖ])|ゃ)"
+      + "|く(?!らべ|べつ)|け(?=$|[^ぁ-ゖ]|[よねやなっとばるれてたず]|そう|ま[すしせ]|ん(?:[のだな]|$|[^ぁ-ゖ]))"
+      + "|こ(?:う(?!い[うっ]|した)|(?=$|[^ぁ-ゖ]|[っかよねな])))";
+    const NOUN_BOUNDARY = "(?!(?:にく|やす|がた)[いくかさ]|がち|" + TE_OKU + "|" + COMPOUND_VERB + ")"
+      + "(?=$|[^ぁ-ゖ]|[はがをにへのでだもやかと]|な(?:の|ん|ら|ど|$|[^ぁ-ゖ])"
       + "|しか|さえ|すら|こそ|って|より|まで|ばかり|くらい|ぐらい|です|じゃ)";
     const PERSON_NOUN_OKURI = new RegExp("^(?:[いきぎしじちびみりえけげせぜねべめれ]|[がわ][りせ]|し[いく])" + NOUN_BOUNDARY);
     // となり配送 connects clauses even without a comma. 人となりを ends a noun.
@@ -759,7 +765,7 @@
     const PERSONAL_MANNER = /^(?:だけ|こそ)?[のがはもを]?(?:とても|すごく|あまり|かなり|たいへん|実に|特に|ずいぶん|わりと)?(?:[良よ悪][いくかさ]|いい|わる[いくかさ]|柔らか|やわらか|穏やか|おだやか|ソフト)/;
     const PERSON_VERBAL_NOUN = new Set(["人探し", "人さがし", "人違い", "人ちがい", "人あしらい", "人さらい"]);
     // 助けて and まねた are verbs, while 人助けを and 人まねする use the noun.
-    const ICHIDAN_CONTINUATION = new RegExp("^(?:[るれろたてずぬん]|ま[すしせ]|な(?:い|く|かっ|け|きゃ|がら|さい|よ)|ね[ばえぇ]|られ|らん|させ|よう|よっ|そう|ちゃ|ちま|と(?:い[たて]|[くけこ]|か[なずね])|に(?:く|[来行][ぁ-ゖ]|い[くっきかけこ]|きて)|やす|づら|がた|" + COMPOUND_VERB + ")");
+    const ICHIDAN_CONTINUATION = new RegExp("^(?:[るれろたてずぬん]|ま[すしせ]|な(?:い|く|かっ|け|きゃ|がら|さい|よ)|ね[ばえぇ]|られ|らん|させ|よう|よっ|そう|ちゃ|ちま|" + TE_OKU + "|に(?:く|[来行][ぁ-ゖ]|い[くっきかけこ]|きて)|やす|づら|がた|" + COMPOUND_VERB + ")");
     // Use the same dictionary form for boundary detection and speech.
     function personAdjectiveReading(word, text, end) {
       if (!/[しこ]$/.test(word) || !/^(?:く|か[っろ]|けれ|さ|そう|すぎ|過ぎ|げ|が[らりるれろっ]|め|[！!？?…])/.test(text.slice(end))) return "";
@@ -801,8 +807,8 @@
       return reported || (topic && /(?:できる|出来る|始められる|続けられる|行える)$/.test(clause));
     }
     function personVerbFollows(word, text, end) {
-      // だそうよ can be hearsay or an invitation to rescue someone.
-      if (word === "人助け" && /^だそう(?=$|[^ぁ-ゖ]|[よね])/.test(text.slice(end))) {
+      // Sentence-final だそうよ, とかな and とかねえ can follow the noun or the verb.
+      if (word === "人助け" && /^(?:だそう(?=$|[^ぁ-ゖ]|[よね])|とか(?:な|ね[えぇー]+)(?=$|[^ぁ-ゖ]))/.test(text.slice(end))) {
         const start = end - word.length;
         // Relative clauses, adjectives and の can pick out the person to rescue.
         const before = text.slice(Math.max(0, start - 4), start);

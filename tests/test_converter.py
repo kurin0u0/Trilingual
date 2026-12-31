@@ -337,6 +337,28 @@ class ConverterTests(unittest.TestCase):
             self.assertTrue(convert(line).spoken.endswith("ひとたすけだそうよ。"))
             self.assertTrue(to_tts_segments(line)[-1].text.endswith("ひとたすけだそうよ。"))
 
+    def test_particle_toka_and_contracted_te_oku(self) -> None:
+        self.assertTrue(convert("彼の趣味は人助けとかなんだって。").spoken.endswith("ひとだすけとかなんだって。"))
+        self.assertTrue(convert("人助けとかなら私にもできる。").spoken.startswith("ひとだすけとかなら"))
+        for ending in ("とか。", "とかね。", "とかなら", "とかなあ。", "とかなんですか？", "とかせずに",
+                       "とこの仕事", "とくらべる", "とこういう活動", "とこういった話", "といたわり", "とけんか"):
+            self.assertTrue(convert("人助け" + ending).spoken.startswith("ひとだすけ"))
+            self.assertTrue(to_tts_segments("人助け" + ending)[0].text.startswith("ひとだすけ"))
+            for word in ("人助け", "人探し"):
+                self.assertNotIn("人[rén]", convert("受け取り" + word + ending).ruby)
+        self.assertEqual(convert("人助けとかな。").spoken, "ひとだすけとかな。")
+        self.assertEqual(convert("人助けとかねぇ。").spoken, "ひとだすけとかねぇ。")
+        self.assertEqual(convert("この人助けとかねえ。").spoken, "このひとたすけとかねえ。")
+        for ending in ("とかなきゃ。", "とかないと。", "とかなくて", "とかなければ", "とかねば", "とかな！", "とけそう？", "とくには",
+                       "とかんと。", "とかなあかん。", "とかねえと。", "ときたい。", "ときます。", "といた。", "といてね。", "とくよ。", "とけば", "とこう。", "とこっか？"):
+            with self.subTest(ending=ending):
+                self.assertEqual(convert("この人助け" + ending).spoken, "このひとたすけ" + ending)
+                line = "受取人助け" + ending
+                self.assertEqual(convert(line).spoken, "うけとり rén たすけ" + ending)
+                self.assertEqual(to_tts_segments(line)[-1].text, "たすけ" + ending)
+                self.assertTrue(lint("受取人[rén]助け" + ending).passed)
+                self.assertIn("人[rén]", convert("受取人探し" + ending).ruby)
+
     def test_kana_after_recipient_and_unpunctuated_continuations(self) -> None:
         for stem in ("受け取り", "受取り", "受取"):
             for word in ("人あしらいの良い店員", "人さわがせな話", "人づかいの荒い店",

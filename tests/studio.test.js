@@ -458,6 +458,43 @@ test("ならでは keeps the topic while a real conditional ends it", () => {
   }
 });
 
+test("particle とか after a noun and contracted ておく have different readings", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  ui.inputJa.set("彼の趣味は人助けとかなんだって。");
+  assert.ok(ui.spokenOutput.textContent.endsWith("ひとだすけとかなんだって。"));
+  ui.inputJa.set("人助けとかなら私にもできる。");
+  assert.match(ui.spokenOutput.textContent, /ひとだすけとかなら/);
+  for (const ending of ["とか。", "とかね。", "とかなら", "とかなあ。", "とかなんですか？", "とかせずに",
+                        "とこの仕事", "とくらべる", "とこういう活動", "とこういった話", "といたわり", "とけんか"]) {
+    ui.inputJa.set("人助け" + ending);
+    assert.match(ui.spokenOutput.textContent, /ひとだすけ/);
+    assert.match(ui.ssmlOutput.textContent, /ja-JP">ひとだすけ/);
+    for (const word of ["人助け", "人探し"]) {
+      ui.inputJa.set("受け取り" + word + ending);
+      assert.doesNotMatch(ui.richOutput.innerHTML, /人<rt>rén/);
+    }
+  }
+  ui.inputJa.set("人助けとかな。");
+  assert.ok(ui.spokenOutput.textContent.endsWith("ひとだすけとかな。"));
+  ui.inputJa.set("人助けとかねぇ。");
+  assert.ok(ui.spokenOutput.textContent.endsWith("ひとだすけとかねぇ。"));
+  ui.inputJa.set("この人助けとかねえ。");
+  assert.ok(ui.spokenOutput.textContent.endsWith("このひとたすけとかねえ。"));
+  for (const ending of ["とかなきゃ。", "とかないと。", "とかなくて", "とかなければ", "とかねば", "とかな！", "とけそう？", "とくには",
+                        "とかんと。", "とかなあかん。", "とかねえと。", "ときたい。", "ときます。", "といた。", "といてね。", "とくよ。", "とけば", "とこう。", "とこっか？"]) {
+    ui.inputJa.set("この人助け" + ending);
+    assert.ok(ui.spokenOutput.textContent.endsWith("このひとたすけ" + ending), ending);
+    ui.inputJa.set("受取人助け" + ending);
+    assert.ok(ui.spokenOutput.textContent.endsWith("うけとり rén たすけ" + ending), ending);
+    assert.ok(ui.ssmlOutput.textContent.includes('ja-JP">たすけ' + ending + "</lang>"));
+    ui.lintInput.set("受取人[rén]助け" + ending);
+    assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+    ui.inputJa.set("受取人探し" + ending);
+    assert.match(ui.richOutput.innerHTML, /人<rt>rén/);
+  }
+});
+
 test("known words and casual verbs after 受取人 do not start native compounds", () => {
   const ui = studio();
   for (const stem of ["受け取り", "受取り", "受取"]) {

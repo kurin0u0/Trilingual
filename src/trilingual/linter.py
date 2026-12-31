@@ -9,7 +9,7 @@ from .lexicon import Lexicon, get_default_lexicon
 from .models import ConvertOptions, LintIssue, LintReport
 from .segmenter import (
     COMPOUND_BOUNDARY_RE, KATA_RUN_RE, MEAL_VERB_RE, REVIEW_PREDICATE_RE, REVIEW_PREDICATE_STEMS,
-    compound_continuation, has_s_verb_ending, make_mixed_token, segment, segment_katakana,
+    compound_continuation, delivery_compound, has_s_verb_ending, make_mixed_token, segment, segment_katakana,
 )
 
 _HIRA_RE = re.compile(r"[\u3041-\u3096]")
@@ -201,6 +201,10 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         if (len(word) >= 3 and word[:-1] in lex.kango_onyomi
                 and REVIEW_PREDICATE_RE.match(stripped, m.end() - 1)):
             word = word[:-1]
+        # 配達料[pèidáliào] covers the entire word, including 配達.
+        if (len(word) == 2 and _ANNOTATION_START_RE.match(stripped, m.end() + 1)
+                and delivery_compound(stripped, m.start(), stripped[m.start():m.end() + 1], lex, options)):
+            continue
         if not _ANNOTATION_START_RE.match(stripped, m.start() + len(word)):
             unannotated.add(word)
     for surface, entry in lex.kango_onyomi.items():

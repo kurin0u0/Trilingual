@@ -703,6 +703,66 @@ test("an apparent conditional inside the next object is not a delivery", () => {
   }
 });
 
+test("delivery terms keep the complete Mandarin suffix and native destinations", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const [term, simple, py] of [["配達", "配达", "pèidá"], ["配送", "配送", "pèisòng"], ["発送", "发送", "fāsòng"],
+                                     ["転送", "转送", "zhuǎnsòng"], ["郵送", "邮送", "yóusòng"], ["送付", "送付", "sòngfù"]]) {
+    for (const [suffix, zh, reading, tail] of [["料", "料", "liào", "を確認してください。"], ["費", "费", "fèi", "は？"],
+                                              ["員", "员", "yuán", "が来た。"], ["中", "中", "zhōng", "です。"],
+                                              ["後", "后", "hòu", "に連絡してください。"], ["時", "时", "shí", "に確認します。"]]) {
+      for (const word of [term + suffix, simple + zh]) {
+        ui.inputJa.set(word + tail);
+        assert.ok(ui.spokenOutput.textContent.includes(py + reading + " "), word);
+        assert.ok(ui.richOutput.innerHTML.includes(simple + zh + "<rt>" + py + reading), word);
+        assert.ok(ui.ssmlOutput.textContent.includes('zh-CN">' + simple + zh + '</lang>'), word);
+        ui.lintInput.set(simple + zh + "[" + py + reading + "]" + tail);
+        assert.match(ui.lintScoreBox.innerHTML, /^PASS/, word);
+        ui.lintInput.set(word + "[" + py + reading + "]です。");
+        assert.doesNotMatch(ui.lintIssues.innerHTML, /SHINJITAI_UNANNOTATED_KANGO/, word);
+      }
+    }
+    ui.inputJa.set(term + "費や配送費");
+    assert.ok(ui.spokenOutput.textContent.endsWith(py + "fèi や pèisòngfèi"), term);
+    ui.inputJa.set(term + "数えて");
+    assert.ok(ui.spokenOutput.textContent.endsWith(py + " かぞえて"), term);
+    for (const [native, reading] of [["先", "さき"], ["元", "もと"], ["の後", "のあと"], ["の時", "のとき"]]) {
+      ui.inputJa.set(term + native + "です。");
+      assert.ok(ui.spokenOutput.textContent.endsWith(py + " " + reading + "です。"), term + native);
+    }
+    for (const next of ["中止", "後半", "時間", "料金", "費用"]) {
+      ui.inputJa.set(term + next + "です。");
+      assert.ok(ui.richOutput.innerHTML.includes(simple + "<rt>" + py + "</rt>"), term + next);
+    }
+  }
+  ui.inputJa.set("部屋の中、その時");
+  assert.match(ui.spokenOutput.textContent, /へやのなか、そのとき/);
+});
+
+test("the full noun 時計 after a delivery verb is not a clause link", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const stem of ["受け取り", "受取り"]) {
+    for (const verb of ["送る", "渡す", "渡した", "届ける", "転送した", "郵送する"]) {
+      const left = "手紙を" + stem;
+      for (const noun of ["時計", "腕時計", "時刻表", "時代物", "時間割", "前売り券", "後輩の手紙"]) {
+        const line = left + "人に" + verb + noun + "を見た。";
+        ui.inputJa.set(line.replace("人に", "、人に"));
+        const expected = ui.spokenOutput.textContent.replace("、", "");
+        ui.inputJa.set(line);
+        assert.equal(ui.spokenOutput.textContent, expected, line);
+        assert.match(ui.ssmlOutput.textContent, /うけとりひと/);
+        ui.lintInput.set(line.replace("人", "人[rén]"));
+        assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+      }
+      ui.inputJa.set(left + "人に" + verb + "時に伝票を見せた。");
+      assert.match(ui.richOutput.innerHTML, /人<rt>rén/);
+    }
+  }
+  ui.inputJa.set("手紙を受け取り人に送る時計を修理した。");
+  assert.match(ui.spokenOutput.textContent, /うけとりひとに送るとけいを/);
+});
+
 test("a delivery can modify the second object without ending the clause", () => {
   const ui = studio();
   ui.optRuby.checked = true;
@@ -1145,7 +1205,8 @@ test("chair title stays intact before an honorific or reported words", () => {
 test("length of service before kana verbs keeps 長く in Japanese", () => {
   const ui = studio();
   for (const tail of ["やらない。", "やりたい。", "やりたくない。", "やる。", "やれば", "やろう。", "やってきた。",
-                      "つづけたい。", "つづけています。", "つづけてきた。", "つとめました。", "いよう。", "しよう。"]) {
+                      "つづけたい。", "つづけています。", "つづけてきた。", "つとめました。", "いよう。", "しよう。",
+                       "がんばってきた。", "つとまらない。", "まかされている。", "ひきうけてきた。", "つとめあげた。", "ささえてきた。"]) {
     ui.inputJa.set("私も審査員長く" + tail);
     assert.ok(ui.spokenOutput.textContent.endsWith("わたしも shěncháyuán ながく" + tail), tail);
     assert.ok(ui.ssmlOutput.textContent.includes('ja-JP">ながく' + tail + "</lang>"), tail);
@@ -1154,9 +1215,84 @@ test("length of service before kana verbs keeps 長く in Japanese", () => {
     ui.lintInput.set("私も審査員長[shěncháyuánzhǎng]く" + tail);
     assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
   }
-  for (const tail of ["くやしいですか？", "くやまないで。", "くれぐれも", "くじを引いて。", "くるかな？"]) {
+  for (const tail of ["くやしいですか？", "くやまないで。", "くれぐれも", "くじを引いて。", "くるかな？", "くれた？", "くわしいね。", "くらいなら"]) {
     ui.inputJa.set("審査員長" + tail);
     assert.match(ui.spokenOutput.textContent, /shěncháyuánzhǎng /, tail);
+  }
+});
+
+test("document and fee before a kana adverb or adjective keep their last syllable", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const [noun, out, py, tails] of [
+    ["審査費", "审查费", "shěncháfèi", ["やすいね。", "やすくなった？", "やすかったよ！", "やすそう。", "やすければ", "やすすぎる。"]],
+    ["報告書", "报告书", "bàogàoshū", ["きちんと読んでね。", "きょう出してね。", "きのう出した？", "きれいです。", "きっと届くよ。"]],
+  ]) {
+    for (const tail of tails) {
+      ui.inputJa.set(noun + tail);
+      assert.ok(ui.spokenOutput.textContent.includes(py + " "), noun + tail);
+      assert.ok(ui.ssmlOutput.textContent.includes('zh-CN">' + out + '</lang>'), noun + tail);
+      assert.ok(ui.richOutput.innerHTML.includes(out + "<rt>" + py + "</rt>"), noun + tail);
+      ui.lintInput.set(noun + "[" + py + "]" + tail);
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/, tail);
+      assert.doesNotMatch(ui.lintIssues.innerHTML, /SHINJITAI_UNANNOTATED_KANGO/, tail);
+    }
+  }
+  for (const tail of ["きたい。", "き直して。", "きはじめた。", "きました。", "きにくい。", "きながら"]) {
+    ui.inputJa.set("報告書" + tail);
+    assert.match(ui.spokenOutput.textContent, /bàogào かき/, tail);
+  }
+  for (const tail of ["やす。", "やした。", "やそう。", "やしてね。"]) {
+    ui.inputJa.set("審査費" + tail);
+    assert.ok(ui.spokenOutput.textContent.endsWith("shěnchá つい" + tail), tail);
+  }
+});
+
+test("collection and cost after a complete noun have on readings", () => {
+  const ui = studio();
+  for (const [noun, zh, suffix, py] of [["報告書", "报告书", "集", "jí"], ["審査書", "审查书", "集", "jí"],
+                                        ["制服", "制服", "代", "dài"], ["洋服", "洋服", "代", "dài"], ["衣服", "衣服", "代", "dài"]]) {
+    for (const form of [noun, zh]) {
+      ui.inputJa.set(form + suffix + "を確認してね。");
+      assert.ok(ui.spokenOutput.textContent.includes(py + " を"), form);
+      assert.ok(ui.ssmlOutput.textContent.includes('zh-CN">' + zh + suffix + '</lang>'), form);
+    }
+  }
+  for (const [line, spoken] of [["洋服代払って。", "yángfú dài 払って。"], ["服代って何？", "fú dài ってなに？"],
+                                ["制服代金を", "zhìfú dàijīn を"], ["報告書集計して。", "bàogàoshū jíjì して。"]]) {
+    ui.inputJa.set(line);
+    assert.ok(ui.spokenOutput.textContent.endsWith(spoken), line);
+  }
+  for (const line of ["集めてね。", "集うとき", "制服代わりに", "洋服代えて", "報告書集めてね。", "報告書集まった。"]) {
+    ui.inputJa.set(line);
+    assert.doesNotMatch(ui.spokenOutput.textContent, /dài|jí/, line);
+  }
+});
+
+test("motion with focus particles keeps the recipient apart from 人助け", () => {
+  const ui = studio();
+  for (const focus of ["も", "だけ", "は", "だけは", "だけでも", "さえ", "まで", "でも", "こそ", "すら"]) {
+    for (const action of ["行った。", "いった。", "来てね。", "きたよ。", "行こう。"]) {
+      for (const stem of ["受取", "受取り", "受け取り"]) {
+        for (const verb of ["助け", "探し"]) {
+          const line = "困っている" + stem + "人" + verb + "に" + focus + action;
+          ui.inputJa.set(line.replace("人", "人を"));
+          const withParticle = ui.spokenOutput.textContent;
+          ui.inputJa.set(line);
+          assert.equal(ui.spokenOutput.textContent, withParticle.replace(" rén を", " rén "), line);
+          assert.match(ui.spokenOutput.textContent, /うけとり rén /, line);
+          assert.ok(ui.ssmlOutput.textContent.includes('zh-CN">人</lang>'), line);
+          ui.lintInput.set(line.replace("人", "人[rén]"));
+          assert.match(ui.lintScoreBox.innerHTML, /^PASS/, line);
+        }
+      }
+      ui.inputJa.set("趣味の人助けに" + focus + action);
+      assert.match(ui.spokenOutput.textContent, /ひとだすけ/);
+    }
+    for (const tail of ["興味がある。", "参加した。", "詳しい。", "いくらかかる？"]) {
+      ui.inputJa.set("荷物を受け取り人助けに" + focus + tail);
+      assert.match(ui.spokenOutput.textContent, /うけとりひとだすけ/, tail);
+    }
   }
 });
 

@@ -631,13 +631,16 @@
     const GODAN_A = "(?:な(?:い|く|かっ|け|きゃ)|ね[ばえぇー]|にゃ|ざ[るらりれ]|され|[ずれせぬん])";
     // くんない contracts くれない. Distinguish いただけない from 書いた + だけなのに.
     const DOCUMENT_REQUEST = "(?:く(?:ださ|れ|らい|ん(?:な(?:い|く|かっ|けれ|きゃ)|ね))|いただ(?:[いかきくこ]|け(?:[るまれたてずぬん]|そう|な(?:い|く|かっ|け|きゃ|さそう))))";
+    // Protect きちんと after 報告書 and independent く-words after 審査員長.
+    const WRITE_I = "き(?=$|[^ぁ-ゖ]|ま[しすせ]|た[いくかけが]|な[がさ]|に|つつ|そう|すぎ|やす|づら|がち"
+      + "|かけ|お[えわ]|はじ|なお|こ[まみむめもん]|だ[さしすせそ]|あげ|き[らりるれろっ]|つづ|わすれ|とめ|かえ|っぷ)";
+    const LONG_KU = "く(?![んるれじ]|ださ|ら[いべぶしすさせそっやく]|わ[しえ]|や[しむまみめもん]|すり|っ[つき]|いしん|ふう|た[ばび]|ず[れさしすせそ]"
+      + "|び[をがにな]|ち[をがにこ]|も[りる]|ろう|うき|つ(?:ろ|が|を|下|した|ひも)|よくよ|ちびる|り(?:かえ|すま|あ)|さ(?:[いく]|かっ|けれ|そう|さ[がはをの])|せ(?:に|が|を)|ぐ[らりるれろっ]|ば[らりるれろっ]|わず)";
     const REVIEW_PREDICATE_RE = new RegExp("^(?:"
-      + "書(?!" + DOCUMENT_REQUEST + ")(?:い(?:[たてと]|ちゃ|ちま)|き(?!っと|れい)|け(?!ど|れど|っこう)|く|か" + GODAN_A + "|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
-      + "|(?:外|表|費や)(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ" + GODAN_A + "|そ(?=$|[^ぁ-ゖ]|[うっかよね]))"
+      + "書(?!" + DOCUMENT_REQUEST + ")(?:い(?:[たてと]|ちゃ|ちま)|" + WRITE_I + "|け(?!ど|れど|っこう)|く|か" + GODAN_A + "|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
+      + "|(?:外|表|費や(?!す(?:[いく]|か[っろ]|けれ|さ|め|そう|すぎ|過ぎ)))(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ" + GODAN_A + "|そ(?=$|[^ぁ-ゖ]|[うっかよね]))"
       // Require an adjective. いらしたら, くわしい and そう言う can follow the title.
-      // 長く can precede kana verbs. Match all forms of やる, but not くやしい.
-      + "|長(?:く(?=$|[^ぁ-ゖ]|[てはも]|って|な[いくけかきらりるれろっさ]|あ[らりるれろっ]|い[たるてらなまよれ]"
-      + "|し[なてたまよ]|す[るれ]|せず|や[らりるれろっ]|つづ[かきくけこい]|つとめ|すご[さしすせそ])"
+      + "|長(?:" + LONG_KU
       + "|い(?=$|[^ぁ-ゖ]|あいだ|こと|まま|はず|じゃ[んな]|らし[いくかけ]|で[すし]|[ねぞ]|よ(?=$|[^ぁ-ゖ]|ね|な)"
       + "|な(?=$|[^ぁ-ゖ]|[あぁのん])|ん[でだじ]|か(?=$|[^ぁ-ゖ]|[らも]|な(?:あ|ぁ|$|[^ぁ-ゖ]))|けど|けれど"
       + "|の(?:で|に|が|は|$|[^ぁ-ゖ])|と(?:思|おも)|って(?=$|[^ぁ-ゖ]|[さね])|し(?=$|[。．、.!?！？…」』]))"
@@ -647,6 +650,11 @@
     const REVIEW_PREDICATE_STEMS = {"長":"なが", "数":"かぞ", "書":"か", "外":"はず", "表":"あらわ", "代":"か", "上":"あ", "費":"つい"};
     // 額 and 数 need a whole-word match, e.g. 審査員数. Keep 一応数 native.
     const ON_SUFFIXES = "料費用制式権室部課法別分";
+    // Match the head noun and exclude native predicates before taking a suffix.
+    const BOUND_SUFFIXES = {
+      集: [/[書书]$/, /^集(?!め|ま[らりるれろっ]|[いうえわ]|おう|った|って(?!何|なに|さ|$|[^ぁ-ゖ])|[合計计中団团積会録客約荷配])/],
+      代: [/(?:服装|服)$/, /^代(?![わえ]|っ[てた](?!何|なに|さ|$|[^ぁ-ゖ])|[行理金表替用価价償偿官数名署車车休納纳謝谢])/],
+    };
     function takesOnSuffix(previous) {
       if (previous?.stratum === "mixed_reading") return true;
       if (previous?.stratum !== "zh_onyomi") return false;
@@ -749,7 +757,7 @@
     const DELIVERY_TE = "(?:[送配]っ|おくっ|" + DELIVERY_STEM + ")";
     const DELIVERY_PLAIN = "(?:(?:[送配]|おく)る|(?:渡|返|託|差し出|わた)す|(?:配[達达]|配送|[発发]送|[転转]送|送付|[郵邮]送|手渡し)する|(?:届け|預け|とどけ)る)";
     const DELIVERY_AUX = "(?:い(?=[たてるまな])|くれ|もら[っう]|あげ|しま[っう]|お[いく]|き(?=[たてま])|来|み(?=[たてるま])|いただ[いく])";
-    const DELIVERY_LINK = "(?:ら(?!し)|から|ので|のに|け[れど]|なら|[が後后前際际時时]|あと|まえ|とき|ところ|ため|まで|[場场]合|つもり|はず|よう|直[後后前]|翌[日朝]|(?:上|うえ)で|って|(?:こと|事|[予预]定|[約约]束|必要|意向|旨|の)$|と(?=$|[一-龯々]))";
+    const DELIVERY_LINK = "(?:ら(?!し)|から|ので|のに|け[れど]|なら|が|(?:[後后前際际時时]|直[後后前]|翌[日朝]|[場场]合)(?=$|[にはでのもがとへ]|から|まで|すぐ)|あと|まえ|とき|ところ|ため|まで|つもり|はず|よう|(?:上|うえ)で|って|(?:こと|事|[予预]定|[約约]束|必要|意向|旨|の)$|と(?=$|[一-龯々]))";
     const DELIVERY_BREAK = new RegExp(
       "(?:" + DELIVERY_PLAIN + "|" + DELIVERY_TE + "た|" + DELIVERY_STEM + "ま(?:す|した))" + DELIVERY_LINK
       + "|" + DELIVERY_TE + "て(?:(?!" + DELIVERY_AUX + ")|" + DELIVERY_AUX + "(?:て|(?:た|る|ます|ました)?" + DELIVERY_LINK + "))"
@@ -778,7 +786,7 @@
       + "|(?:じ|ど|にん|ねん|にち|せん|まん|おく|ひゃく)(?=$|[^ぁ-ゖ]|[をがはのにへでもとやだ]|か(?!ん)|な[らんど]|から|まで|って|しか|さえ)";
     // にくい and に行く can extend the verb. にくわしい starts with a particle.
     // いくつもり and くるまい start with a verb. いくつ and くるまいす are whole words.
-    const NI_PURPOSE = new RegExp("^に(?:[行来][ぁ-ゖ]"
+    const NI_PURPOSE = new RegExp("^に(?:だけ|ばかり|さえ|すら|こそ|まで|くらい|ぐらい)?(?:[はも]|でも|だって|しか|なんて)?(?:[行来][ぁ-ゖ]"
       + "|いく(?!" + IKU_NOMINAL + ")|ゆく(?!え|すえ|ゆく)"
       + "|くる(?!まい[すス]|ま(?![でえい]|もなく)|し(?:[いくさまみむめもん]|か[っろ]|けれ|そう))"
       + "|きた(?!い(?:し[なてたま]|す[るれ]|さ[せれ]|を)|え|な[いくかけさ]|く[すし])|こい(?=$|[^ぁ-ゖ]|[よねなぞぜかとのんもわがけっ])"
@@ -914,6 +922,23 @@
       return PERSON_NOUN_OKURI.test(text.slice(tail + stem[0].length));
     }
 
+    // A curated delivery verb can start 配送料 or 配送中. Keep 中止 in 配送中止.
+    const DELIVERY_TERMS = new Set(["配達", "配达", "配送", "発送", "发送", "転送", "转送", "郵送", "邮送", "送付"]);
+    const DELIVERY_ON = "中後時料費員数量率者品用件室部課別期地状所証法";
+    const DELIVERY_SUFFIX_ALIASES = {后:"後", 时:"時", 费:"費", 员:"員", 课:"課", 别:"別", 证:"証"};
+    const DELIVERY_KUN = {先:"さき", 元:"もと", 日:"び"};
+    function deliveryCompound(text, start, surface, opts) {
+      const stem = surface.slice(0, -1);
+      if (!DELIVERY_TERMS.has(stem) && !(stem === "完了" && DELIVERY_TERMS.has(text.slice(Math.max(0, start - 2), start)))) return;
+      const end = start + surface.length;
+      const suffix = DELIVERY_SUFFIX_ALIASES[surface.at(-1)] || surface.at(-1);
+      if (!DELIVERY_ON.includes(suffix) || !CHARS[suffix] || KANJI_RE.test(text[end] || "")) return;
+      const entry = KANGO[stem] || simplifiedKango.get(stem);
+      if (!entry) return;
+      const [ch, py] = CHARS[suffix];
+      return makeKangoTok(surface, {zh_simp: entry.zh_simp + ch, pinyin: entry.pinyin + py}, opts);
+    }
+
     function matchCurated(text, start, opts) {
       for (let len = Math.min(MAX_LEN, text.length - start); len >= 2; len--) {
         const surface = text.slice(start, start + len);
@@ -958,6 +983,10 @@
         if (KANGO[surface]) return makeKangoTok(surface, KANGO[surface], opts);
         const alias = simplifiedKango.get(surface);
         if (alias) return alias.literal_zh ? makeFFTok(surface, alias, opts) : makeKangoTok(surface, alias, opts);
+        if (len === 3) {
+          const compound = deliveryCompound(text, start, surface, opts);
+          if (compound) return compound;
+        }
       }
     }
 
@@ -1041,8 +1070,19 @@
         }
 
         if (KANJI_RE.test(text[i])) {
-          // Split the native stem before another kanji in 長過ぎる.
           const ch = text[i];
+          // Keep 服って and 服代 distinct from the surname 服部 matched above.
+          if (ch === "服" && KANGO[ch] && (text[i + 1] === "代" || !KANJI_RE.test(text[i + 1] || ""))) {
+            tokens.push(makeKangoTok(ch, KANGO[ch], opts));
+            i += 1; continue;
+          }
+          if (BOUND_SUFFIXES[ch] && CHARS[ch] && takesOnSuffix(tokens.at(-1))) {
+            const [head, pattern] = BOUND_SUFFIXES[ch];
+            if (head.test(tokens.at(-1).surface) && pattern.test(restAll)) {
+              appendFallback(tokens, ch, opts);
+              i += 1; continue;
+            }
+          }
           // After ruling out the title, 長い can modify kana nouns too.
           const standaloneLong = ch === "長" && /^長(?:い|く|そう)/.test(restAll);
           if (standaloneLong || (REVIEW_PREDICATE_STEMS[ch] && REVIEW_PREDICATE_RE.test(restAll))) {
@@ -1067,14 +1107,13 @@
               tokens.push({ surface: run, stratum: "zh_onyomi", bucket: "zh", output: opts.script === "simplified" ? zh : run, pinyin: py, zh_simp: zh, note: "Single-kanji on'yomi verb stem" });
               i = j; continue;
             }
+            if (DELIVERY_KUN[run] && DELIVERY_TERMS.has(tokens.at(-1)?.surface)) {
+              tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, reading_ja: DELIVERY_KUN[run] });
+              i = j; continue;
+            }
             // 中 after the activity 人探し is ちゅう. Keep 中止 and 部屋の中 distinct.
             if (run === "中" && ["人探し", "人さがし"].includes(tokens.at(-1)?.surface) && CHARS[run]) {
               appendFallback(tokens, run, opts);
-              i = j; continue;
-            }
-            // 服って and 服すら keep fú. The surname 服部 matched earlier.
-            if (run === "服" && KANGO[run]) {
-              tokens.push(makeKangoTok(run, KANGO[run], opts));
               i = j; continue;
             }
             if (rest && HIRA_RE.test(rest[0]) && !startsGrammar(rest)) {
@@ -1092,7 +1131,7 @@
             if (ON_SUFFIXES.includes(run) && CHARS[run] &&
                 takesOnSuffix(tokens.at(-1)) &&
                 !(run === "分" && /^[かけつちた]/.test(rest)) &&
-                !(run === "費" && rest.startsWith("や") && hasSVerbEnding(rest.slice(1)))) {
+                !(run === "費" && REVIEW_PREDICATE_RE.test(text.slice(i)))) {
               appendFallback(tokens, run, opts);
               i = j; continue;
             }
@@ -1409,6 +1448,9 @@
         if (word.length >= 3 && KANGO[word.slice(0, -1)] && REVIEW_PREDICATE_RE.test(text.slice(m.index + word.length - 1))) {
           word = word.slice(0, -1);
         }
+        const end = m.index + m[0].length;
+        if (word.length === 2 && ANNOTATION_START.test(text.slice(end + 1))
+            && deliveryCompound(text, m.index, text.slice(m.index, end + 1), {script:"simplified"})) continue;
         if (!ANNOTATION_START.test(text.slice(m.index + word.length))) unannotated.add(word);
       }
       for (const [surf, e] of Object.entries(KANGO)) {

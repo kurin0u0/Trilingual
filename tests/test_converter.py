@@ -485,6 +485,45 @@ class ConverterTests(unittest.TestCase):
             for tail in ("に渡したら電話をください。", "に送ったので伝票を捨てた。", "に届けたあと手紙を読んだ。"):
                 self.assertIn("人[rén]", convert(left + "人" + tail).ruby)
 
+    def test_delivery_terms_preserve_onyomi_suffixes(self) -> None:
+        for term, simple, py in (("配達", "配达", "pèidá"), ("配送", "配送", "pèisòng"), ("発送", "发送", "fāsòng"),
+                                 ("転送", "转送", "zhuǎnsòng"), ("郵送", "邮送", "yóusòng"), ("送付", "送付", "sòngfù")):
+            for suffix, zh, reading, tail in (("料", "料", "liào", "を確認してください。"), ("費", "费", "fèi", "は？"),
+                                              ("員", "员", "yuán", "が来た。"), ("中", "中", "zhōng", "です。"),
+                                              ("後", "后", "hòu", "に連絡してください。"), ("時", "时", "shí", "に確認します。")):
+                for word in (term + suffix, simple + zh):
+                    line = word + tail
+                    result = convert(line)
+                    self.assertTrue(result.spoken.startswith(py + reading + " "), (line, result.spoken))
+                    self.assertTrue(result.ruby.startswith(simple + zh + "[" + py + reading + "]"), line)
+                    self.assertTrue(lint(result.ruby).passed, line)
+                    self.assertEqual(to_tts_segments(line)[0].text, simple + zh)
+                    kanji = convert(word + "です。", ConvertOptions(script="shinjitai")).ruby
+                    self.assertNotIn("SHINJITAI_UNANNOTATED_KANGO", {i.code for i in lint(kanji).issues}, kanji)
+            self.assertEqual(convert(term + "費や配送費").spoken, py + "fèi や pèisòngfèi")
+            self.assertEqual(convert(term + "数えて").spoken, py + " かぞえて")
+            for native, reading in (("先", "さき"), ("元", "もと"), ("の後", "のあと"), ("の時", "のとき")):
+                line = term + native + "です。"
+                self.assertEqual(convert(line).spoken, py + " " + reading + "です。", line)
+            for longer in ("中止", "後半", "時間", "料金", "費用"):
+                self.assertIn(longer, [t.surface for t in convert(term + longer + "です。").tokens])
+        self.assertEqual(convert("部屋の中、その時").spoken, "へやのなか、そのとき")
+
+    def test_clock_noun_after_a_delivery_verb_is_not_a_clause_link(self) -> None:
+        for stem in ("受け取り", "受取り"):
+            for verb in ("送る", "渡す", "渡した", "届ける", "転送した", "郵送する"):
+                left = "手紙を" + stem
+                for noun in ("時計", "腕時計", "時刻表", "時代物", "時間割", "前売り券", "後輩の手紙"):
+                    line = left + "人に" + verb + noun + "を見た。"
+                    other = line.replace("人に", "、人に")
+                    self.assertEqual(convert(line).spoken, convert(other).spoken.replace("、", ""), line)
+                    self.assertIn("うけとりひと", convert(line).spoken)
+                    self.assertFalse(lint(line.replace("人", "人[rén]")).passed)
+                when = left + "人に" + verb + "時に伝票を見せた。"
+                self.assertIn("人[rén]", convert(when).ruby, when)
+                self.assertTrue(lint(convert(when).ruby).passed)
+        self.assertIn("うけとりひとに送るとけいを", convert("手紙を受け取り人に送る時計を修理した。").spoken)
+
     def test_delivery_can_modify_the_second_object(self) -> None:
         for stem in ("受け取り", "受取り"):
             left = "荷物を" + stem
@@ -778,15 +817,67 @@ class ConverterTests(unittest.TestCase):
 
     def test_length_of_service_before_kana_verbs(self) -> None:
         for tail in ("やらない。", "やりたい。", "やりたくない。", "やる。", "やれば", "やろう。", "やってきた。",
-                     "つづけたい。", "つづけています。", "つづけてきた。", "つとめました。", "いよう。", "しよう。"):
+                     "つづけたい。", "つづけています。", "つづけてきた。", "つとめました。", "いよう。", "しよう。",
+                       "がんばってきた。", "つとまらない。", "まかされている。", "ひきうけてきた。", "つとめあげた。", "ささえてきた。"):
             with self.subTest(tail=tail):
                 line = "私も審査員長く" + tail
                 self.assertEqual(convert(line).spoken, "わたしも shěncháyuán ながく" + tail)
                 self.assertEqual(to_tts_segments(line)[-1].text, "ながく" + tail)
                 self.assertTrue(lint("私も審査員[shěncháyuán]長く" + tail).passed)
                 self.assertFalse(lint("私も審査員長[shěncháyuánzhǎng]く" + tail).passed)
-        for tail in ("くやしいですか？", "くやまないで。", "くれぐれも", "くじを引いて。", "くるかな？"):
+        for tail in ("くやしいですか？", "くやまないで。", "くれぐれも", "くじを引いて。", "くるかな？", "くれた？", "くわしいね。", "くらいなら"):
             self.assertTrue(convert("審査員長" + tail).spoken.startswith("shěncháyuánzhǎng "))
+
+    def test_document_and_fee_with_a_following_adverb_or_adjective(self) -> None:
+        for noun, out, reading, tails in (
+            ("審査費", "审查费", "shěncháfèi", ("やすいね。", "やすくなった？", "やすかったよ！", "やすそう。", "やすければ", "やすすぎる。")),
+            ("報告書", "报告书", "bàogàoshū", ("きちんと読んでね。", "きょう出してね。", "きのう出した？", "きれいです。", "きっと届くよ。")),
+        ):
+            for tail in tails:
+                line = noun + tail
+                result = convert(line)
+                self.assertTrue(result.spoken.startswith(reading + " "), line)
+                self.assertTrue(result.ruby.startswith(out + "[" + reading + "]"), line)
+                self.assertEqual(to_tts_segments(line)[0].text, out)
+                self.assertTrue(lint(noun + "[" + reading + "]" + tail).passed, line)
+                self.assertEqual([i.span for i in lint(line).issues if i.code == "SHINJITAI_UNANNOTATED_KANGO"], [noun])
+        for tail in ("きたい。", "き直して。", "きはじめた。", "きました。", "きにくい。", "きながら"):
+            self.assertTrue(convert("報告書" + tail).spoken.startswith("bàogào かき"), tail)
+        for tail in ("やす。", "やした。", "やそう。", "やしてね。"):
+            self.assertEqual(convert("審査費" + tail).spoken, "shěnchá つい" + tail)
+
+    def test_collection_and_cost_after_a_complete_noun(self) -> None:
+        for noun, zh, suffix, py in (("報告書", "报告书", "集", "jí"), ("審査書", "审查书", "集", "jí"),
+                                     ("制服", "制服", "代", "dài"), ("洋服", "洋服", "代", "dài"), ("衣服", "衣服", "代", "dài")):
+            for form in (noun, zh):
+                line = form + suffix + "を確認してね。"
+                self.assertTrue(convert(line).spoken.split(" を")[0].endswith(py), line)
+                self.assertEqual(to_tts_segments(line)[0].text, zh + suffix)
+                self.assertTrue(lint(convert(line).ruby).passed, line)
+        for line in ("集めてね。", "集うとき", "制服代わりに", "洋服代えて", "報告書集めてね。", "報告書集まった。"):
+            self.assertNotIn("dài", convert(line).spoken, line)
+            self.assertNotIn("jí", convert(line).spoken, line)
+        self.assertEqual(convert("報告書集を読んだ。").spoken, "bàogàoshū jí を読んだ。")
+        self.assertEqual(convert("制服代を払った。").spoken, "zhìfú dài を払った。")
+        self.assertEqual(convert("洋服代払って。").spoken, "yángfú dài 払って。")
+        self.assertEqual(convert("服代って何？").spoken, "fú dài ってなに？")
+        self.assertEqual(convert("制服代金を").spoken, "zhìfú dàijīn を")
+        self.assertEqual(convert("報告書集計して。").spoken, "bàogàoshū jíjì して。")
+
+    def test_motion_with_focus_particles(self) -> None:
+        for focus in ("も", "だけ", "は", "だけは", "だけでも", "さえ", "まで", "でも", "こそ", "すら"):
+            for action in ("行った。", "いった。", "来てね。", "きたよ。", "行こう。"):
+                for stem in ("受取", "受取り", "受け取り"):
+                    for verb in ("助け", "探し"):
+                        line = "困っている" + stem + "人" + verb + "に" + focus + action
+                        other = line.replace("人", "人を")
+                        self.assertEqual(convert(line).spoken, convert(other).spoken.replace(" rén を", " rén "), line)
+                        self.assertTrue(lint(line.replace("人", "人[rén]")).passed, line)
+                        self.assertEqual(to_tts_segments(line)[1].text, "人")
+                self.assertIn("ひとだすけ", convert("趣味の人助けに" + focus + action).spoken)
+            for tail in ("興味がある。", "参加した。", "詳しい。", "いくらかかる？"):
+                line = "荷物を受け取り人助けに" + focus + tail
+                self.assertIn("うけとりひとだすけ", convert(line).spoken, line)
 
     def test_costs_and_other_on_suffixes_after_a_known_compound(self) -> None:
         for form, written, pinyin in (

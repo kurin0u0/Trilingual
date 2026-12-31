@@ -737,6 +737,20 @@
       }
     }
 
+    function clockHour(text, start) {
+      if (start && /[A-Za-z0-9０-９_]/.test(text[start - 1])) return null;
+      const match = text.slice(start, start + 4).match(/^([0-9０-９]{1,2})[時时](半)?/);
+      if (!match || KANJI_RE.test(text[start + match[0].length])) return null;
+      const hour = Number(match[1].normalize("NFKC"));
+      if (hour > 24) return null;
+      const digits = "零一二三四五六七八九";
+      const numeral = hour < 10 ? digits[hour] :
+        (hour >= 20 ? "二" : "") + "十" + (hour % 10 ? digits[hour % 10] : "");
+      const chars = [...(numeral + "時" + (match[2] || ""))];
+      if (!chars.every(c => CHARS[c])) return null;
+      return {surface: match[0], pinyin: chars.map(c => CHARS[c][1]).join("")};
+    }
+
     function segment(text, opts) {
       const tokens = [];
       let i = 0;
@@ -745,6 +759,13 @@
         const restAll = text.slice(i);
         const mp = restAll.match(PUNCT_RE);
         if (mp) { tokens.push({ surface: mp[0], stratum: "punct", bucket: "punct", output: mp[0] }); i += mp[0].length; continue; }
+        const clock = clockHour(text, i);
+        if (clock) {
+          const {surface, pinyin} = clock;
+          tokens.push(makeKangoTok(surface, {zh_simp: surface.replace("時", "时"), pinyin}, opts));
+          i += surface.length;
+          continue;
+        }
         const ml = restAll.match(LATIN_RE);
         if (ml) { tokens.push({ surface: ml[0], stratum: "foreign_latin", bucket: "en", output: ml[0], en: ml[0] }); i += ml[0].length; continue; }
 
@@ -1062,6 +1083,11 @@
         if (m.index < mixedEnd) continue;
         const kw = m[1];
         if (kw === "訳" && stripPythonSpace(m[2]) === "yì" && hasSVerbEnding(text.slice(m.index + m[0].length))) continue;
+        if (kw === "時" && [1, 2].some(width => {
+          const start = m.index - width;
+          const clock = start >= 0 && clockHour(text, start);
+          return clock && clock.surface === text.slice(start, m.index + 1) && clock.pinyin === stripPythonSpace(m[2]);
+        })) continue;
         if (JUKU[kw]) {
           issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0], message: `'${kw}' is ${JUKU[kw].kind} (${JUKU[kw].reading}), not on'yomi — keep it Japanese!` });
         }

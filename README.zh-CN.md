@@ -122,6 +122,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新记录
 
+### 2026-12-31 · 晚饭和钟点的读法（Astra）
+
+「晩ご飯」读 `wǎn ご fàn`，中间的「ご」保留日语。「午後3時」读 `wǔhòu sānshí`，「その時」仍读 `そのとき`。 [#36](https://github.com/kurin0u0/Trilingual/issues/36)
+
 ### 2026-12-31 · 翻译里的日常动作（Astra）
 
 「测试结束后，请把结果发过来」可以译成 `test が終わったら、结果を送ってください。` 两个动作都用日常说法，保留「结果」的音读和请求的礼貌语气。 [#34](https://github.com/kurin0u0/Trilingual/issues/34)

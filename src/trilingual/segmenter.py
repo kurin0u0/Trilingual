@@ -12,6 +12,7 @@ from .models import ConvertOptions, Stratum, Token
 _KANJI_RE = re.compile(r"[\u4E00-\u9FFF\u3400-\u4DBF々]")
 KATA_RUN_RE = re.compile(r"[\u30A1-\u30FA\u30FC]+")  # Katakana + prolonged sound mark ー
 _HIRA_RE = re.compile(r"[\u3041-\u3096\u309D-\u309F]")
+_CLOCK_RE = re.compile(r"(?<![A-Za-z0-9０-９_])([0-9０-９]{1,2})[時时](半)?")
 _LATIN_NUM_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_./:+#'-]*")
 _SPACE_PUNCT_RE = re.compile(r"[\s、。，．！？!?,.;:：；「」『』（）()［］\[\]【】…—―・\-\"'’”“\n\r\t]+")
 
@@ -379,6 +380,25 @@ def _fallback_kanji(run: str, lex: Lexicon, opts: ConvertOptions) -> list[Token]
     return tokens
 
 
+def clock_hour(text: str, start: int, lex: Lexicon) -> tuple[str, str] | None:
+    """Read 0–24時 and 時半 as clock units, excluding compounds such as 時間."""
+    match = _CLOCK_RE.match(text, start)
+    if not match or _KANJI_RE.match(text, match.end()):
+        return None
+    hour = int(match[1])
+    if hour > 24:
+        return None
+    digits = "零一二三四五六七八九"
+    if hour < 10:
+        numeral = digits[hour]
+    else:
+        numeral = ("二" if hour >= 20 else "") + "十" + (digits[hour % 10] if hour % 10 else "")
+    chars = numeral + "時" + (match[2] or "")
+    if not all(c in lex.kanji_chars for c in chars):
+        return None
+    return match[0], "".join(lex.kanji_chars[c][1] for c in chars)
+
+
 def segment(
     text: str,
     options: ConvertOptions | None = None,
@@ -402,7 +422,16 @@ def segment(
             i = m_punct.end()
             continue
 
-        # 2. Existing Latin words / numbers
+        # 2. Keep the number and 時 in the same voice, before Latin passthrough.
+        clock = clock_hour(text, i, lex)
+        if clock:
+            surface, pinyin = clock
+            entry = {"zh_simp": surface.replace("時", "时"), "pinyin": pinyin}
+            tokens.append(_make_kango_token(surface, entry, opts))
+            i += len(surface)
+            continue
+
+        # Existing Latin words / numbers
         m_latin = _LATIN_NUM_RE.match(text, i)
         if m_latin:
             span = m_latin.group(0)

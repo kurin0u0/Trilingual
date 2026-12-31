@@ -6,6 +6,7 @@ import json
 import unittest
 
 from trilingual.converter import convert
+from trilingual.linter import lint
 from trilingual.lexicon import Lexicon
 from trilingual.models import ConvertOptions
 from trilingual.tts import to_tts_segments
@@ -74,6 +75,50 @@ class ConverterTests(unittest.TestCase):
 
         self.assertEqual(convert("部屋の中に").spoken, "へやのなかに")
 
+    def test_meal_readings_follow_morphemes(self) -> None:
+        for surface, spoken in [
+            ("ご飯", "ご fàn"), ("朝ご飯", "あさご fàn"),
+            ("昼ご飯", "ひるご fàn"), ("晩ご飯", "wǎn ご fàn"),
+        ]:
+            with self.subTest(surface=surface):
+                self.assertEqual(convert(surface).spoken, spoken)
+        self.assertEqual(convert("晩ご飯").ruby, "晚[wǎn]ご饭[fàn]")
+        self.assertEqual(convert("晩ご飯", ConvertOptions(mixed="keep-ja")).spoken, "ばんごはん")
+        self.assertEqual(
+            [(s.bucket, s.text) for s in to_tts_segments("晩ご飯")],
+            [("zh", "晚"), ("ja", "ご"), ("zh", "饭")],
+        )
+        self.assertNotIn("fàn", convert("飯を食べる。").spoken)
+
+    def test_numeric_hours_preserve_native_time_and_durations(self) -> None:
+        self.assertEqual(convert("午後3時").natural, "午后 3时")
+        self.assertEqual(convert("午後3時").spoken, "wǔhòu sānshí")
+        for surface, spoken in [
+            ("午前０９時半", "wǔqián jiǔshíbàn"), ("00時", "língshí"),
+            ("10時", "shíshí"), ("12時", "shíèrshí"), ("20時", "èrshíshí"),
+            ("２４時", "èrshísìshí"), ("3时", "sānshí"),
+            ("その時", "そのとき"), ("3時間", "3 shíjiān"), ("3時計", "3 とけい"),
+        ]:
+            with self.subTest(surface=surface):
+                self.assertEqual(convert(surface).spoken, spoken)
+        for surface in ("25時", "123時", "１２３時", "A3時", "A３時"):
+            with self.subTest(surface=surface):
+                self.assertFalse(any(t.pinyin for t in convert(surface).tokens))
+        lex = Lexicon.load()
+        del lex.kanji_chars["時"]
+        self.assertEqual(convert("3時", lexicon=lex).spoken, "3 とき")
+        opts = ConvertOptions(script="shinjitai", pinyin="inline")
+        result = convert("午後3時です。", opts)
+        self.assertEqual(result.ruby, "午後[wǔhòu]3時[sānshí]です。")
+        self.assertTrue(lint(result.ruby).passed)
+        self.assertTrue(lint(result.natural).passed)
+        for example in ("その時[shí]です。", "3時[sìshí]です。", "123時[sānshí]です。"):
+            self.assertFalse(lint(example).passed)
+        self.assertEqual(
+            [(s.bucket, s.text) for s in to_tts_segments("午後3時です。", opts)],
+            [("zh", "午后3时"), ("ja", "です。")],
+        )
+
     def test_literal_on_mixed_readings(self) -> None:
         opts = ConvertOptions(mixed="literal-on")
         word = convert("職場", opts)
@@ -84,12 +129,15 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(convert("職場", original_script).natural, "職場")
         self.assertEqual(to_tts_segments("職場", original_script)[0].text, "职场")
 
-        for surface in Lexicon.load().mixed_readings:
+        for surface, entry in Lexicon.load().mixed_readings.items():
             with self.subTest(surface=surface):
                 result = convert(surface, opts)
                 parts = result.tokens[0].subtokens
                 self.assertEqual("".join(part.surface for part in parts), surface)
-                self.assertNotEqual(result.spoken, convert(surface).spoken)
+                if any(p["type"] == "kun" for p in entry["parts"]):
+                    self.assertNotEqual(result.spoken, convert(surface).spoken)
+                else:
+                    self.assertEqual(result.spoken, convert(surface).spoken)
                 for part in parts:
                     if part.surface == "ご":
                         self.assertEqual(part.stratum.language_bucket, "ja")

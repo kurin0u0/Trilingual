@@ -122,6 +122,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 
 ## 更新履歴
 
+### 2026-12-31 · 食事と時刻の読み分け（Astra）
+
+「晩ご飯」は `wǎn ご fàn` と読み、「ご」は日本語のままです。「午後3時」は `wǔhòu sānshí`、「その時」は `そのとき` と読み分けます。 [#36](https://github.com/kurin0u0/Trilingual/issues/36)
+
 ### 2026-12-31 · 翻訳で使う日常の動詞（Astra）
 
 「When the test ends, please send the results.」は `test が終わったら、结果を送ってください。` と訳せます。「結果」は中国語で読み、動詞には身近な表現を使いながら丁寧さを保ちます。 [#34](https://github.com/kurin0u0/Trilingual/issues/34)

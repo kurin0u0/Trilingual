@@ -38,9 +38,10 @@ language ability. No translation service or installation is needed.
    If using a converter, give it **only Japanese prose**. Keep protected
    spans outside the tool and restore them in their grammatical positions.
    Check readings in context even when the tool gives no warning. For
-   example, 時 in 3時 is the clock suffix じ (on’yomi), so it takes a
-   Mandarin reading. The native とき has a different use. Resolve unknown
-   terms and apply the same rules by hand without tools.
+   example, 午後3時 reads `wǔhòu sānshí`, その時 reads `そのとき` and
+   3時間 expresses duration. The tool recognizes one or two digits
+   (0–24) followed by 時 or 時半 outside longer kanji compounds. Review
+   other time expressions by hand. Apply the same rules without tools.
    The default literal reading applies to Japanese
    vocabulary *after* translation. Chinese 勉强 in 别勉强自己 means pushing
    yourself. Japanese 勉強 means studying.
@@ -93,6 +94,8 @@ The user sees only the last column.
 
 | Source | Original | Japanese draft | View | Result |
 | --- | --- | --- | --- | --- |
+| zh | 研讨会将于下午3点开始。 | セミナーは午後3時に始まります。 | natural | seminar は午后 3时に始まります。 |
+| zh | 今天晚饭吃披萨吧！ | 今日の晩ご飯、ピザにしようよ！ | spoken | きょうの wǎn ご fàn、pizza にしようよ！ |
 | zh | 测试结束后，请把结果发过来。 | テストが終わったら、結果を送ってください。 | natural | test が終わったら、结果を送ってください。 |
 | mixed | テストが終了したら、请把结果发过来。 | テストが終了したら、結果を送ってください。 | natural | test が终了したら、结果を送ってください。 |
 | ja | テストが終了したら、結果を送信してください。 | テストが終了したら、結果を送信してください。 | natural | test が终了したら、结果を送信してください。 |

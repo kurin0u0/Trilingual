@@ -1013,6 +1013,20 @@
       "pos": "noun"
     },
     {
+      "surface": "午前",
+      "reading": "ごぜん",
+      "zh_simp": "午前",
+      "pinyin": "wǔqián",
+      "pos": "noun"
+    },
+    {
+      "surface": "午後",
+      "reading": "ごご",
+      "zh_simp": "午后",
+      "pinyin": "wǔhòu",
+      "pos": "noun"
+    },
+    {
       "surface": "時間",
       "reading": "じかん",
       "zh_simp": "时间",

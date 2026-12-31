@@ -160,6 +160,31 @@ test("speech requires a confirmed local voice for every language before speaking
   }
 });
 
+test("the meal prefix stays Japanese between two Mandarin readings", () => {
+  const ui = studio();
+  ui.inputJa.set("ご飯、朝ご飯、昼ご飯、晩ご飯");
+  assert.match(ui.spokenOutput.textContent, /ご fàn、あさご fàn、ひるご fàn、wǎn ご fàn$/);
+  ui.inputJa.set("晩ご飯");
+  assert.match(ui.ssmlOutput.textContent, /zh-CN">晚<.*ja-JP">ご<.*zh-CN">饭</);
+  ui.optMixed.value = "keep-ja";
+  ui.inputJa.set("晩ご飯");
+  assert.match(ui.spokenOutput.textContent, /ばんごはん$/);
+});
+
+test("numeric hours use Mandarin without changing native time or a duration", () => {
+  const ui = studio();
+  ui.optScript.value = "shinjitai";
+  ui.inputJa.set("午後3時です。午前０９時半、12時、24時、その時、3時間、3時計");
+  assert.match(ui.spokenOutput.textContent, /wǔhòu sānshí です。wǔqián jiǔshíbàn、shíèrshí、èrshísìshí、そのとき、3 shíjiān、3 とけい$/);
+  assert.match(ui.ssmlOutput.textContent, /zh-CN">午后3时<.*ja-JP">です。/);
+  ui.inputJa.set("25時、123時、１２３時、A3時、A３時");
+  assert.doesNotMatch(ui.spokenOutput.textContent, /shí/);
+  ui.lintInput.set("午後[wǔhòu]3時[sānshí]です。午前(wǔqián)１１時(shíyīshí)です。");
+  assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+  ui.lintInput.set("その時[shí]です。3時[sìshí]です。123時[sānshí]です。");
+  assert.equal(ui.lintIssues.innerHTML.match(/WRONG_JUKUJIKUN_PINYIN/g).length, 3);
+});
+
 test("literal-on gives kanji Mandarin readings but leaves kana in Japanese", () => {
   const ui = studio();
   ui.optMixed.value = "literal-on";

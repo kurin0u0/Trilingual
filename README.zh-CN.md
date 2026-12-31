@@ -34,7 +34,7 @@
 npx skills@1.12.2 add kurin0u0/Trilingual --skill trilingual
 ```
 
-**翻成三语并用**　试试「用 $trilingual 把『今天的会上能确认吗？』翻成三语并用」。你会得到类似 `今日の meeting で确认できますか？` 的译文，原文的问句仍是问句。仓库里的 Skill 支持中文、英文、日文及三者混写，默认只给一份自然版。想看读音可以指定注音版或跟读版。语义翻译由 Agent 完成，命令行转换器仍以日文为输入。见[带格式的翻译示例](skills/trilingual/references/translation.md)。
+**翻成三语并用**　试试「用 $trilingual 把『今天的会上能确认吗？』翻成三语并用」。你会得到类似 `今日の meeting で确认できますか？` 的译文，原文的问句仍是问句。仓库里的 Skill 支持中文、英文、日文及三者混写，默认只给一份自然版。想看读音可以指定注音版或跟读版。语义翻译由 Agent 完成，命令行转换器仍以日文为输入。翻译中英文时，如果意思和语气都合适，优先选日语里常用的外来名词。团队碰头可以用 `meeting`，日文原句中的「会議」仍读作「会议」。见[带格式的翻译示例](skills/trilingual/references/translation.md)。
 
 **混说听写（预览）**　在能读取录音的 Agent 中使用本分支的 Skill，附上录音并说「用 $trilingual 按原话听写，保留中英日混说，标出听不清的词」。例如「明天的 code review は何時ですか？」应保留三种文字和原先的语序。如果键盘只把听写稿交给 Agent，它只能提示疑点，无法回听原音。已有本地 SenseVoice 的用户还可以用[听写指南](skills/trilingual/references/dictation.md)里的可选 WAV 脚本，不需要部署服务。如果说话时用的是日语语法，可以补充「请回听日语助词和句尾」，即使大部分词是中文也可以。
 
@@ -121,6 +121,10 @@ PYTHONPATH=src python3 -m trilingual serve --port 8765
 采用 [MIT](LICENSE) 许可证。
 
 ## 更新记录
+
+### 2026-12-31 · 翻译中的外来词选择（Astra）
+
+试试翻译「今天开会时，咱们确认一下明天的日程吧」。可以译成 `今日の meeting で、明日の schedule を确认しよう。` 英文用多少取决于语境。 [#32](https://github.com/kurin0u0/Trilingual/issues/32)
 
 ### 2026-12-29 · 混说听写中的短词复听（Astra）
 

@@ -38,7 +38,9 @@ class TranslationSkillTests(unittest.TestCase):
                         [sys.executable, "-ISB", "-X", "utf8", str(tool), "convert", "--format", "json"],
                         input=draft, cwd=tmp, capture_output=True, encoding="utf-8", check=True,
                     )
-                    self.assertEqual(json.loads(result.stdout)[view], expected)
+                    conversion = json.loads(result.stdout)
+                    self.assertEqual(conversion[view], expected)
+                    self.assertEqual(conversion["stats"]["unresolved_tokens"], 0)
                     languages.add(language)
                     views.add(view)
             self.assertEqual(languages, {"zh", "en", "ja", "mixed"})

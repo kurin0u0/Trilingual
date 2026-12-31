@@ -39,3 +39,43 @@ PYTHONPATH=src python3 -m unittest discover -s tests -p test_translation.py -v
 - 原句加上 `to avoid the ball` 时，直接译出俯身躲球的动作。第二组另外九项复核了条件与否定、问句、嵌入命令、分别翻译、注音、混排、范围外正文、缺文与列表，结果符合预期。
 
 在临时项目用 Codex 客户端的 `skills/list` 确认唯一启用的同名 Skill 带有翻译描述。此项只检查发现与加载。
+
+## 2026-12-31 · 翻译选词 [#32](https://github.com/kurin0u0/Trilingual/issues/32)
+
+T2、T4 对照下列预先拟定的日语稿。A 较多用原有汉语词或和语，B 试用常见外来名词。第二句指日历上的会议安排，第四句指软件缺陷。最后六句保留原选择，检查个人打算、惯用动作、日语原句、和语、否定及混写。版式与术语需另行核对。T6 沿用安装测试，扩展[示例表](../../skills/trilingual/references/translation.md)并检查未解析词。
+
+| 原文 | A 稿 | B 稿 |
+| --- | --- | --- |
+| 今天开会时，咱们确认一下明天的日程吧。 | 今日の会議で、明日の予定を確認しよう。 | 今日のミーティングで、明日のスケジュールを確認しよう。 |
+| 请确认明天的会议安排。 | 明日の会議の予定を確認してください。 | 明日の会議スケジュールを確認してください。 |
+| I'll explain the code review results at tomorrow's meeting. | コードレビューの結果は、明日の会議で説明します。 | コードレビューの結果は、明日のミーティングで説明します。 |
+| 咱们查查这个程序错误的原因吧。 | この不具合の原因を調べよう。 | このバグの原因を調べよう。 |
+| Please change the button layout. | ボタンの配置を変更してください。 | ボタンのレイアウトを変更してください。 |
+| 我们一起吃午饭吧。 | 一緒に昼ご飯を食べよう。 | 一緒にランチを食べよう。 |
+| 明天我打算和朋友去看电影。 | 明日は友達と映画を見に行く予定です。 | 同左 |
+| If you can’t log in, please get in touch. | ログインできなかったら、連絡してください。 | 同左 |
+| 明日の会議で確認します。 | 明日の会議で確認します。 | 同左 |
+| 我在房间里给朋友写了封信。 | 部屋で友達に手紙を書いたよ。 | 同左 |
+| Please don't run the tests yet. | まだテストを実行しないでください。 | 同左 |
+| 明日の会議で、请说明结果。 | 明日の会議で、結果を説明してください。 | 同左 |
+
+用默认词库按句统计。连续英文算一段，所以 code review 有两个词、一个英文段。每句相邻语种段间计一次切换，句间不计。下列命令在仓库根目录运行。
+
+```sh
+PYTHONPATH=src python3 - <<'PY'
+from pathlib import Path
+from trilingual import to_tts_segments
+
+doc = Path("docs/text-translation/tdd-astra.md").read_text(encoding="utf-8")
+table = next(block for block in doc.split("\n\n") if block.startswith("| 原文 | A 稿 |"))
+rows = [[c.strip() for c in line.strip("|").split("|")] for line in table.splitlines()[2:]]
+for col in (1, 2):
+    sentences = [to_tts_segments(row[1] if row[col] == "同左" else row[col]) for row in rows]
+    english = [s.text for spans in sentences for s in spans if s.bucket == "en"]
+    print(sum(len(text.split()) for text in english), len(english), sum(len(s) - 1 for s in sentences))
+PY
+```
+
+12 组中，英文词数从 5 到 12，英文段从 4 到 11，切换从 50 到 51。第二句用「会議スケジュール」少切换一次，第六句用「ランチ」多切换两次，其余不变。数字仅描述这批候选稿。不能据此推断宿主采用率、听感或通用翻译质量，也不把它们用作输出目标。
+
+根据审阅反馈，用「総会」举例说明正式会议的选词，补测其注音。安装测试按所选视图回放 15 条指南示例，独立脚本与 wheel 均未出现未解析词。「無理」仍有预期的同形异义提示。短指令共 1395 个字符，与聊天配方一致。本地回归通过 Python 95 项、Studio 29 项、黄金用例 52 条。wheel 与独立 Skill 的 MCP 检查各通过五个工具，依赖仍提示 `lifespan` 类型标注警告。本轮脚本检查不判断宿主是否选对词。

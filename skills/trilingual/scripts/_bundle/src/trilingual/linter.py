@@ -36,6 +36,10 @@ def _mixed_annotations(text: str, lex: Lexicon) -> list[str]:
             opts = ConvertOptions(script=script, mixed="literal-on")
             for surface, entry in lex.mixed_readings.items():
                 parts = make_mixed_token(surface, entry, opts).subtokens
+                # Validate recipient suffixes at their exact positions below.
+                # A literal-on prefix must never mask the 人 in 人混み.
+                if parts and parts[-1].surface in ("人", "人数"):
+                    continue
                 if sum(bool(p.pinyin) for p in parts) < 2:
                     continue
                 word = "".join(

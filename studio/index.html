@@ -612,13 +612,11 @@
     const FOREIGN_ATEJI = {"珈琲":["coffee","Ateji for コーヒー"],"煙草":["tobacco","Ateji for タバコ"],"倶楽部":["club","Ateji for クラブ"],"硝子":["glass","Ateji for ガラス"],"麦酒":["beer","Ateji for ビール"]};
 
     // Don't split nouns before しか, すら, かな, くらい or けど.
-    const VERB_END = "(?=$|[^ぁ-ゖ]|[かがけことなねのよわぞんし]|まで|ため|べき|つもり|って)";
+    const GODAN_A = "(?:な(?:い|く|かっ|け|きゃ)|[ずれせぬん])";
     const REVIEW_VERB_RE = new RegExp("^(?:"
-      + "書(?:い[たて]|く" + VERB_END + "|き(?:ま[すしせ]|た[いかく]|ながら|直|始|続|込|方|[、。])"
-      + "|け(?:[ばるたてず]|な[いかく]|ま[すしせ]|$|[！!。])|か(?:な(?:い|く|かっ|けれ|きゃ)|[ずれせぬ])|こう)"
-      + "|(?:外|表|費や)(?:す" + VERB_END + "|し(?:[たて、。]|ちゃ|ま[すしせ]|ながら|そう|続|直)"
-      + "|せ(?:[ばるたてず]|な[いかく]|ま[すしせ])|さ(?:な(?:い|く|かっ|けれ|きゃ)|[ずれせぬ])|そう)"
-      + "|外れ(?:[るたてずな]|ま[すしせ])|上(?:が[らりるれろっ]|げ(?:[るたてずな]|ま[すしせ])))");
+      + "書(?:い(?:[たてと]|ちゃ|ちま)|き(?!っと|れい)|け(?!ど|れど|っこう)|く(?!ださ|れ|らい)|か" + GODAN_A + "|こ[うっ])"
+      + "|(?:外|表|費や)(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ" + GODAN_A + "|そ[うっ])"
+      + "|外れ|上(?:が[らりるれろっ]|げ))");
     const REVIEW_VERB_STEMS = {"書":"か", "外":"はず", "表":"あらわ", "上":"あ", "費":"つい"};
     // 額 and 数 need a whole-word match, e.g. 審査員数. Keep 一応数 native.
     const ON_SUFFIXES = "料費用制式権室部課法別分";
@@ -713,18 +711,24 @@
       };
     };
 
+    const RECIPIENT_FOLLOWERS = [...GRAMMAR_FOLLOWERS,
+      "さん", "さま", "くん", "ちゃん", "どの", "あて", "むけ", "ばらい", "はらい",
+      "たち", "ら", "すら", "ばかり", "くらい", "ぐらい", "こそ", "ひとり", "ふたり",
+      "あたり", "いる", "いま", "いない", "いらっしゃ", "わか", "または", "および", "もしくは",
+    ];
     function startsPersonWord(text, pos) {
       for (let end = pos + 2; end <= Math.min(text.length, pos + MAX_LEN); end++) {
         if (ALL_MULTI.has(text.slice(pos, end))) return true;
       }
-      // Preserve native stems with okurigana, e.g. 人知れず.
-      return KANJI_RE.test(text[pos + 1]) && !ON_SUFFIXES.includes(text[pos + 1])
-        && !startsGrammar(text.slice(pos + 2));
+      // Only direct kana, e.g. 人づかい. Keep 受取人宛て and 受取人払い.
+      return HIRA_RE.test(text[pos + 1]) && !RECIPIENT_FOLLOWERS.some(s => text.startsWith(s, pos + 1));
     }
 
     function matchCurated(text, start, opts) {
       for (let len = Math.min(MAX_LEN, text.length - start); len >= 2; len--) {
         const surface = text.slice(start, start + len);
+        // Don't read 制服部門 or 洋服部分 as the surname 服部.
+        if (surface === "服部" && /[門分品署材屋隊]/.test(text[start + len])) continue;
         if (JUKU[surface]) {
           const e = JUKU[surface];
           const stratum = (e.kind === "jukujikun" || e.kind === "ateji") ? "ja_jukujikun" : "ja_kun";
@@ -851,6 +855,11 @@
             if (ONE_KANJI_VERBS[run] && (run === "訳" ? hasSVerbEnding(rest) : ON_VERB_ENDINGS.some(e => rest.startsWith(e)))) {
               const [zh, py] = ONE_KANJI_VERBS[run];
               tokens.push({ surface: run, stratum: "zh_onyomi", bucket: "zh", output: opts.script === "simplified" ? zh : run, pinyin: py, zh_simp: zh, note: "Single-kanji on'yomi verb stem" });
+              i = j; continue;
+            }
+            // 服って and 服すら keep fú. The surname 服部 matched earlier.
+            if (run === "服" && KANGO[run]) {
+              tokens.push(makeKangoTok(run, KANGO[run], opts));
               i = j; continue;
             }
             if (rest && HIRA_RE.test(rest[0]) && !startsGrammar(rest)) {
@@ -1074,6 +1083,8 @@
     for (const script of ["simplified", "shinjitai"]) {
       for (const [surface, entry] of Object.entries(MIXED)) {
         const parts = makeMixedTok(surface, entry, {script, mixed: "literal-on"}).subtokens;
+        // Always validate recipient suffixes against the actual word boundary.
+        if (["人", "人数"].includes(parts.at(-1)?.surface)) continue;
         if (parts.filter(p => p.pinyin).length < 2) continue;
         for (const [left, right] of ["()", "[]"]) {
           mixedAnnotations.add(parts.map(p => p.pinyin ? p.output + left + p.pinyin + right : p.output).join(""));

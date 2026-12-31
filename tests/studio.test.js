@@ -212,7 +212,7 @@ test("invitations and reminders preserve the language of each reading", () => {
   assert.match(ui.richOutput.innerHTML, /服<rt>fú</);
   assert.match(ui.ssmlOutput.textContent, /en-US">casual<.*ja-JP">な<.*zh-CN">服<.*ja-JP">でいいよ！</);
   ui.inputJa.set("服部さんの服");
-  assert.match(ui.ssmlOutput.textContent, /ja-JP">服部さんの<.*zh-CN">服</);
+  assert.match(ui.ssmlOutput.textContent, /ja-JP">はっとりさんの<.*zh-CN">服</);
   ui.lintInput.set("午後[wǔhòu]3時[sānshí]に受け取り人[rén]と受取り人(rén)を確認してね。");
   assert.doesNotMatch(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
   ui.lintInput.set("受け取り人[rén]と人[rén]と受取り人(rěn)と受け取り、人[rén]です。");
@@ -233,6 +233,7 @@ test("recipient readings stop before native words starting with 人", () => {
   ui.optRuby.checked = true;
   for (const stem of ["受け取り", "受取り", "受取"]) {
     for (const [word, reading] of [["人混み", "ひとごみ"], ["人ごみ", "ひとごみ"],
+                                   ["人づて", "ひとづて"], ["人しれず", "ひとしれず"],
                                    ["人差し指", "ひとさしゆび"], ["人通り", "ひとどおり"]]) {
       ui.inputJa.set(stem + word);
       assert.ok(ui.ssmlOutput.textContent.includes('ja-JP">うけとり' + reading + '<'));
@@ -240,11 +241,54 @@ test("recipient readings stop before native words starting with 人", () => {
       ui.lintInput.set(stem + "人[rén]" + word.slice(1) + "です。");
       assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
     }
-    ui.inputJa.set(stem + "人知れず");
-    assert.doesNotMatch(ui.ssmlOutput.textContent, /zh-CN/);
+    for (const word of ["人知れず", "人づかい", "人まね"]) {
+      ui.inputJa.set(stem + word);
+      assert.doesNotMatch(ui.ssmlOutput.textContent, /zh-CN/);
+    }
     ui.inputJa.set(stem + "人用");
     assert.match(ui.spokenOutput.textContent, /うけとり rén yòng/);
   }
+});
+
+test("recipient annotations require the recipient at the original position", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const [stem, literal] of [["受取", "受取[shòuqǔ]"], ["受取り", "受[shòu]取[qǔ]り"],
+                                  ["受け取り", "受[shòu]け取[qǔ]り"]]) {
+    for (const tail of ["宛てに送る。", "払いです。", "向けの案内です。", "さんです。", "って誰？", "すらいない。", "あてです。", "です。"]) {
+      ui.inputJa.set(stem + "人" + tail);
+      assert.match(ui.spokenOutput.textContent, /うけとり rén /);
+      assert.match(ui.ssmlOutput.textContent, /zh-CN">人</);
+      for (const prefix of [stem, literal]) {
+        ui.lintInput.set(prefix + "人[rén]" + tail);
+        assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+      }
+    }
+    for (const tail of ["混みです。", "知れず。", "差し指です。", "づてに聞く。"]) {
+      const bad = "荷物を" + literal + "人[rén]" + tail;
+      for (const line of [bad, bad.replaceAll("[", "(").replaceAll("]", ")")]) {
+        ui.lintInput.set(line);
+        assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+      }
+    }
+  }
+});
+
+test("服 takes Mandarin before particles and stays Japanese in 服部", () => {
+  const ui = studio();
+  for (const tail of ["っていいよね。", "すらない。", "ばかりです。", "しかない。", "くらい"]) {
+    ui.inputJa.set("服" + tail);
+    assert.ok(ui.spokenOutput.textContent.endsWith("fú " + tail));
+    assert.match(ui.ssmlOutput.textContent, /zh-CN">服</);
+  }
+  ui.inputJa.set("服部です。");
+  assert.match(ui.spokenOutput.textContent, /はっとりです。$/);
+  ui.inputJa.set("制服部門と洋服部分。衣服、服装、服部門");
+  assert.match(ui.spokenOutput.textContent, /zhìfú bùmén と yángfú bùfen。yīfu、fúzhuāng、fú bùmén$/);
+  ui.inputJa.set("カジュアルな服ってどう？");
+  assert.match(ui.spokenOutput.textContent, /casual な fú ってどう？$/);
+  ui.inputJa.set("着て帰ってね。");
+  assert.doesNotMatch(ui.ssmlOutput.textContent, /zh-CN/);
 });
 
 test("count, deadline and review suffixes respect neighboring words", () => {
@@ -368,6 +412,21 @@ test("particles after review nouns are distinct from verb endings", () => {
   }
   ui.inputJa.set("審査書きます。審査書かない。審査書く。審査書けば。審査外さない。審査表した。");
   assert.match(ui.spokenOutput.textContent, /shěnchá かきます。shěnchá かかない。shěnchá かく。shěnchá かけば。shěnchá はずさない。shěnchá あらわした。$/);
+});
+
+test("compound verbs and casual contractions keep 書 in the verb", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const ending of ["き終わった？", "きに行く。", "き終えたよ。", "けそう？", "いといてね！", "いちゃった", "くだけ",
+                        "きなさい", "き直して", "ければ", "かなくて", "こうよ", "くつもり"]) {
+    ui.inputJa.set("報告書" + ending);
+    assert.match(ui.richOutput.innerHTML, /报告<rt>bàogào</);
+    assert.match(ui.spokenOutput.textContent, /bàogào か/);
+    assert.match(ui.ssmlOutput.textContent, /zh-CN">报告<.*ja-JP">か/);
+    ui.lintInput.set("報告書" + ending);
+    assert.ok(ui.lintIssues.innerHTML.includes("<code>報告</code>"));
+    assert.ok(!ui.lintIssues.innerHTML.includes("<code>報告書</code>"));
+  }
 });
 
 test("morning and meal suffixes leave 中止 and native 中 intact", () => {

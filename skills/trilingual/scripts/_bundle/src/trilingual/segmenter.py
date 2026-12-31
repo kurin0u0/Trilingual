@@ -22,13 +22,12 @@ COMPOUND_BOUNDARY_RE = re.compile(r"(?:[中書书表]|食[後后]|査[後会時�
 
 # Require evidence of a verb after an omitted を. The start of しか, すら,
 # かな, くらい or けど alone must not split a compound such as 報告書.
-_VERB_END = r"(?=$|[^ぁ-ゖ]|[かがけことなねのよわぞんし]|まで|ため|べき|つもり|って)"
+_GODAN_A = r"(?:な(?:い|く|かっ|け|きゃ)|[ずれせぬん])"
 REVIEW_VERB_RE = re.compile(
-    rf"書(?:い[たて]|く{_VERB_END}|き(?:ま[すしせ]|た[いかく]|ながら|直|始|続|込|方|[、。])"
-    r"|け(?:[ばるたてず]|な[いかく]|ま[すしせ]|$|[！!。])|か(?:な(?:い|く|かっ|けれ|きゃ)|[ずれせぬ])|こう)"
-    rf"|(?:外|表|費や)(?:す{_VERB_END}|し(?:[たて、。]|ちゃ|ま[すしせ]|ながら|そう|続|直)"
-    r"|せ(?:[ばるたてず]|な[いかく]|ま[すしせ])|さ(?:な(?:い|く|かっ|けれ|きゃ)|[ずれせぬ])|そう)"
-    r"|外れ(?:[るたてずな]|ま[すしせ])|上(?:が[らりるれろっ]|げ(?:[るたてずな]|ま[すしせ]))"
+    # き and け can take another verb or auxiliary, as in 書き終わる and 書けそう.
+    rf"書(?:い(?:[たてと]|ちゃ|ちま)|き(?!っと|れい)|け(?!ど|れど|っこう)|く(?!ださ|れ|らい)|か{_GODAN_A}|こ[うっ])"
+    rf"|(?:外|表|費や)(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ{_GODAN_A}|そ[うっ])"
+    r"|外れ|上(?:が[らりるれろっ]|げ)"
 )
 _REVIEW_VERB_STEMS = {"書": "か", "外": "はず", "表": "あらわ", "上": "あ", "費": "つい"}
 
@@ -334,20 +333,31 @@ def make_mixed_token(surface: str, entry: dict[str, Any], options: ConvertOption
     )
 
 
+# Direct kana can be a particle, honorific or another suffix on the recipient.
+_RECIPIENT_FOLLOWERS = _GRAMMAR_FOLLOWERS + (
+    "さん", "さま", "くん", "ちゃん", "どの", "あて", "むけ", "ばらい", "はらい",
+    "たち", "ら", "すら", "ばかり", "くらい", "ぐらい", "こそ", "ひとり", "ふたり",
+    "あたり", "いる", "いま", "いない", "いらっしゃ", "わか", "または", "および", "もしくは",
+)
+
+
 def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
     """Distinguish 受け取り + 人混み from 受け取り人 + 用."""
     if any(text[pos:end] in lex.all_surfaces
            for end in range(pos + 2, min(len(text), pos + lex.max_surface_len) + 1)):
         return True
-    # Keep the normal okurigana guard for unknown native stems like 人知れず.
-    return bool(_KANJI_RE.match(text, pos + 1) and text[pos + 1] not in _ON_SUFFIXES
-                and not _starts_with_grammar_follower(text, pos + 2))
+    # 人づかい may have no entry. Only examine kana directly on 人,
+    # since the kana in 受取人宛て and 受取人払い belong to 宛 and 払.
+    return bool(_HIRA_RE.match(text, pos + 1) and not text.startswith(_RECIPIENT_FOLLOWERS, pos + 1))
 
 
 def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) -> Token | None:
     """Longest curated match of at least two characters, including mixed scripts."""
     for length in range(min(lex.max_surface_len, len(text) - start), 1, -1):
         word = text[start : start + length]
+        # In 制服部門 or 洋服部分, 部 starts the next word, not a surname.
+        if word == "服部" and text.startswith(("門", "分", "品", "署", "材", "屋", "隊"), start + length):
+            continue
         if word in lex.jukujikun_kun:
             entry = lex.jukujikun_kun[word]
             kind = entry.get("kind", "kun_compound")
@@ -577,6 +587,13 @@ def segment(
                             note="Single-kanji on'yomi verb stem",
                         )
                     )
+                    i = j
+                    continue
+
+                # Standalone 服 is on'yomi even before colloquial って or すら.
+                # Names like 服部 already matched as whole words.
+                if run == "服" and run in lex.kango_onyomi:
+                    tokens.append(_make_kango_token(run, lex.kango_onyomi[run], opts))
                     i = j
                     continue
 

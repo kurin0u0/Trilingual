@@ -2624,6 +2624,41 @@
       "pos": "noun"
     },
     {
+      "surface": "制服",
+      "reading": "せいふく",
+      "zh_simp": "制服",
+      "pinyin": "zhìfú",
+      "pos": "noun"
+    },
+    {
+      "surface": "洋服",
+      "reading": "ようふく",
+      "zh_simp": "洋服",
+      "pinyin": "yángfú",
+      "pos": "noun"
+    },
+    {
+      "surface": "衣服",
+      "reading": "いふく",
+      "zh_simp": "衣服",
+      "pinyin": "yīfu",
+      "pos": "noun"
+    },
+    {
+      "surface": "服装",
+      "reading": "ふくそう",
+      "zh_simp": "服装",
+      "pinyin": "fúzhuāng",
+      "pos": "noun"
+    },
+    {
+      "surface": "部門",
+      "reading": "ぶもん",
+      "zh_simp": "部门",
+      "pinyin": "bùmén",
+      "pos": "noun"
+    },
+    {
       "surface": "審査",
       "reading": "しんさ",
       "zh_simp": "审查",

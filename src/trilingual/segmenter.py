@@ -49,18 +49,20 @@ def compound_continuation(word: str) -> re.Pattern[str]:
     return _NOUN_CONTINUATIONS.get(word[-1], _KANJI_RE)
 
 
-# Require evidence of a verb after an omitted を. The start of しか, すら,
+# Require evidence of a predicate after an omitted を. The start of しか, すら,
 # かな, くらい or けど alone must not split a compound such as 報告書.
 _GODAN_A = r"(?:な(?:い|く|かっ|け|きゃ)|ね[ばえぇー]|にゃ|ざ[るらりれ]|され|[ずれせぬん])"
 # くんない contracts くれない. Distinguish いただけない from 書いた + だけなのに.
 _DOCUMENT_REQUEST = r"(?:く(?:ださ|れ|らい|ん(?:な(?:い|く|かっ|けれ|きゃ)|ね))|いただ(?:[いかきくこ]|け(?:[るまれたてずぬん]|そう|な(?:い|く|かっ|け|きゃ|さそう))))"
-REVIEW_VERB_RE = re.compile(
+REVIEW_PREDICATE_RE = re.compile(
     # き and け can take another verb or auxiliary, as in 書き終わる and 書けそう.
     rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:[たてと]|ちゃ|ちま)|き(?!っと|れい)|け(?!ど|れど|っこう)|く|か{_GODAN_A}|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
     rf"|(?:外|表|費や)(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ{_GODAN_A}|そ(?=$|[^ぁ-ゖ]|[うっかよね]))"
+    # 審査員 + 長く is distinct from the title 審査員長 in 審査員長いますか.
+    r"|長(?:く(?!らい|ださ|れ|る|ん)|い(?![るたつてい]|な[いくけか]|ま(?!ま)|ら(?:っしゃ|な[いくけか]|ず)|かが|れば)|か(?:っ[たて]|ろう)|ければ|すぎ|過ぎ|そう|[さめ](?=[はがをでにもの]))"
     rf"|{_COUNT_VERB}|[外表]れ|代(?:わ[らりるれろっ]|え)|上(?:が[らりるれろっ]|げ)"
 )
-_REVIEW_VERB_STEMS = {"数": "かぞ", "書": "か", "外": "はず", "表": "あらわ", "代": "か", "上": "あ", "費": "つい"}
+REVIEW_PREDICATE_STEMS = {"長": "なが", "数": "かぞ", "書": "か", "外": "はず", "表": "あらわ", "代": "か", "上": "あ", "費": "つい"}
 
 # Native 食べる, 食う, 食らう and 食む after a time of day. Match the
 # inflection, not a bare ら or ま, to preserve 夜食らしい and 昼食まで.
@@ -370,9 +372,12 @@ _PERSON_STEM = re.compile(_KANJI_RE.pattern + r"{1,3}(?=" + _HIRA_RE.pattern + "
 # to a contraction of ておいて, whereas 任せに ends the noun before に.
 # Common auxiliaries continue the preceding verb, including in
 # 探しにくい, 探し出す and 助け出す. Both verb classes take these endings.
+# Kana だそう can also report hearsay (人助けだそうです).
+# Only take the volitional だそう before a break, particle or quotation.
 _COMPOUND_VERB = (
-    r"(?:[出直]|起こ|なお)[さしすせそ]|だ(?:[さすせ]|そ[うっ]|し[たてまにち])|[合あ][わいうえおっ]|[上あ]げ"
-    r"|切[らりるれろっ]|抜[かきくけこい]|かけ|はじめ|終[わえ]|始め|続け|忘れ|すぎ|過ぎ|間違え|損ね"
+    r"(?:[出直]|起こ|なお)[さしすせそ]"
+    r"|だ(?:[さすせ]|そ(?:う(?=$|[^ぁ-ゖ]|[とかよねぜぞっ])|っか)|し(?:[たて]|ま[すしせ]|に[行来]|ち[ゃま]))"
+    r"|[合あ][わいうえおっ]|[上あ]げ|切[らりるれろっ]|抜[かきくけこい]|かけ|はじめ|終[わえ]|始め|続け|忘れ|すぎ|過ぎ|間違え|損ね"
 )
 _NOUN_BOUNDARY = (
     rf"(?!(?:にく|やす|がた)[いくかさ]|がち|{_COMPOUND_VERB})"
@@ -448,7 +453,7 @@ def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
     stem = _PERSON_STEM.match(text, tail)
     if not stem or text.startswith(_RECIPIENT_LABELS, tail) or text[tail] in _ON_SUFFIXES:
         return False
-    if text.startswith(("取り", "受け", "引き", "申し"), tail) or REVIEW_VERB_RE.match(text, tail):
+    if text.startswith(("取り", "受け", "引き", "申し"), tail) or REVIEW_PREDICATE_RE.match(text, tail):
         return False
     return bool(_PERSON_NOUN_OKURI.match(text, stem.end()))
 
@@ -479,8 +484,8 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
             return Token(surface=word, stratum=Stratum.JA_KUN, output=word, reading_ja=reading)
         # Test for an omitted particle before accepting a longer entry,
         # including mixed nouns such as 受取人数 in 受取人数えて.
-        if (length >= 3 and word[-1] in _REVIEW_VERB_STEMS
-                and REVIEW_VERB_RE.match(text, start + length - 1)
+        if (length >= 3 and word[-1] in REVIEW_PREDICATE_STEMS
+                and REVIEW_PREDICATE_RE.match(text, start + length - 1)
                 and (word[:-1] in lex.kango_onyomi or word[:-1] in lex.simplified_kango
                      or word[:-1] in lex.mixed_readings)):
             continue
@@ -668,18 +673,19 @@ def segment(
 
         # 6. Kanji handling (single kanji & unseen multi-kanji runs)
         if _is_kanji(ch):
+            # A native stem can precede a second kanji, as in 長過ぎる.
+            if ch in REVIEW_PREDICATE_STEMS and REVIEW_PREDICATE_RE.match(text, i):
+                previous = tokens[-1].surface if tokens else ""
+                alias = previous + ("书" if ch == "書" else ch)
+                if ch in ("数", "長") or previous + ch in lex.kango_onyomi or alias in lex.simplified_kango:
+                    tokens.append(Token(surface=ch, stratum=Stratum.JA_KUN, output=ch, reading_ja=REVIEW_PREDICATE_STEMS[ch]))
+                    i += 1
+                    continue
             j = i
             while j < n and _is_kanji(text[j]):
                 j += 1
             run = text[i:j]
 
-            if run in _REVIEW_VERB_STEMS and REVIEW_VERB_RE.match(text, i):
-                previous = tokens[-1].surface if tokens else ""
-                alias = previous + ("书" if run == "書" else run)
-                if run == "数" or previous + run in lex.kango_onyomi or alias in lex.simplified_kango:
-                    tokens.append(Token(surface=run, stratum=Stratum.JA_KUN, output=run, reading_ja=_REVIEW_VERB_STEMS[run]))
-                    i = j
-                    continue
             if run in _KUN_S_STEMS and has_s_verb_ending(text, j):
                 tokens.append(Token(surface=run, stratum=Stratum.JA_KUN, output=run, reading_ja=_KUN_S_STEMS[run]))
                 i = j

@@ -631,11 +631,13 @@
     const GODAN_A = "(?:な(?:い|く|かっ|け|きゃ)|ね[ばえぇー]|にゃ|ざ[るらりれ]|され|[ずれせぬん])";
     // くんない contracts くれない. Distinguish いただけない from 書いた + だけなのに.
     const DOCUMENT_REQUEST = "(?:く(?:ださ|れ|らい|ん(?:な(?:い|く|かっ|けれ|きゃ)|ね))|いただ(?:[いかきくこ]|け(?:[るまれたてずぬん]|そう|な(?:い|く|かっ|け|きゃ|さそう))))";
-    const REVIEW_VERB_RE = new RegExp("^(?:"
+    const REVIEW_PREDICATE_RE = new RegExp("^(?:"
       + "書(?!" + DOCUMENT_REQUEST + ")(?:い(?:[たてと]|ちゃ|ちま)|き(?!っと|れい)|け(?!ど|れど|っこう)|く|か" + GODAN_A + "|こ(?=$|[^ぁ-ゖ]|[うっかよね]))"
       + "|(?:外|表|費や)(?:す(?!ら|る|みま|ぐ|ご|べて|れば)|し(?!か(?!け)|っかり|ばらく)|せ(?!い|っかく)|さ" + GODAN_A + "|そ(?=$|[^ぁ-ゖ]|[うっかよね]))"
+      // Split 審査員 + 長く, keeping the title in 審査員長いますか.
+      + "|長(?:く(?!らい|ださ|れ|る|ん)|い(?![るたつてい]|な[いくけか]|ま(?!ま)|ら(?:っしゃ|な[いくけか]|ず)|かが|れば)|か(?:っ[たて]|ろう)|ければ|すぎ|過ぎ|そう|[さめ](?=[はがをでにもの]))"
       + "|" + COUNT_VERB + "|[外表]れ|代(?:わ[らりるれろっ]|え)|上(?:が[らりるれろっ]|げ))");
-    const REVIEW_VERB_STEMS = {"数":"かぞ", "書":"か", "外":"はず", "表":"あらわ", "代":"か", "上":"あ", "費":"つい"};
+    const REVIEW_PREDICATE_STEMS = {"長":"なが", "数":"かぞ", "書":"か", "外":"はず", "表":"あらわ", "代":"か", "上":"あ", "費":"つい"};
     // 額 and 数 need a whole-word match, e.g. 審査員数. Keep 一応数 native.
     const ON_SUFFIXES = "料費用制式権室部課法別分";
     function takesOnSuffix(previous) {
@@ -733,7 +735,10 @@
     const PERSON_STEM = new RegExp("^" + KANJI_RE.source + "{1,3}(?=" + HIRA_RE.source + ")");
     // 任せに ends a noun. In 決めといて, と is part of a contraction.
     // 探し出す and 助け出す share the same verb endings.
-    const COMPOUND_VERB = "(?:[出直]|起こ|なお)[さしすせそ]|だ(?:[さすせ]|そ[うっ]|し[たてまにち])|[合あ][わいうえおっ]|[上あ]げ|切[らりるれろっ]|抜[かきくけこい]|かけ|はじめ|終[わえ]|始め|続け|忘れ|すぎ|過ぎ|間違え|損ね";
+    // Leave the reported speech in 人助けだそうです with the noun.
+    const COMPOUND_VERB = "(?:[出直]|起こ|なお)[さしすせそ]"
+      + "|だ(?:[さすせ]|そ(?:う(?=$|[^ぁ-ゖ]|[とかよねぜぞっ])|っか)|し(?:[たて]|ま[すしせ]|に[行来]|ち[ゃま]))"
+      + "|[合あ][わいうえおっ]|[上あ]げ|切[らりるれろっ]|抜[かきくけこい]|かけ|はじめ|終[わえ]|始め|続け|忘れ|すぎ|過ぎ|間違え|損ね";
     const NOUN_BOUNDARY = "(?!(?:にく|やす|がた)[いくかさ]|がち|" + COMPOUND_VERB + ")"
       + "(?=$|[^ぁ-ゖ]|[はがをにへのでだもやか]|と(?!い[てた]|[くけこか])|な(?:の|ん|ら|ど|$|[^ぁ-ゖ])"
       + "|しか|さえ|すら|こそ|って|より|まで|ばかり|くらい|ぐらい|です|じゃ)";
@@ -781,7 +786,7 @@
       // Preserve unlisted 人使い, but keep 受取人払い and 受取人書いて intact.
       const stem = PERSON_STEM.exec(text.slice(tail, tail + 4));
       if (!stem || RECIPIENT_LABELS.some(s => text.startsWith(s, tail)) || ON_SUFFIXES.includes(text[tail])) return false;
-      if (/^(?:取り|受け|引き|申し)/.test(text.slice(tail)) || REVIEW_VERB_RE.test(text.slice(tail))) return false;
+      if (/^(?:取り|受け|引き|申し)/.test(text.slice(tail)) || REVIEW_PREDICATE_RE.test(text.slice(tail))) return false;
       return PERSON_NOUN_OKURI.test(text.slice(tail + stem[0].length));
     }
 
@@ -805,7 +810,7 @@
         // Leave the 食 in 朝食べた and 昼食った to the native verb guard.
         if (len === 2 && MEAL_VERB_START.test(text.slice(start))) continue;
         // 数えて counts people. Keep 人数 together for the noun, even before えらんで.
-        if (len >= 3 && REVIEW_VERB_STEMS[surface.at(-1)] && REVIEW_VERB_RE.test(text.slice(start + len - 1))) {
+        if (len >= 3 && REVIEW_PREDICATE_STEMS[surface.at(-1)] && REVIEW_PREDICATE_RE.test(text.slice(start + len - 1))) {
           const stem = surface.slice(0, -1);
           if (KANGO[stem] || simplifiedKango.has(stem) || MIXED[stem]) continue;
         }
@@ -912,18 +917,20 @@
         }
 
         if (KANJI_RE.test(text[i])) {
+          // Split the native stem before another kanji in 長過ぎる.
+          const ch = text[i];
+          if (REVIEW_PREDICATE_STEMS[ch] && REVIEW_PREDICATE_RE.test(restAll)) {
+            const previous = tokens.at(-1)?.surface || "";
+            const alias = previous + (ch === "書" ? "书" : ch);
+            if (ch === "数" || ch === "長" || KANGO[previous + ch] || simplifiedKango.has(alias)) {
+              tokens.push({ surface: ch, stratum: "ja_kun", bucket: "ja", output: ch, reading_ja: REVIEW_PREDICATE_STEMS[ch] });
+              i += 1; continue;
+            }
+          }
           let j = i;
           while (j < n && KANJI_RE.test(text[j])) j++;
           const run = text.slice(i, j);
           const rest = text.slice(j);
-          if (REVIEW_VERB_STEMS[run] && REVIEW_VERB_RE.test(restAll)) {
-            const previous = tokens.at(-1)?.surface || "";
-            const alias = previous + (run === "書" ? "书" : run);
-            if (run === "数" || KANGO[previous + run] || simplifiedKango.has(alias)) {
-              tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, reading_ja: REVIEW_VERB_STEMS[run] });
-              i = j; continue;
-            }
-          }
           if (KUN_S_STEMS[run] && hasSVerbEnding(rest)) {
             tokens.push({ surface: run, stratum: "ja_kun", bucket: "ja", output: run, reading_ja: KUN_S_STEMS[run] });
             i = j; continue;
@@ -1214,15 +1221,16 @@
         }
       }
       // Match clock 時 and recipient 人 at their positions in the original text.
-      const hours = new Map(), recipients = new Map(), nativeCounts = new Set();
-      if (grammarText !== text && /[時人数]/.test(grammarText)) {
+      const hours = new Map(), recipients = new Map(), nativeStems = new Map();
+      if (grammarText !== text) {
         let end = 0;
         for (const token of segment(grammarText, {script: "simplified", wasei: "natural"})) {
           end += token.surface.length;
           const last = token.subtokens?.at(-1);
           if (/^[0-9０-９]+時$/.test(token.surface)) hours.set(end - 1, token.pinyin);
-          else if (token.surface === "数" && token.reading_ja === "かぞ") nativeCounts.add(end);
-          else if (last?.pinyin && (last.surface === "人" || last.surface === "人数")) {
+          else if (token.reading_ja && REVIEW_PREDICATE_STEMS[token.surface] === token.reading_ja) {
+            nativeStems.set(end, token);
+          } else if (last?.pinyin && (last.surface === "人" || last.surface === "人数")) {
             for (let pos = end - last.surface.length + 1; pos <= end; pos++) recipients.set(pos, last);
           }
         }
@@ -1233,9 +1241,10 @@
         annotationLength += m[0].length - m[1].length;
         let kw = m[1];
         const wordEnd = wordStart + kw.length;
-        if (nativeCounts.has(wordEnd)) {
+        if (nativeStems.has(wordEnd)) {
+          const stem = nativeStems.get(wordEnd);
           issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0],
-            message: "Keep 数え in Japanese (かぞえ) and annotate only the preceding noun." });
+            message: "Keep " + stem.surface + " in Japanese (" + stem.reading_ja + ")." });
           continue;
         }
         const suffix = recipients.get(wordEnd);
@@ -1264,7 +1273,7 @@
       const unannotated = new Set();
       for (const m of text.matchAll(KANGO_WORDS)) {
         let word = m[0];
-        if (word.length >= 3 && KANGO[word.slice(0, -1)] && REVIEW_VERB_RE.test(text.slice(m.index + word.length - 1))) {
+        if (word.length >= 3 && KANGO[word.slice(0, -1)] && REVIEW_PREDICATE_RE.test(text.slice(m.index + word.length - 1))) {
           word = word.slice(0, -1);
         }
         if (!ANNOTATION_START.test(text.slice(m.index + word.length))) unannotated.add(word);

@@ -350,6 +350,19 @@ test("plain 人 before 助けて and voiced 人助け have distinct readings", (
     ui.inputJa.set("人助け" + tail);
     assert.ok(ui.spokenOutput.textContent.endsWith("ひとだすけ" + tail));
   }
+  for (const tail of ["だそうです。", "だそうだ。", "だそうな。", "だそうなんです。", "だそうで、", "だしまた"]) {
+    ui.inputJa.set("彼の趣味は人助け" + tail);
+    assert.ok(ui.spokenOutput.textContent.endsWith("ひとだすけ" + tail), tail);
+    assert.ok(ui.ssmlOutput.textContent.includes("ひとだすけ" + tail + "</lang>"));
+    ui.lintInput.set("受け取り人[rén]助け" + tail);
+    assert.match(ui.lintScoreBox.innerHTML, /^FAIL/);
+  }
+  for (const tail of ["出そう。", "だそう！", "だそうか？", "だそうとした。", "だそっか？", "だしました。"]) {
+    ui.inputJa.set("この人助け" + tail);
+    assert.ok(ui.spokenOutput.textContent.endsWith("このひとたすけ" + tail), tail);
+    ui.lintInput.set("受け取り人[rén]助け" + tail);
+    assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+  }
   ui.inputJa.set("この人助けて。受取人助けて。人助けをした。");
   assert.match(ui.spokenOutput.textContent, /このひとたすけて。うけとり rén たすけて。ひとだすけをした。$/);
 });
@@ -574,6 +587,44 @@ test("counting recipients keeps the verb in Japanese even without を", () => {
   assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
   ui.lintInput.set("受取人数[rénshù]を見て、受取人数[rénshù]えてね。");
   assert.match(ui.lintScoreBox.innerHTML, /^FAIL/);
+});
+
+test("review chair title keeps its Mandarin ending unless 長 starts a native adjective", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const noun of ["審査員", "审查员"]) {
+    for (const ending of ["く務めてきた。", "い間やった。", "かった。", "ければ", "くない？", "くて", "かろう。", "すぎる。", "過ぎた。"]) {
+      for (const particle of ["", "を"]) {
+        const line = noun + particle + "長" + ending;
+        ui.inputJa.set(line);
+        assert.ok(ui.spokenOutput.textContent.includes("shěncháyuán " + particle + "なが"), line);
+        assert.match(ui.richOutput.innerHTML, /审查员<rt>shěncháyuán</);
+        assert.match(ui.ssmlOutput.textContent, /zh-CN">审查员<.*ja-JP">を?なが/);
+        ui.lintInput.set(line);
+        assert.doesNotMatch(ui.lintIssues.innerHTML, /<code>審査員長<[/]code>/);
+      }
+    }
+  }
+  ui.lintInput.set("審査員[shěncháyuán]長く務めた。");
+  assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+  ui.lintInput.set("審査員長[shěncháyuánzhǎng]く務めた。");
+  assert.match(ui.lintScoreBox.innerHTML, /^FAIL/);
+  ui.lintInput.set("審査員長[shěncháyuánzhǎng]いますか？");
+  assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+  ui.inputJa.set("私は審査員長く務めてきた。");
+  assert.match(ui.spokenOutput.textContent, /わたしは shěncháyuán ながく務めてきた。$/);
+  for (const word of ["審査員長", "审查员长"]) {
+    for (const tail of ["です。", "を務めた。", "から", "さん", "さえ", "すら", "くらい", "いますか？", "いる？",
+                        "いらっしゃいますか？", "いないよ。", "いつ来る？", "いてくれて", "いまいる？", "いいですか？", "いらないよ。", "くん", "けれど", "ください。"]) {
+      ui.inputJa.set(word + tail);
+      assert.match(ui.spokenOutput.textContent, /shěncháyuánzhǎng /, tail);
+      assert.match(ui.ssmlOutput.textContent, /zh-CN">审查员长</);
+      if (word === "審査員長") {
+        ui.lintInput.set(word + tail);
+        assert.match(ui.lintIssues.innerHTML, /<code>審査員長<[/]code>/);
+      }
+    }
+  }
 });
 
 test("review fees and on suffixes keep their Mandarin readings without swallowing native verbs", () => {

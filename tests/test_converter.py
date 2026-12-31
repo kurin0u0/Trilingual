@@ -256,6 +256,15 @@ class ConverterTests(unittest.TestCase):
                         self.assertFalse(lint(line.replace("人", "人[rén]")).passed)
         for tail in ("をした。", "になった。", "です。", "してる。", "ってなに？"):
             self.assertEqual(convert("人助け" + tail).spoken, "ひとだすけ" + tail)
+        for tail in ("だそうです。", "だそうだ。", "だそうな。", "だそうなんです。", "だそうで、", "だしまた"):
+            line = "彼の趣味は人助け" + tail
+            self.assertTrue(convert(line).spoken.endswith("ひとだすけ" + tail))
+            self.assertTrue(to_tts_segments(line)[-1].text.endswith("ひとだすけ" + tail))
+            self.assertFalse(lint("受け取り人[rén]助け" + tail).passed)
+        for tail in ("出そう。", "だそう！", "だそうか？", "だそうとした。", "だそっか？", "だしました。"):
+            line = "この人助け" + tail
+            self.assertEqual(convert(line).spoken, "このひとたすけ" + tail)
+            self.assertTrue(lint("受け取り人[rén]助け" + tail).passed)
         line = "この人助けて。受取人助けて。人助けをした。"
         self.assertEqual(convert(line).spoken, "このひとたすけて。うけとり rén たすけて。ひとだすけをした。")
         self.assertTrue(lint(convert(line).ruby).passed)
@@ -411,6 +420,32 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(convert("審査数を確認してね。").spoken, "shěncháshù を quèrèn してね。")
         self.assertTrue(lint("受取人数[rénshù]を見て、受取人[rén]数えてね。").passed)
         self.assertFalse(lint("受取人数[rénshù]を見て、受取人数[rénshù]えてね。").passed)
+
+    def test_review_chair_title_and_native_long_adjective(self) -> None:
+        for noun in ("審査員", "审查员"):
+            for ending in ("く務めてきた。", "い間やった。", "かった。", "ければ", "くない？", "くて", "かろう。", "すぎる。", "過ぎた。"):
+                for particle in ("", "を"):
+                    with self.subTest(noun=noun, ending=ending, particle=particle):
+                        line = noun + particle + "長" + ending
+                        result = convert(line)
+                        self.assertTrue(result.spoken.startswith("shěncháyuán " + particle + "なが"))
+                        self.assertTrue(result.ruby.startswith("审查员[shěncháyuán]" + particle + "長"))
+                        self.assertEqual(to_tts_segments(line)[0].text, "审查员")
+                        self.assertNotIn("審査員長", [i.span for i in lint(line).issues])
+        line = "私は審査員長く務めてきた。"
+        self.assertEqual(convert(line).spoken, "わたしは shěncháyuán ながく務めてきた。")
+        self.assertIn('zh-CN">审查员</lang><lang xml:lang="ja-JP">ながく', to_ssml(line))
+        self.assertTrue(lint("審査員[shěncháyuán]長く務めた。").passed)
+        self.assertFalse(lint("審査員長[shěncháyuánzhǎng]く務めた。").passed)
+        self.assertTrue(lint("審査員長[shěncháyuánzhǎng]いますか？").passed)
+        for word in ("審査員長", "审查员长"):
+            for tail in ("です。", "を務めた。", "から", "さん", "さえ", "すら", "くらい", "いますか？", "いる？",
+                         "いらっしゃいますか？", "いないよ。", "いつ来る？", "いてくれて", "いまいる？", "いいですか？", "いらないよ。", "くん", "けれど", "ください。"):
+                with self.subTest(word=word, tail=tail):
+                    self.assertTrue(convert(word + tail).spoken.startswith("shěncháyuánzhǎng "))
+                    self.assertEqual(to_tts_segments(word + tail)[0].text, "审查员长")
+                    if word == "審査員長":
+                        self.assertIn(word, [i.span for i in lint(word + tail).issues])
 
     def test_costs_and_other_on_suffixes_after_a_known_compound(self) -> None:
         for form, written, pinyin in (

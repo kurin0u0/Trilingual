@@ -8,8 +8,8 @@ from collections.abc import Collection, Iterator
 from .lexicon import Lexicon, get_default_lexicon
 from .models import ConvertOptions, LintIssue, LintReport
 from .segmenter import (
-    COMPOUND_BOUNDARY_RE, KATA_RUN_RE, MEAL_VERB_RE, REVIEW_VERB_RE, has_s_verb_ending,
-    compound_continuation, make_mixed_token, segment, segment_katakana,
+    COMPOUND_BOUNDARY_RE, KATA_RUN_RE, MEAL_VERB_RE, REVIEW_PREDICATE_RE, REVIEW_PREDICATE_STEMS,
+    compound_continuation, has_s_verb_ending, make_mixed_token, segment, segment_katakana,
 )
 
 _HIRA_RE = re.compile(r"[\u3041-\u3096]")
@@ -122,15 +122,16 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
     # permit Mandarin where standalone 時 (とき) and 人 (ひと) do not.
     hours = {}
     recipients = {}
-    native_counts = set()
-    if grammar_text != stripped and any(ch in grammar_text for ch in "時人数"):
+    # A pinyin annotation must not consume the native stem in 数えて or 長く.
+    native_stems = {}
+    if grammar_text != stripped:
         end = 0
         for token in segment(grammar_text, options, lex):
             end += len(token.surface)
             if token.surface.endswith("時") and token.surface[:-1].isdecimal():
                 hours[end - 1] = token.pinyin
-            elif token.surface == "数" and token.reading_ja == "かぞ":
-                native_counts.add(end)
+            elif token.reading_ja and REVIEW_PREDICATE_STEMS.get(token.surface) == token.reading_ja:
+                native_stems[end] = token
             elif token.subtokens:
                 suffix = token.subtokens[-1]
                 if suffix.surface in ("人", "人数") and suffix.pinyin:
@@ -146,11 +147,12 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         kanji_word, anno = m.group(1), m.group(2).strip()
         # The annotation regex sees 受取人, but just 人 after 受け取り.
         word_end = word_start + len(kanji_word)
-        if word_end in native_counts:
+        if word_end in native_stems:
+            stem = native_stems[word_end]
             issues.append(LintIssue(
                 code="WRONG_JUKUJIKUN_PINYIN", severity="error", span=m.group(0),
-                message="The 数 in 数える is part of a Japanese verb.",
-                suggestion="Keep 数え in Japanese (かぞえ) and annotate only the preceding noun.",
+                message=f"'{stem.surface}' is part of a Japanese predicate.",
+                suggestion=f"Keep '{stem.surface}' in Japanese ({stem.reading_ja}).",
             ))
             continue
         suffix = recipients.get(word_end)
@@ -196,7 +198,7 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
     for m in _longest_matches(stripped, lex.kango_onyomi):
         word = m.group()
         if (len(word) >= 3 and word[:-1] in lex.kango_onyomi
-                and REVIEW_VERB_RE.match(stripped, m.end() - 1)):
+                and REVIEW_PREDICATE_RE.match(stripped, m.end() - 1)):
             word = word[:-1]
         if not _ANNOTATION_START_RE.match(stripped, m.start() + len(word)):
             unannotated.add(word)

@@ -419,6 +419,23 @@ class ConverterTests(unittest.TestCase):
             self.assertIn("人[rén]", convert(line).ruby)
             self.assertTrue(lint(convert(line).ruby).passed)
 
+    def test_modified_object_after_receiving_a_map(self) -> None:
+        for stem in ("受け取り", "受取り"):
+            for obj in ("駅の場所", "駅までの道", "駅への行き方", "近くの店", "いちばん近い出口",
+                        "駅から港までの行き方", "駅に行く方法", "バスの乗り方", "手紙の送り方"):
+                line = "地図を" + stem + "人に" + obj + "を聞いた。"
+                spaced = line.replace("人に", "、人に")
+                self.assertEqual(convert(line).spoken, convert(spaced).spoken.replace("、", ""), line)
+                self.assertIn("うけとりひとに", convert(line).spoken)
+                self.assertTrue(any("うけとりひとに" in s.text for s in to_tts_segments(line)))
+                self.assertFalse(lint(line.replace("人", "人[rén]")).passed)
+            for tail in ("に渡し手紙を送った。", "に渡して領収書をもらった。", "に届けたら連絡をください。",
+                         "に送った後で箱を捨てた。", "に渡すことを伝えた。", "の家へ届けて手紙を読んだ。",
+                         "に渡した。駅の場所を聞いた。", "に渡してから手紙を読んだ。"):
+                line = "荷物を" + stem + "人" + tail
+                self.assertIn("人[rén]", convert(line).ruby, line)
+                self.assertTrue(lint(line.replace("人", "人[rén]")).passed, line)
+
     def test_kana_iku_can_start_an_independent_word(self) -> None:
         for tail in ("にいくじが必要だ。", "にいくばくかのお金を使った。", "にいくぶん慣れた。",
                      "にいくども参加した。", "にいくにんもの大人が来た。"):
@@ -428,6 +445,27 @@ class ConverterTests(unittest.TestCase):
                 self.assertTrue(any("ひとだすけ" in s.text for s in to_tts_segments(line)))
                 self.assertFalse(lint(prefix + "人[rén]助け" + tail).passed)
         for tail in ("にいくじかんだ。", "にいくじゅんびをする。", "にいくじゃん。", "にいくつもり。", "にいくどころじゃない。"):
+            self.assertEqual(convert("受取人助け" + tail).spoken, "うけとり rén たすけ" + tail)
+
+    def test_native_person_nouns_before_rashii_and_mitai(self) -> None:
+        for stem in ("受け取り", "受取り", "受取"):
+            for noun in ("人さらい", "人探し", "人さがし", "人違い", "人あしらい", "人任せ", "人でなし"):
+                for ending in ("らしい男から逃げた。", "らしくない。", "みたいな仕事を始めた。", "みたくない。", "っぽい。"):
+                    line = "荷物を" + stem + noun + ending
+                    self.assertNotIn("人[rén]", convert(line).ruby, line)
+                    self.assertFalse(any(s.bucket == "zh" and s.text == "人" for s in to_tts_segments(line)))
+                    self.assertFalse(lint(line.replace("人", "人[rén]")).passed, line)
+            for verb in ("探してね。", "探した。", "探したい。", "違います。", "さがしながら", "探し続ける。",
+                         "探しまわる。", "探し当てた。", "探し求めて。", "探しつづけた。"):
+                self.assertIn("人[rén]", convert(stem + "人" + verb).ruby)
+
+    def test_yukue_and_yuku_after_help(self) -> None:
+        for prefix in ("", "荷物を受け取り"):
+            line = prefix + "人助けにゆくえ不明者の情報を使う。"
+            self.assertIn("ひとだすけ", convert(line).spoken)
+            self.assertTrue(any("ひとだすけ" in s.text for s in to_tts_segments(line)))
+            self.assertFalse(lint(line.replace("人", "人[rén]")).passed)
+        for tail in ("にゆく。", "にゆくつもり？", "にゆくまで", "にゆくよ。"):
             self.assertEqual(convert("受取人助け" + tail).spoken, "うけとり rén たすけ" + tail)
 
     def test_kana_after_recipient_and_unpunctuated_continuations(self) -> None:

@@ -589,6 +589,34 @@ test("receiving something and acting on a person can omit the comma", () => {
   }
 });
 
+test("a modified object after a map stays inside the second clause", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const stem of ["受け取り", "受取り"]) {
+    for (const object of ["駅の場所", "駅までの道", "駅への行き方", "近くの店", "いちばん近い出口",
+                          "駅から港までの行き方", "駅に行く方法", "バスの乗り方", "手紙の送り方"]) {
+      const line = "地図を" + stem + "人に" + object + "を聞いた。";
+      ui.inputJa.set(line.replace("人に", "、人に"));
+      const speech = ui.spokenOutput.textContent.replace("、", "");
+      ui.inputJa.set(line);
+      assert.equal(ui.spokenOutput.textContent, speech, line);
+      assert.match(ui.spokenOutput.textContent, /うけとりひとに/);
+      assert.match(ui.ssmlOutput.textContent, /うけとりひとに/);
+      ui.lintInput.set(line.replace("人", "人[rén]"));
+      assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+    }
+    for (const tail of ["に渡し手紙を送った。", "に渡して領収書をもらった。", "に届けたら連絡をください。",
+                        "に送った後で箱を捨てた。", "に渡すことを伝えた。", "の家へ届けて手紙を読んだ。",
+                        "に渡した。駅の場所を聞いた。", "に渡してから手紙を読んだ。"]) {
+      const line = "荷物を" + stem + "人" + tail;
+      ui.inputJa.set(line);
+      assert.match(ui.richOutput.innerHTML, /人<rt>rén/, line);
+      ui.lintInput.set(line.replace("人", "人[rén]"));
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/, line);
+    }
+  }
+});
+
 test("いくじ and いくばくか after a noun are distinct from いく before じかん", () => {
   const ui = studio();
   for (const tail of ["にいくじが必要だ。", "にいくばくかのお金を使った。", "にいくぶん慣れた。",
@@ -602,6 +630,44 @@ test("いくじ and いくばくか after a noun are distinct from いく before
     }
   }
   for (const tail of ["にいくじかんだ。", "にいくじゅんびをする。", "にいくじゃん。", "にいくつもり。", "にいくどころじゃない。"]) {
+    ui.inputJa.set("受取人助け" + tail);
+    assert.ok(ui.spokenOutput.textContent.endsWith("うけとり rén たすけ" + tail));
+  }
+});
+
+test("らしい and みたい follow native nouns without starting a predicate", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const stem of ["受け取り", "受取り", "受取"]) {
+    for (const noun of ["人さらい", "人探し", "人さがし", "人違い", "人あしらい", "人任せ", "人でなし"]) {
+      for (const ending of ["らしい男から逃げた。", "らしくない。", "みたいな仕事を始めた。", "みたくない。", "っぽい。"]) {
+        const line = "荷物を" + stem + noun + ending;
+        ui.inputJa.set(line);
+        assert.doesNotMatch(ui.richOutput.innerHTML, /人<rt>rén/, line);
+        assert.doesNotMatch(ui.ssmlOutput.textContent, /zh-CN">人<\/lang>/);
+        ui.lintInput.set(line.replace("人", "人[rén]"));
+        assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/, line);
+      }
+    }
+    for (const verb of ["探してね。", "探した。", "探したい。", "違います。", "さがしながら", "探し続ける。",
+                        "探しまわる。", "探し当てた。", "探し求めて。", "探しつづけた。"]) {
+      ui.inputJa.set(stem + "人" + verb);
+      assert.match(ui.richOutput.innerHTML, /人<rt>rén/);
+    }
+  }
+});
+
+test("ゆくえ is a noun and ゆく can express purpose", () => {
+  const ui = studio();
+  for (const prefix of ["", "荷物を受け取り"]) {
+    const line = prefix + "人助けにゆくえ不明者の情報を使う。";
+    ui.inputJa.set(line);
+    assert.match(ui.spokenOutput.textContent, /ひとだすけ/);
+    assert.match(ui.ssmlOutput.textContent, /ひとだすけ/);
+    ui.lintInput.set(line.replace("人", "人[rén]"));
+    assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+  }
+  for (const tail of ["にゆく。", "にゆくつもり？", "にゆくまで", "にゆくよ。"]) {
     ui.inputJa.set("受取人助け" + tail);
     assert.ok(ui.spokenOutput.textContent.endsWith("うけとり rén たすけ" + tail));
   }

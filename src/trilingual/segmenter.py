@@ -388,7 +388,13 @@ _PERSONAL_MANNER = re.compile(
     r"(?:だけ|こそ)?[のがはもを]?(?:とても|すごく|あまり|かなり|たいへん|実に|特に|ずいぶん|わりと)?"
     r"(?:[良よ悪][いくかさ]|いい|わる[いくかさ]|柔らか|やわらか|穏やか|おだやか|ソフト)"
 )
-_PERSON_VERBAL_NOUN = {"人探し", "人さがし", "人違い", "人ちがい", "人あしらい", "人まかせ", "人さらい"}
+_PERSON_VERBAL_NOUN = {"人探し", "人さがし", "人違い", "人ちがい", "人あしらい", "人さらい"}
+# After an e-stem, require evidence of an ichidan verb (助けて, まねた).
+# A particle, copula or する can follow the noun 人助け or 人まね.
+_ICHIDAN_CONTINUATION = re.compile(
+    r"(?:[るれろたてずぬん]|ま[すしせ]|な(?:い|く|かっ|け|きゃ|がら|さい|よ)|ね[ばえぇ]|られ|らん|させ|よう|よっ|そう"
+    r"|ちゃ|ちま|と(?:い[たて]|[くけこ]|か[なずね])|に(?:く|[来行][ぁ-ゖ]|い[くっきかけこ]|きて)|やす|づら|がた|かけ|すぎ|過ぎ|直[さしすせそ]|始め|続け|終[わえ]|忘れ|損ね)"
+)
 _ADJECTIVE_END = re.compile(r"く|か[っろ]|けれ|さ|そう|すぎ|過ぎ|げ|が[らりるれろっ]|め|[！!？?…]")
 
 
@@ -410,12 +416,17 @@ def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
     limit = min(len(text), tail + lex.max_surface_len)
     for end in range(limit, tail + 1, -1):
         following = text[tail:end]
+        # When both 助け and 人助け match, check the inflection below.
+        if text[pos:end] in lex.jukujikun_kun:
+            continue
         if following in lex.all_surfaces or following in lex.simplified_kango:
             return False  # 受取人 + 確認 / 确认, even before しといて
     for end in range(min(len(text), pos + lex.max_surface_len), tail, -1):
         word = text[pos:end]
         if word in lex.all_surfaces:
             # 人探し can be a noun, but 探して and 違います are predicates.
+            if word.endswith(("け", "せ", "ね")) and word != "人だすけ":
+                return not _ICHIDAN_CONTINUATION.match(text, end)
             if word in _PERSON_VERBAL_NOUN:
                 return bool(_PERSON_NOUN_OKURI.match(text, end - 1))
             return True

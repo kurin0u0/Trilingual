@@ -98,6 +98,7 @@
     {"surface": "人なつっこい", "reading": "ひとなつっこい", "kind": "kun_compound", "note": "Kun'yomi; friendly toward people"},
     {"surface": "人知れず", "reading": "ひとしれず", "kind": "kun_compound", "note": "Kun'yomi compound; unnoticed"},
     {"surface": "人知れぬ", "reading": "ひとしれぬ", "kind": "kun_compound", "note": "Kun'yomi compound; unseen"},
+    {"surface": "助け", "reading": "たすけ", "kind": "kun_single", "note": "Native stem of 助ける, without the voicing in 人助け"},
     {"surface": "人助け", "reading": "ひとだすけ", "kind": "kun_compound", "note": "Kun'yomi compound; helping others"},
     {"surface": "人しれぬ", "reading": "ひとしれぬ", "kind": "kun_compound", "note": "Kun'yomi compound; unseen"},
     {"surface": "人さしゆび", "reading": "ひとさしゆび", "kind": "kun_compound", "note": "Kun'yomi compound; index finger"},

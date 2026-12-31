@@ -218,6 +218,29 @@ class ConverterTests(unittest.TestCase):
                              [("ja", "うけとり"), ("zh", "人确认"), ("ja", "しといてね。")])
             self.assertTrue(lint(stem + "人[rén]确认[quèrèn]しといてね。").passed)
 
+    def test_helping_a_recipient_is_distinct_from_the_noun_hito_dasuke(self) -> None:
+        for stem in ("受取", "受取り", "受け取り"):
+            for tail in ("てあげて。", "られますか？", "るよ。", "なかった。", "にくい。", "といてね。", "よう！"):
+                for particle in ("", "を"):
+                    with self.subTest(stem=stem, tail=tail, particle=particle):
+                        line = stem + "人" + particle + "助け" + tail
+                        result = convert(line)
+                        self.assertEqual(result.spoken, "うけとり rén " + particle + "たすけ" + tail)
+                        self.assertEqual(result.ruby, stem + "人[rén]" + particle + "助け" + tail)
+                        self.assertEqual([(s.bucket, s.text) for s in to_tts_segments(line)],
+                                         [("ja", "うけとり"), ("zh", "人"), ("ja", particle + "たすけ" + tail)])
+                        self.assertTrue(lint(result.ruby).passed)
+                        self.assertFalse(lint(result.ruby.replace("[rén]", "[rěn]")).passed)
+            for tail in ("助けをした。", "助けになった。", "助けしてる。", "だすけのつもり。", "まねしてるよ。", "騒がせな話。"):
+                with self.subTest(stem=stem, noun=tail):
+                    line = stem + "人" + tail
+                    self.assertTrue(convert(line).spoken.startswith("うけとりひと"))
+                    self.assertFalse(lint(stem + "人[rén]" + tail).passed)
+            for action in ("助けに来て。", "助けねば。", "まねてみた。", "騒がせないで。", "さわがせた。", "まかせてね。", "たすけてね。"):
+                self.assertIn("人[rén]", convert(stem + "人" + action).ruby)
+        self.assertTrue(convert("荷物を受け取り人助けをした。").spoken.endswith("うけとりひとだすけをした。"))
+        self.assertEqual(convert("人助け").spoken, "ひとだすけ")
+
     def test_kana_after_recipient_and_unpunctuated_continuations(self) -> None:
         for stem in ("受け取り", "受取り", "受取"):
             for word in ("人あしらいの良い店員", "人さわがせな話", "人づかいの荒い店",

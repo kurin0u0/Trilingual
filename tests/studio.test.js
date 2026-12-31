@@ -297,6 +297,37 @@ test("unknown 人 compounds with okurigana stay separate from recipient suffixes
   }
 });
 
+test("helping a recipient keeps たすけ distinct from the noun ひとだすけ", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const stem of ["受取", "受取り", "受け取り"]) {
+    for (const tail of ["てあげて。", "られますか？", "るよ。", "なかった。", "にくい。", "といてね。", "よう！"]) {
+      for (const particle of ["", "を"]) {
+        ui.inputJa.set(stem + "人" + particle + "助け" + tail);
+        assert.ok(ui.spokenOutput.textContent.endsWith("うけとり rén " + particle + "たすけ" + tail));
+        assert.match(ui.richOutput.innerHTML, /人<rt>rén</);
+        assert.ok(ui.ssmlOutput.textContent.includes('zh-CN">人</lang><lang xml:lang="ja-JP">' + particle + "たすけ" + tail));
+        ui.lintInput.set(stem + "人[rén]" + particle + "助け" + tail);
+        assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+        ui.lintInput.set(stem + "人[rěn]" + particle + "助け" + tail);
+        assert.match(ui.lintScoreBox.innerHTML, /^FAIL/);
+      }
+    }
+    for (const tail of ["助けをした。", "助けになった。", "助けしてる。", "だすけのつもり。", "まねしてるよ。", "騒がせな話。"]) {
+      ui.inputJa.set(stem + "人" + tail);
+      assert.match(ui.spokenOutput.textContent, /うけとりひと/);
+      ui.lintInput.set(stem + "人[rén]" + tail);
+      assert.match(ui.lintScoreBox.innerHTML, /^FAIL/);
+    }
+    for (const tail of ["助けに来て。", "助けねば。", "まねてみた。", "騒がせないで。", "さわがせた。", "まかせてね。", "たすけてね。"]) {
+      ui.inputJa.set(stem + "人" + tail);
+      assert.match(ui.spokenOutput.textContent, /うけとり rén /);
+    }
+  }
+  ui.inputJa.set("荷物を受け取り人助けをした。");
+  assert.match(ui.spokenOutput.textContent, /うけとりひとだすけをした。$/);
+});
+
 test("known words and casual verbs after 受取人 do not start native compounds", () => {
   const ui = studio();
   for (const stem of ["受け取り", "受取り", "受取"]) {

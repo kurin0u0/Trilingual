@@ -743,7 +743,9 @@
     const PER_RECIPIENT = /^(?:ごと|あたり|当た?り)/;
     const OTHER_PEOPLES_AFFAIRS = /^(?:の(?:よう|様)(?:[になでだ]|$|[。、！？!?…」』])|みたい|(?:で[はも]?|じゃ)(?:な|ありま)|だ?と[はも]?(?:思|おも)|に(?:思え|感じられ)な)/;
     const PERSONAL_MANNER = /^(?:だけ|こそ)?[のがはもを]?(?:とても|すごく|あまり|かなり|たいへん|実に|特に|ずいぶん|わりと)?(?:[良よ悪][いくかさ]|いい|わる[いくかさ]|柔らか|やわらか|穏やか|おだやか|ソフト)/;
-    const PERSON_VERBAL_NOUN = new Set(["人探し", "人さがし", "人違い", "人ちがい", "人あしらい", "人まかせ", "人さらい"]);
+    const PERSON_VERBAL_NOUN = new Set(["人探し", "人さがし", "人違い", "人ちがい", "人あしらい", "人さらい"]);
+    // 助けて and まねた are verbs, while 人助けを and 人まねする use the noun.
+    const ICHIDAN_CONTINUATION = /^(?:[るれろたてずぬん]|ま[すしせ]|な(?:い|く|かっ|け|きゃ|がら|さい|よ)|ね[ばえぇ]|られ|らん|させ|よう|よっ|そう|ちゃ|ちま|と(?:い[たて]|[くけこ]|か[なずね])|に(?:く|[来行][ぁ-ゖ]|い[くっきかけこ]|きて)|やす|づら|がた|かけ|すぎ|過ぎ|直[さしすせそ]|始め|続け|終[わえ]|忘れ|損ね)/;
     // Use the same dictionary form for boundary detection and speech.
     function personAdjectiveReading(word, text, end) {
       if (!/[しこ]$/.test(word) || !/^(?:く|か[っろ]|けれ|さ|そう|すぎ|過ぎ|げ|が[らりるれろっ]|め|[！!？?…])/.test(text.slice(end))) return "";
@@ -758,6 +760,7 @@
       }
       for (let end = Math.min(text.length, tail + MAX_LEN); end > tail + 1; end--) {
         const following = text.slice(tail, end);
+        if (JUKU[text.slice(pos, end)]) continue; // Both 助け and 人助け can match.
         if (ALL_MULTI.has(following) || simplifiedKango.has(following)) return false;
       }
       for (let end = Math.min(text.length, pos + MAX_LEN); end > tail; end--) {
@@ -766,6 +769,7 @@
           if (personAdjectiveReading(word, text, end)) return true;
           continue;
         }
+        if (/[けせね]$/.test(word) && word !== "人だすけ") return !ICHIDAN_CONTINUATION.test(text.slice(end));
         if (PERSON_VERBAL_NOUN.has(word)) return PERSON_NOUN_OKURI.test(text.slice(end - 1));
         return true;
       }

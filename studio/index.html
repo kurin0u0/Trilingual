@@ -700,14 +700,14 @@
           const stratum = (e.kind === "jukujikun" || e.kind === "ateji") ? "ja_jukujikun" : "ja_kun";
           return { surface, stratum, bucket: "ja", output: surface, reading_ja: e.reading || "", note: e.note || "" };
         }
-        if (MIXED[surface]) return makeMixedTok(surface, MIXED[surface], opts);
         // Keep the date 一日 after a month, even in 四月一日中に or 四月一日中止.
         if (surface === "一日中" && text[start - 1] === "月") continue;
         // 中 starts a new compound in 会議中止, but ends a suffix in 会議中です.
         if (len >= 3 && surface.endsWith("中") && KANJI_RE.test(text[start + len])) {
           const stem = surface.slice(0, -1);
-          if (FF[stem] || KANGO[stem] || simplifiedKango.has(stem)) continue;
+          if (FF[stem] || KANGO[stem] || MIXED[stem] || simplifiedKango.has(stem)) continue;
         }
+        if (MIXED[surface]) return makeMixedTok(surface, MIXED[surface], opts);
         if (FF[surface]) return makeFFTok(surface, FF[surface], opts);
         if (KANGO[surface]) return makeKangoTok(surface, KANGO[surface], opts);
         const alias = simplifiedKango.get(surface);
@@ -738,7 +738,7 @@
     }
 
     function clockHour(text, start) {
-      if (start && /[A-Za-z0-9０-９_]/.test(text[start - 1])) return null;
+      if (start && /[A-Za-zＡ-Ｚａ-ｚ0-9０-９_＿]/.test(text[start - 1])) return null;
       const match = text.slice(start, start + 4).match(/^([0-9０-９]{1,2})[時时](半)?/);
       if (!match || KANJI_RE.test(text[start + match[0].length])) return null;
       const hour = Number(match[1].normalize("NFKC"));
@@ -1071,8 +1071,19 @@
           issues.push({ severity: "error", code: "LEAKED_KATAKANA_LOANWORD", span: w, message: `Katakana loanword '${w}' should switch to English '${replacement}'.` });
         }
       }
-      let mixedEnd = 0;
+      // Recover the converter's word boundaries before checking 時 annotations.
+      const hours = new Map();
+      if (grammarText.includes("時") && grammarText !== text) {
+        let end = 0;
+        for (const token of segment(grammarText, {script: "simplified", wasei: "natural"})) {
+          end += token.surface.length;
+          if (/^[0-9０-９]+時$/.test(token.surface)) hours.set(end - 1, token.pinyin);
+        }
+      }
+      let mixedEnd = 0, annotationLength = 0;
       for (const m of text.matchAll(PINYIN_ANNO)) {
+        const wordStart = m.index - annotationLength;
+        annotationLength += m[0].length - m[1].length;
         if (m.index < mixedEnd) continue;
         for (const form of mixedAnnotations) {
           if (text.startsWith(form, m.index)) {
@@ -1083,11 +1094,7 @@
         if (m.index < mixedEnd) continue;
         const kw = m[1];
         if (kw === "訳" && stripPythonSpace(m[2]) === "yì" && hasSVerbEnding(text.slice(m.index + m[0].length))) continue;
-        if (kw === "時" && [1, 2].some(width => {
-          const start = m.index - width;
-          const clock = start >= 0 && clockHour(text, start);
-          return clock && clock.surface === text.slice(start, m.index + 1) && clock.pinyin === stripPythonSpace(m[2]);
-        })) continue;
+        if (kw === "時" && hours.get(wordStart) === stripPythonSpace(m[2])) continue;
         if (JUKU[kw]) {
           issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0], message: `'${kw}' is ${JUKU[kw].kind} (${JUKU[kw].reading}), not on'yomi — keep it Japanese!` });
         }

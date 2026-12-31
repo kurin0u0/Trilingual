@@ -1013,6 +1013,55 @@
       "pos": "noun"
     },
     {
+      "surface": "朝食中",
+      "reading": "ちょうしょくちゅう",
+      "zh_simp": "朝食中",
+      "pinyin": "zhāoshízhōng",
+      "pos": "noun"
+    },
+    {
+      "surface": "朝食",
+      "reading": "ちょうしょく",
+      "zh_simp": "朝食",
+      "pinyin": "zhāoshí",
+      "pos": "noun"
+    },
+    {
+      "surface": "昼食中",
+      "reading": "ちゅうしょくちゅう",
+      "zh_simp": "昼食中",
+      "pinyin": "zhòushízhōng",
+      "pos": "noun"
+    },
+    {
+      "surface": "昼食",
+      "reading": "ちゅうしょく",
+      "zh_simp": "昼食",
+      "pinyin": "zhòushí",
+      "pos": "noun"
+    },
+    {
+      "surface": "夜食中",
+      "reading": "やしょくちゅう",
+      "zh_simp": "夜食中",
+      "pinyin": "yèshízhōng",
+      "pos": "noun"
+    },
+    {
+      "surface": "夜食",
+      "reading": "やしょく",
+      "zh_simp": "夜食",
+      "pinyin": "yèshí",
+      "pos": "noun"
+    },
+    {
+      "surface": "午前中",
+      "reading": "ごぜんちゅう",
+      "zh_simp": "午前中",
+      "pinyin": "wǔqiánzhōng",
+      "pos": "noun"
+    },
+    {
       "surface": "午前",
       "reading": "ごぜん",
       "zh_simp": "午前",

@@ -75,8 +75,24 @@ class ConverterTests(unittest.TestCase):
 
         self.assertEqual(convert("部屋の中に").spoken, "へやのなかに")
 
+    def test_morning_and_meal_suffixes_preserve_compound_boundaries(self) -> None:
+        morning = convert("午前中に")
+        self.assertEqual(morning.ruby, "午前中[wǔqiánzhōng]に")
+        self.assertEqual(morning.spoken, "wǔqiánzhōng に")
+        self.assertEqual(
+            [(s.bucket, s.text) for s in to_tts_segments("午前中に")],
+            [("zh", "午前中"), ("ja", "に")],
+        )
+        for stem in ("午前", "朝食", "昼食", "夕食", "夜食"):
+            with self.subTest(stem=stem):
+                self.assertTrue(convert(stem + "中に").spoken.endswith("zhōng に"))
+                self.assertEqual(convert(stem + "中止").tokens[-1].surface, "中止")
+        self.assertEqual(convert("部屋の中").spoken, "へやのなか")
+
     def test_meal_readings_follow_morphemes(self) -> None:
         for surface, spoken in [
+            ("朝食", "zhāoshí"), ("昼食", "zhòushí"), ("夕食", "ゆう shí"), ("夜食", "yèshí"),
+            ("朝飯", "あさめし"), ("昼飯", "ひるめし"), ("晩飯", "wǎn めし"),
             ("ご飯", "ご fàn"), ("朝ご飯", "あさご fàn"),
             ("昼ご飯", "ひるご fàn"), ("晩ご飯", "wǎn ご fàn"),
         ]:
@@ -92,6 +108,7 @@ class ConverterTests(unittest.TestCase):
 
     def test_numeric_hours_preserve_native_time_and_durations(self) -> None:
         self.assertEqual(convert("午後3時").natural, "午后 3时")
+        self.assertEqual(convert("3時").tokens[0].confidence, "heuristic")
         self.assertEqual(convert("午後3時").spoken, "wǔhòu sānshí")
         for surface, spoken in [
             ("午前０９時半", "wǔqián jiǔshíbàn"), ("00時", "língshí"),
@@ -101,7 +118,7 @@ class ConverterTests(unittest.TestCase):
         ]:
             with self.subTest(surface=surface):
                 self.assertEqual(convert(surface).spoken, spoken)
-        for surface in ("25時", "123時", "１２３時", "A3時", "A３時"):
+        for surface in ("25時", "123時", "１２３時", "A3時", "A３時", "Ａ３時", "Ａ＿３時", "A-3時"):
             with self.subTest(surface=surface):
                 self.assertFalse(any(t.pinyin for t in convert(surface).tokens))
         lex = Lexicon.load()
@@ -112,7 +129,12 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(result.ruby, "午後[wǔhòu]3時[sānshí]です。")
         self.assertTrue(lint(result.ruby).passed)
         self.assertTrue(lint(result.natural).passed)
-        for example in ("その時[shí]です。", "3時[sìshí]です。", "123時[sānshí]です。"):
+        self.assertTrue(lint("3時間[shíjiān]です。3時[sānshí]です。").passed)
+        for example in (
+            "その時[shí]です。", "3時[sìshí]です。", "123時[sānshí]です。",
+            "3時[sānshí]間です。", "3時(sānshí)計です。", "A-3時[sānshí]です。",
+            "Ａ３時[sānshí]です。", "Ａ＿３時[sānshí]です。",
+        ):
             self.assertFalse(lint(example).passed)
         self.assertEqual(
             [(s.bucket, s.text) for s in to_tts_segments("午後3時です。", opts)],

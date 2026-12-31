@@ -162,6 +162,8 @@ test("speech requires a confirmed local voice for every language before speaking
 
 test("the meal prefix stays Japanese between two Mandarin readings", () => {
   const ui = studio();
+  ui.inputJa.set("朝食、昼食、夕食、夜食、朝飯、昼飯、晩飯");
+  assert.match(ui.spokenOutput.textContent, /zhāoshí、zhòushí、ゆう shí、yèshí、あさめし、ひるめし、wǎn めし$/);
   ui.inputJa.set("ご飯、朝ご飯、昼ご飯、晩ご飯");
   assert.match(ui.spokenOutput.textContent, /ご fàn、あさご fàn、ひるご fàn、wǎn ご fàn$/);
   ui.inputJa.set("晩ご飯");
@@ -171,16 +173,35 @@ test("the meal prefix stays Japanese between two Mandarin readings", () => {
   assert.match(ui.spokenOutput.textContent, /ばんごはん$/);
 });
 
+test("morning and meal suffixes leave 中止 and native 中 intact", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  ui.inputJa.set("午前中に");
+  assert.match(ui.spokenOutput.textContent, /wǔqiánzhōng に$/);
+  assert.match(ui.ssmlOutput.textContent, /zh-CN">午前中<.*ja-JP">に</);
+  assert.match(ui.richOutput.innerHTML, /午前中<rt>wǔqiánzhōng</);
+  ui.inputJa.set("朝食中、昼食中、夕食中、夜食中、部屋の中");
+  assert.match(ui.spokenOutput.textContent, /zhāoshízhōng、zhòushízhōng、ゆう shízhōng、yèshízhōng、へやのなか$/);
+  for (const stem of ["午前", "朝食", "昼食", "夕食", "夜食"]) {
+    ui.inputJa.set(stem + "中止");
+    assert.match(ui.tokenRows.innerHTML, />中止</);
+  }
+});
+
 test("numeric hours use Mandarin without changing native time or a duration", () => {
   const ui = studio();
   ui.optScript.value = "shinjitai";
   ui.inputJa.set("午後3時です。午前０９時半、12時、24時、その時、3時間、3時計");
   assert.match(ui.spokenOutput.textContent, /wǔhòu sānshí です。wǔqián jiǔshíbàn、shíèrshí、èrshísìshí、そのとき、3 shíjiān、3 とけい$/);
   assert.match(ui.ssmlOutput.textContent, /zh-CN">午后3时<.*ja-JP">です。/);
-  ui.inputJa.set("25時、123時、１２３時、A3時、A３時");
+  ui.inputJa.set("25時、123時、１２３時、A3時、A３時、Ａ３時、Ａ＿３時、A-3時");
   assert.doesNotMatch(ui.spokenOutput.textContent, /shí/);
   ui.lintInput.set("午後[wǔhòu]3時[sānshí]です。午前(wǔqián)１１時(shíyīshí)です。");
   assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+  ui.lintInput.set("3時間[shíjiān]です。3時[sānshí]です。");
+  assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+  ui.lintInput.set("3時[sānshí]間です。3時(sānshí)計です。A-3時[sānshí]です。Ａ３時[sānshí]です。Ａ＿３時[sānshí]です。");
+  assert.equal(ui.lintIssues.innerHTML.match(/WRONG_JUKUJIKUN_PINYIN/g).length, 5);
   ui.lintInput.set("その時[shí]です。3時[sìshí]です。123時[sānshí]です。");
   assert.equal(ui.lintIssues.innerHTML.match(/WRONG_JUKUJIKUN_PINYIN/g).length, 3);
 });

@@ -47,7 +47,7 @@ Convert to Mandarin Chinese:
    - `開発中` → `开发中(kāifāzhōng)`
 6. **Polite Prefix `ご` + On'yomi:**
    - Keep `ご` as Japanese honorific grammar; convert the kango stem: `ご確認` → `ご确认(quèrèn)`, `ご連絡` → `ご连络(liánluò)`.
-   - In `晩ご飯`, both 晩 and 飯 are on’yomi. Read `wǎn ご fàn`. In `昼ご飯`, 昼 is native, giving `ひるご fàn`.
+   - In `晩ご飯`, both 晩 and 飯 are on’yomi. Read `wǎn ご fàn`. In `昼ご飯`, 昼 is native, giving `ひるご fàn`. Compare `昼食` (`zhòushí`) and `昼飯` (`ひるめし`).
 7. **Counters & Numerals:**
    - Keep digits in the written form. Read a clock hour like `3時` as `sānshí`. Keep `その時` as `そのとき`.
    - Native kun'yomi counters (`一つ`, `二つ`, `一人`, `二人`, `三日`) stay Japanese.

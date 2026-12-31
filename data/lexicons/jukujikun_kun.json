@@ -102,6 +102,8 @@
     {"surface": "星空", "reading": "ほしぞら", "kind": "kun_compound", "note": "Kun'yomi compound; starry sky"},
     {"surface": "夕焼け", "reading": "ゆうやけ", "kind": "kun_compound", "note": "Kun'yomi compound; sunset glow"},
     {"surface": "朝日", "reading": "あさひ", "kind": "kun_compound", "note": "Kun'yomi compound; morning sun"},
+    {"surface": "朝飯", "reading": "あさめし", "kind": "kun_compound", "note": "Breakfast (casual)"},
+    {"surface": "昼飯", "reading": "ひるめし", "kind": "kun_compound", "note": "Lunch (casual)"},
     {"surface": "昼休み", "reading": "ひるやすみ", "kind": "kun_compound", "note": "Kun'yomi compound; lunch break"},
     {"surface": "夏休み", "reading": "なつやすみ", "kind": "kun_compound", "note": "Kun'yomi compound; summer vacation"},
     {"surface": "冬休み", "reading": "ふゆやすみ", "kind": "kun_compound", "note": "Kun'yomi compound; winter vacation"},

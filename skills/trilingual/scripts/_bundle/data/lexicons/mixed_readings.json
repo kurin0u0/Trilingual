@@ -103,6 +103,36 @@
       "note": "Yutō-yomi (te + hon): model/example"
     },
     {
+      "surface": "夕食中",
+      "reading": "ゆうしょくちゅう",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "夕", "reading": "ゆう", "type": "kun", "zh_simp": "夕", "pinyin": "xī"},
+        {"surface": "食中", "reading": "しょくちゅう", "type": "on", "zh_simp": "食中", "pinyin": "shízhōng"}
+      ],
+      "note": "During dinner"
+    },
+    {
+      "surface": "夕食",
+      "reading": "ゆうしょく",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "夕", "reading": "ゆう", "type": "kun", "zh_simp": "夕", "pinyin": "xī"},
+        {"surface": "食", "reading": "しょく", "type": "on", "zh_simp": "食", "pinyin": "shí"}
+      ],
+      "note": "Evening meal"
+    },
+    {
+      "surface": "晩飯",
+      "reading": "ばんめし",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "晩", "reading": "ばん", "type": "on", "zh_simp": "晚", "pinyin": "wǎn"},
+        {"surface": "飯", "reading": "めし", "type": "kun", "zh_simp": "饭", "pinyin": "fàn"}
+      ],
+      "note": "Dinner (casual)"
+    },
+    {
       "surface": "夕飯",
       "reading": "ゆうはん",
       "pattern": "kun+on",

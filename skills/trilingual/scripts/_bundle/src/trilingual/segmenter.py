@@ -12,7 +12,7 @@ from .models import ConvertOptions, Stratum, Token
 _KANJI_RE = re.compile(r"[\u4E00-\u9FFF\u3400-\u4DBF々]")
 KATA_RUN_RE = re.compile(r"[\u30A1-\u30FA\u30FC]+")  # Katakana + prolonged sound mark ー
 _HIRA_RE = re.compile(r"[\u3041-\u3096\u309D-\u309F]")
-_CLOCK_RE = re.compile(r"(?<![A-Za-z0-9０-９_])([0-9０-９]{1,2})[時时](半)?")
+_CLOCK_RE = re.compile(r"(?<![A-Za-zＡ-Ｚａ-ｚ0-9０-９_＿])([0-9０-９]{1,2})[時时](半)?")
 _LATIN_NUM_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_./:+#'-]*")
 _SPACE_PUNCT_RE = re.compile(r"[\s、。，．！？!?,.;:：；「」『』（）()［］\[\]【】…—―・\-\"'’”“\n\r\t]+")
 
@@ -321,16 +321,16 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
                 reading_ja=entry.get("reading", ""),
                 note=entry.get("note", ""),
             )
-        if word in lex.mixed_readings:
-            return make_mixed_token(word, lex.mixed_readings[word], opts)
         # A month makes 一日 a calendar date, even in 四月一日中に or 四月一日中止.
         if word == "一日中" and start > 0 and text[start - 1] == "月":
             continue
         # In 会議中止, 中 starts the next compound. Keep the suffix in 会議中です.
         if (length >= 3 and word.endswith("中") and _KANJI_RE.match(text, start + length)
                 and (word[:-1] in lex.kango_onyomi or word[:-1] in lex.false_friends
-                     or word[:-1] in lex.simplified_kango)):
+                     or word[:-1] in lex.simplified_kango or word[:-1] in lex.mixed_readings)):
             continue
+        if word in lex.mixed_readings:
+            return make_mixed_token(word, lex.mixed_readings[word], opts)
         if word in lex.false_friends:
             return _make_false_friend_token(word, lex.false_friends[word], opts)
         if word in lex.kango_onyomi:
@@ -380,7 +380,7 @@ def _fallback_kanji(run: str, lex: Lexicon, opts: ConvertOptions) -> list[Token]
     return tokens
 
 
-def clock_hour(text: str, start: int, lex: Lexicon) -> tuple[str, str] | None:
+def _clock_hour(text: str, start: int, lex: Lexicon, opts: ConvertOptions) -> Token | None:
     """Read 0–24時 and 時半 as clock units, excluding compounds such as 時間."""
     match = _CLOCK_RE.match(text, start)
     if not match or _KANJI_RE.match(text, match.end()):
@@ -396,7 +396,13 @@ def clock_hour(text: str, start: int, lex: Lexicon) -> tuple[str, str] | None:
     chars = numeral + "時" + (match[2] or "")
     if not all(c in lex.kanji_chars for c in chars):
         return None
-    return match[0], "".join(lex.kanji_chars[c][1] for c in chars)
+    zh_simp = match[0].replace("時", "时")
+    return Token(
+        surface=match[0], stratum=Stratum.ZH_ONYOMI,
+        output=zh_simp if opts.script == "simplified" else match[0],
+        zh_simp=zh_simp, pinyin="".join(lex.kanji_chars[c][1] for c in chars),
+        confidence="heuristic",
+    )
 
 
 def segment(
@@ -423,12 +429,10 @@ def segment(
             continue
 
         # 2. Keep the number and 時 in the same voice, before Latin passthrough.
-        clock = clock_hour(text, i, lex)
+        clock = _clock_hour(text, i, lex, opts)
         if clock:
-            surface, pinyin = clock
-            entry = {"zh_simp": surface.replace("時", "时"), "pinyin": pinyin}
-            tokens.append(_make_kango_token(surface, entry, opts))
-            i += len(surface)
+            tokens.append(clock)
+            i += len(clock.surface)
             continue
 
         # Existing Latin words / numbers

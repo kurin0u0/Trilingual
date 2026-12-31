@@ -58,7 +58,7 @@ katakana loan, especially for nouns. There is no target share of English.
 
 - Start with what the speaker is talking about. A team meeting can be
   ミーティング and a timetable can be スケジュール. A plan to go somewhere
-  is 行く予定. A board meeting needs the precision of 取締役会. Keep
+  is 行く予定. Use 総会 for a formal general assembly. Keep
   official names, established terms and existing Japanese wording,
   including 会議 in a mixed source.
 - Keep a term like コードレビュー together as `code review`. Let Japanese
@@ -85,6 +85,7 @@ The user sees only the last column.
 | zh | 我们一起吃午饭吧。 | 一緒にランチを食べよう。 | natural | 一绪に lunch を食べよう。 |
 | zh | 明天我打算和朋友去看电影。 | 明日は友達と映画を見に行く予定です。 | natural | 明日は友達と映画を見に行く预定です。 |
 | en | I'll explain the code review results at tomorrow's meeting. | コードレビューの結果は、明日のミーティングで説明します。 | natural | code review の结果は、明日の meeting で说明します。 |
+| en | I'll explain it at tomorrow's general assembly. | 明日の総会で説明します。 | ruby | 明日の总会[zǒnghuì]で说明[shuōmíng]します。 |
 | en | Can I join online? | オンラインで参加できますか？ | spoken | online で cānjiā できますか？ |
 | en | If you can’t log in, please get in touch. | ログインできなかったら、連絡してください。 | ruby | **login** できなかったら、连络[liánluò]してください。 |
 | en | Could you confirm it at today's meeting? | 今日のミーティングで確認していただけますか？ | natural | 今日の meeting で确认していただけますか？ |

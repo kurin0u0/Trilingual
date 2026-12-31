@@ -173,6 +173,29 @@ test("the meal prefix stays Japanese between two Mandarin readings", () => {
   assert.match(ui.spokenOutput.textContent, /ばんごはん$/);
 });
 
+test("native 食べる and 食う inflections take precedence over meal nouns", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const phrase of ["朝食べた", "昼食べよう", "夜食べないで", "夕食う", "朝食いたい",
+                        "昼食った", "夜食ってから", "昼食わない", "夜食える", "昼食おう"]) {
+    ui.inputJa.set(phrase);
+    assert.ok(ui.spokenOutput.textContent.endsWith(phrase));
+    assert.doesNotMatch(ui.richOutput.innerHTML, /<ruby/);
+    assert.doesNotMatch(ui.ssmlOutput.textContent, /zh-CN/);
+  }
+  ui.inputJa.set("パンは朝食べる。朝食べたパン");
+  assert.match(ui.spokenOutput.textContent, /bread は朝食べる。朝食べた bread$/);
+  ui.lintInput.set("朝食べた bread はとってもおいしかったから、また食べたいです。");
+  assert.match(ui.lintIssues.innerHTML, /LOW_TRILINGUAL_DENSITY/);
+  ui.lintInput.set("昼食を食べるなら、おいしい bread をまた食べたいです。");
+  assert.doesNotMatch(ui.lintIssues.innerHTML, /LOW_TRILINGUAL_DENSITY/);
+  ui.inputJa.set("朝食おいしいね！昼食いかがですか？夜食って何？");
+  assert.match(ui.spokenOutput.textContent, /zhāoshí おいしいね！zhòushí いかがですか？yèshí って/);
+  ui.inputJa.set("朝食を食べる。昼食を食べる。");
+  assert.match(ui.spokenOutput.textContent, /zhāoshí を食べる。zhòushí を食べる。$/);
+  assert.match(ui.richOutput.innerHTML, /昼食<rt>zhòushí</);
+});
+
 test("morning and meal suffixes leave 中止 and native 中 intact", () => {
   const ui = studio();
   ui.optRuby.checked = true;

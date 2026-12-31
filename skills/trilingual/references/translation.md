@@ -41,7 +41,10 @@ language ability. No translation service or installation is needed.
    example, 午後3時 reads `wǔhòu sānshí`, その時 reads `そのとき` and
    3時間 expresses duration. The tool recognizes one or two digits
    (0–24) followed by 時 or 時半 outside longer kanji compounds. Review
-   other time expressions by hand. Apply the same rules without tools.
+   other time expressions by hand. Check word boundaries too. In
+   朝食べたパン, 食 belongs to 食べた. In 朝食を食べる, 朝食 is the noun
+   “breakfast”. Use context for ambiguous sequences like 夜食って.
+   Apply the same rules without tools.
    The default literal reading applies to Japanese
    vocabulary *after* translation. Chinese 勉强 in 别勉强自己 means pushing
    yourself. Japanese 勉強 means studying.
@@ -94,6 +97,8 @@ The user sees only the last column.
 
 | Source | Original | Japanese draft | View | Result |
 | --- | --- | --- | --- | --- |
+| ja | 朝食べたパンです。 | 朝食べたパンです。 | ruby | 朝食べた **bread** です。 |
+| ja | 昼食を食べる。 | 昼食を食べる。 | ruby | 昼食[zhòushí]を食べる。 |
 | zh | 研讨会将于下午3点开始。 | セミナーは午後3時に始まります。 | natural | seminar は午后 3时に始まります。 |
 | zh | 今天晚饭吃披萨吧！ | 今日の晩ご飯、ピザにしようよ！ | spoken | きょうの wǎn ご fàn、pizza にしようよ！ |
 | zh | 测试结束后，请把结果发过来。 | テストが終わったら、結果を送ってください。 | natural | test が終わったら、结果を送ってください。 |

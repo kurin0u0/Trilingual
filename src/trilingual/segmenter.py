@@ -16,6 +16,9 @@ _CLOCK_RE = re.compile(r"(?<![A-Za-zＡ-Ｚａ-ｚ0-9０-９_＿])([0-9０-９]{
 _LATIN_NUM_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_./:+#'-]*")
 _SPACE_PUNCT_RE = re.compile(r"[\s、。，．！？!?,.;:：；「」『』（）()［］\[\]【】…—―・\-\"'’”“\n\r\t]+")
 
+# A time of day followed by 食べる or 食う can look like a meal noun.
+MEAL_VERB_RE = re.compile(r"[朝昼夕夜]食(?=[べうわえ]|い(?!かが)|おう|った|って(?!何|なに))")
+
 # 1-kanji Sino-Japanese stems that take -じる / -ずる / -する as on'yomi verbs
 _ONE_KANJI_ONYOMI_VERB_STEMS: dict[str, tuple[str, str]] = {
     "信": ("信", "xìn"),
@@ -321,6 +324,8 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
                 reading_ja=entry.get("reading", ""),
                 note=entry.get("note", ""),
             )
+        if length == 2 and MEAL_VERB_RE.match(text, start):
+            continue  # Let the native verb guard keep 朝食べた and 昼食った in Japanese.
         # A month makes 一日 a calendar date, even in 四月一日中に or 四月一日中止.
         if word == "一日中" and start > 0 and text[start - 1] == "月":
             continue

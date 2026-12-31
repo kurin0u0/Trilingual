@@ -7,7 +7,9 @@ from collections.abc import Collection, Iterator
 
 from .lexicon import Lexicon, get_default_lexicon
 from .models import ConvertOptions, LintIssue, LintReport
-from .segmenter import KATA_RUN_RE, has_s_verb_ending, make_mixed_token, segment, segment_katakana
+from .segmenter import (
+    KATA_RUN_RE, MEAL_VERB_RE, has_s_verb_ending, make_mixed_token, segment, segment_katakana,
+)
 
 _HIRA_RE = re.compile(r"[\u3041-\u3096]")
 _CJK_RE = re.compile(r"[\u4E00-\u9FFF]")
@@ -182,8 +184,9 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
 
     # 6. Estimate ZH and EN stratum presence
     zh_hits = 0
+    kango_text = MEAL_VERB_RE.sub(" ", stripped)
     for surface, entry in lex.kango_onyomi.items():
-        if len(surface) >= 2 and (entry["zh_simp"] in stripped or surface in stripped):
+        if len(surface) >= 2 and (entry["zh_simp"] in kango_text or surface in kango_text):
             zh_hits += 1
     for surface, entry in lex.false_friends.items():
         if entry["literal_zh"] in stripped or entry["semantic_zh"] in stripped or surface in stripped:

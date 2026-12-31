@@ -214,6 +214,22 @@ class ConverterTests(unittest.TestCase):
         self.assertEqual(convert("費やす").spoken, "費やす")
         self.assertEqual(convert("審査員の数").spoken, "shěncháyuán の数")
 
+    def test_ambiguous_kanji_require_a_whole_compound(self) -> None:
+        for draft, standalone in [
+            ("彼は突然額に手を当てた。", "額"), ("一応数を確認してね。", "数"),
+            ("実際額に手を当てた。", "額"), ("実際数を確認した。", "数"),
+            ("職場の数を確認した。", "数"),
+        ]:
+            with self.subTest(draft=draft):
+                result = convert(draft)
+                self.assertNotIn(standalone + "[", result.ruby)
+                self.assertEqual(next(t for t in result.tokens if t.surface == standalone).stratum.language_bucket, "ja")
+                self.assertFalse(any(standalone in s.text for s in to_tts_segments(draft) if s.bucket == "zh"))
+        for word, pinyin in (("審査員数", "shěncháyuánshù"), ("審査額", "shěnchá'é"), ("審査数", "shěncháshù")):
+            with self.subTest(word=word):
+                self.assertEqual(convert(word).spoken, pinyin)
+                self.assertEqual([s.bucket for s in to_tts_segments(word)], ["zh"])
+
     def test_numeric_hours_preserve_native_time_and_durations(self) -> None:
         self.assertEqual(convert("午後3時").natural, "午后 3时")
         self.assertEqual(convert("3時").tokens[0].confidence, "heuristic")

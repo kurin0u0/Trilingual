@@ -610,7 +610,14 @@
     const ON_VERB_ENDINGS = ["じる","じて","じた","じない","じます","じられ","じさせ","じよう","じれ","ずる","ぜず","する","して","した","しない","します","され","させ","しよう","すれば","せず","す"];
     const FOREIGN_ATEJI = {"珈琲":["coffee","Ateji for コーヒー"],"煙草":["tobacco","Ateji for タバコ"],"倶楽部":["club","Ateji for クラブ"],"硝子":["glass","Ateji for ガラス"],"麦酒":["beer","Ateji for ビール"]};
 
-    const ON_SUFFIXES = "料費用制式数額権室部課法別分";
+    // 額 and 数 need a whole-word match, e.g. 審査員数. Keep 一応数 native.
+    const ON_SUFFIXES = "料費用制式権室部課法別分";
+    function takesOnSuffix(previous) {
+      if (previous?.stratum === "mixed_reading") return true;
+      if (previous?.stratum !== "zh_onyomi") return false;
+      const entry = KANGO[previous.surface] || simplifiedKango.get(previous.surface);
+      return entry?.pos === "noun";
+    }
     const startsGrammar = (rest) => {
       if (!rest || !HIRA_RE.test(rest[0])) return true;
       if (OKURI_REJECT.some((p) => rest.startsWith(p))) return false;
@@ -828,7 +835,7 @@
             }
             // Use the compound fallback in 会議費, but keep 費やす Japanese.
             if (ON_SUFFIXES.includes(run) && CHARS[run] &&
-                ["zh_onyomi", "zh_false_friend", "mixed_reading"].includes(tokens.at(-1)?.stratum) &&
+                takesOnSuffix(tokens.at(-1)) &&
                 !(run === "分" && /^[かけつちた]/.test(rest)) &&
                 !(run === "費" && rest.startsWith("や") && hasSVerbEnding(rest.slice(1)))) {
               appendFallback(tokens, run, opts);

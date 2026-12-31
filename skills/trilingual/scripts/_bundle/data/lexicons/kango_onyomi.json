@@ -2727,6 +2727,27 @@
       "zh_simp": "期间中",
       "pinyin": "qījiānzhōng",
       "pos": "noun"
+    },
+    {
+      "surface": "審査員数",
+      "reading": "しんさいんすう",
+      "zh_simp": "审查员数",
+      "pinyin": "shěncháyuánshù",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査数",
+      "reading": "しんさすう",
+      "zh_simp": "审查数",
+      "pinyin": "shěncháshù",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査額",
+      "reading": "しんさがく",
+      "zh_simp": "审查额",
+      "pinyin": "shěnchá'é",
+      "pos": "noun"
     }
   ]
 }

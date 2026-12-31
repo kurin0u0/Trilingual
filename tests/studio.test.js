@@ -279,7 +279,7 @@ test("review fees and on suffixes keep their Mandarin readings without swallowin
     assert.match(ui.ssmlOutput.textContent, /zh-CN">审查[料费]<.*ja-JP">を<.*zh-CN">确认</);
   }
   ui.inputJa.set("審査料金、審査費用、審査用、審査員数");
-  assert.match(ui.spokenOutput.textContent, /shěncháliàojīn、shěncháfèiyòng、shěnchá yòng、shěncháyuán shù$/);
+  assert.match(ui.spokenOutput.textContent, /shěncháliàojīn、shěncháfèiyòng、shěnchá yòng、shěncháyuánshù$/);
   ui.inputJa.set("会議費、受取人用");
   assert.match(ui.ssmlOutput.textContent, /zh-CN">会议费、<.*ja-JP">うけとり<.*zh-CN">人用</);
   ui.inputJa.set("審査時、審査時間、審査時点、審査期間中、その時");
@@ -288,6 +288,21 @@ test("review fees and on suffixes keep their Mandarin readings without swallowin
   assert.match(ui.spokenOutput.textContent, /び fēn、.*分からない$/);
   ui.inputJa.set("時間費やした。審査前に審査待ち。");
   assert.match(ui.spokenOutput.textContent, /shíjiān 費やした。shěnchá まえに shěnchá 待ち。$/);
+});
+
+test("native 額 and 数 are independent of the preceding adverb", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  ui.inputJa.set("彼は突然額に手を当てた。");
+  assert.doesNotMatch(ui.richOutput.innerHTML, /額<rt>/);
+  assert.match(ui.ssmlOutput.textContent, /zh-CN">突然<.*ja-JP">額に/);
+  ui.inputJa.set("一応数を確認してね。");
+  assert.doesNotMatch(ui.richOutput.innerHTML, /数<rt>/);
+  assert.match(ui.ssmlOutput.textContent, /zh-CN">一应<.*ja-JP">数を/);
+  ui.inputJa.set("実際数を確認した。実際額に手を当てた。");
+  assert.doesNotMatch(ui.richOutput.innerHTML, /[数額]<rt>/);
+  ui.inputJa.set("審査員数、審査額、審査数");
+  assert.match(ui.spokenOutput.textContent, /shěncháyuánshù、shěnchá'é、shěncháshù$/);
 });
 
 test("morning and meal suffixes leave 中止 and native 中 intact", () => {

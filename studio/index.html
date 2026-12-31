@@ -716,24 +716,19 @@
       };
     };
 
-    const RECIPIENT_FOLLOWERS = [...GRAMMAR_FOLLOWERS,
-      "さん", "さま", "くん", "ちゃん", "どの", "あて", "むけ", "ばらい", "はらい",
-      "たち", "ら", "すら", "ばかり", "くらい", "ぐらい", "こそ", "ひとり", "ふたり",
-      "あたり", "いる", "いま", "いない", "いらっしゃ", "わか", "または", "および", "もしくは",
-      "これ", "それ", "あれ", "どれ", "こちら", "そちら", "あちら", "くれ", "くださ",
-      "こっち", "そっち", "あっち", "どっち", "うち", "ありがとう", "おねがい",
-      "まちが", "うけと", "たしかめ", "さいかくにん",
-    ];
     const RECIPIENT_LABELS = ["宛", "払", "向け", "向き", "控え", "扱い", "持ち", "渡し", "選び", "限り", "届出", "無し", "有り", "代わり"];
     const PERSON_STEM = new RegExp("^" + KANJI_RE.source + "{1,3}(?=" + HIRA_RE.source + ")");
     // 任せに ends a noun. In 決めといて, と is part of a contraction.
-    const NOUN_BOUNDARY = "(?=$|[^ぁ-ゖ]|[はがをにへのでだもやか]|と(?!い[てた]|[くけこか])|な(?:の|ん|ら|ど|$|[^ぁ-ゖ])"
+    // 探しにくい and 決め直す continue a verb.
+    const NOUN_BOUNDARY = "(?!(?:にく|やす|がた)[いくかさ]|がち|かけ|はじめ|直[さしすせそ]|終[わえ]|始め|続け|忘れ|過ぎ|間違え|損ね)"
+      + "(?=$|[^ぁ-ゖ]|[はがをにへのでだもやか]|と(?!い[てた]|[くけこか])|な(?:の|ん|ら|ど|$|[^ぁ-ゖ])"
       + "|しか|さえ|すら|こそ|って|より|まで|ばかり|くらい|ぐらい|です|じゃ)";
     const PERSON_NOUN_OKURI = new RegExp("^(?:[いきぎしじちびみりえけげせぜねべめれ]|[がわ][りせ]|し[いく])" + NOUN_BOUNDARY);
     // となり配送 connects clauses even without a comma. 人となりを ends a noun.
-    const PERSON_KANA_WORD = new RegExp("^(?:となり(?!はじ|かけ|がち|だし|のち)(?=$|[ぁ-ゖ。．.!?！？…」』])|でなし)" + NOUN_BOUNDARY);
-    const PERSON_KANA_TAIL = new RegExp("^[ぁ-ゖ]+?[いきぎしじちびみりえけげせぜべめれ]" + NOUN_BOUNDARY);
-    const KANA_PREDICATE = /(?:ください|くれ|ほしい|[なた]い)$/;
+    const PERSON_KANA_WORD = new RegExp("^(?:となり(?!はじ|だし|のち)(?=$|[ぁ-ゖ。．.!?！？…」』])|でなし)" + NOUN_BOUNDARY);
+    // Default to distributive ごと and あたり unless a noun context is clear.
+    const PERSON_IDIOM = /^(?:ごと(?=の(?:よう|様)(?:[になでだ]|$|[。、！？!?…」』])|みたい|(?:で[はも]?|じゃ)(?:な|ありま)|だ?と[はも]?(?:思|おも)|に(?:思え|感じられ)な)|あたり(?=[のがはも]?(?:[良よ悪][いくかさ]|いい|わる[いくかさ]|柔らか|やわらか|穏やか|おだやか)))/;
+    const PERSON_VERBAL_NOUN = new Set(["人探し", "人さがし", "人違い", "人ちがい", "人あしらい", "人まかせ", "人さらい"]);
     function startsPersonWord(text, pos) {
       const tail = pos + 1;
       for (let end = Math.min(text.length, tail + MAX_LEN); end > tail + 1; end--) {
@@ -742,16 +737,13 @@
       }
       for (let end = Math.min(text.length, pos + MAX_LEN); end > tail; end--) {
         const word = text.slice(pos, end);
-        if (ALL_MULTI.has(word)) return !word.endsWith("し") || PERSON_NOUN_OKURI.test(text.slice(end - 1));
+        if (!ALL_MULTI.has(word)) continue;
+        if (word === "人ごと" || word === "人あたり") return PERSON_IDIOM.test(text.slice(tail));
+        if (PERSON_VERBAL_NOUN.has(word)) return PERSON_NOUN_OKURI.test(text.slice(end - 1));
+        return true;
       }
-      if (HIRA_RE.test(text[tail])) {
-        // Contrast 人となりを知る with 受取人となります.
-        if (PERSON_KANA_WORD.test(text.slice(tail))) return true;
-        if ("ごお".includes(text[tail]) && KANJI_RE.test(text[tail + 1])) return false;
-        if (RECIPIENT_FOLLOWERS.some(s => text.startsWith(s, tail))) return false;
-        const noun = PERSON_KANA_TAIL.exec(text.slice(tail));
-        return !!noun && !KANA_PREDICATE.test(noun[0]);
-      }
+      // Never look through a kana predicate for a possible noun ending.
+      if (HIRA_RE.test(text[tail])) return PERSON_KANA_WORD.test(text.slice(tail));
       // Preserve unlisted 人使い, but keep 受取人払い and 受取人書いて intact.
       const stem = PERSON_STEM.exec(text.slice(tail, tail + 4));
       if (!stem || RECIPIENT_LABELS.some(s => text.startsWith(s, tail)) || ON_SUFFIXES.includes(text[tail])) return false;

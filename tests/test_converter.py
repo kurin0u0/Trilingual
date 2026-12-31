@@ -242,6 +242,29 @@ class ConverterTests(unittest.TestCase):
                     self.assertTrue(lint(annotated).passed, annotated)
                     self.assertFalse(lint(annotated.replace("[rén]", "[rěn]")).passed)
 
+    def test_recipient_before_kana_predicates_and_distributive_particles(self) -> None:
+        for stem in ("受取", "受取り", "受け取り"):
+            for tail in ("きめてもいい？", "えらんでもいい？", "きめていい？", "おしえなさい。", "どうすればいい？",
+                         "をきめてもいい？", "さがしてね。", "ちがいます。", "なだけです。", "なんですか？",
+                         "さがしにくい。", "さがし直して。", "決め直した。", "まかせやすい。", "となりやすい。",
+                         "まかせていい？", "まかせたよ。", "ごとに見る。", "ごとの様式です。", "ごとのようす。",
+                         "ごとに分ける。", "ごとの名前です。", "あたりの数です。"):
+                with self.subTest(stem=stem, tail=tail):
+                    line = stem + "人" + tail
+                    self.assertTrue(convert(line).spoken.startswith("うけとり rén "))
+                    self.assertEqual([s.text for s in to_tts_segments(line)][:2], ["うけとり", "人"])
+                    self.assertTrue(lint(stem + "人[rén]" + tail).passed)
+            for tail, reading in (("なみの生活を送った。", "なみ"), ("ごとのように話した。", "ごと"),
+                                  ("ごとだと思った。", "ごと"), ("ごとみたいに話した。", "ごと"), ("ごとではない。", "ごと"),
+                                  ("あたりの良い店員", "あたり"), ("づかいが荒い", "づかい"),
+                                  ("みしりの子", "みしり"), ("ちがいでした。", "ちがい")):
+                with self.subTest(stem=stem, tail=tail):
+                    line = "荷物を" + stem + "人" + tail
+                    self.assertIn("うけとりひと" + reading, convert(line).spoken)
+                    self.assertTrue(any("ひと" + reading in s.text and s.bucket == "ja" for s in to_tts_segments(line)))
+                    bad = lint("荷物を" + stem + "人[rén]" + tail)
+                    self.assertIn("WRONG_JUKUJIKUN_PINYIN", {i.code for i in bad.issues})
+
     def test_clothes_with_particles_and_surname(self) -> None:
         for tail in ("っていいよね。", "すらない。", "ばかりです。", "しかない。", "くらい"):
             self.assertEqual(convert("服" + tail).spoken, "fú " + tail)

@@ -349,6 +349,33 @@ test("long kana nouns and unpunctuated clauses after the recipient stay distinct
   }
 });
 
+test("recipient before kana predicates and distributive particles keeps its own reading", () => {
+  const ui = studio();
+  for (const stem of ["受取", "受取り", "受け取り"]) {
+    for (const tail of ["きめてもいい？", "えらんでもいい？", "きめていい？", "おしえなさい。", "どうすればいい？",
+                        "をきめてもいい？", "さがしてね。", "ちがいます。", "なだけです。", "なんですか？",
+                        "さがしにくい。", "さがし直して。", "決め直した。", "まかせやすい。", "となりやすい。",
+                        "まかせていい？", "まかせたよ。", "ごとに見る。", "ごとの様式です。", "ごとのようす。",
+                        "ごとに分ける。", "ごとの名前です。", "あたりの数です。"]) {
+      ui.inputJa.set(stem + "人" + tail);
+      assert.match(ui.spokenOutput.textContent, /うけとり rén /);
+      assert.match(ui.ssmlOutput.textContent, /ja-JP">うけとり<.*zh-CN">人</);
+      ui.lintInput.set(stem + "人[rén]" + tail);
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/);
+    }
+    for (const [tail, reading] of [["なみの生活を送った。", "なみ"], ["ごとのように話した。", "ごと"],
+                                  ["ごとだと思った。", "ごと"], ["ごとみたいに話した。", "ごと"], ["ごとではない。", "ごと"],
+                                  ["あたりの良い店員", "あたり"], ["づかいが荒い", "づかい"],
+                                  ["みしりの子", "みしり"], ["ちがいでした。", "ちがい"]]) {
+      ui.inputJa.set("荷物を" + stem + "人" + tail);
+      assert.ok(ui.spokenOutput.textContent.includes("うけとりひと" + reading));
+      assert.ok(ui.ssmlOutput.textContent.includes("うけとりひと" + reading));
+      ui.lintInput.set("荷物を" + stem + "人[rén]" + tail);
+      assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+    }
+  }
+});
+
 test("服 takes Mandarin before particles and stays Japanese in 服部", () => {
   const ui = studio();
   for (const tail of ["っていいよね。", "すらない。", "ばかりです。", "しかない。", "くらい"]) {

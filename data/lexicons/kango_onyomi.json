@@ -2624,10 +2624,24 @@
       "pos": "noun"
     },
     {
+      "surface": "制服店",
+      "reading": "せいふくてん",
+      "zh_simp": "制服店",
+      "pinyin": "zhìfúdiàn",
+      "pos": "noun"
+    },
+    {
       "surface": "制服",
       "reading": "せいふく",
       "zh_simp": "制服",
       "pinyin": "zhìfú",
+      "pos": "noun"
+    },
+    {
+      "surface": "洋服店",
+      "reading": "ようふくてん",
+      "zh_simp": "洋服店",
+      "pinyin": "yángfúdiàn",
       "pos": "noun"
     },
     {
@@ -2638,10 +2652,24 @@
       "pos": "noun"
     },
     {
+      "surface": "衣服店",
+      "reading": "いふくてん",
+      "zh_simp": "衣服店",
+      "pinyin": "yīfudiàn",
+      "pos": "noun"
+    },
+    {
       "surface": "衣服",
       "reading": "いふく",
       "zh_simp": "衣服",
       "pinyin": "yīfu",
+      "pos": "noun"
+    },
+    {
+      "surface": "服装店",
+      "reading": "ふくそうてん",
+      "zh_simp": "服装店",
+      "pinyin": "fúzhuāngdiàn",
       "pos": "noun"
     },
     {

@@ -53,6 +53,16 @@ def compound_continuation(word: str) -> re.Pattern[str]:
 # Keep かた before 正しい, 面倒, 向いて and other independent words.
 _METHOD_NOUN = re.compile(r"方(?:法(?![律令規规人務务廷学則则要])|式(?![典場场])|[針针](?![金路])|位(?=角|[磁記记])|面(?![倒白接談谈積积目影会])|向(?![いきけ]|か(?:[いうわえっおずせぬ]|な[いくかけ])|こう|く(?!らい)|上|[合あ][いうわっ]))")
 
+# いとこに follows 報告書. 書いといて contracts 書いておいて.
+# とかね and とかなら follow a noun. A contraction of ておく takes a
+# verb ending, as in 助けとかなきゃ. Share this test with 探しとかなきゃ.
+_TE_OKU = (
+    r"と(?:い(?:て|た(?!わ[らりるれろっ]|しま[すしせ]))"
+    r"|か(?:な(?:い|く|かっ|け|きゃ|あかん|$|[^ぁ-ゖ])|ね[ばえぇー]|ず|んと)"
+    r"|き(?:ま[すしせ]|た[いくかけ]|な(?:よ|さい|$|[^ぁ-ゖ])|ゃ)"
+    r"|く(?!らべ|べつ)|け(?=$|[^ぁ-ゖ]|[よねやなっとばるれてたず]|そう|ま[すしせ]|ん(?:[のだな]|$|[^ぁ-ゖ]))"
+    r"|こ(?:う(?!い[うっ]|した)|(?=$|[^ぁ-ゖ]|っ?[かよねな](?=$|[^ぁ-ゖ]|[なねよぁあ])|っ(?=$|[^ぁ-ゖ]|て))))"
+)
 # Require evidence of a predicate after an omitted を. The start of しか, すら,
 # かな, くらい or けど alone must not split a compound such as 報告書.
 _GODAN_A = r"(?:な(?:い|く|かっ|け|きゃ|さそう|そ[うっ])|ね[ばえぇー]|にゃ|ざ[るらりれ]|され|[れせ](?=$|[^ぁ-ゖ]|[るたてずぬろ]|な[いくけか]|れ[ばる]|ま[すしせ]|よう|ち[ゃま]|そう|られ|すぎ)|ず(?=$|[^ぁ-ゖ]|に|と[もは]|じまい)|ぬ|ん(?=$|[^ぁ-ゖ]|[よねぞわ]|と(?=$|[^ぁ-ゖ]|い|も)|で(?:は|も|いい|くれ|す|お[いく])|な(?:い|く|きゃ)|けど|けれど|の(?:か|で|に)|から|なら|ため))"
@@ -128,7 +138,7 @@ REVIEW_PREDICATE_RE = re.compile(
     # Keep reduplicated words like くどくど and きらきら intact.
     r"(?![長書表外]([きくしす][ぁ-ゖ]{1,2})\1)(?:"
     # き and け can take another verb or auxiliary, as in 書き終わる and 書けそう.
-    rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:た(?!ずら)|[てと]|ちゃ|ちま)|{_WRITE_I}{_I_END}|け{_GODAN_E_END}|く{_PLAIN_END}|か{_GODAN_A}|こ{_VOLITIONAL_END})"
+    rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:た(?!ずら)|て|{_TE_OKU}|と(?:っ[たて]|る{_PLAIN_END}|ら[んな]|りま[しすせ]|き(?=$|[^ぁ-ゖ]))|ちゃ|ちま)|{_WRITE_I}{_I_END}|け{_GODAN_E_END}|く{_PLAIN_END}|か{_GODAN_A}|こ{_VOLITIONAL_END})"
     rf"|(?:外|表わ?|費や(?!す(?:[いくまみむめもん]|か[っろ]|けれ|さ|そう|すぎ|過ぎ)))(?:す{_PLAIN_END}|し(?!か(?!け)|っ|ばらく|ま[いうえおわっ]|ん|たに[置入あお])(?:[たて]|ち[ゃま]|と[いくかけこき]|{_I_END})|せ{_GODAN_E_END}|さ{_GODAN_A}|そ{_VOLITIONAL_END})"
     # Only split the title when an adjective fits. いらしたら, くわしい
     # and そう言う are separate words after 審査員長.
@@ -502,15 +512,6 @@ _COMPOUND_VERB = (
     r"|だ(?:[さすせ]|そ(?:う(?=$|[^ぁ-ゖ]|[とかよねぜぞっ])|っか)|し(?:[たて]|ま[すしせ]|に[行来]|ち[ゃま]))"
     r"|[合あ][わいうえおっ]|[上あ]げ|切[らりるれろっ]|抜[かきくけこい]|かけ|はじめ|終[わえ]|始め|続け|忘れ|すぎ|過ぎ|間違え|損ね"
 )
-# とかね and とかなら follow a noun. A contraction of ておく takes a
-# verb ending, as in 助けとかなきゃ. Share this test with 探しとかなきゃ.
-_TE_OKU = (
-    r"と(?:い(?:て|た(?!わ[らりるれろっ]|しま[すしせ]))"
-    r"|か(?:な(?:い|く|かっ|け|きゃ|あかん|$|[^ぁ-ゖ])|ね[ばえぇー]|ず|んと)"
-    r"|き(?:ま[すしせ]|た[いくかけ]|な(?:よ|さい|$|[^ぁ-ゖ])|ゃ)"
-    r"|く(?!らべ|べつ)|け(?=$|[^ぁ-ゖ]|[よねやなっとばるれてたず]|そう|ま[すしせ]|ん(?:[のだな]|$|[^ぁ-ゖ]))"
-    r"|こ(?:う(?!い[うっ]|した)|(?=$|[^ぁ-ゖ]|[っかよねな])))"
-)
 # いく can begin a noun (いくじ) or a quantity (幾 + counter).
 # Check the particle too: いくじかん is 行く + 時間, いくどころ is 行く + どころ.
 _IKU_NOMINAL = (
@@ -562,7 +563,7 @@ _PERSON_VERBAL_NOUN = {"人探し", "人さがし", "人違い", "人ちがい",
 _NAMI_END = re.compile(r"だ(?=$|[、。！？!?…」』]|[よねなぞわ]|が(?![出流零落止溢こあ])|[っい]|し|け|と|から|ろ|もん|そう)")
 # A known noun like 人探し can be followed by らしい or みたい.
 # Only split off the person for an actual verb form, e.g. 探しています.
-_SEARCH_CONTINUATION = re.compile(r"[てた]|ち[ゃま]|な(?=$|[^ぁ-ゖ])|(?:回|まわ|まく|おわ)[らりるれろっ]|(?:当|あ)て|求め|もとめ|つづけ|おえ|き[らりるれろっ]|わすれ")
+_SEARCH_CONTINUATION = re.compile(r"ち[ゃま]|な(?=$|[^ぁ-ゖ])|(?:回|まわ|まく|おわ)[らりるれろっ]|(?:当|あ)て|求め|もとめ|つづけ|おえ|き[らりるれろっ]|わすれ")
 # The second verb in 探しつかれた or 探し歩いた can itself be
 # inflected or joined to one more verb, as in 探し歩き回った.
 # Match okurigana directly after the kanji. Do not skip a noun
@@ -577,11 +578,13 @@ _GODAN_CONTINUATION = re.compile(
     r"(?:ま[すしせ]|た(?:[いく]|か[っろ]|けれ|が[らりるれろっ])|な(?:がら|さい|よ)|つつ|そう|っぱなし"
     rf"|がち(?![ゃゅょい])|{_DIFFICULTY}|{_TE_OKU}|{_COMPOUND_VERB})"
 )
-# た can start たくさん, て can start てきとうに. Match the complete
-# past/desiderative form or a grammatical continuation of て.
-_PERSON_TA_TE = re.compile(
-    rf"た(?:{_PLAIN_END}|ら|り|い{_PLAIN_END}|く(?=$|[^ぁ-ゖ]|て|な[いくかけっ]|は|も|あり)|か[っろ]|けれ|が[らりるれろっ])"
-    rf"|{_TE_VERB}|て(?=[一-龯々]|[るたてん]|も|な[いくかけ]|ま[すしせ]|や[らりるれろっ]|い[いくっきかけこ]|よ[いく]|あ[るっり]|あげ|おり|おら|は|くださ|っ[てた])"
+# A verb can be followed by any noun (助けたあと) or a whole clause
+# (助けてすぐ帰る). Only keep the activity noun before an independent
+# modifier such as たくさん or てきとうに. A break, emoji or inflected
+# auxiliary after て needs no special handling.
+_ACTIVITY_MODIFIER = re.compile(
+    r"た(?:くさん|っぷり|い(?:せつ|へん|てい|がい|じに)|ま(?:に|たま|らな|らず)|びたび|しかに|のし[いくそかむん])"
+    r"|て(?:き(?:とう|とー|せつ|かく|ぱき)|い(?:ねい|きてき|ちょう)|がる|ぎわ|っとりばや|さぐり|つだ[いうえおわっ])"
 )
 # After an e-stem, require evidence of an ichidan verb (助けて, まねた).
 # A particle, copula or する can follow the noun 人助け or 人まね.
@@ -669,7 +672,7 @@ def _person_verb_follows(word: str, text: str, end: int) -> bool:
             return bool(_POINTED_PERSON.search(text, max(0, start - 8), start))
         return not _HELP_NOUN_MODIFIER.search(text, max(0, start - 8), start)
     if (ichidan or (word in _PERSON_VERBAL_NOUN and word.endswith("し"))) and text.startswith(("た", "て"), end):
-        return bool(_PERSON_TA_TE.match(text, end))
+        return not _ACTIVITY_MODIFIER.match(text, end)
     if ichidan:
         return bool(_ICHIDAN_CONTINUATION.match(text, end))
     if word not in _PERSON_VERBAL_NOUN:
@@ -800,6 +803,7 @@ _DELIVERY_TERMS = {"配達", "配达", "配送", "発送", "发送", "転送", "
 _DELIVERY_KUN = {"先": "さき", "元": "もと", "日": "び"}
 _ON_TAILS = "中後時料費員数量率者品用件室部課別期地状所証法業車人網国局代分可順表図間外内上印年型種機次案制権書額力金差版"
 _TAIL_ALIASES = str.maketrans("后时费员课别证业车网顺图间机种权书额长发", "後時費員課別証業車網順図間機種権書額長発")
+_CLOTHING_NOUNS = {"制服", "洋服", "衣服", "服装"}
 _FORM_HEADS = {"受領", "領収", "伝票", "部門", "順番", "順序", "印鑑"}
 _FORM_TAILS = "中後時員数者用件別期状所証法分可順表図間外内上印年型種次案制権書額力量率版"
 
@@ -819,6 +823,8 @@ def extended_kango(text: str, start: int, word: str, lex: Lexicon, opts: Convert
     elif entry.get("pos") == "suru":
         # The adjacent action takes the suffix even in 発送 + 準備中.
         allowed = "中後時"
+    elif head.endswith("店") and head[:-1] in _CLOTHING_NOUNS:
+        allowed = "内外員長主数"
     elif head == "翌日":
         allowed = "中発分版"
     elif head == "審査":
@@ -913,8 +919,7 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
 
 # These suffixes also occur before casual requests like 制服代払って.
 # Check the noun on the left and native inflections on the right.
-_CLOTHING_NOUNS = {"制服", "洋服", "衣服", "服装"}
-_CLOTHING_SUFFIXES = "地学美展業品式費料用論史類"
+_CLOTHING_SUFFIXES = "地学美展業品式費料用論史類観内圧質型数熱量感性"
 _BOUND_SUFFIXES = {
     "類": (("服", "服装"), re.compile(r"類(?![似型別語比例推])")),
     "史": (("服", "服装"), re.compile(r"史(?![料実上学跡書劇家])")),
@@ -1091,9 +1096,9 @@ def segment(
                 tokens.append(_make_kango_token(ch, lex.kango_onyomi[ch], opts))
                 i += 1
                 continue
+            # って may be a quote (衣服圧って) or part of 買って.
             if (ch in _CLOTHING_SUFFIXES and tokens and tokens[-1].surface in _CLOTHING_NOUNS
-                    and ch in lex.kanji_chars and not _KANJI_RE.match(text, i + 1)
-                    and (_starts_with_grammar_follower(text, i + 1) or text.startswith("って", i + 1))):
+                    and ch in lex.kanji_chars and text.startswith("って", i + 1)):
                 tokens.extend(_fallback_kanji(ch, lex, opts))
                 i += 1
                 continue
@@ -1230,7 +1235,14 @@ def segment(
 
                 # 会議費 leaves 費 after 会議. Respect stronger lexical matches and
                 # okurigana, including the や of 費やす when を is omitted.
-                if (run in _ON_SUFFIXES and run in lex.kanji_chars and tokens
+                # A newly recognized clothing noun must not strand the last
+                # character of a compound (衣服観, 衣服圧). Restore the normal
+                # compound fallback only after checking native words and
+                # inflections. A polite verb, e.g. 制服見ます, is independent.
+                clothing_tail = (tokens and tokens[-1].surface in _CLOTHING_NOUNS
+                                 and not text.startswith(("ます", "たい"), j)
+                                 and not REVIEW_PREDICATE_RE.match(text, i))
+                if ((run in _ON_SUFFIXES or clothing_tail) and run in lex.kanji_chars and tokens
                         and _takes_on_suffix(tokens[-1], lex)
                         and not (run == "分" and text.startswith(("か", "け", "つ", "ち", "た"), j))
                         and not (run == "費" and REVIEW_PREDICATE_RE.match(text, i))):

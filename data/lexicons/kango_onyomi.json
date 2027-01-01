@@ -3182,6 +3182,188 @@
       "zh_simp": "翌日",
       "pinyin": "yìrì",
       "pos": "noun"
+    },
+    {
+      "surface": "人口",
+      "reading": "じんこう",
+      "zh_simp": "人口",
+      "pinyin": "rénkǒu",
+      "pos": "noun"
+    },
+    {
+      "surface": "総人口",
+      "reading": "そうじんこう",
+      "zh_simp": "总人口",
+      "pinyin": "zǒngrénkǒu",
+      "pos": "noun"
+    },
+    {
+      "surface": "県内",
+      "reading": "けんない",
+      "zh_simp": "县内",
+      "pinyin": "xiànnèi",
+      "pos": "noun"
+    },
+    {
+      "surface": "口座",
+      "reading": "こうざ",
+      "zh_simp": "口座",
+      "pinyin": "kǒuzuò",
+      "pos": "noun"
+    },
+    {
+      "surface": "社会人",
+      "reading": "しゃかいじん",
+      "zh_simp": "社会人",
+      "pinyin": "shèhuìrén",
+      "pos": "noun"
+    },
+    {
+      "surface": "運転手",
+      "reading": "うんてんしゅ",
+      "zh_simp": "运转手",
+      "pinyin": "yùnzhuǎnshǒu",
+      "pos": "noun"
+    },
+    {
+      "surface": "市民",
+      "reading": "しみん",
+      "zh_simp": "市民",
+      "pinyin": "shìmín",
+      "pos": "noun"
+    },
+    {
+      "surface": "住民",
+      "reading": "じゅうみん",
+      "zh_simp": "住民",
+      "pinyin": "zhùmín",
+      "pos": "noun"
+    },
+    {
+      "surface": "申請者",
+      "reading": "しんせいしゃ",
+      "zh_simp": "申请者",
+      "pinyin": "shēnqǐngzhě",
+      "pos": "noun"
+    },
+    {
+      "surface": "世帯",
+      "reading": "せたい",
+      "zh_simp": "世带",
+      "pinyin": "shìdài",
+      "pos": "noun"
+    },
+    {
+      "surface": "選手",
+      "reading": "せんしゅ",
+      "zh_simp": "选手",
+      "pinyin": "xuǎnshǒu",
+      "pos": "noun"
+    },
+    {
+      "surface": "参加者",
+      "reading": "さんかしゃ",
+      "zh_simp": "参加者",
+      "pinyin": "cānjiāzhě",
+      "pos": "noun"
+    },
+    {
+      "surface": "利用者",
+      "reading": "りようしゃ",
+      "zh_simp": "利用者",
+      "pinyin": "lìyòngzhě",
+      "pos": "noun"
+    },
+    {
+      "surface": "顧客",
+      "reading": "こきゃく",
+      "zh_simp": "顾客",
+      "pinyin": "gùkè",
+      "pos": "noun"
+    },
+    {
+      "surface": "会員",
+      "reading": "かいいん",
+      "zh_simp": "会员",
+      "pinyin": "huìyuán",
+      "pos": "noun"
+    },
+    {
+      "surface": "乗客",
+      "reading": "じょうきゃく",
+      "zh_simp": "乘客",
+      "pinyin": "chéngkè",
+      "pos": "noun"
+    },
+    {
+      "surface": "乗員",
+      "reading": "じょういん",
+      "zh_simp": "乘员",
+      "pinyin": "chéngyuán",
+      "pos": "noun"
+    },
+    {
+      "surface": "児童",
+      "reading": "じどう",
+      "zh_simp": "儿童",
+      "pinyin": "értóng",
+      "pos": "noun"
+    },
+    {
+      "surface": "園児",
+      "reading": "えんじ",
+      "zh_simp": "园儿",
+      "pinyin": "yuánér",
+      "pos": "noun"
+    },
+    {
+      "surface": "担当者",
+      "reading": "たんとうしゃ",
+      "zh_simp": "担当者",
+      "pinyin": "dāndāngzhě",
+      "pos": "noun"
+    },
+    {
+      "surface": "得意",
+      "reading": "とくい",
+      "zh_simp": "得意",
+      "pinyin": "déyì",
+      "pos": "noun"
+    },
+    {
+      "surface": "同様",
+      "reading": "どうよう",
+      "zh_simp": "同样",
+      "pinyin": "tóngyàng",
+      "pos": "noun"
+    },
+    {
+      "surface": "模様",
+      "reading": "もよう",
+      "zh_simp": "模样",
+      "pinyin": "múyàng",
+      "pos": "noun"
+    },
+    {
+      "surface": "異様",
+      "reading": "いよう",
+      "zh_simp": "异样",
+      "pinyin": "yìyàng",
+      "pos": "noun"
+    },
+    {
+      "surface": "多様",
+      "reading": "たよう",
+      "zh_simp": "多样",
+      "pinyin": "duōyàng",
+      "pos": "noun"
+    },
+    {
+      "surface": "一様",
+      "reading": "いちよう",
+      "zh_simp": "一样",
+      "pinyin": "yīyàng",
+      "pos": "noun"
     }
   ]
 }

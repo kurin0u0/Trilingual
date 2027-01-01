@@ -124,6 +124,7 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
     on_readings = {}
     recipients = {}
     headcounts = {}
+    population = {}
     # A pinyin annotation must not consume the native stem in 数えて or 長く.
     native_stems = {}
     method_suffixes = set()
@@ -135,7 +136,10 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         reading_text = re.sub(r"书(?=[ぁ-ゖ])", "書", reading_text).replace("翌日发", "翌日発")
         for token in segment(reading_text, options, lex):
             end += len(token.surface)
-            if token.surface.endswith("人") and PER_PERSON_RE.match(reading_text, end - len(token.surface)):
+            if token.surface.endswith("人口") and token.pinyin:
+                population[end - 1] = ""  # 人 cannot take an annotation by itself.
+                population[end] = token.pinyin
+            elif token.surface.endswith("人") and PER_PERSON_RE.match(reading_text, end - len(token.surface)):
                 headcounts[end] = token.pinyin
             elif ((token.surface.endswith("時") and token.surface[:-1].isdecimal())
                     or (token.surface == "中" and token.pinyin)):
@@ -148,7 +152,8 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
             elif token.surface.endswith("方") and token.reading_ja.endswith("かた"):
                 method_suffixes.add(end - 1)
             elif token.stratum == Stratum.JA_KUN and len(token.surface) == 1:
-                if ((token.reading_ja and (token.surface in REVIEW_PREDICATE_STEMS or token.surface in ("力", "位", "見", "刻")))
+                if (token.reading_ja == "さま"
+                        or (token.reading_ja and (token.surface in REVIEW_PREDICATE_STEMS or token.surface in ("力", "位", "見", "刻")))
                         or (not token.unresolved and NATIVE_ACTION_RE.match(reading_text, end - 1))):
                     native_stems[end] = token
             elif token.subtokens:
@@ -168,6 +173,13 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         word_end = word_start + len(kanji_word)
         # The annotation may include an unannotated 方 before the
         # next word, e.g. 書き方正解[zhèngjiě]. Do not read 方 as fāng.
+        if word_end in population:
+            if not population[word_end] or anno != population[word_end]:
+                issues.append(LintIssue(
+                    code="WRONG_JUKUJIKUN_PINYIN", severity="error", span=m.group(0),
+                    message="Read 人口 as one word before the headcount.",
+                ))
+            continue
         if word_end in headcounts:
             expected = headcounts[word_end]
             if not expected or anno != expected:

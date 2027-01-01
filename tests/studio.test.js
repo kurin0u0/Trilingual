@@ -758,11 +758,9 @@ test("omitted particles keep nominal and verbal readings distinct", () => {
     ui.inputJa.set(line);
     assert.ok(ui.spokenOutput.textContent.includes(spoken), line);
     if (ruby) {
-      const rendered = ruby.replaceAll("[", "<rt>").replaceAll("]", "</rt>");
-      for (const part of rendered.split(/(?<=<\/rt>)/)) assert.ok(ui.richOutput.innerHTML.includes(part), line);
-      const original = ruby.replace(/\[[^\]]+\]/g, "").replace("类", "類");
-      assert.ok(line.includes(original), line);
-      ui.lintInput.set(line.replace(original, ruby));
+      const marked = ui.richOutput.innerHTML.replaceAll("<rt>", "[").replaceAll("</rt>", "]").replace(/<[^>]+>/g, "");
+      assert.ok(marked.includes(ruby), line);
+      ui.lintInput.set(marked);
       assert.match(ui.lintScoreBox.innerHTML, /^PASS/, line);
     } else {
       const [stem, marked] = line.includes("力") ? ["力", "力[lì]"] : ["量", "量[liàng]"];

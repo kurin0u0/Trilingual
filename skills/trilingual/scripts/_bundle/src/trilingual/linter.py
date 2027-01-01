@@ -6,7 +6,7 @@ import re
 from collections.abc import Collection, Iterator
 
 from .lexicon import Lexicon, get_default_lexicon
-from .models import ConvertOptions, LintIssue, LintReport
+from .models import ConvertOptions, LintIssue, LintReport, Stratum
 from .segmenter import (
     COMPOUND_BOUNDARY_RE, KATA_RUN_RE, MEAL_VERB_RE, REVIEW_PREDICATE_RE, REVIEW_PREDICATE_STEMS,
     compound_continuation, extended_kango, has_s_verb_ending, make_mixed_token, segment, segment_katakana,
@@ -136,8 +136,8 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
                 on_readings[end - 1] = token.pinyin
             elif token.surface.endswith("方") and token.reading_ja.endswith("かた"):
                 method_suffixes.add(end - 1)
-            elif token.reading_ja and (REVIEW_PREDICATE_STEMS.get(token.surface) == token.reading_ja
-                                       or (token.surface == "力" and token.reading_ja == "ちから")):
+            elif (token.stratum == Stratum.JA_KUN and token.reading_ja
+                  and (token.surface in REVIEW_PREDICATE_STEMS or token.surface in ("力", "位"))):
                 native_stems[end] = token
             elif token.subtokens:
                 suffix = token.subtokens[-1]

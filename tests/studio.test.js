@@ -766,6 +766,7 @@ test("omitted particles keep nominal and verbal readings distinct", () => {
       ui.inputJa.set(line);
       assert.ok(ui.spokenOutput.textContent.includes(native ? "とききざ" : "shíkè"), line);
       assert.equal(ui.ssmlOutput.textContent.includes("とききざ"), native, line);
+      if (!native) assert.match(ui.ssmlOutput.textContent, /zh-CN">[^<]*时刻<\/lang>/, line);
       const marked = ui.richOutput.innerHTML.replaceAll("<rt>", "[").replaceAll("</rt>", "]").replace(/<[^>]+>/g, "");
       ui.lintInput.set(marked);
       assert.match(ui.lintScoreBox.innerHTML, /^PASS/, marked);

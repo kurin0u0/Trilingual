@@ -551,6 +551,10 @@ class ConverterTests(unittest.TestCase):
                     self.assertTrue(lint(result.ruby).passed, result.ruby)
                     if native:
                         self.assertFalse(any(i.span == "時刻" for i in lint(line).issues))
+                    else:
+                        self.assertTrue(any(t.bucket == "zh" and t.text.endswith("时刻")
+                                            for t in to_tts_segments(line, opts)))
+                        self.assertIn(("時刻" if script == "shinjitai" else "时刻") + "[shíkè]", result.ruby)
                     for spelling in ("時刻", "时刻"):
                         annotated = line.replace("時刻", spelling + "[shíkè]")
                         self.assertEqual(lint(annotated).passed, not native, annotated)

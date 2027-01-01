@@ -62,9 +62,9 @@ def _long_continuation(tails: tuple[str, ...]) -> re.Pattern[str]:
     if not tails:
         return re.compile(_LONG_FORMS)
     nouns = "|".join(re.escape(tail) for tail in tails)
-    # In 押しのけて or 押しやすい, の and や start a predicate.
+    # Do not take が inside 生きがい, or の and や in 押しのけて and 押しやすい, as particles.
     return re.compile(
-        rf"(?:{_LONG_FORMS}|(?!押し(?:(?:にく|やす)い|に(?:弱|よわ)|が(?:強|つよ)|の一手|も押され|[ 　]*(?:[*][*])?button\b|のけ(?=$|[^ぁ-ゖ]|[てたるらろずぬよ]|ま[すしせ]|な[いくかけがさ]|させ|れば|ち[ゃま])|や[らりるれろっ]|のば[さしすせそ]|の[びせ][たてる]|わけ[たてる]|もど[さしすせそ]|はじ[めま]|とお[さしすせそ]))"
+        rf"(?:{_LONG_FORMS}|(?!生きがい(?=$|[^ぁ-ゖ]|[はがをにのもでだとへや]|か(?:[もなら]|$|[^ぁ-ゖ])|って|らし|みたい|な[のんらど]|しか|さえ|こそ|じゃ|より|まで))(?!押し(?:(?:にく|やす)い|に(?:弱|よわ)|が(?:強|つよ)|の一手|も押され|[ 　]*(?:[*][*])?button\b|のけ(?=$|[^ぁ-ゖ]|[てたるらろずぬよ]|ま[すしせ]|な[いくかけがさ]|させ|れば|ち[ゃま])|や[らりるれろっ]|のば[さしすせそ]|の[びせ][たてる]|わけ[たてる]|もど[さしすせそ]|はじ[めま]|とお[さしすせそ]))"
         rf"(?:{nouns})(?!{_DIFFICULTY}|がち(?![ゃゅょい])|{_COMPOUND_VERB}){_LONG_NOUN_END})"
     )
 
@@ -788,16 +788,26 @@ _DORI_PREFIX = re.compile(r"(?:いつも|[予预][定想告報报]|[計计]画|[
 _TORI_HEADS = ("通り", "通り道", "通りみち", "通り名", "通り雨")
 
 
+# Do not classify がな in 道路がない as a verb ending without a stem.
+_TORI_ACTION = re.compile(r"(?:[知通渡戻乗取走作困変売帰守][らりるれろっ]|(?:歩|書|続|置|動|描|開|届|働|向)(?:[きくけこ]|か[なずれせ]|い[たて])|(?:使|買|思|違|迷|追|言)[わいうえおっ]|(?:探|渡|出|話|直|消|貸|押|無く|なく)[さしすせそ]|(?:塞|防|急|繋|泳)[がぎぐげごい]|[呼遊飛運選][ばびぶべぼん]|(?:進|頼|読|飲|休|住)[まみむめもん]|[待持立][たちつてとっ]|(?:教え|覚え|忘れ|決め|捨て|変え|調べ|見つけ|通じ|止め|開け|片付け|集め|見せ|避け|閉じ|借り|過ぎ)(?:[たてるれず]|な[いくかけ]|ま[すしせ]|よう|られ|ち[ゃま]))")
+
+
+# A counter or a native noun may precede a complete word, e.g. 3名所持
+# and 通り雨天気予報. Check that boundary before joining the first two kanji.
+_WEATHER_AFTER_RAIN = re.compile(r"雨天[気气氣]")
+_COUNT_BEFORE_NAME = re.compile(r"[0-9０-９〇零一二三四五六七八九十百千万萬億亿何数]")
+
+
 def _tori_precedes_noun(text: str, start: int, lex: Lexicon) -> bool:
+    if _WEATHER_AFTER_RAIN.match(text, start):
+        return False
     if text[start:start + 1] not in ("道", "名", "雨") or not _KANJI_RE.match(text, start + 1):
         return False
     if any(text[start:end] in lex.all_surfaces or text[start:end] in lex.simplified_kango
            for end in range(start + 2, min(len(text), start + lex.max_surface_len) + 1)):
         return True
     # In 通り道知ってる, 知 belongs to the following verb.
-    if re.match(r"[いきぎしじちにびみりえけげせぜてねべめれっ][たてるま]|[かがさたなばまら]な", text[start + 2:start + 4]):
-        return False
-    return True  # Preserve the complete kanji run even if only its suffix is known.
+    return not (NATIVE_ACTION_RE.match(text, start + 1) or _TORI_ACTION.match(text, start + 1))
 
 
 # In 人通りが多い the noun is voiced. In その人通り過ぎた the verb is not.
@@ -1120,13 +1130,22 @@ def extended_kango(text: str, start: int, word: str, lex: Lexicon, opts: Convert
 
 def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) -> Token | None:
     """Longest curated match of at least two characters, including mixed scripts."""
+    if (start > 0 and text.startswith("名", start) and _COUNT_BEFORE_NAME.match(text, start - 1)
+            and (not _KANJI_RE.match(text, start + 1)
+                 or (text.startswith("所", start + 1) and _NOUN_CONTINUATIONS["所"].match(text, start + 2))
+                 or text.startswith(("目標", "目标"), start + 1))):
+        return _make_kango_token("名", {"zh_simp": "名", "pinyin": "míng"}, opts)
     for length in range(min(lex.max_surface_len, len(text) - start), 1, -1):
         word = text[start : start + length]
         # In 制服部門 or 洋服部分, 部 starts the next word, not a surname.
         if word == "服部" and text.startswith(("門", "分", "品", "署", "材", "屋", "隊"), start + length):
             continue
+        if word == "雨天" and _WEATHER_AFTER_RAIN.match(text, start) and "雨" in lex.jukujikun_kun:
+            return Token(surface="雨", stratum=Stratum.JA_KUN, output="雨",
+                         reading_ja=lex.jukujikun_kun["雨"]["reading"])
         if word in _TORI_HEADS:
-            voiced = _DORI_PREFIX.search(text, max(0, start - 3), start)
+            voiced = (_DORI_PREFIX.search(text, max(0, start - 3), start)
+                      or (start > 0 and KATA_RUN_RE.match(text, start - 1)))
             after_clause = word == "通り" and start > 0 and text[start - 1] in "たるうのむくすぶぐ"
             if voiced or after_clause or _tori_precedes_noun(text, start + 2, lex):
                 nominal = start >= 2 and text[start - 1] != "人" and all(_KANJI_RE.match(ch) for ch in text[start - 2:start])

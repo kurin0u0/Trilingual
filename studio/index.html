@@ -959,7 +959,7 @@
       .filter(word => word.length > 1 && word.startsWith("長") && word !== "長引")
       .map(word => word.slice(1));
     const longNouns = LONG_NOUN_TAILS.map(word => word.replace(/[.*+?^{}()|[\]\\$]/g, "\\$&")).join("|");
-    const nounStart = /(?!押し(?:(?:にく|やす)い|に(?:弱|よわ)|が(?:強|つよ)|の一手|も押され|[ 　]*(?:[*][*])?button\b|のけ(?=$|[^ぁ-ゖ]|[てたるらろずぬよ]|ま[すしせ]|な[いくかけがさ]|させ|れば|ち[ゃま])|や[らりるれろっ]|のば[さしすせそ]|の[びせ][たてる]|わけ[たてる]|もど[さしすせそ]|はじ[めま]|とお[さしすせそ]))/;
+    const nounStart = /(?!生きがい(?=$|[^ぁ-ゖ]|[はがをにのもでだとへや]|か(?:[もなら]|$|[^ぁ-ゖ])|って|らし|みたい|な[のんらど]|しか|さえ|こそ|じゃ|より|まで))(?!押し(?:(?:にく|やす)い|に(?:弱|よわ)|が(?:強|つよ)|の一手|も押され|[ 　]*(?:[*][*])?button\b|のけ(?=$|[^ぁ-ゖ]|[てたるらろずぬよ]|ま[すしせ]|な[いくかけがさ]|させ|れば|ち[ゃま])|や[らりるれろっ]|のば[さしすせそ]|の[びせ][たてる]|わけ[たてる]|もど[さしすせそ]|はじ[めま]|とお[さしすせそ]))/;
     const longContinuation = longNouns ? new RegExp("(?:" + LONG_FORMS.source +
       "|" + nounStart.source + "(?:" + longNouns + ")(?!" + DIFFICULTY +
       "|がち(?![ゃゅょい])|" + COMPOUND_VERB + ")" + LONG_NOUN_END.source + ")") : LONG_FORMS;
@@ -1035,14 +1035,18 @@
     }
     const DORI_PREFIX = /(?:いつも|[予预][定想告報报]|[計计]画|[約约]束|[時时][間间]|指示|[説说]明|希望|命令|依[頼赖]|案[内內]|想像|[报報]告|[発发]表|注文|見本|[记記][載载])$/;
     // Distinguish 通り道 from 言われた通り + 道具, including character fallback.
+    const TORI_ACTION = /^(?:[知通渡戻乗取走作困変売帰守][らりるれろっ]|(?:歩|書|続|置|動|描|開|届|働|向)(?:[きくけこ]|か[なずれせ]|い[たて])|(?:使|買|思|違|迷|追|言)[わいうえおっ]|(?:探|渡|出|話|直|消|貸|押|無く|なく)[さしすせそ]|(?:塞|防|急|繋|泳)[がぎぐげごい]|[呼遊飛運選][ばびぶべぼん]|(?:進|頼|読|飲|休|住)[まみむめもん]|[待持立][たちつてとっ]|(?:教え|覚え|忘れ|決め|捨て|変え|調べ|見つけ|通じ|止め|開け|片付け|集め|見せ|避け|閉じ|借り|過ぎ)(?:[たてるれず]|な[いくかけ]|ま[すしせ]|よう|られ|ち[ゃま]))/;
+    const weatherAfterRain = (text, start) => /^雨天[気气氣]/.test(text.slice(start, start + 3));
+    const COUNT_BEFORE_NAME = /[0-9０-９〇零一二三四五六七八九十百千万萬億亿何数]/;
     function toriPrecedesNoun(text, start) {
+      if (weatherAfterRain(text, start)) return false;
       if (!/[道名雨]/.test(text[start] || "") || !KANJI_RE.test(text[start + 1] || "")) return false;
       for (let end = start + 2; end <= Math.min(text.length, start + MAX_LEN); end++) {
         const next = text.slice(start, end);
         if (ALL_MULTI.has(next) || simplifiedKango.has(next)) return true;
       }
-      if (/^(?:[いきぎしじちにびみりえけげせぜてねべめれっ][たてるま]|[かがさたなばまら]な)/.test(text.slice(start + 2, start + 4))) return false;
-      return true; // The kanji run may have only a known suffix.
+      const action = text.slice(start + 1);
+      return !(NATIVE_ACTION_RE.test(action) || TORI_ACTION.test(action));
     }
     const PASSAGE = /^(?:ゃ|(?:さえ|すら|は|も|こそ)(?:す(?:る|れ|りゃ)|し(?:[たて]|な[いくかけ]|ま[すせし]|よう|ろ)|せ[ずぬん])|[過す]ぎ|[抜ぬ]け|[越こ][さしすせそ]|[掛かが]か[らりるれろっ]|すがり|[掛か]け)/;
     function personVerbFollows(word, text, end) {
@@ -1263,12 +1267,19 @@
     }
 
     function matchCurated(text, start, opts) {
+      if (start > 0 && text[start] === "名" && COUNT_BEFORE_NAME.test(text[start - 1]) &&
+          (!KANJI_RE.test(text[start + 1] || "") ||
+           (text[start + 1] === "所" && NOUN_CONTINUATIONS.get("所").test(text[start + 2] || "")) ||
+           /^目[標标]/.test(text.slice(start + 1, start + 3))))
+        return makeKangoTok("名", {zh_simp:"名", pinyin:"míng"}, opts);
       for (let len = Math.min(MAX_LEN, text.length - start); len >= 2; len--) {
         const surface = text.slice(start, start + len);
         // Don't read 制服部門 or 洋服部分 as the surname 服部.
         if (surface === "服部" && /[門分品署材屋隊]/.test(text[start + len])) continue;
+        if (surface === "雨天" && weatherAfterRain(text, start) && JUKU["雨"])
+          return {surface:"雨", stratum:"ja_kun", bucket:"ja", output:"雨", reading_ja:JUKU["雨"].reading};
         if (/^通り(?:道|みち|名|雨)?$/.test(surface)) {
-          const voiced = DORI_PREFIX.test(text.slice(Math.max(0, start - 3), start));
+          const voiced = DORI_PREFIX.test(text.slice(Math.max(0, start - 3), start)) || KATA_RE.test(text[start - 1] || "");
           const afterClause = surface === "通り" && start > 0 && "たるうのむくすぶぐ".includes(text[start - 1]);
           if (voiced || afterClause || toriPrecedesNoun(text, start + 2)) {
             const nominal = start >= 2 && text[start - 1] !== "人" && KANJI_RE.test(text[start - 2]) && KANJI_RE.test(text[start - 1]);

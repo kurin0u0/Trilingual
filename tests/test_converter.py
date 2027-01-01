@@ -577,6 +577,7 @@ class ConverterTests(unittest.TestCase):
                     self.assertTrue(convert(line).spoken.startswith("うけとり rén "))
                     self.assertEqual(to_tts_segments(line)[1].text, "人")
                     self.assertTrue(lint(stem + "人[rén]" + tail).passed)
+                    self.assertTrue(lint(convert(line).ruby).passed, convert(line).ruby)
                     self.assertFalse(lint(stem + "人[rěn]" + tail).passed)
             for tail in ("でなしと呼ばれた。", "でなしになった。", "でなしに会った。"):
                 self.assertIn("うけとりひとでなし", convert(stem + "人" + tail).spoken)
@@ -866,6 +867,15 @@ class ConverterTests(unittest.TestCase):
 
     def test_counting_recipients_keeps_the_verb_in_japanese(self) -> None:
         for stem in ("受取", "受取り", "受け取り"):
+            for term, simple, reading, tail in READING_CASES["number_terms"]:
+                line = stem + "人" + term + tail
+                with self.subTest(line=line):
+                    result = convert(line)
+                    self.assertTrue(result.spoken.startswith("うけとり rén " + reading))
+                    self.assertIn(f"人[rén]{simple}[{reading}]", result.ruby)
+                    self.assertEqual(to_tts_segments(line)[1].text, "人" + simple)
+                    self.assertTrue(lint(result.ruby).passed)
+                    self.assertFalse(lint(stem + "人数[rénshù]" + term[1:] + tail).passed)
             for ending in ("えてね。", "え直して。", "えた？", "えられる？", "えらんない。", "えないで。", "えよう。"):
                 with self.subTest(stem=stem, ending=ending):
                     line = stem + "人数" + ending

@@ -181,6 +181,9 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
             ))
             continue
         suffix = recipients.get(word_end)
+        # 人数[rénshù] must not consume the 数 in 受取人 + 数学.
+        if not suffix and kanji_word.endswith("人数"):
+            suffix = recipients.get(word_end - 1)
         if suffix:
             if not kanji_word.endswith(suffix.surface) or anno != suffix.pinyin:
                 issues.append(LintIssue(

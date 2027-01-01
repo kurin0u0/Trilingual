@@ -822,6 +822,16 @@ test("activity or role after receiving preserves native nouns and the contrastiv
     assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/, line);
   }
   for (const stem of ["受取", "受取り", "受け取り"]) {
+    for (const [term, simple, reading, tail] of readingCases.number_terms) {
+      const line = stem + "人" + term + tail;
+      ui.inputJa.set(line);
+      assert.ok(ui.spokenOutput.textContent.includes("うけとり rén " + reading), line);
+      assert.ok(ui.ssmlOutput.textContent.includes('zh-CN">人' + simple + '</lang>'), line);
+      ui.lintInput.set(stem + "人[rén]" + simple + "[" + reading + "]" + tail);
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/, line);
+      ui.lintInput.set(stem + "人数[rénshù]" + term.slice(1) + tail);
+      assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/, line);
+    }
     for (const tail of readingCases.role) {
       const line = stem + "人" + tail;
       ui.inputJa.set(line);

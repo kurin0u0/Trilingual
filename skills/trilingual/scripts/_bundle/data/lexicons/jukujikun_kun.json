@@ -133,6 +133,7 @@
     {"surface": "人あたり", "reading": "ひとあたり", "kind": "kun_compound", "note": "Kun'yomi compound; manner toward others"},
     {"surface": "人まね", "reading": "ひとまね", "kind": "kun_compound", "note": "Kun'yomi compound; imitation of others"},
     {"surface": "人あしらい", "reading": "ひとあしらい", "kind": "kun_compound", "note": "Kun'yomi compound; way of dealing with people"},
+    {"surface": "探し", "reading": "さがし", "kind": "kun_single", "note": "Native stem of 探す, also in 受取人探し"},
     {"surface": "人探し", "reading": "ひとさがし", "kind": "kun_compound", "note": "Kun'yomi compound; looking for someone"},
     {"surface": "人違い", "reading": "ひとちがい", "kind": "kun_compound", "note": "Kun'yomi compound; mistaken identity"},
     {"surface": "人見知り", "reading": "ひとみしり", "kind": "kun_compound", "note": "Kun'yomi compound; shyness"},

@@ -176,7 +176,7 @@ _REPORT_END = re.compile(r"[、,，。．.!！?？…「」『』：:；;\r\n]|�
 # Match whole reporting terms in either position. 案内された can
 # introduce a timetable label, whereas 案内所 can be a destination.
 # 知らせ can be a noun. A notice can arrive, or merely cause surprise.
-_SCHEDULE_REPORT = re.compile(r"(?:(?<!を)(?:[聞闻](?:[いかきくけ]|こ(?=う))|[書书][いかきくけこ]|[言云][っういえわ]|[伝传]え|(?<![見见み])知(?:[っるり]|ら(?!せ)|らせ(?=[たてるなずぬらよれろま]|し[たてま]|す[るれ])))(?![一-龯々ァ-ヺー]|ず|ぬ|な(?:い|かった)(?:で|まま|[ 　]*[一-龯々ァ-ヺA-Za-z]|まち|ひと|ところ|みち|ばしょ)|な(?:くて|がら)|あ[いうっ])|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內]|通知|(?<!から)[連连][絡络])(?=済|$|[すしせさ]|で[きす]|だ[っよね]|を(?:し|す|受))|(?:知らせ|通知|[連连][絡络]|案[内內]|[説说]明)(?=(?:が|は|も)[^がはを]*?(?:[届来][いくたてるまな]|出[たてる]|入[っりる]|あ[っるり])|を[^がはを]*?(?:受け|貰|もら|聞|頂|いただ)|によ(?:る|れば|って))|[決决]ま)")
+_SCHEDULE_REPORT = re.compile(r"(?:(?<!を)(?:[聞闻](?:[いかきくけ]|こ(?=う))|[書书][いかきくけこ]|[言云][っういえわ]|[伝传]え|(?<![見见み])知(?:[っるり]|ら(?!せ)|らせ(?=[たてるなずぬらよれろま]|し[たてま]|す[るれ])))(?![一-龯々ァ-ヺー]|ず|ぬ|な(?:い|かった)(?:で|まま|[ 　]*[一-龯々ァ-ヺA-Za-z]|まち|ひと|ところ|みち|ばしょ)|な(?:くて|がら)|あ[いうっ])|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內]|通知|(?<!から)[連连][絡络])(?=済|$|[すしせさ]|で[きす]|だ[っよね]|を(?:し|す|受))|(?:知らせ|通知|[連连][絡络]|案[内內]|[説说]明|[記记][載载]|明[記记示]|表[示記记]|印刷)(?=(?:が|は|も)[^がはを]*?(?:届[かきくけこい]|来[るれよたていまなず]|出[たてるまな]|入[っりるられろ]|あ[っるりれ])|を[^がはを]*?(?:受け|貰|もら|聞|頂|いただ)|によ(?:る|れば|って))|[決决]ま)")
 _JOURNEY_ACTION = re.compile(r"[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[をでへに]|から|まで)[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[たてだるうくすぐつぶむぬ]|ま[すしせ]|な[いくかけ])")
 _DEPARTURE_POINT = re.compile(r"(を|から)(?:[、,， \t　]*(?:ようやく|やっと|いよいよ|ついに|とうとう|なんとか|どうにか(?:こうにか)?|どうしても|もう|つい|やむなく|すぐ(?:に)?|さっそく|さすがに|いったん|いちど|しぶしぶ|ひっそり(?:と)?|こっそり(?:と)?|けっきょく|やはり|やっぱり|(?:あわ|慌)てて|急いで|思い切って|人知れず|(?:[一-龯々]{1,5}|ひとり|ふたり|みんな)で|[ぁ-ゖ]{1,7}(?:かに|しく|っと)|[予预]定(?:通り|どおり)に?|[予预]定より(?:早|遅|迟)く|(?:(?![をはが]|[いしっん][たで]|たら|てから)[ぁ-ゖ]){0,10}[一-龯々]{1,5}(?:(?![てでをはが]|[っん][たで]|たら|[るたうむくすつ](?:とき|あと|まえ|ため|ころ|ところ|たび))[ぁ-ゖ]){0,7}[くに]|[結结]局|急(?:遽|きょ)|早速|突然|遂に|漸く|何とか|何故か|一旦|[無无]事|当初の[予预]定通り)(?:も|は|こそ|さえ|すら|だけ|まで)?){0,3}[、,， \t　]*翌日\Z")
 
@@ -212,11 +212,13 @@ _OTHER_QUOTE = re.compile(r"[たるいうくだすむぶつぬ](?:と(?:いう|�
 # or the content of a promise before と妻に伝えた.
 _REPORT_TIME = re.compile(r"[たるいうくだすむぶつぬ]と(?:き(?!ちんと)|ころ|こ(?=[でになはがをへだ])|たん|おり|同[時时]|ともに)")
 _CONSULTATION = re.compile(r"(?:[見见み]る|[読读よ]む|[聞闻き]く|[調调]べる|[確确][認认]する|[問问]い合わ(?:せる|す)|[検检]索する|[予预][約约]する|[開开]く|[尋寻]ねる|[見见]直す|[読读]み返す|(?:チェック|[Cc]heck *)する)と\Z")
-_RESPONSE = re.compile(r"(?:そう|その(?:よう|通り|とおり))")
+# Only a direct modifier refers back: そう聞こえた, not 楽しそうな声が聞こえた.
+_RESPONSE = re.compile(r"(?:そう|その(?:ように|(?:通り|とおり)に?))(?:[はも]|と(?:しか)?|しか|だと)?\Z")
 _OBSERVATION = re.compile(r"(?:知[っりる]|知らされ|[書书](?:いてあ|かれ)|[記记][載载]|明[記记示]|印刷|表[示記记]|(?:[説说]明|案[内內]|通知)され|[言云]われ|[伝传]えられ|教えられ)")
 _WRITTEN_CONTENT = re.compile(r"(?:[がを]|[一-龯々ァ-ヺーA-Za-z][ 　]*も)(?:[ぁ-ゖ]+[くりと]|[一-龯々]+に)?\Z")
 _WRITING_SURFACE = re.compile(r"[一-龯々ァ-ヺーA-Za-z][ 　]*に[はも]?(?:[ぁ-ゖ]+[くりと]|[一-龯々]+に)?\Z")
-_WRITTEN_NOUN = re.compile(r"(?:[一-龯々ァ-ヺー]|[ 　]*[A-Za-z]|みち|ところ|もの|こと|お店).*?(?:を|に|へ|で|が|から|まで).")
+_WRITTEN_FACT = re.compile(r"(?:こと(?!ば)|事(?=[がをにはでも])|の(?=[がをにはでも])|(?:通り|とおり)(?=$|[だなよね]|で(?:す|し|あ|は|ご)))")
+_WRITTEN_NOUN = re.compile(r"(?:[一-龯々ァ-ヺー]|[ 　]*[A-Za-z]|みち|ところ|もの|お店|とおり).*?(?:を|に|へ|で(?!す|し[たょ]|あ[るりっ]|ござい)|が|から|まで).")
 _INSCRIPTION = re.compile(r"([書书](?:いて(?:ある|あった|ありま[すし])|かれて(?:いる|いた|る|た|いま[すし]|お[りっ]))(?!住所|名前|(?:[電电][話话])?番[号號]))|[書书](?:いた|かれた)|(?:[記记][載载]|明[記记示]|印刷|表[示記记])(?:し|され)(?:た|て(?:い[るた]|あ[るっ]た?))")
 _HEARING = re.compile(r"[聞闻]こえ")
 _SPOKEN_NOTICE = re.compile(r"(?:アナウンス|[Aa]nnouncement *|放送|(?:[駅驿]|[発发][車车]|[車车][内內])案[内內])[がはも]")
@@ -228,16 +230,22 @@ _REPORT_CONTENT = re.compile(r"(?<!から)(?<!まで)の(?:知らせ|[連连][�
 def _independent_report(tail: str) -> bool:
     # In 入院したと家族から聞いた, 家族 is the source of another
     # explicit message. 昨日の通知に書いてあった only gives a source.
-    content = _REPORT_TIME.sub(" ", tail)
+    # Mask temporal と for quote detection, keeping offsets in the
+    # original clause for expressions like 書いてあるとおり.
+    content = _REPORT_TIME.sub(lambda m: " " * len(m[0]), tail)
     quote = _OTHER_QUOTE.search(content)
     # 書いてある describes the preceding label on any medium, unless
     # a separate quote supplies its content first (入院したと書いてある).
-    inscription = _INSCRIPTION.search(content)
+    inscription = _INSCRIPTION.search(tail)
     if inscription and (not quote or inscription.start() < quote.start()):
         # 住所が書いてあるメモ names the content first. 地図に書いて
         # ある道を進む gives the surface first and the content after it.
-        before = content[:inscription.start()]
-        if (not _RESPONSE.search(before) and _WRITTEN_NOUN.match(content, inscription.end())
+        before = tail[:inscription.start()]
+        # ことを確認 and 通りです refer back to what was written.
+        # In 地図に書いてある通りに進んだ a new action follows.
+        if _WRITTEN_FACT.match(tail, inscription.end()):
+            return bool(_WRITTEN_CONTENT.search(before) and not _RESPONSE.search(before))
+        if (not _RESPONSE.search(before) and _WRITTEN_NOUN.match(tail, inscription.end())
                 and (_WRITTEN_CONTENT.search(before)
                      or (_WRITING_SURFACE.search(before) and not _REPORT_SOURCE.search(before)))):
             return True
@@ -813,7 +821,7 @@ _PERSONAL_MANNER = re.compile(
     r"(?:だけ|こそ)?[のがはもを]?(?:とても|すごく|あまり|かなり|たいへん|実に|特に|ずいぶん|わりと)?"
     r"(?:[良よ悪][いくかさ]|いい|わる[いくかさ]|柔らか|やわらか|穏やか|おだやか|ソフト)"
 )
-_PERSON_VERBAL_NOUN = {"人探し", "人さがし", "人違い", "人ちがい", "人あしらい", "人さらい"}
+_PERSON_VERBAL_NOUN = {"人探し", "人さがし", "人違い", "人ちがい", "人あしらい", "人さらい", "人付き合い"}
 # In なみなみと the second なみ belongs to the same adverb.
 _NAMI_END = re.compile(r"だ(?=$|[^ぁ-ゖ]|[よねぞわ]|な(?!がら)|が(?![出流零落止溢こあ])|[っい]|し(?![たて]|ながら|ま[すしせ]|そう)|け|と|から|ろ|もん|そう)|(?!だ)" + _NOUN_BOUNDARY)
 # A known noun like 人探し can be followed by らしい or みたい.
@@ -962,6 +970,8 @@ def _passage_follows(text: str, end: int) -> bool:
     return bool(_PASSAGE.match(text, end) or _GODAN_CONTINUATION.match(text, end))
 
 
+_ASSOCIATE_CONTINUATION = re.compile(r"(?:き(?:れ(?=$|[^ぁ-ゖ]|[るたてなずぬんそばっ]|ま[すせし])|ら[なずぬせれ]|り(?:ま[すせし]|た[いく]|なさい)|っ[たて]|ろ[うっ]|る(?=$|[^ぁ-ゖ]|[よねかとの]))|つづけ|かね[るたてなま]|まく[らりるれろっ])")
+
 # The crowd nouns have rendaku, while the compound verbs do not.
 # Match the inflection too, preserving 人混み + 合流 and 人込み + 入り口.
 _CROWD_PREDICATE = re.compile(r"(?:[混込]み[合あ][わいうえおっ]|込み[入い](?:り(?![口ぐ])|[らるれろっ]))")
@@ -999,6 +1009,12 @@ def _person_verb_follows(word: str, text: str, end: int) -> bool:
     if word not in _PERSON_VERBAL_NOUN:
         return False
     # 探して keeps し, while 違って no longer contains the noun's final い.
+    if word == "人付き合い":
+        # 付き合いきれない is a verb, 人付き合いきらい is a noun.
+        if _ASSOCIATE_CONTINUATION.match(text, end):
+            return True
+        if _ACTIVITY_MODIFIER.match(text, end):
+            return False
     if _GODAN_CONTINUATION.match(text, end):
         return True
     if not word.endswith("し"):

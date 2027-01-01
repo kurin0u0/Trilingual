@@ -763,6 +763,12 @@ test("omitted particles keep nominal and verbal readings distinct", () => {
   for (const [line, spoken, ruby] of readingCases.boundaries) {
     ui.inputJa.set(line);
     assert.ok(ui.spokenOutput.textContent.includes(spoken), line);
+    if (line.startsWith("審査員長")) {
+      for (const title of ["審査員長", "审查员长"]) {
+        ui.lintInput.set(title + "[shěncháyuánzhǎng]" + line.slice(4));
+        assert.equal(ui.lintScoreBox.innerHTML.startsWith("PASS"), spoken.includes("zhǎng"), line);
+      }
+    }
     if (ruby) {
       const marked = ui.richOutput.innerHTML.replaceAll("<rt>", "[").replaceAll("</rt>", "]").replace(/<[^>]+>/g, "");
       assert.ok(marked.includes(ruby), line);
@@ -777,6 +783,29 @@ test("omitted particles keep nominal and verbal readings distinct", () => {
   }
 });
 
+test("distinguish an explicit departure point from a quoted timetable", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const [line, verb] of readingCases.departures) {
+    for (const script of ["simplified", "shinjitai"]) {
+      ui.optScript.value = script;
+      ui.inputJa.set(line);
+      const noun = script === "simplified" ? "翌日发" : "翌日発";
+      assert.ok(ui.spokenOutput.textContent.includes(verb ? "yìrì たって" : "yìrìfā って"), line);
+      const marked = ui.richOutput.innerHTML.replaceAll("<rt>", "[").replaceAll("</rt>", "]").replace(/<[^>]+>/g, "");
+      assert.ok(marked.includes(verb ? "翌日[yìrì]発って" : noun + "[yìrìfā]って"), line);
+      assert.ok(ui.ssmlOutput.textContent.includes('zh-CN">' + (verb ? "翌日" : "翌日发") + "</lang>"), line);
+      assert.ok(ui.ssmlOutput.textContent.includes('ja-JP">' + (verb ? "たって" : "って")), line);
+      ui.lintInput.set(marked);
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/, line);
+      if (verb) {
+        ui.lintInput.set(marked.replace("翌日[yìrì]発", noun + "[yìrìfā]"));
+        assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/, line);
+      }
+    }
+  }
+});
+
 test("inflected or independent kana can follow the same kanji", () => {
   const ui = studio();
   ui.optRuby.checked = true;
@@ -785,8 +814,9 @@ test("inflected or independent kana can follow the same kanji", () => {
       ui.inputJa.set(word + tail);
       assert.ok(ui.spokenOutput.textContent.includes(spoken), word + tail);
       assert.ok(ui.richOutput.innerHTML.includes("<rt>" + py + "</rt>"), word + tail);
-      if (word === "報告書" || word === "翌日発") {
-        ui.lintInput.set((word === "報告書" ? "报告书[bàogàoshū]" : "翌日发[yìrìfā]") + tail);
+      const annotated = {報告書:"报告书[bàogàoshū]", 注文書:"注文书[zhùwénshū]", 翌日発:"翌日发[yìrìfā]"};
+      if (annotated[word]) {
+        ui.lintInput.set(annotated[word] + tail);
         if (word === surface) assert.match(ui.lintScoreBox.innerHTML, /^PASS/, word + tail);
         else assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/, word + tail);
       }
@@ -2008,6 +2038,8 @@ test("lint counts code points, distinguishes pinyin from English and escapes the
 test("lint explains each literal false friend once and respects compound boundaries", () => {
   const ui = studio();
   ui.optFF.value = "semantic";
+  ui.inputJa.set("次は私が注文書くもんね。");
+  assert.match(ui.spokenOutput.textContent, /xiàdān かくもんね/);
   for (const form of ["注文書", "注文书"]) {
     ui.inputJa.set(form);
     assert.match(ui.spokenOutput.textContent, /dìngdān$/);

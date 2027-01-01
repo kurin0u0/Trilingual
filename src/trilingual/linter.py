@@ -166,6 +166,15 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
                 message="Keep the suffix 方 in Japanese (かた).",
             ))
             continue
+        # A title annotation must not consume the first character of 長生き or 長時間.
+        if (kanji_word in ("審査員長", "审查员长")
+                and (compound_continuation(kanji_word).match(grammar_text, word_end)
+                     or REVIEW_PREDICATE_RE.match("長" + grammar_text[word_end:]))):
+            issues.append(LintIssue(
+                code="WRONG_JUKUJIKUN_PINYIN", severity="error", span=m.group(0),
+                message="Annotate 審査員 separately. 長 starts the following word.",
+            ))
+            continue
         if kanji_word.endswith("力") and on_readings.get(word_end - 1) == "lì" and anno != "lì":
             issues.append(LintIssue(
                 code="WRONG_JUKUJIKUN_PINYIN", severity="error", span=m.group(0),

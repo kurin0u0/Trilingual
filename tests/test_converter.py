@@ -38,6 +38,8 @@ class ConverterTests(unittest.TestCase):
         self.assertIn("没问题", sem.natural)
         self.assertIn("miǎnqiǎng", lit.spoken)
         self.assertIn("xuéxí", sem.spoken)
+        self.assertIn("下单[xiàdān]書くもんね", convert(
+            "次は私が注文書くもんね。", ConvertOptions(false_friends="semantic")).ruby)
         for form in ("注文書", "注文书"):
             self.assertEqual(convert(form).spoken, "zhùwénshū")
             self.assertEqual(convert(form, ConvertOptions(false_friends="semantic")).ruby, "订单[dìngdān]")
@@ -543,10 +545,31 @@ class ConverterTests(unittest.TestCase):
                 self.assertIn(spoken, result.spoken)
                 self.assertIn(ruby, result.ruby)
                 self.assertTrue(lint(result.ruby).passed, result.ruby)
+                if line.startswith("審査員長"):
+                    for title in ("審査員長", "审查员长"):
+                        marked = title + "[shěncháyuánzhǎng]" + line[4:]
+                        self.assertEqual(lint(marked).passed, "zhǎng" in spoken, marked)
                 if not ruby:
                     stem, reading = ("力", "lì") if "力" in line else ("量", "liàng")
                     self.assertFalse(lint(line.replace(stem, f"{stem}[{reading}]")).passed)
                     self.assertFalse(any(stem in t.text and t.bucket == "zh" for t in to_tts_segments(line)))
+
+    def test_departure_point_and_quoted_timetable(self) -> None:
+        for line, verb in READING_CASES["departures"]:
+            for script in ("simplified", "shinjitai"):
+                with self.subTest(line=line, script=script):
+                    opts = ConvertOptions(script=script)
+                    result = convert(line, opts)
+                    self.assertIn("yìrì たって" if verb else "yìrìfā って", result.spoken)
+                    self.assertTrue(lint(result.ruby).passed, result.ruby)
+                    noun = "翌日发" if script == "simplified" else "翌日発"
+                    self.assertIn("翌日[yìrì]発って" if verb else noun + "[yìrìfā]って", result.ruby)
+                    parts = [(s.bucket, s.text) for s in to_tts_segments(line, opts)]
+                    # Mandarin TTS always receives simplified text, independent of display.
+                    self.assertIn(("zh", "翌日" if verb else "翌日发"), parts)
+                    self.assertTrue(any(b == "ja" and v.startswith("たって" if verb else "って") for b, v in parts))
+                    annotated = result.ruby.replace("翌日[yìrì]発", noun + "[yìrìfā]")
+                    self.assertEqual(lint(annotated).passed, not verb, annotated)
 
     def test_inflected_or_independent_kana(self) -> None:
         for word, spoken, surface, py, tails in READING_CASES["phrases"]:
@@ -555,7 +578,7 @@ class ConverterTests(unittest.TestCase):
                     line = word + tail
                     result = convert(line)
                     self.assertTrue(result.spoken.startswith(spoken), result.spoken)
-                    if word in ("報告書", "翌日発"):
+                    if word in ("報告書", "注文書", "翌日発"):
                         self.assertEqual(lint(convert(word).ruby + tail).passed, surface == word)
                     if word == "報告書" and tail.startswith("いち"):
                         self.assertTrue(result.natural.startswith("报告書" if surface == "報告" else "报告书"))

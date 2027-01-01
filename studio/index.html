@@ -616,7 +616,7 @@
       ["期", /[間间日限末中初首待別别数年刊前後后]/]
     ].flatMap(([suffixes, following]) => Array.from(suffixes, ch => [ch, following])));
     for (const suffix of "長长") {
-      NOUN_CONTINUATIONS.set(suffix, /(?:(?:生き|持ち|続き)(?=$|[、,，。．.!！?？…「」『』：:；;\sをがのにはもしでだとへや]|す[るれ]|せ[ずぬ]|さ[せれ]|でき|出来|じゃ|から|より|って|なら|な[のん]|さえ|させ)|[時时][間间]|距[離离]|方形|所(?![属在有要定得持管轄辖蔵藏用感望見见作謂谓])|年(?![内末始頭头初齢龄代度収收金俸月間间数次表中号賀贺休寄頃资資])|期(?![日末限待首別别])|文(?![書书章化字面部学献庫库法系芸体])|[短編篇编线線])/);
+      NOUN_CONTINUATIONS.set(suffix, /(?:引(?:く|い[たて]|か(?:な[いくかけき]|ず|ぬ|せ|れ)|き(?=$|[、,，。．.!！?？…]|ま[すしせ]|そ[うっ]|すぎ|過ぎ|がち|な[がさ]|た[いくがかけ]|つつ|やす|にく)|け(?:ば|れ)|こ[うっ])|(?:生き|持ち|続き)(?=$|[、,，。．.!！?？…「」『』：:；;\sをがのにはもしでだとへや]|す[るれ]|せ[ずぬ]|さ[せれ]|でき|出来|じゃ|から|より|って|なら|な[のん]|さえ|させ)|[時时][間间]|距[離离]|方形|所(?![属在有要定得持管轄辖蔵藏用感望見见作謂谓])|年(?![内末始頭头初齢龄代度収收金俸月間间数次表中号賀贺休寄頃资資])|期(?![日末限待首別别])|文(?![書书章化字面部学献庫库法系芸体])|[短編篇编线線])/);
     }
     NOUN_CONTINUATIONS.set("人", new RegExp("(?!" + COUNT_VERB + ")" + KANJI_RE.source));
     const compoundContinuation = word => NOUN_CONTINUATIONS.get(word.at(-1)) || KANJI_RE;
@@ -699,23 +699,28 @@
     const DEPARTURE_POINT = /(を|から)(?:[、,， \t　]*(?:ようやく|やっと|いよいよ|ついに|とうとう|なんとか|どうにか(?:こうにか)?|どうしても|もう|つい|やむなく|すぐ(?:に)?|さっそく|さすがに|いったん|いちど|しぶしぶ|ひっそり(?:と)?|こっそり(?:と)?|けっきょく|やはり|やっぱり|(?:あわ|慌)てて|急いで|思い切って|人知れず|(?:[一-龯々]{1,5}|ひとり|ふたり|みんな)で|[ぁ-ゖ]{1,7}(?:かに|しく|っと)|[予预]定(?:通り|どおり)に?|[予预]定より(?:早|遅|迟)く|(?:(?![をはが]|[いしっん][たで]|たら|てから)[ぁ-ゖ]){0,10}[一-龯々]{1,5}(?:(?![てでをはが]|[っん][たで]|たら|[るたうむくすつ](?:とき|あと|まえ|ため|ころ|ところ|たび))[ぁ-ゖ]){0,7}[くに]|[結结]局|急(?:遽|きょ)|早速|突然|遂に|漸く|何とか|何故か|一旦|[無无]事|当初の[予预]定通り)(?:も|は|こそ|さえ|すら|だけ|まで)?){0,3}[、,， \t　]*翌日$/;
     // Keep a location across a long adverbial, stopping at an intervening action.
     const LOCATION_OBJECT = /(?:[家宅宿館馆駅驿港寮国町村市県县街京里校島岛荘庄]|ホテル|アパート|マンション|キャンプ場|ふるさと|故[郷乡]|[現现]地|滞在先|[職职][場场]|空港ビル|会社|会[場场]|基地|(?:[*][*])?(?:hotel|apartment|condominium)(?:[*][*])?)[ 　]*を([^を。．.!！?？…「」『』：:；;\r\n]{1,30})翌日$/;
-    const MANNER_END = /(?:[にくでとず]|ながら|の中|通り|どおり|まま|きり|きょう|今日|今朝|早朝)(?:も|は|さえ|すら|だけ|こそ|まで)?[、,， \t　]*$/;
-    const INTERVENING_ACTION = /(?:[し見出着れっいきけえめべげね][たて](?!も)|ん[だで]|てから|たら|(?:[るうすむくつた]|ない)(?:前|後|時|まえ|あと|とき|ため|とこ|ころ|たび|まで|の[にで]|から|わけ|予定)|が(?!ら)|[でて]すぐ|終わ(?:り|っ))/;
+    const MANNER_END = /(?:[にくでとず]|ながら|[のるいた]中|通り|どおり|まま|きり|きょう|今日|今朝|早朝)(?:も|は|さえ|すら|だけ|こそ|まで)?[、,， \t　]*$/;
+    const INTERVENING_ACTION = /(?:[し見出着れっいきけえめべげね][たて](?!も)|ん[だで]|てから|たら|(?:[るうすむくつた]|ない)(?:前|[後后]|[時时]|まえ|あと|とき|ため|とこ|ころ|たび|まで|の[にで]|から|わけ|[予预]定)|[でて]すぐ|終わ(?:り|っ))/;
+    // A previous relative clause can take を. Quoted text precedes the act of handing over a ticket.
+    const LOCATION_MODIFIER = /(?:[るうすむつ]|[いけしせれめべてね見みっ]た|[んい]だ|ない|なかった|[行書聞開届]く)(?!中(?:で|$))(?=[一-龯々ァ-ヺ]|ひと|かた|つもり|よてい|はず|とき|ところ|こと|もの|ため)/;
+    const QUOTED_LABEL = /^(?:[明は]っきり(?:と)?|ちゃんと|きちんと|大きく|小さく|ここに|そこに|[券紙票]面に|チケットに|(?:[*][*])?ticket(?:[*][*])? *に|まだ|もう)*(?:[書书]い[たて]|[書书]かれ|かいてあ|[記记][載载]|明[記记示]|印刷|表[示記记]|[言云][っういえわ]|いう(?:こと|意味|[一-龯々])|どういう(?:意味|こと)|[聞闻]い[たて]|[伝传]え|[説说]明|案[内內])/;
     function isDeparture(text, pos) {
-      if (DEPARTURE.test(text.slice(pos))) return true;
-      if (!text.startsWith("発って", pos)) return false;
+      if (!text.startsWith("発って", pos)) return DEPARTURE.test(text.slice(pos));
       // A point of departure or a following journey indicates 発つ.
       const tail = text.slice(pos + 3, pos + 67).replace(/^[、,， \t　]+/, "");
-      const origin = DEPARTURE_POINT.exec(text.slice(Math.max(0, pos - 36), pos));
-      if (SCHEDULE_QUESTION.test(tail)) return false;
+      if (SCHEDULE_QUESTION.test(tail) || QUOTED_LABEL.test(tail)) return false;
+      if (DEPARTURE.test(text.slice(pos))) return true;
+      let origin = DEPARTURE_POINT.exec(text.slice(Math.max(0, pos - 36), pos));
+      if (origin && LOCATION_MODIFIER.test(origin[0].slice(0, -2))) origin = null;
       if (origin?.[1] === "を") return true;
       const place = LOCATION_OBJECT.exec(text.slice(Math.max(0, pos - 48), pos));
-      if (place && MANNER_END.test(place[1]) && !INTERVENING_ACTION.test(place[1])) return true;
+      if (place && MANNER_END.test(place[1]) && !INTERVENING_ACTION.test(place[1]) &&
+          !LOCATION_MODIFIER.test(place[1])) return true;
       if (SCHEDULE_REPORT.test(tail)) return false;
       return !!origin || JOURNEY.test(tail) || JOURNEY_ACTION.test(tail);
     }
     // 書く may modify any noun. Protect independent words starting with く.
-    const KU_WORD_BOUNDARY = "く(?!(?:[たするいね]|しゃ)?っと|る|れ|う(?:こう|はく|き|かん|ふく|そう|らん|しょ|せき|どう|ちゅう|しつ)|み(?:あい|たて|こ[まみむめもん]|あわ|なお)|ろ(?:[いく]|かっ|けれ)|じ(?:$|[^ぁ-ゖ]|[にをがでとはのも]|びき|ら|け|く|い[たて])|だ(?:さ|ら[なぬん]|け[たるて])|まな[くいかけ]|ら[いべぶしすさせそっやく]|わ[しえ]"
+    const KU_WORD_BOUNDARY = "く(?!っ?そ(?!う(?:だ|で|な|$|[^ぁ-ゖ])|の[日時場]|んな|れ|こ)|(?:[たするいね]|しゃ)?っと|る|れ|う(?:こう|はく|き|かん|ふく|そう|らん|しょ|せき|どう|ちゅう|しつ)|み(?:あい|たて|こ[まみむめもん]|あわ|なお)|ろ(?:[いく]|かっ|けれ)|じ(?:$|[^ぁ-ゖ]|[にをがでとはのも]|びき|ら|け|く|い[たて])|だ(?:さ|ら[なぬん]|け[たるて])|まな[くいかけ]|ら[いべぶしすさせそっやく]|わ[しえ]"
       + "|や[しむまみめもん]|す(?:り|くす|っと|ぐ[らりるれろっ]|ぶ[らりるれろっ])|しゃ(?:み|くしゃ)|っ[つき]|いしん|ふう|た(?:ば|び|くた)|ず[れさしすせそ]|び[をがにな]"
       + "|ち[をがにこ]|も[りる]|ろう|つ(?:ろ|が|を|下|した|ひも)|よくよ|ちびる|り(?:かえ|返|すま|あ|ぬ[かきくけこい]|[こ込][まみむめもん])|さ(?:[いく]|かっ|けれ|そう"
       + "|さ[がはをの])|せ(?:に|が|を)|ぐ(?:[らりるれろっ]|も[らりるれろっ])|ば[らりるれろっ]|わず|もくも|ね(?:くね|[らりるれろっ])|らくら"
@@ -725,8 +730,8 @@
     const WRITE_CONTRACTION = "ち(?:ゃ(?!も[んン]|いちゃ|つ[かきくけこい])"
       + "|ま(?:[うえおわっ]|い(?=ま[すしせ]|た[いくかけ]|そう|つつ|な(?:がら|さい|よ|(?=$|[^ぁ-ゖ])))))";
     const REVIEW_PREDICATE_RE = new RegExp("^(?![長書表外]([きくしす][ぁ-ゖ]{1,2})\\1)(?:"
-      + "書(?!" + DOCUMENT_REQUEST + ")(?:い(?:た(?!ずら|わ(?:り(?!に|じゃ|では)|[るれろっ]|ら[なずれせぬん])|たまれ|まし[いくかけさ]|し(?:かた|方)(?:[な無のがもは]|ありま)|いけ(?=$|[^ぁ-ゖ]|[なでさに]|だ(?!さん|くん|ちゃん|氏)|そう)|み(?:[がをはにのもで]|止め|どめ|どころ|具合|ひどい|やす[いくかけ])|んでい[るたま]|る(?:ところ|とこ|[所処]|まで)|って(?:普通|元[気气]|[簡简][単单]|平[気气]|正常|平[穏稳]|良好|健康|健全|[顺順][調调当]|平凡|平和|平易|真面目|[単单][純纯]|明快|冷静|[静靜]か|まじめ|ふつう|げんき|シンプル))|て(?!も(?:た|立)っても)|" + TE_OKU + "|と(?:っ[たて]|る" + PLAIN_END + "|ら[んな]|りま[しすせ]|き(?=$|[^ぁ-ゖ]))|" + WRITE_CONTRACTION + ")|" + WRITE_I + I_END + "|け" + GODAN_E_END + "|く" + PLAIN_END + "|" + KU_WORD_BOUNDARY
-      + "(?=(?:[ぁ-ゖ]{2,18})(?:$|[^ぁ-ゖ]|[をへにのがではもと]|から|より|まで|しか|だけ|って))"
+      + "書(?!" + DOCUMENT_REQUEST + ")(?:い(?:た(?!ずら|わ(?:り(?!に|じゃ|では)|[るれろっ]|ら[なずれせぬん])|たまれ|まし[いくかけさ]|し(?:かた|方)(?:[な無のがもは]|ありま)|いけ(?=$|[^ぁ-ゖ]|[なでさに]|だ(?!さん|くん|ちゃん|氏)|そう)|み(?:[がをはにのもで]|止め|どめ|どころ|具合|ひどい|やす[いくかけ])|んでい[るたま]|る(?:ところ|とこ|[所処]|まで)|って(?:普通|元[気气]|[簡简][単单]|平[気气]|正常|平[穏稳]|良好|健康|健全|[顺順][調调当]|平凡|平和|平易|真面目|[単单][純纯]|明快|冷静|[静靜]か|まじめ|ふつう|げんき|シンプル))|て(?!も(?:た|立)っても)|" + TE_OKU + "|と(?:っ[たて]|る" + PLAIN_END + "|ら[んな]|りま[しすせ]|き(?=$|[^ぁ-ゖ]))|" + WRITE_CONTRACTION + ")|" + WRITE_I + I_END + "|け" + GODAN_E_END + "|く" + PLAIN_END + "|く([ぁ-ゖ]{2,4})\\2(?=の|まで|に|だ|で|を|$|[^ぁ-ゖ])|(?!く[ぎじしまみもりきちびつずさせぼにす](?:[のがへをにはもで]|と(?=$|[^ぁ-ゖ])))" + KU_WORD_BOUNDARY
+      + "(?=(?![ぁぃぅぇぉゃゅょゎっん])[ぁ-ゖ]{2,18}(?:$|[^ぁ-ゖ]|[をへにのがではもと]|から|より|まで|しか|だけ|って))"
       + "|か" + GODAN_A + "|こ" + VOLITIONAL_END + ")"
       + "|(?:外|表わ?|費や(?!す(?:[いくまみむめもん]|か[っろ]|けれ|さ|そう|すぎ|過ぎ)))(?:す" + PLAIN_END + "|し(?!か(?!け)|っ|ばらく|ま[いうえおわっ]|ん|たに[置入あお])(?:[たて]|ち[ゃま]|と[いくかけこき]|" + I_END + ")|せ" + GODAN_E_END + "|さ" + GODAN_A + "|そ" + VOLITIONAL_END + ")"
       // Require an adjective. いらしたら, くわしい and そう言う can follow the title.
@@ -761,15 +766,18 @@
       if (!on.includes(tokens.at(-1)?.stratum)) return false;
       const suffix = TAIL_ALIASES[tail] || tail;
       if (suffix === "書") return true;
-      if (CLOTHING_NOUNS.has(tokens.at(-1).surface)) {
-        return CLOTHING_SUFFIXES.includes(suffix) || ON_TAILS.includes(suffix);
-      }
+      if (CLOTHING_NOUNS.has(tokens.at(-1).surface) &&
+          (CLOTHING_SUFFIXES.includes(suffix) || ON_TAILS.includes(suffix))) return true;
       if (!on.includes(tokens.at(-2)?.stratum)) return false;
-      // Preserve the original compound context across 審査 + 結果 + 集.
-      const head = tokens.at(-2).surface;
-      const compoundHead = /^(?:審査|审查)/.test(head) || CLOTHING_NOUNS.has(head) ||
-        DELIVERY_TERMS.has(head) || FORM_HEADS.has(head) || head === "研究所";
-      return ON_TAILS.includes(suffix) || (nounEnd && (compoundHead || NOMINAL_SUFFIXES.includes(suffix)));
+      if (ON_TAILS.includes(suffix) || (nounEnd && NOMINAL_SUFFIXES.includes(suffix))) return true;
+      if (!nounEnd) return false;
+      // Recover the whole run in 審査 + 結果 + 通知 + 文. Never cross another token.
+      for (let i = tokens.length - 2; i >= 0 && on.includes(tokens[i].stratum); --i) {
+        const head = tokens[i].surface;
+        if (/^(?:審査|审查)/.test(head) || CLOTHING_NOUNS.has(head) ||
+            DELIVERY_TERMS.has(head) || FORM_HEADS.has(head) || head === "研究所") return true;
+      }
+      return false;
     }
     function takesOnSuffix(previous) {
       if (previous?.stratum === "mixed_reading") return true;
@@ -1081,7 +1089,8 @@
       + "|" + ACTION_STEM + "(?:た|て" + ACTION_AUX + ")|[読读よ]ん(?:だ|で" + ACTION_AUX + "))"
       + "(?:(?:こと|事)[がのも](?:な(?:い|かった)|あ(?:る|った)|でき(?:る|た|な(?:い|かった))))?";
     // 読むために consumes the object, but 読む部屋で need not.
-    const PRIOR_CLAUSE = new RegExp(OBJECT_PREDICATE + "(?:" + DELIVERY_LINK + "|ため|ように|つもりで|べく|かどうか|前に|まえに)");
+    const PRIOR_CLAUSE = new RegExp(OBJECT_PREDICATE + "(?:" + DELIVERY_LINK + "|ため|ように|つもりで|べく|かどうか|前に|まえに)"
+      + "|(?:[おこごそとのぼもろよ]うと(?=$|[、，,])|[一-龯々ァ-ヺー][ぁ-ゖ]{0,8}?(?:[るむくぐすぬぶつうた]|ない|なかった|します|しました|しない)(?:ため(?:に|にも|$)|ので|のに|べく|つもりで|ように|なら|から|まえに|ときに|前に))");
     const ATTRIBUTIVE_ACTION = new RegExp(OBJECT_PREDICATE
       + "(?!" + DELIVERY_LINK + "|(?:の[はにをがもだでか]|ん[だでじかのよな]|(?:こと|事|はず|わけ|つもり|ところ|ばかり|ばっかり|予定|時点|とき|あと|そう|よう|みたい)(?=$|[だでながをにものはかとら]|じゃ)|らし[いくかけさ]|かどうか))(?=.)", "g");
     const MODIFIED_CASE = /^.(?:.*[にはがへでとも]|.*(?:から|より))/;
@@ -1225,6 +1234,7 @@
         const surface = text.slice(start, start + len);
         // Don't read 制服部門 or 洋服部分 as the surname 服部.
         if (surface === "服部" && /[門分品署材屋隊]/.test(text[start + len])) continue;
+        if (surface === "長引" && text.slice(start + 1).search(NOUN_CONTINUATIONS.get("長")) !== 0) continue;
         if (JUKU[surface]) {
           // この人助けて keeps ひと and たすけ separate, even without を.
           const split = surface[0] === "人" && JUKU["人"] && JUKU[surface.slice(1)] && personVerbFollows(surface, text, start + len);

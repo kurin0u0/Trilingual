@@ -45,7 +45,7 @@ _NOUN_CONTINUATIONS = {
     for suffix in suffixes
 }
 for _suffix in "長长":
-    _NOUN_CONTINUATIONS[_suffix] = re.compile(r"(?:(?:生き|持ち|続き)(?=$|[、,，。．.!！?？…「」『』：:；;\sをがのにはもしでだとへや]|す[るれ]|せ[ずぬ]|さ[せれ]|でき|出来|じゃ|から|より|って|なら|な[のん]|さえ|させ)|[時时][間间]|距[離离]|方形|所(?![属在有要定得持管轄辖蔵藏用感望見见作謂谓])|年(?![内末始頭头初齢龄代度収收金俸月間间数次表中号賀贺休寄頃资資])|期(?![日末限待首別别])|文(?![書书章化字面部学献庫库法系芸体])|[短編篇编线線])")
+    _NOUN_CONTINUATIONS[_suffix] = re.compile(r"(?:引(?:く|い[たて]|か(?:な[いくかけき]|ず|ぬ|せ|れ)|き(?=$|[、,，。．.!！?？…]|ま[すしせ]|そ[うっ]|すぎ|過ぎ|がち|な[がさ]|た[いくがかけ]|つつ|やす|にく)|け(?:ば|れ)|こ[うっ])|(?:生き|持ち|続き)(?=$|[、,，。．.!！?？…「」『』：:；;\sをがのにはもしでだとへや]|す[るれ]|せ[ずぬ]|さ[せれ]|でき|出来|じゃ|から|より|って|なら|な[のん]|さえ|させ)|[時时][間间]|距[離离]|方形|所(?![属在有要定得持管轄辖蔵藏用感望見见作謂谓])|年(?![内末始頭头初齢龄代度収收金俸月間间数次表中号賀贺休寄頃资資])|期(?![日末限待首別别])|文(?![書书章化字面部学献庫库法系芸体])|[短編篇编线線])")
 _NOUN_CONTINUATIONS["人"] = re.compile(rf"(?!{_COUNT_VERB})" + _KANJI_RE.pattern)
 
 
@@ -145,27 +145,36 @@ _DEPARTURE_POINT = re.compile(r"(を|から)(?:[、,， \t　]*(?:ようやく|�
 # A location can remain the object of 発つ across a longer description
 # of how or when the speaker left. Do not cross a completed predicate.
 _LOCATION_OBJECT = re.compile(r"(?:[家宅宿館馆駅驿港寮国町村市県县街京里校島岛荘庄]|ホテル|アパート|マンション|キャンプ場|ふるさと|故[郷乡]|[現现]地|滞在先|[職职][場场]|空港ビル|会社|会[場场]|基地|(?:[*][*])?(?:hotel|apartment|condominium)(?:[*][*])?)[ 　]*を([^を。．.!！?？…「」『』：:；;\r\n]{1,30})翌日\Z")
-_MANNER_END = re.compile(r"(?:[にくでとず]|ながら|の中|通り|どおり|まま|きり|きょう|今日|今朝|早朝)(?:も|は|さえ|すら|だけ|こそ|まで)?[、,， \t　]*\Z")
-_INTERVENING_ACTION = re.compile(r"(?:[し見出着れっいきけえめべげね][たて](?!も)|ん[だで]|てから|たら|(?:[るうすむくつた]|ない)(?:前|後|時|まえ|あと|とき|ため|とこ|ころ|たび|まで|の[にで]|から|わけ|予定)|が(?!ら)|[でて]すぐ|終わ(?:り|っ))")
+_MANNER_END = re.compile(r"(?:[にくでとず]|ながら|[のるいた]中|通り|どおり|まま|きり|きょう|今日|今朝|早朝)(?:も|は|さえ|すら|だけ|こそ|まで)?[、,， \t　]*\Z")
+_INTERVENING_ACTION = re.compile(r"(?:[し見出着れっいきけえめべげね][たて](?!も)|ん[だで]|てから|たら|(?:[るうすむくつた]|ない)(?:前|[後后]|[時时]|まえ|あと|とき|ため|とこ|ころ|たび|まで|の[にで]|から|わけ|[予预]定)|[でて]すぐ|終わ(?:り|っ))")
+
+
+# 駅を利用する人に describes the listener. 書いてある describes
+# the quoted label even when the ticket is then handed over (を渡す).
+_LOCATION_MODIFIER = re.compile(r"(?:[るうすむつ]|[いけしせれめべてね見みっ]た|[んい]だ|ない|なかった|[行書聞開届]く)(?!中(?:で|$))(?=[一-龯々ァ-ヺ]|ひと|かた|つもり|よてい|はず|とき|ところ|こと|もの|ため)")
+_QUOTED_LABEL = re.compile(r"(?:[明は]っきり(?:と)?|ちゃんと|きちんと|大きく|小さく|ここに|そこに|[券紙票]面に|チケットに|(?:[*][*])?ticket(?:[*][*])? *に|まだ|もう)*(?:[書书]い[たて]|[書书]かれ|かいてあ|[記记][載载]|明[記记示]|印刷|表[示記记]|[言云][っういえわ]|いう(?:こと|意味|[一-龯々])|どういう(?:意味|こと)|[聞闻]い[たて]|[伝传]え|[説说]明|案[内內])")
 
 
 def _is_departure(text: str, pos: int) -> bool:
-    if _DEPARTURE.match(text, pos):
-        return True
     if not text.startswith("発って", pos):
-        return False
+        return bool(_DEPARTURE.match(text, pos))
     # 家を翌日発って and a subsequent journey are evidence of 発つ.
     # A pause alone also occurs after a quoted timetable suffix.
     tail = text[pos + 3:pos + 67].lstrip("、,， \t　")
+    if _SCHEDULE_QUESTION.match(tail) or _QUOTED_LABEL.match(tail):
+        return False
+    if _DEPARTURE.match(text, pos):
+        return True
     origin = _DEPARTURE_POINT.search(text, max(0, pos - 36), pos)
+    if origin and _LOCATION_MODIFIER.search(text, origin.start(), pos - len("翌日")):
+        origin = None
     # A later report or letter can be a separate action after leaving.
     # から alone can instead identify where a schedule was announced.
-    if _SCHEDULE_QUESTION.match(tail):
-        return False
     if origin and origin[1] == "を":
         return True
     place = _LOCATION_OBJECT.search(text, max(0, pos - 48), pos)
-    if place and _MANNER_END.search(place[1]) and not _INTERVENING_ACTION.search(place[1]):
+    if (place and _MANNER_END.search(place[1]) and not _INTERVENING_ACTION.search(place[1])
+            and not _LOCATION_MODIFIER.search(place[1])):
         return True
     if _SCHEDULE_REPORT.match(tail):
         return False
@@ -173,9 +182,11 @@ def _is_departure(text: str, pos: int) -> bool:
 
 
 # 書く can modify an arbitrary noun. After the known verb endings,
-# keep independent words starting with く attached to neither verb.
+# keep independent words starting with く intact. Only 書く needs the
+# short noun + particle guard. 長く already checks the following predicate
+# and まもった must stay whole in 長くまもった.
 _KU_WORD_BOUNDARY = (
-    r"く(?!(?:[たするいね]|しゃ)?っと|る|れ|う(?:こう|はく|き|かん|ふく|そう|らん|しょ|せき|どう|ちゅう|しつ)|み(?:あい|たて|こ[まみむめもん]|あわ|なお)|ろ(?:[いく]|かっ|けれ)|じ(?:$|[^ぁ-ゖ]|[にをがでとはのも]|びき|ら|け|く|い[たて])|だ(?:さ|ら[なぬん]|け[たるて])|まな[くいかけ]|ら[いべぶしすさせそっやく]|わ[しえ]"
+    r"く(?!っ?そ(?!う(?:だ|で|な|$|[^ぁ-ゖ])|の[日時場]|んな|れ|こ)|(?:[たするいね]|しゃ)?っと|る|れ|う(?:こう|はく|き|かん|ふく|そう|らん|しょ|せき|どう|ちゅう|しつ)|み(?:あい|たて|こ[まみむめもん]|あわ|なお)|ろ(?:[いく]|かっ|けれ)|じ(?:$|[^ぁ-ゖ]|[にをがでとはのも]|びき|ら|け|く|い[たて])|だ(?:さ|ら[なぬん]|け[たるて])|まな[くいかけ]|ら[いべぶしすさせそっやく]|わ[しえ]"
     r"|や[しむまみめもん]|す(?:り|くす|っと|ぐ[らりるれろっ]|ぶ[らりるれろっ])|しゃ(?:み|くしゃ)|っ[つき]|いしん|ふう|た(?:ば|び|くた)|ず[れさしすせそ]|び[をがにな]"
     r"|ち[をがにこ]|も[りる]|ろう|つ(?:ろ|が|を|下|した|ひも)|よくよ|ちびる|り(?:かえ|返|すま|あ|ぬ[かきくけこい]|[こ込][まみむめもん])|さ(?:[いく]|かっ|けれ|そう"
     r"|さ[がはをの])|せ(?:に|が|を)|ぐ(?:[らりるれろっ]|も[らりるれろっ])|ば[らりるれろっ]|わず|もくも|ね(?:くね|[らりるれろっ])|らくら"
@@ -192,8 +203,8 @@ REVIEW_PREDICATE_RE = re.compile(
     # Keep reduplicated words like くどくど and きらきら intact.
     r"(?![長書表外]([きくしす][ぁ-ゖ]{1,2})\1)(?:"
     # き and け can take another verb or auxiliary, as in 書き終わる and 書けそう.
-    rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:た(?!ずら|わ(?:り(?!に|じゃ|では)|[るれろっ]|ら[なずれせぬん])|たまれ|まし[いくかけさ]|し(?:かた|方)(?:[な無のがもは]|ありま)|いけ(?=$|[^ぁ-ゖ]|[なでさに]|だ(?!さん|くん|ちゃん|氏)|そう)|み(?:[がをはにのもで]|止め|どめ|どころ|具合|ひどい|やす[いくかけ])|んでい[るたま]|る(?:ところ|とこ|[所処]|まで)|って(?:普通|元[気气]|[簡简][単单]|平[気气]|正常|平[穏稳]|良好|健康|健全|[顺順][調调当]|平凡|平和|平易|真面目|[単单][純纯]|明快|冷静|[静靜]か|まじめ|ふつう|げんき|シンプル))|て(?!も(?:た|立)っても)|{_TE_OKU}|と(?:っ[たて]|る{_PLAIN_END}|ら[んな]|りま[しすせ]|き(?=$|[^ぁ-ゖ]))|{_WRITE_CONTRACTION})|{_WRITE_I}{_I_END}|け{_GODAN_E_END}|く{_PLAIN_END}|{_KU_WORD_BOUNDARY}"
-    r"(?=(?:[ぁ-ゖ]{2,18})(?:$|[^ぁ-ゖ]|[をへにのがではもと]|から|より|まで|しか|だけ|って))"
+    rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:た(?!ずら|わ(?:り(?!に|じゃ|では)|[るれろっ]|ら[なずれせぬん])|たまれ|まし[いくかけさ]|し(?:かた|方)(?:[な無のがもは]|ありま)|いけ(?=$|[^ぁ-ゖ]|[なでさに]|だ(?!さん|くん|ちゃん|氏)|そう)|み(?:[がをはにのもで]|止め|どめ|どころ|具合|ひどい|やす[いくかけ])|んでい[るたま]|る(?:ところ|とこ|[所処]|まで)|って(?:普通|元[気气]|[簡简][単单]|平[気气]|正常|平[穏稳]|良好|健康|健全|[顺順][調调当]|平凡|平和|平易|真面目|[単单][純纯]|明快|冷静|[静靜]か|まじめ|ふつう|げんき|シンプル))|て(?!も(?:た|立)っても)|{_TE_OKU}|と(?:っ[たて]|る{_PLAIN_END}|ら[んな]|りま[しすせ]|き(?=$|[^ぁ-ゖ]))|{_WRITE_CONTRACTION})|{_WRITE_I}{_I_END}|け{_GODAN_E_END}|く{_PLAIN_END}|く([ぁ-ゖ]{{2,4}})\2(?=の|まで|に|だ|で|を|$|[^ぁ-ゖ])|(?!く[ぎじしまみもりきちびつずさせぼにす](?:[のがへをにはもで]|と(?=$|[^ぁ-ゖ]))){_KU_WORD_BOUNDARY}"
+    r"(?=(?![ぁぃぅぇぉゃゅょゎっん])[ぁ-ゖ]{2,18}(?:$|[^ぁ-ゖ]|[をへにのがではもと]|から|より|まで|しか|だけ|って))"
     rf"|か{_GODAN_A}|こ{_VOLITIONAL_END})"
     rf"|(?:外|表わ?|費や(?!す(?:[いくまみむめもん]|か[っろ]|けれ|さ|そう|すぎ|過ぎ)))(?:す{_PLAIN_END}|し(?!か(?!け)|っ|ばらく|ま[いうえおわっ]|ん|たに[置入あお])(?:[たて]|ち[ゃま]|と[いくかけこき]|{_I_END})|せ{_GODAN_E_END}|さ{_GODAN_A}|そ{_VOLITIONAL_END})"
     # Only split the title when an adjective fits. いらしたら, くわしい
@@ -838,7 +849,11 @@ _OBJECT_PREDICATE = (
 )
 # In 読むために / 読むので the verb has already taken the preceding
 # object. In 読む部屋で it instead modifies the location.
-_PRIOR_CLAUSE = re.compile(_OBJECT_PREDICATE + rf"(?:{_DELIVERY_LINK}|ため|ように|つもりで|べく|かどうか|前に|まえに)")
+_PRIOR_CLAUSE = re.compile(
+    _OBJECT_PREDICATE + rf"(?:{_DELIVERY_LINK}|ため|ように|つもりで|べく|かどうか|前に|まえに)"
+    # 読もうと and open-class predicates like 処分するために.
+    r"|(?:[おこごそとのぼもろよ]うと(?=$|[、，,])|[一-龯々ァ-ヺー][ぁ-ゖ]{0,8}?(?:[るむくぐすぬぶつうた]|ない|なかった|します|しました|しない)(?:ため(?:に|にも|$)|ので|のに|べく|つもりで|ように|なら|から|まえに|ときに|前に))"
+)
 _ATTRIBUTIVE_ACTION = re.compile(
     _OBJECT_PREDICATE
     + rf"(?!{_DELIVERY_LINK}|(?:の[はにをがもだでか]|ん[だでじかのよな]|(?:こと|事|はず|わけ|つもり|ところ|ばかり|ばっかり|予定|時点|とき|あと|そう|よう|みたい)(?=$|[だでながをにものはかとら]|じゃ)|らし[いくかけさ]|かどうか))(?=.)"
@@ -1045,6 +1060,8 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
         # In 制服部門 or 洋服部分, 部 starts the next word, not a surname.
         if word == "服部" and text.startswith(("門", "分", "品", "署", "材", "屋", "隊"), start + length):
             continue
+        if word == "長引" and not _NOUN_CONTINUATIONS["長"].match(text, start + 1):
+            continue
         if word in lex.jukujikun_kun:
             if (word.startswith("人") and "人" in lex.jukujikun_kun and word[1:] in lex.jukujikun_kun
                     and _person_verb_follows(word, text, start + length)):
@@ -1141,16 +1158,24 @@ def _in_on_compound(tokens: list[Token], tail: str, *, noun_end: bool = False) -
     # Two nouns alone do not license another on-reading (会議資料見ない).
     if suffix == "書":
         return True  # Also attaches directly to an action, e.g. 確認書.
-    if tokens[-1].surface in _CLOTHING_NOUNS:
-        return suffix in _CLOTHING_SUFFIXES or suffix in _ON_TAILS
+    if tokens[-1].surface in _CLOTHING_NOUNS and (suffix in _CLOTHING_SUFFIXES or suffix in _ON_TAILS):
+        return True
     if len(tokens) < 2 or tokens[-2].stratum not in on:
         return False
-    # A match for 審査 etc. splits a previously intact on'yomi run.
-    # Preserve that context for the word after it (結果集, 通知文).
-    head = tokens[-2].surface
-    compound_head = (head.startswith(("審査", "审查")) or head in _CLOTHING_NOUNS
-                     or head in _DELIVERY_TERMS or head in _FORM_HEADS or head == "研究所")
-    return suffix in _ON_TAILS or (noun_end and (compound_head or suffix in _NOMINAL_SUFFIXES))
+    if suffix in _ON_TAILS or (noun_end and suffix in _NOMINAL_SUFFIXES):
+        return True
+    if not noun_end:
+        return False
+    # An initial match for 審査 may be several words back in the
+    # original compound (審査 + 結果 + 通知 + 文). Stop at any other token.
+    for index in range(len(tokens) - 2, -1, -1):
+        if tokens[index].stratum not in on:
+            break
+        head = tokens[index].surface
+        if (head.startswith(("審査", "审查")) or head in _CLOTHING_NOUNS
+                or head in _DELIVERY_TERMS or head in _FORM_HEADS or head == "研究所"):
+            return True
+    return False
 
 
 def _takes_on_suffix(previous: Token, lex: Lexicon) -> bool:

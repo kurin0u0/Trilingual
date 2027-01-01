@@ -162,7 +162,9 @@ _JOURNEY = re.compile(r"[^、,，。．.!！?？…「」『』：:；;\r\n]{0,3
 # The complete question distinguishes 何時ですか from 何も and いつもの.
 _SCHEDULE_QUESTION = re.compile(r"(?:(?:本当|ほんと(?:う)?)(?:に)?|どういう(?:こと|意味)|(?:いう)?(?:こと|意味)|(?:(?:次|出[発发])は|だいたい|大体|いったい|具体的に(?:は)?|正確には|つまり)?(?:どう|どこ(?:から|まで|の[駅驿]|[発发])?|どんな(?:意味|[話话]|こと|便)|いつ|なに|何(?:[時时](?:何分|半|台)?|日|月(?:何日)?|曜(?:日)?|分|便|番[線线])?)(?:ごろ|ころ|[頃顷]|[くぐ]らい|位|あたり|辺り|前[後后]|すぎ|過ぎ)?(?:から|まで|の(?:[話话]|こと|意味|便|[予预]定|出[発发])|ということ)?)(?:です|でし(?:た|ょう)|な(?:の|んです)|だ|じゃない|って)?[かなのねよっけー〜～]*(?=$|[。．.!！?？…」』])")
 # Ask about departure itself (何時発, 何時に出発する), not a later arrival.
-_DEPARTURE_QUERY = re.compile(r"(?:(?:次|出[発发])は|だいたい|大体|いったい|具体的に(?:は)?|正確には|つまり|朝|午[前後后]|夜)*(?:何(?:[時时](?![間间])(?:何分|半|台)?|日|月(?:何日)?|曜(?:日)?|分)|いつ(?!も|か))(?:ごろ|ころ|[頃顷]|[くぐ]らい|位|あたり|辺り|前[後后]|すぎ|過ぎ)?(?:から|の|に|には|に[駅驿]を)?(?:出[発发]|[発发](?:[車车進进つ]|ちま[すしせ])?|[出で](?:[るた]|ま[すしせ]))(?=$|[のはをにがでだなすしさせそかとよねもら]|[予预]定|[時时]刻)")
+_DEPARTURE_QUERY = re.compile(r"(?:(?:次|出[発发])は|だいたい|大体|いったい|具体的に(?:は)?|正確には|つまり|朝|午[前後后]|夜)*(?:何(?:[時时](?![間间])(?:何分|半|台)?|日|月(?:何日)?|曜(?:日)?|分)|いつ(?!も|か))(?:ごろ|ころ|[頃顷]|[くぐ]らい|位|あたり|辺り|前[後后]|すぎ|過ぎ)?(?:から|の|に|には|に[駅驿]を)?(?:出[発发]|[発发](?:[車车進进つ]|ちま[すしせ])?|[出で](?:[るた]|ま[すしせ]))(?=$|[のんはをにがでだなすしさせそかとよねもら]|[予预]定|[時时]刻)")
+# 何時発の列車に乗った asks about a subsequent ride.
+_TRAVEL_AFTER_TIME = re.compile(r"(?:[一-龯々ァ-ヺーA-Za-z][ 　]*|の)(?:に(?!な[らりるれろっ])|を|へ|で(?!す|し[たょ]|は(?:な|あ))|から|まで)(?=[一-龯々ァ-ヺーA-Za-z]|[のかこ]っ|[なはみ]ら|[いゆ]く|かえ|の[りるれ]|むか|[おも]ど|はし)")
 _REPORT_PAUSE = re.compile(r"[、,， \t　]*")
 _REPORT_END = re.compile(r"[、,，。．.!！?？…「」『』：:；;\r\n]|翌日[発发]って")
 # Match whole reporting terms in either position. 案内された can
@@ -197,15 +199,18 @@ _MODIFIED_ARGUMENT = re.compile(r"(?:を|で|に|へ|が|から).")
 # The message or subject of a later report can be explicit, as in
 # 入院したと聞いた, 入院の知らせ or 仕事が決まった.
 _OTHER_QUOTE = re.compile(r"[たるいうくだすむぶつぬ](?:と(?:いう|いった|の)?|って(?:いう)?)")
-_REPORT_SOURCE = re.compile(r"(?:通知|[報报]告(?:[書书])?|[連连][絡络]|知らせ)(?:には?|では?|から|によ(?:る|れば|って)|を(?:[読读]ん|見て|[確确][認认]して|[聞闻]いて|チェックして|受けて))")
+# と in 予約したとき and よく見ると gives a time or condition.
+_REPORT_CONTEXT = re.compile(r"(?:[たるいうくだすむぶつぬ]と(?:き|ころ|こ(?=[でになはがをへだ])|たん|おり|同[時时]|ともに)|(?:[見み]る|[読读よ]む|[聞闻き]く|[調调]べる|[確确][認认]する|[問问]い合わ(?:せる|す)|[検检]索する|[予预][約约]する|[開开]く|[尋寻]ねる|[見见]直す|[読读]み返す|(?:チェック|[Cc]heck *)する)と(?!いう|いった|の))")
+_REPORT_SOURCE = re.compile(r"(?:通知|[報报]告(?:[書书])?|[連连][絡络]|知らせ)(?:には?|では?|から|によ(?:る|れば|って)|を(?:[読读]ん|見て|[確确][認认]して|チェックして)|を(?:[聞闻]いて|受けて)(?:初めて|ようやく|やっと)?(?:知|分か|わか|気[付づ]))")
 _REPORT_CONTENT = re.compile(r"(?<!から)(?<!まで)の(?:知らせ|[連连][絡络]|通知|[報报]告)(?:が(?:届|来|あ[るっ]|入|あった)|を(?:受け|貰|もら|得|聞|知))|[がはも](?:ようやく|やっと|正式に|無事に|ついに)?[決决]ま")
 
 
 def _independent_report(tail: str) -> bool:
     # In 入院したと家族から聞いた, 家族 is the source of another
     # explicit message. 昨日の通知に書いてあった only gives a source.
-    quote = _OTHER_QUOTE.search(tail)
-    if quote and _REPORT_VERB.search(tail, quote.end()):
+    content = _REPORT_CONTEXT.sub(" ", tail)
+    quote = _OTHER_QUOTE.search(content)
+    if quote and _REPORT_VERB.search(content, quote.end()):
         return True
     if _REPORT_SOURCE.search(tail):
         return False
@@ -223,6 +228,8 @@ def _independent_report(tail: str) -> bool:
     if not predicate:
         return False
     gap = rest[:predicate.start()]
+    if _REPORT_CONTEXT.search(gap):
+        return False
     # もう一度 is an adverb, not an attributive verb ending in う.
     return not (_INTERVENING_ACTION.search(gap)
                 or _LOCATION_MODIFIER.search(re.sub(r"もう(?=[一少1１])", "", gap)))
@@ -239,8 +246,6 @@ def _is_departure(text: str, pos: int) -> bool:
     start = pause.end() if pause else pos + 3
     stop = _REPORT_END.search(text, start)
     tail = text[start:stop.start() if stop else len(text)].replace("**", "").strip()
-    if _SCHEDULE_QUESTION.match(tail) or _DEPARTURE_QUERY.match(tail):
-        return False
     # 家を still needs 発つ even before a noun modified by 書いた.
     # A ticket or a place already governed by 利用する is not an origin.
     origin = _DEPARTURE_POINT.search(text, max(0, pos - 36), pos)
@@ -250,7 +255,14 @@ def _is_departure(text: str, pos: int) -> bool:
     leaving = place and ((origin and origin[0] == place[1] + place[2] + "翌日") or (
         _MANNER_END.search(place[2]) and not _INTERVENING_ACTION.search(place[2])
         and not _LOCATION_MODIFIER.search(place[2])))
-    if leaving and (place[1] == "を" or _independent_report(tail)):
+    if leaving and place[1] == "を":
+        return True
+    if _SCHEDULE_QUESTION.match(tail):
+        return False
+    query = _DEPARTURE_QUERY.match(tail)
+    if query and not _TRAVEL_AFTER_TIME.search(tail, query.end()):
+        return False
+    if leaving and _independent_report(tail):
         return True
     if _QUOTED_LABEL.match(tail):
         return False

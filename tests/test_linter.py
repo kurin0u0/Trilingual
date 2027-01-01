@@ -85,6 +85,24 @@ class LinterTests(unittest.TestCase):
         errors = [i.span for i in lint(text).issues if i.code == "WRONG_JUKUJIKUN_PINYIN"]
         self.assertEqual(errors, ["手(shǒu)", "手[shǒu]", "今日(jīnrì)"])
 
+    def test_headcount_ordinal_requires_the_complete_literal_pair(self) -> None:
+        for script in ("simplified", "shinjitai"):
+            for mode, reading in (("split", "míng め"), ("keep-ja", "めいめ"), ("literal-on", "míng mù")):
+                opts = ConvertOptions(mixed=mode, script=script, pinyin="inline")
+                for line in ("3名目から追加料金がかかります。", "３名目以降は有料です。", "三名目の参加者です。"):
+                    result = convert(line, opts)
+                    self.assertIn(reading, result.spoken)
+                    for marked in (result.ruby, result.natural):
+                        self.assertTrue(lint(marked).passed, marked)
+                self.assertIn("míng mùbiāo", convert("参加者は30名目標です。", opts).spoken)
+                self.assertIn("míngmù", convert("この名目は何ですか。", opts).spoken)
+        for bad in (
+            "目[mù]を通してください。", "3 名[míng]目[mū]からです。", "3名[mīng]目[mù]からです。",
+            "三名目[mù]からです。", "3名(míng)目[mù]からです。", "3名[míng]目[mù]標です。",
+            "この名[míng]目[mù]を読んで。", "3 名[míng]目[mù]の方は目[mù]を閉じて。",
+        ):
+            self.assertIn("WRONG_JUKUJIKUN_PINYIN", {i.code for i in lint(bad).issues}, bad)
+
     def test_compounds_cannot_mask_a_longer_japanese_word(self) -> None:
         text = "今朝[zhāo]ご饭[fàn]と相手[shǒu]順[shùn]です。"
         errors = [i.span for i in lint(text).issues if i.code == "WRONG_JUKUJIKUN_PINYIN"]

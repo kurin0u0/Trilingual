@@ -9,7 +9,7 @@ from .lexicon import Lexicon, get_default_lexicon
 from .models import ConvertOptions, LintIssue, LintReport, Stratum
 from .segmenter import (
     CARVE_RE, COMPOUND_BOUNDARY_RE, KATA_RUN_RE, MEAL_VERB_RE, NATIVE_ACTION_RE, REVIEW_PREDICATE_RE, REVIEW_PREDICATE_STEMS,
-    compound_continuation, extended_kango, has_s_verb_ending, make_mixed_token, segment, segment_katakana,
+    compound_continuation, extended_kango, has_s_verb_ending, is_person_ordinal, make_mixed_token, segment, segment_katakana,
 )
 
 _HIRA_RE = re.compile(r"[\u3041-\u3096]")
@@ -215,6 +215,13 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         if form:
             mixed_end = m.start() + len(form)
             continue
+        # This contextual mixed word is not a static 名目 lexicon entry.
+        # Only the converter's complete literal-on pair licenses 目[mù].
+        if (kanji_word == "目" and is_person_ordinal(grammar_text, word_start - 1)
+                and stripped.endswith(("名[míng]目[mù]", "名(míng)目(mù)"), 0, m.end())):
+            continue
+        if kanji_word.endswith("名目") and is_person_ordinal(grammar_text, word_end - 2):
+            kanji_word = "目"  # No separate reading on 名, so the pair is incomplete.
         if kanji_word == "訳" and anno == "yì" and has_s_verb_ending(stripped, m.end()):
             continue
         if kanji_word in ("時", "中", "船") and on_readings.get(word_start) == anno:

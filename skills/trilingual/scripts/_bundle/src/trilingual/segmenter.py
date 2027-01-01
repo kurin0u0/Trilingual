@@ -183,6 +183,23 @@ _LOCATION_MODIFIER = re.compile(r"(?:[るうすむつ]|[いけしせれめべて
 _QUOTED_LABEL = re.compile(r"(?:[明は]っきり(?:と)?|ちゃんと|きちんと|大きく|小さく|ここに|そこに|[券紙票]面に|チケットに|(?:[*][*])?ticket(?:[*][*])? *に|まだ|もう)*(?:[書书]い[たて]|[書书]かれ|かいてあ|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內])(?=済|$|[^一-龯々ァ-ヺー])|[言云][っういえわ]|いう(?:こと|意味|[一-龯々])|どういう(?:意味|こと)|[聞闻]い[たて]|[伝传]え)")
 
 
+# An explicit origin can introduce a later question or a letter. Check
+# which noun the reporting verb takes, in either order (道を駅員に聞く,
+# 駅員に道を聞く). A printed timetable on a ticket is still a quotation.
+_REPORT_OBJECT = re.compile(r"[^、,，。．.!！?？…「」『』：:；;\r\nを]{1,24}を([^、,，。．.!！?？…「」『』：:；;\r\nを]{0,32}?)(?:[聞闻][いかきくけこえ]|[書书][いかきくけこ]|[伝传]え|[言云][っういえわ]|知[らっるり]|報告|通知|[説说]明|案[内內]|[連连][絡络]|[記记][載载]|明[記记示]|印刷|表[示記记])")
+_REPORT_MODIFIER = re.compile(r"(?:[^、,，。．.!！?？…「」『』：:；;\r\n]{0,12}?)(?:[書书](?:い|いて(?:おい|もらっ|くれ|あっ)|かれ)た|[聞闻]い(?:た|ておいた)|[言云]われた|[伝传]え(?:た|忘れた|ておいた)|(?:[説说]明|案[内內]|印刷|通知)(?:した|された))(?!(?:[紙纸票券札]|切符|記載|[時时]刻表|[予预]定表|チケット|(?:[*][*])?ticket\b))(?:[一-龯々ァ-ヺ]|こと|もの|ところ|とおり|はなし)[^、,，。．.!！?？…「」『』：:；;\r\n]{0,20}?(?:を|で|に|へ|が|から)[^、,，。．.!！?？…「」『』：:；;\r\n]")
+
+
+def _independent_report(tail: str) -> bool:
+    if _REPORT_MODIFIER.match(tail):
+        return True
+    obj = _REPORT_OBJECT.match(tail)
+    if not obj or _INTERVENING_ACTION.search(obj[1]):
+        return False
+    # もう一度 is an adverb, not an attributive verb ending in う.
+    return not _LOCATION_MODIFIER.search(re.sub(r"もう(?=[一少1１])", "", obj[1]))
+
+
 def _is_departure(text: str, pos: int) -> bool:
     if not text.startswith("発って", pos):
         return bool(_DEPARTURE.match(text, pos))
@@ -200,7 +217,7 @@ def _is_departure(text: str, pos: int) -> bool:
     leaving = place and ((origin and origin[0] == place[1] + place[2] + "翌日") or (
         _MANNER_END.search(place[2]) and not _INTERVENING_ACTION.search(place[2])
         and not _LOCATION_MODIFIER.search(place[2])))
-    if leaving and place[1] == "を":
+    if leaving and (place[1] == "を" or _independent_report(tail)):
         return True
     if _QUOTED_LABEL.match(tail):
         return False
@@ -799,7 +816,14 @@ _TORI_ACTION = re.compile(r"(?:[知通渡戻乗取走作困変売帰守][らり�
 # A counter or a native noun may precede a complete word, e.g. 3名所持
 # and 通り雨天気予報. Check that boundary before joining the first two kanji.
 _WEATHER_AFTER_RAIN = re.compile(r"雨天[気气氣]")
-_COUNT_BEFORE_NAME = re.compile(r"[0-9０-９〇零一二三四五六七八九十百千万萬億亿何数]")
+_COUNT_BEFORE_NAME = re.compile(r"[0-9０-９〇零一二三四五六七八九十百千万萬億亿何数][ \t　]?\Z")
+
+
+def is_person_ordinal(text: str, start: int) -> bool:
+    """Match the ordinal suffix after a headcount, allowing the rendered space."""
+    return bool(start > 0 and text.startswith("名目", start)
+                and _COUNT_BEFORE_NAME.search(text, max(0, start - 2), start)
+                and (not _KANJI_RE.match(text, start + 2) or text.startswith(("以", "迄"), start + 2)))
 
 
 def _tori_precedes_noun(text: str, start: int, lex: Lexicon) -> bool:
@@ -1138,10 +1162,9 @@ def extended_kango(text: str, start: int, word: str, lex: Lexicon, opts: Convert
 
 def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) -> Token | None:
     """Longest curated match of at least two characters, including mixed scripts."""
-    if start > 0 and text.startswith("名", start) and _COUNT_BEFORE_NAME.match(text, start - 1):
+    if text.startswith("名", start) and _COUNT_BEFORE_NAME.search(text, max(0, start - 2), start):
         # 3名目の方 has an ordinal suffix. 30名目標 starts another word.
-        if (text.startswith("目", start + 1)
-                and (not _KANJI_RE.match(text, start + 2) or text.startswith(("以", "迄"), start + 2))):
+        if is_person_ordinal(text, start):
             return make_mixed_token("名目", {
                 "reading": "めいめ", "pattern": "on+kun",
                 "parts": [

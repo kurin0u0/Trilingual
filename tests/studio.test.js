@@ -1838,6 +1838,38 @@ test("literal-on gives kanji Mandarin readings but leaves kana in Japanese", () 
   assert.match(ui.spokenOutput.textContent, /しょくばのあさごはん/);
 });
 
+test("only the complete literal pair marks a headcount ordinal", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const script of ["simplified", "shinjitai"]) {
+    ui.optScript.value = script;
+    for (const [mode, reading] of [["split", "míng め"], ["keep-ja", "めいめ"], ["literal-on", "míng mù"]]) {
+      ui.optMixed.value = mode;
+      for (const line of ["3名目から追加料金がかかります。", "３名目以降は有料です。", "三名目の参加者です。"]) {
+        ui.inputJa.set(line);
+        assert.ok(ui.spokenOutput.textContent.includes(reading), line);
+        const marked = ui.richOutput.innerHTML.replaceAll("<rt>", "[").replaceAll("</rt>", "]").replace(/<[^>]+>/g, "");
+        ui.lintInput.set(marked);
+        assert.match(ui.lintScoreBox.innerHTML, /^PASS/, marked);
+      }
+      ui.inputJa.set("参加者は30名目標です。この名目は何ですか。");
+      assert.match(ui.spokenOutput.textContent, /míng mùbiāo.*míngmù/);
+    }
+  }
+  for (const line of ["3 名(míng)目(mù)からです。", "三[sān]名[míng]目[mù]までです。"]) {
+    ui.lintInput.set(line);
+    assert.match(ui.lintScoreBox.innerHTML, /^PASS/, line);
+  }
+  for (const line of [
+    "目[mù]を通してください。", "3 名[míng]目[mū]からです。", "3名[mīng]目[mù]からです。",
+    "三名目[mù]からです。", "3名(míng)目[mù]からです。", "3名[míng]目[mù]標です。",
+    "この名[míng]目[mù]を読んで。", "3 名[míng]目[mù]の方は目[mù]を閉じて。",
+  ]) {
+    ui.lintInput.set(line);
+    assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/, line);
+  }
+});
+
 test("only complete literal-on annotations bypass the kun reading warning", () => {
   const ui = studio();
   ui.lintInput.set("手(shǒu)顺(shùn)と手[shǒu]順[shùn]と朝[zhāo]ご饭[fàn]です。");

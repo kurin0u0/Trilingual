@@ -704,6 +704,15 @@
     // A previous relative clause can take を. Quoted text precedes the act of handing over a ticket.
     const LOCATION_MODIFIER = /(?:[るうすむつ]|[いけしせれめべてね見みっ]た|[んい]だ|ない|なかった|[行書聞開届]く)(?!中(?:で|$))(?=[一-龯々ァ-ヺ]|ひと|かた|つもり|よてい|はず|とき|ところ|こと|もの|ため)/;
     const QUOTED_LABEL = /^(?:[明は]っきり(?:と)?|ちゃんと|きちんと|大きく|小さく|ここに|そこに|[券紙票]面に|チケットに|(?:[*][*])?ticket(?:[*][*])? *に|まだ|もう)*(?:[書书]い[たて]|[書书]かれ|かいてあ|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內])(?=済|$|[^一-龯々ァ-ヺー])|[言云][っういえわ]|いう(?:こと|意味|[一-龯々])|どういう(?:意味|こと)|[聞闻]い[たて]|[伝传]え)/;
+    // A following verb may take its own object or modify a noun.
+    const REPORT_OBJECT = /^[^、,，。．.!！?？…「」『』：:；;\r\nを]{1,24}を([^、,，。．.!！?？…「」『』：:；;\r\nを]{0,32}?)(?:[聞闻][いかきくけこえ]|[書书][いかきくけこ]|[伝传]え|[言云][っういえわ]|知[らっるり]|報告|通知|[説说]明|案[内內]|[連连][絡络]|[記记][載载]|明[記记示]|印刷|表[示記记])/;
+    const REPORT_MODIFIER = /^(?:[^、,，。．.!！?？…「」『』：:；;\r\n]{0,12}?)(?:[書书](?:い|いて(?:おい|もらっ|くれ|あっ)|かれ)た|[聞闻]い(?:た|ておいた)|[言云]われた|[伝传]え(?:た|忘れた|ておいた)|(?:[説说]明|案[内內]|印刷|通知)(?:した|された))(?!(?:[紙纸票券札]|切符|記載|[時时]刻表|[予预]定表|チケット|(?:[*][*])?ticket\b))(?:[一-龯々ァ-ヺ]|こと|もの|ところ|とおり|はなし)[^、,，。．.!！?？…「」『』：:；;\r\n]{0,20}?(?:を|で|に|へ|が|から)[^、,，。．.!！?？…「」『』：:；;\r\n]/;
+    function independentReport(tail) {
+      if (REPORT_MODIFIER.test(tail)) return true;
+      const obj = REPORT_OBJECT.exec(tail);
+      return !!obj && !INTERVENING_ACTION.test(obj[1]) &&
+        !LOCATION_MODIFIER.test(obj[1].replace(/もう(?=[一少1１])/g, ""));
+    }
     function isDeparture(text, pos) {
       if (!text.startsWith("発って", pos)) return DEPARTURE.test(text.slice(pos));
       // A point of departure or a following journey indicates 発つ.
@@ -716,7 +725,7 @@
       const leaving = place && (origin?.[0] === place[1] + place[2] + "翌日" || (
         MANNER_END.test(place[2]) && !INTERVENING_ACTION.test(place[2]) &&
         !LOCATION_MODIFIER.test(place[2])));
-      if (leaving && place[1] === "を") return true;
+      if (leaving && (place[1] === "を" || independentReport(tail))) return true;
       if (QUOTED_LABEL.test(tail)) return false;
       if (leaving && AFTER_LEAVING.test(tail)) return true;
       if (DEPARTURE.test(text.slice(pos))) return true;
@@ -1038,7 +1047,12 @@
     // Distinguish 通り道 from 言われた通り + 道具, including character fallback.
     const TORI_ACTION = /^(?:[知通渡戻乗取走作困変売帰守][らりるれろっ]|(?:歩|書|続|置|動|描|開|届|働|向)(?:[きくけこ]|か[なずれせ]|い[たて])|(?:使|買|思|違|迷|追|言)[わいうえおっ]|(?:探|渡|出|話|直|消|貸|押|無く|なく)[さしすせそ]|(?:塞|防|急|繋|泳)[がぎぐげごい]|[呼遊飛運選][ばびぶべぼん]|(?:進|頼|読|飲|休|住)[まみむめもん]|[待持立][たちつてとっ]|(?:教え|覚え|忘れ|決め|捨て|変え|調べ|見つけ|通じ|止め|開け|片付け|集め|見せ|避け|閉じ|借り|過ぎ)(?:[たてるれず]|な[いくかけ]|ま[すしせ]|よう|られ|ち[ゃま]))/;
     const weatherAfterRain = (text, start) => /^雨天[気气氣]/.test(text.slice(start, start + 3));
-    const COUNT_BEFORE_NAME = /[0-9０-９〇零一二三四五六七八九十百千万萬億亿何数]/;
+    const countBeforeName = (text, start) =>
+      /[0-9０-９〇零一二三四五六七八九十百千万萬億亿何数][ \t　]?$/.test(text.slice(Math.max(0, start - 2), start));
+    function isPersonOrdinal(text, start) {
+      return start > 0 && text.startsWith("名目", start) && countBeforeName(text, start) &&
+        (!KANJI_RE.test(text[start + 2] || "") || /[以迄]/.test(text[start + 2] || ""));
+    }
     function toriPrecedesNoun(text, start) {
       if (weatherAfterRain(text, start)) return false;
       if (!/[道名雨]/.test(text[start] || "") || !KANJI_RE.test(text[start + 1] || "")) return false;
@@ -1271,8 +1285,8 @@
     }
 
     function matchCurated(text, start, opts) {
-      if (start > 0 && text[start] === "名" && COUNT_BEFORE_NAME.test(text[start - 1])) {
-        if (text[start + 1] === "目" && (!KANJI_RE.test(text[start + 2] || "") || /[以迄]/.test(text[start + 2] || "")))
+      if (text[start] === "名" && countBeforeName(text, start)) {
+        if (isPersonOrdinal(text, start))
           return makeMixedTok("名目", {reading:"めいめ", pattern:"on+kun", parts:[
             {surface:"名", type:"on", reading:"めい", zh_simp:"名", pinyin:"míng"},
             {surface:"目", type:"kun", reading:"め", zh_simp:"目", pinyin:"mù"}
@@ -1929,6 +1943,9 @@
           }
         }
         if (m.index < mixedEnd) continue;
+        if (kw === "目" && isPersonOrdinal(grammarText, wordStart - 1) &&
+            ["名[míng]目[mù]", "名(míng)目(mù)"].some(form => text.endsWith(form, m.index + m[0].length))) continue;
+        if (kw.endsWith("名目") && isPersonOrdinal(grammarText, wordEnd - 2)) kw = "目";
         if (kw === "訳" && stripPythonSpace(m[2]) === "yì" && hasSVerbEnding(text.slice(m.index + m[0].length))) continue;
         if ((kw === "時" || kw === "中" || kw === "船") && onReadings.get(wordStart) === stripPythonSpace(m[2])) continue;
         if (kw === "受取人") kw = "人"; // Not a recipient at this position.

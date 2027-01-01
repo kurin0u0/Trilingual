@@ -161,6 +161,8 @@ _DEPARTURE = re.compile(
 _JOURNEY = re.compile(r"[^、,，。．.!！?？…「」『』：:；;\r\n]{0,32}?(?:(?:向か|[帰归戻回渡走]|立ち寄|のぼ|もど|かえ|むか)[っいらりるれろ]|[行着][かきくけこいっ]|移[動动]|出[発发]|到着|[帰归][宅国京省]|移[転转]|宿泊|[一二三四五六七八九十何連0-9０-９]泊|乗[換りっ]|[経经]由|通[過过]|合流|再会|旅立|引っ越|出かけ|過ご|歩[きいく]|たどり着|辿り着)")
 # The complete question distinguishes 何時ですか from 何も and いつもの.
 _SCHEDULE_QUESTION = re.compile(r"(?:(?:本当|ほんと(?:う)?)(?:に)?|どういう(?:こと|意味)|(?:いう)?(?:こと|意味)|(?:(?:次|出[発发])は|だいたい|大体|いったい|具体的に(?:は)?|正確には|つまり)?(?:どう|どこ(?:から|まで|の[駅驿]|[発发])?|どんな(?:意味|[話话]|こと|便)|いつ|なに|何(?:[時时](?:何分|半|台)?|日|月(?:何日)?|曜(?:日)?|分|便|番[線线])?)(?:ごろ|ころ|[頃顷]|[くぐ]らい|位|あたり|辺り|前[後后]|すぎ|過ぎ)?(?:から|まで|の(?:[話话]|こと|意味|便|[予预]定|出[発发])|ということ)?)(?:です|でし(?:た|ょう)|な(?:の|んです)|だ|じゃない|って)?[かなのねよっけー〜～]*(?=$|[。．.!！?？…」』])")
+# Ask about departure itself (何時発, 何時に出発する), not a later arrival.
+_DEPARTURE_QUERY = re.compile(r"(?:(?:次|出[発发])は|だいたい|大体|いったい|具体的に(?:は)?|正確には|つまり|朝|午[前後后]|夜)*(?:何(?:[時时](?![間间])(?:何分|半|台)?|日|月(?:何日)?|曜(?:日)?|分)|いつ(?!も|か))(?:ごろ|ころ|[頃顷]|[くぐ]らい|位|あたり|辺り|前[後后]|すぎ|過ぎ)?(?:から|の|に|には|に[駅驿]を)?(?:出[発发]|[発发](?:[車车進进つ]|ちま[すしせ])?|[出で](?:[るた]|ま[すしせ]))(?=$|[のはをにがでだなすしさせそかとよねもら]|[予预]定|[時时]刻)")
 _REPORT_PAUSE = re.compile(r"[、,， \t　]*")
 _REPORT_END = re.compile(r"[、,，。．.!！?？…「」『』：:；;\r\n]|翌日[発发]って")
 # Match whole reporting terms in either position. 案内された can
@@ -194,10 +196,19 @@ _REPORT_MODIFIER = re.compile(r"(?:[書书](?:い|いて(?:おい|もらっ|く�
 _MODIFIED_ARGUMENT = re.compile(r"(?:を|で|に|へ|が|から).")
 # The message or subject of a later report can be explicit, as in
 # 入院したと聞いた, 入院の知らせ or 仕事が決まった.
-_REPORT_CONTENT = re.compile(r"(?:[たるいうくだすむぶつぬ]と|って)(?:いう|いった|の)?(?:初めて|改めて|はっきり|ようやく|やっと)?(?=[聞闻書书伝传言云知]|[連连][絡络]|通知|[報报]告|[説说]明|案[内內])|(?<!から)(?<!まで)の(?:知らせ|[連连][絡络]|通知|[報报]告)|[がはも](?:ようやく|やっと|正式に|無事に|ついに)?[決决]ま")
+_OTHER_QUOTE = re.compile(r"[たるいうくだすむぶつぬ](?:と(?:いう|いった|の)?|って(?:いう)?)")
+_REPORT_SOURCE = re.compile(r"(?:通知|[報报]告(?:[書书])?|[連连][絡络]|知らせ)(?:には?|では?|から|によ(?:る|れば|って)|を(?:[読读]ん|見て|[確确][認认]して|[聞闻]いて|チェックして|受けて))")
+_REPORT_CONTENT = re.compile(r"(?<!から)(?<!まで)の(?:知らせ|[連连][絡络]|通知|[報报]告)(?:が(?:届|来|あ[るっ]|入|あった)|を(?:受け|貰|もら|得|聞|知))|[がはも](?:ようやく|やっと|正式に|無事に|ついに)?[決决]ま")
 
 
 def _independent_report(tail: str) -> bool:
+    # In 入院したと家族から聞いた, 家族 is the source of another
+    # explicit message. 昨日の通知に書いてあった only gives a source.
+    quote = _OTHER_QUOTE.search(tail)
+    if quote and _REPORT_VERB.search(tail, quote.end()):
+        return True
+    if _REPORT_SOURCE.search(tail):
+        return False
     if _REPORT_CONTENT.search(tail):
         return True
     modifier = _REPORT_MODIFIER.search(tail)
@@ -228,7 +239,7 @@ def _is_departure(text: str, pos: int) -> bool:
     start = pause.end() if pause else pos + 3
     stop = _REPORT_END.search(text, start)
     tail = text[start:stop.start() if stop else len(text)].replace("**", "").strip()
-    if _SCHEDULE_QUESTION.match(tail):
+    if _SCHEDULE_QUESTION.match(tail) or _DEPARTURE_QUERY.match(tail):
         return False
     # 家を still needs 発つ even before a noun modified by 書いた.
     # A ticket or a place already governed by 利用する is not an origin.
@@ -829,6 +840,12 @@ _DORI_PREFIX = re.compile(r"(?:いつも|[予预][定想告報报]|[計计]画|[
 # a suffix. A plan or instruction can license the suffix before 道 alone.
 _DORI_LOAN = re.compile(r"(?:スケジュール|マニュアル|タイムテーブル|プラン|ガイド|シナリオ|ルール|レシピ)\Z")
 _TORI_HEADS = ("通り", "通り道", "通りみち", "通り名", "通り雨")
+_TORI_VERB_STEMS = {"抜け": "ぬけ", "過ぎ": "すぎ", "越": "こ"}
+
+
+def _has_dori_prefix(text: str, start: int) -> bool:
+    return bool(_DORI_PREFIX.search(text, max(0, start - 3), start)
+                or _DORI_LOAN.search(text, max(0, start - 8), start))
 
 
 # Do not classify がな in 道路がない as a verb ending without a stem.
@@ -1191,6 +1208,11 @@ def extended_kango(text: str, start: int, word: str, lex: Lexicon, opts: Convert
 
 def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) -> Token | None:
     """Longest curated match of at least two characters, including mixed scripts."""
+    # 説明通り + 抜け道 leaves the unvoiced native stem for this pass.
+    if text.endswith("通り", 0, start) and _has_dori_prefix(text, start - 2):
+        for stem, reading in _TORI_VERB_STEMS.items():
+            if text.startswith(stem, start) and (stem != "越" or re.match(r"[さしすせそ]", text[start + 1:start + 2])):
+                return Token(surface=stem, stratum=Stratum.JA_KUN, output=stem, reading_ja=reading)
     if (start >= 2 and text[start - 1] == "名" and text.startswith("目", start)
             and _COUNT_BEFORE_NAME.search(text, max(0, start - 3), start - 1)):
         stem = text[start:start + 2]
@@ -1223,10 +1245,14 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
         if word == "雨天" and _WEATHER_AFTER_RAIN.match(text, start) and "雨" in lex.jukujikun_kun:
             return Token(surface="雨", stratum=Stratum.JA_KUN, output="雨",
                          reading_ja=lex.jukujikun_kun["雨"]["reading"])
+        # Check the suffix before accepting the longer 通り抜け. In
+        # いつも通り抜ける, いつも can instead modify the verb directly.
+        if (word.startswith("通り") and word[2:] in _TORI_VERB_STEMS and _has_dori_prefix(text, start)
+                and (not text.endswith("いつも", 0, start) or _KANJI_RE.match(text, start + length))):
+            return Token(surface="通り", stratum=Stratum.JA_KUN, output="通り", reading_ja="どおり")
         if word in _TORI_HEADS:
             next_noun = _tori_precedes_noun(text, start + 2, lex)
-            nominal_prefix = (_DORI_PREFIX.search(text, max(0, start - 3), start)
-                              or _DORI_LOAN.search(text, max(0, start - 8), start))
+            nominal_prefix = _has_dori_prefix(text, start)
             if word == "通り" and not nominal_prefix and _passage_follows(text, start + 2):
                 return Token(surface=word, stratum=Stratum.JA_KUN, output=word, reading_ja="とおり")
             voiced = nominal_prefix or (start > 0 and KATA_RUN_RE.match(text, start - 1)
@@ -1623,7 +1649,9 @@ def segment(
                         and _COUNT_BEFORE_NAME.search(text, max(0, j - 3), j - 1)
                         and not is_person_ordinal(text, j - 1)):
                     break
-                if j > i and text.startswith("通り", j) and _DORI_PREFIX.search(text, max(0, j - 3), j):
+                if (j > i and text.startswith("通り", j)
+                        and (_has_dori_prefix(text, j) or (_PASSAGE.match(text, j + 2)
+                              and all(c in lex.kanji_chars for c in text[i:j])))):
                     break
                 # Keep the full clause available for 受け取り人 and 翌日発って,
                 # even after a kanji adverb like 結局.

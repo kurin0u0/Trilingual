@@ -127,9 +127,10 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
     method_suffixes = set()
     if grammar_text != stripped:
         end = 0
-        # Keep the original span, even if the native 見 in 洋服見ない
-        # was incorrectly simplified and annotated as 见[jiàn].
+        # Recover native stems in e.g. 报告书[bàogàoshū]いちゃまずい
+        # and 洋服见[jiàn]ない without moving annotation spans.
         reading_text = re.sub(r"(服装?)见", r"\1見", grammar_text)
+        reading_text = reading_text.replace("书", "書").replace("翌日发", "翌日発")
         for token in segment(reading_text, options, lex):
             end += len(token.surface)
             if ((token.surface.endswith("時") and token.surface[:-1].isdecimal())

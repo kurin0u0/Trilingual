@@ -79,11 +79,12 @@ _PLAIN_END = (
     r"(?=$|[^ぁ-ゖ]|[のぜぞが]|ん(?=$|[^ぁ-ゖ]|[のだでじかよ]|な(?!り))|わ(?=$|[^ぁ-ゖ]|[ねよ])|ね(?:$|[^ぁ-ゖ]|え)|よ(?:$|[^ぁ-ゖ]|[ねなう])|って|なら|なんて|なの|な(?=$|[^ぁ-ゖ]|[よねあぁ])"
     r"|か(?=$|[^ぁ-ゖ]|[らなもいど])|と(?:$|[^ぁ-ゖ]|き|こ|[いお]|して|は|か)|[だた]け|だろ|ため|たび|つもり|まで|まえ|まま|まい|しか"
     r"|そう(?:[でだなよね]|$|[^ぁ-ゖ])|みた[いくかけ]|みて[ぇえ]|わけ|より|で(?:す|しょ|は)|うち|に(?:は|も|して|つ[れい]|あた|しろ|せよ|かぎ)|ほか|ばかり|たんび|くらい|ぐらい|ついで|べく|べから|さえ|なんか|たって|くせに"
-    r"|はず|べき|べし|こと|もの|ほど|ほう|けど|けれど|どころ|らし[いくけかさそ]|よう|ひと|ひま|じかん|あいだ|じゃ|し(?=$|[^ぁ-ゖ]))"
+    r"|はず|べき|べし|こと|もの|ほど|ほう|けど|けれど|どころ|らし[いくけかさそ]|よう|ひと|ひま|じかん|あいだ|うえ(?:で|に|は|の)|あと|ばあい|とちゅう|さい(?=[にのはも])|まぎわ|ひつよう|きかい|じゃ|し(?=$|[^ぁ-ゖ]))"
 )
 # In 書きそびれた the second verb must attach directly. Do not
-# skip an unrelated kana noun and its particle (報告書きずがついた).
-_KANA_COMPOUND = r"(?:[あいうえおかきくけこさしすせそただちつてとなにぬねのはひふへほまみむめもやゆよわ](?:(?![をはの]|が(?![えらりるれろっ])|に[はも]|で[はも]|だ[っろ]|[っん][たてだで])[ぁ-ゖ]){0,2}?|のが|あらため)" + _INFLECTED_END
+# skip an unrelated kana noun and its particle (報告書きずがついた),
+# or interpret the long vowel of きちょうな as a final verb う.
+_KANA_COMPOUND = r"(?:[あいうえおかきくけこさしすせそただちつてとなにぬねのはひふへほまみむめもやゆよわ](?:(?![ゃゅょ]う|[をはの]|が(?![えらりるれろっ])|に[はも]|で[はも]|だ[っろ]|[っん][たてだで])[ぁ-ゖ]){0,2}?|のが|あらため)" + _INFLECTED_END
 # An adverbial adjective can modify a separate predicate (長くがんばる).
 _LENGTH_ADVERB = r"(?:[ぁ-ゖ]{1,8}[りくにとで]|ひたすら|よく|ずっと|もっと|きっと|ちゃんと|ずいぶん|たいへん|いっしょうけんめい)[一-龯々]{1,4}(?=[あいうえおかきぎくけがしすせさつちたてでとっらりるれろなまみむめもんわ])"
 _LENGTH_PREDICATE = r"(?:(?!を|が(?!ん)|[のでに][はも])[ぁ-ゖ]){0,6}?" + _INFLECTED_END
@@ -125,7 +126,7 @@ _NATIVE_TAIL = re.compile(
 )
 # After 翌日, distinguish the timetable suffix 発 from the verb 発つ.
 _DEPARTURE = re.compile(
-    rf"発(?:つ|ち(?=$|[^ぁ-ゖ]|ま[すしせ]|た[いくけが]|たか[っろ]|な(?:がら|さい|よ|$|[^ぁ-ゖ])|さえ|はし|もし|つつ|そう|に(?:行|い[くっ]|来|き[たて])|やす|にく|づら|がた|すぎ|かけ)|た{_GODAN_A}|っ(?:た|て(?![、,， \t　]*(?:本当|ほんと|何|なに|どう|[事話]|こと|コト|意味|わけ|[聞書言訊思読知見載表示記発決連報伝]|[きか]い[たて]|いう|いって[たい]|かんじ|おも|うそ|嘘|マジ|まじ|[知し]っ|いつ|どこ|誰|だれ|な[んの]|の[はがに]|[確本]か))|ち[ゃま]|と[いくかけこき])|て{_GODAN_E_END}|とう)"
+    rf"発(?:つ{_PLAIN_END}|ち(?=$|[^ぁ-ゖ]|ま[すしせ]|た[いくけが]|たか[っろ]|な(?:がら|さい|よ|$|[^ぁ-ゖ])|さえ|はし|もし|つつ|そう|に(?:行|い[くっ]|来|き[たて])|やす|にく|づら|がた|すぎ|かけ)|た{_GODAN_A}|っ(?:た|て(?![、,， \t　]*(?:本当|ほんと|何|なに|どう|[事話话]|こと|コト|意味|わけ|[聞闻書书言訊讯思読读知見见載载表示記记発发決决連连報报伝传]|[きか]い[たて]|いう|いって[たい]|かんじ|おも|うそ|嘘|マジ|まじ|[知し]っ|いつ|どこ|[誰谁]|だれ|な[んの]|の[はがに]|[確确本]か))|ち[ゃま]|と[いくかけこき])|て{_GODAN_E_END}|とう)"
 )
 _KU_WORD_BOUNDARY = (
     r"く(?!(?:[たするいね]|しゃ)?っと|る|れ|じ(?:$|[^ぁ-ゖ]|[にをがでとはのも]|びき|ら|け|く|い[たて])|だ(?:さ|ら[なぬん]|け[たるて])|まな[くいかけ]|ら[いべぶしすさせそっやく]|わ[しえ]"
@@ -134,11 +135,18 @@ _KU_WORD_BOUNDARY = (
     r"|さ[がはをの])|せ(?:に|が|を)|ぐ(?:[らりるれろっ]|も[らりるれろっ])|ば[らりるれろっ]|わず|もくも|ね(?:くね|[らりるれろっ])|らくら"
     r"|(?:ぼ|す|も|や|るし|る|やし)[まみむめもん]|も[らりるれろっ]|さ[らりるれろっ]|じけ|だ[かきくけこい]|ち[ずづ]さ[まみむめもん]|く(?:[らるれろっ]|り(?!かえ|返))|っ(?:つ|てかか)|ち[づず]け|ず[さしすせそ])"
 )
+# 書いちゃ can contract 書いては before an open-ended predicate. Protect
+# independent いちゃ words instead of limiting which predicates follow it.
+# 書いちまい needs a verb ending to distinguish the counter 一枚.
+_WRITE_CONTRACTION = (
+    r"ち(?:ゃ(?!も[んン]|いちゃ|つ[かきくけこい])"
+    r"|ま(?:[うえおわっ]|い(?=ま[すしせ]|た[いくかけ]|そう|つつ|な(?:がら|さい|よ|(?=$|[^ぁ-ゖ])))))"
+)
 REVIEW_PREDICATE_RE = re.compile(
     # Keep reduplicated words like くどくど and きらきら intact.
     r"(?![長書表外]([きくしす][ぁ-ゖ]{1,2})\1)(?:"
     # き and け can take another verb or auxiliary, as in 書き終わる and 書けそう.
-    rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:た(?!ずら)|て|{_TE_OKU}|と(?:っ[たて]|る{_PLAIN_END}|ら[んな]|りま[しすせ]|き(?=$|[^ぁ-ゖ]))|ち(?:ゃ(?:[うえおわっ]|い(?!ちゃ)|だめ|なら|な[いく]|あかん|[ぁー]|(?=$|[^ぁ-ゖ]))|ま(?:[うえおわっ]|い(?=ま[すしせ]|た[いくかけ]|そう|ながら))))|{_WRITE_I}{_I_END}|け{_GODAN_E_END}|く{_PLAIN_END}|か{_GODAN_A}|こ{_VOLITIONAL_END})"
+    rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:た(?!ずら)|て|{_TE_OKU}|と(?:っ[たて]|る{_PLAIN_END}|ら[んな]|りま[しすせ]|き(?=$|[^ぁ-ゖ]))|{_WRITE_CONTRACTION})|{_WRITE_I}{_I_END}|け{_GODAN_E_END}|く{_PLAIN_END}|か{_GODAN_A}|こ{_VOLITIONAL_END})"
     rf"|(?:外|表わ?|費や(?!す(?:[いくまみむめもん]|か[っろ]|けれ|さ|そう|すぎ|過ぎ)))(?:す{_PLAIN_END}|し(?!か(?!け)|っ|ばらく|ま[いうえおわっ]|ん|たに[置入あお])(?:[たて]|ち[ゃま]|と[いくかけこき]|{_I_END})|せ{_GODAN_E_END}|さ{_GODAN_A}|そ{_VOLITIONAL_END})"
     # Only split the title when an adjective fits. いらしたら, くわしい
     # and そう言う are separate words after 審査員長.
@@ -472,7 +480,7 @@ _RECEIVED_OBJECT = re.compile(rf"を(?:{_RECEIVING_MANNER}|(?!{_RECEIVING_MANNER
 # actions even without a comma. The second object can have modifiers
 # (人に駅までの道を聞いた). Do not look past a delivery to the recipient.
 _FOCUS = r"(?:だけ|のみ|しか|すら|さえ|こそ|ばかり|まで|ぐらい|くらい|ほど|など|なんか|だって|なんて|ばっかり)"
-_CASE = r"(?:から|より|の|や|および|及び|または|又は|だらけ|で(?!す|し[たょ]|あ[るりっれろ]|な[いくかし]|ござ|は|も)|[にとへはもが])"
+_CASE = r"(?:から|より|として[はも]?|としたら|ならば?|だったら|であれば|の|や|および|及び|または|又は|だらけ|で(?!す|し[たょ]|あ[るりっれろ]|な[いくかし]|ござ|は|も)|[にとへはもが])"
 # A loan object becomes " email " or " **email** " in displayed text.
 # Keep it with its particle without crossing a clause break.
 _CLAUSE_TEXT = r"[^を\s、,，。．.!！?？…「」『』：:；;]+(?: +(?:\*\*)?[A-Za-z][A-Za-z0-9'’.-]*(?: +[A-Za-z][A-Za-z0-9'’.-]*)*(?:\*\*)?(?: *(?=を)| +(?=[がのはもへでにとや]|から|より)[^を\s、,，。．.!！?？…「」『』：:；;]+))?"
@@ -481,10 +489,11 @@ _NEXT_OBJECT = re.compile(rf"((?:[のにとへや]|から|より|および|及�
 # In 人の渡す手紙 or 人に送った手紙 the verb just modifies 手紙.
 _DELIVERY_DESTINATION = re.compile(r"[にへで]")
 _DELIVERY_NOUN = r"(?:配[達达]|配送|[発发]送|[転转]送|送付|[郵邮]送|返送)"
-_DELIVERY_STEM = rf"(?:(?:手渡|渡|返|[託托]|差し出|わた(?!したち)|貸|{_DELIVERY_NOUN}|手渡し)し|[送配]り(?!状|先|主|仮名|迎え)|おくり|届け(?!出)|預け(?!入れ)|とどけ)"
+_DELIVERY_ICHIDAN = rf"(?:{_DELIVERY_NOUN}でき|届け(?!出)|預け(?!入れ)|とどけ|見せ|伝え|教え|知らせ|差し上げ|あげ|与え|渡せ|送れ|届けさせ)"
+_DELIVERY_STEM = rf"(?:(?:手渡|渡|返|[託托]|差し出|わた(?!したち)|貸|{_DELIVERY_NOUN}|手渡し)し|[送配]り(?!状|先|主|仮名|迎え)|おくり|{_DELIVERY_ICHIDAN})"
 _DELIVERY_TE = rf"(?:[送配]っ|おくっ|{_DELIVERY_STEM})"
-_DELIVERY_PLAIN = rf"(?:(?:[送配]|おく)る|(?:手渡|渡|返|[託托]|差し出|わた|貸)す|(?:{_DELIVERY_NOUN}|手渡し)する|(?:届け|預け|とどけ)る)"
-_DELIVERY_AUX = r"(?:い(?=[たてるまな])|くれ|もら[っう]|あげ|しま[っう]|お[いく]|き(?=[たてま])|来|み(?=[たてるま])|いただ[いく])"
+_DELIVERY_PLAIN = rf"(?:(?:[送配]|おく)る|(?:手渡|渡|返|[託托]|差し出|わた|貸)す|(?:{_DELIVERY_NOUN}|手渡し)する|{_DELIVERY_ICHIDAN}る)"
+_DELIVERY_AUX = r"(?:い(?=[たてるまな])|くれ|もら[っう]|あげ|しま[っう]|お[いく]|き(?=[たてま])|来|み(?=[たてるま])|いただ[いく]|頂[いく]|貰[っう]|くださ[るっ]|あっ|おっ|くる|た(?=$|[^ぁ-ゖ]|ら|の|から|けど)|る(?=$|[^ぁ-ゖ]|の|から|けど))"
 # In 送るはずの手紙 and 渡すがくふ the second object is still open.
 _DELIVERY_LINK = (
     r"(?:ら(?!し|っ|く|い|ん)|から(?!だ[をがはのにで]|あげ|っぽ)|ので|のに|けれど|けど|なら|が(?=$|[^ぁ-ゖ]|もう|まだ|すぐ"
@@ -494,8 +503,8 @@ _DELIVERY_LINK = (
     r"|と(?=$|[一-龯々]))"
 )
 _DELIVERY_BREAK = re.compile(
-    rf"(?:{_DELIVERY_PLAIN}|{_DELIVERY_TE}た|{_DELIVERY_STEM}ま(?:す|した)){_DELIVERY_LINK}"
-    rf"|{_DELIVERY_TE}て(?:(?!{_DELIVERY_AUX})|{_DELIVERY_AUX}(?:て|(?:た|る|ます|ました)?{_DELIVERY_LINK}))"
+    rf"(?:{_DELIVERY_PLAIN}|{_DELIVERY_TE}た|{_DELIVERY_ICHIDAN}な(?:い|かった)|{_DELIVERY_STEM}ま(?:す|した)){_DELIVERY_LINK}"
+    rf"|{_DELIVERY_TE}て(?:{_DELIVERY_AUX}て)*(?:(?!{_DELIVERY_AUX})|{_DELIVERY_AUX}(?:た|る|ます|ました)?{_DELIVERY_LINK})"
     rf"|{_DELIVERY_TE}ち[ゃま](?:って|(?:った|う){_DELIVERY_LINK})"
     rf"|{_DELIVERY_STEM}(?:ながら|つつ|に(?:行|い|来|き)(?:って|て|ったら|たら))"
     r"|(?:[送配]|おく)(?:れば|ろうと|らず|らないで)"
@@ -588,8 +597,8 @@ _GODAN_CONTINUATION = re.compile(
 # modifier such as たくさん or てきとうに. A break, emoji or inflected
 # auxiliary after て needs no special handling.
 _ACTIVITY_MODIFIER = re.compile(
-    r"た(?:くさん|っぷり|い(?:せつ|へん|てい|がい|じに)|ま(?:に|たま|らな|らず)|びたび|しかに|のし(?:い|く|そう|かっ[たて]|かろう|けれ|む|ん[でだ]))"
-    r"|て(?:き(?:とう|とー|せつ|かく|ぱき)|い(?:ねい|きてき|ちょう)|がる|ぎわ|っとりばや|さぐり|つだ[いうえおわっ])"
+    r"た(?:くさん|っ(?:ぷり|た(?![れら]))|ぶん|とえば|えず|やす[いくかけ]|んに|い(?:せつ|へん|てい|がい|じに)|ま(?:に|たま|らな|らず)|びたび|しかに|のし(?:い|く|そう|かっ[たて]|かろう|けれ|む|ん[でだ]))"
+    r"|て(?:き(?:とう|とー|せつ|かく|ぱき)|い(?:ねい|きてき|ちょう)|がる|ぎわ|っ(?:とりばや|きり)|さぐり|つだ[いうえおわっ])"
 )
 # After an e-stem, require evidence of an ichidan verb (助けて, まねた).
 # A particle, copula or する can follow the noun 人助け or 人まね.
@@ -714,19 +723,20 @@ _STEM_ACTION = (
 # A polite request or offer can use a continuative stem without て.
 # Test the action as well as the ending: お会いしました is a separate clause.
 _POLITE_DELIVERY = (
-    rf"(?:お(?:{_DELIVERY_STEM}|見せ|伝え|知らせ|預かり)|ご?{_DELIVERY_NOUN})"
+    rf"(?:お(?:{_DELIVERY_STEM}|預かり)|ご?{_DELIVERY_NOUN})"
     r"(?:くださ|下さ|いただ|頂|願|お願|おねが|し[たてまなよ]|す[るれ]|なさ|にな[りるられろっ]|(?:いた|致)[しす])"
 )
 _DELIVERY_ACTION = re.compile(
     rf"{_POLITE_DELIVERY}|{_DELIVERY_PLAIN}|(?:手渡|渡|返|[託托]|わた)[させそ]|(?:送|配|おく)[られろ]"
-    rf"|(?:{_DELIVERY_TE}|見せ|伝え|教え|知らせ|差し上げ|あげ|与え|渡せ|送れ|届けさせ)(?={_STEM_ACTION}|[たてるずぬ]|ち[ゃま]|な[いくかけ]|られ|よう|{_COMPOUND_VERB})"
+    rf"|{_DELIVERY_TE}(?={_STEM_ACTION}|[たてるずぬ]|ち[ゃま]|な[いくかけ]|られ|よう|{_COMPOUND_VERB})"
     r"|持って|(?:頼|たの)[まみむめもん]"
 )
 # A verb can take the preceding object, a location cannot. Test the
 # continuative form as well as the predicate after a location (検査室で確認した).
+_OBJECT_NOUN = r"(?:保管|受[領领]|受理|[確确][認认]|[開开]封|[返転转]送|[紛纷]失|[検检][査查]|保存|[処处]理)"
 _OBJECT_ACTION = re.compile(
-    r"(?:保管|受[領领]|受理|[確确][認认]|[開开]封|[返転转]送|[紛纷]失|[検检][査查]|保存|[処处]理)"
-    r"(?=$|し(?=$|[たてなまよそちと]|に[行来])|す[るれ]|さ[れせ]|せ[ずぬん]|でき|いた[しす]|なさ)"
+    _OBJECT_NOUN
+    + r"(?=$|し(?=$|[たてなまよそちと]|に[行来])|す[るれ]|さ[れせ]|せ[ずぬん]|でき|いた[しす]|なさ)"
     rf"|(?:開き|もらい|拾い|失い|持ち|取り|うけとり|破り|[読读よ]み|書き)(?={_STEM_ACTION})"
     r"|持ち(?:帰|去|出|込|直|運|寄|上げ|かえ|さ[らりるれろっ])|(?:取り|読み|書き)(?:出|直|返|上げ|込)"
     r"|(?:受け?取|引き取|取|うけと|破)[らるれろっ]|(?:もら|拾|失)[うえおわっ]|[読读よ][まむめもん]|持[たつてとっ]"
@@ -737,10 +747,19 @@ _OBJECT_ACTION = re.compile(
 # A finite action followed by a noun phrase can modify it. In
 # 人が送った新しい資料を the adjective and the spelling of 資料 are free.
 # The link in 受け取り人が送った後で instead closes the first action.
+# The auxiliary chain belongs to the modifier, e.g. 人が送ってくれていた写真.
+# 読んで uses the voiced counterpart of 見て and 送って.
+_ACTION_AUX = (
+    r"(?:(?:い|くれ|あげ|もらっ|しまっ|おい|き|来|み|いただい|くださっ|貰っ|頂い)て)*"
+    r"(?:[たる]|い(?:る|た(?!だ(?:い[たて]|く)))|(?:くれ|あげ|来|み)[たる]|(?:もら|しま|貰)(?:う|った)|(?:お|いただ|頂)(?:く|いた)"
+    r"|(?:き|あっ|おっ|くださっ)た|くる|くださる|い?な(?:い|かった))"
+)
+_ACTION_STEM = rf"(?:{_DELIVERY_TE}|(?:持|受け?取|引き取|取|破|もら|拾|失)っ|[書開]い|開け|見|み|捨て|引き受け|{_OBJECT_NOUN}し)"
 _ATTRIBUTIVE_ACTION = re.compile(
-    rf"(?:{_DELIVERY_PLAIN}|{_DELIVERY_TE}(?:た|てい[るた])|持(?:つ|った|ってい[るた])|[読よ](?:む|んだ|んでい[るた])|書(?:く|いた|いてい[るた])"
-    r"|(?:受け?取|引き取|取|破)(?:る|った|ってい[るた])|(?:もら|拾)(?:う|った)|開(?:く|いた)|(?:開け|見|み|捨て|預け)[るた]"
-    r"|(?:保管|受[領领]|受理|[確确][認认]|[開开]封|[検检][査查]|保存|[処处]理)し(?:た|てい[たる]))"
+    rf"(?:{_DELIVERY_PLAIN}|持つ|[読读よ]む|[書開]く|(?:受け?取|引き取|取|破)る|(?:もら|拾|失)う|(?:開け|見|み|捨て|引き受け)る"
+    rf"|(?:{_OBJECT_NOUN}|{_DELIVERY_NOUN})(?:する|しな(?:い|かった)|でき(?:[るた]|な(?:い|かった)))|(?:[わかがさたなばまら](?:れ|せ)?|[えけげせぜてでねべめれ]|見|み)な(?:い|かった)"
+    rf"|{_ACTION_STEM}(?:た|て{_ACTION_AUX})|[読读よ]ん(?:だ|で{_ACTION_AUX}))"
+    r"(?:(?:こと|事)[がのも](?:な(?:い|かった)|あ(?:る|った)|でき(?:る|た|な(?:い|かった))))?"
     rf"(?!{_DELIVERY_LINK}|(?:の[はにをがもだでか]|ん[だでじかのよな]|(?:こと|事|はず|わけ|つもり|ところ|ばかり|ばっかり|予定|時点|とき|あと|そう|よう|みたい)(?=$|[だでながをにものはかとら]|じゃ)|らし[いくかけさ]|かどうか))(?=.)"
 )
 _MODIFIED_CASE = re.compile(r".(?:.*[にはがへでとも]|.*(?:から|より))")
@@ -753,7 +772,7 @@ def _separate_person_event(text: str, tail: int) -> bool:
     particle, rest = clause.groups()
     if particle == "の" and rest.endswith(("に", "へ", "まで")):
         return False  # Elliptical destination: 受け取り人の家へ。
-    if particle.endswith(("が", "の", "や")):
+    if particle.endswith(("が", "の", "や", "なら", "ならば", "たら", "れば")) or particle.startswith("として"):
         # Disregard only the modifier. In 人の持つ倉庫へ送った
         # the final 送った can still take the preceding object.
         boundary = 0
@@ -772,7 +791,7 @@ def _separate_person_event(text: str, tail: int) -> bool:
         if event:
             return not _DELIVERY_ACTION.search(rest, 0, event.start())
         # For other predicates use the same object test as for が or は.
-    if particle == "と" and rest.startswith(("なり", "なっ", "なる", "して", "する")):
+    if particle == "と" and rest.startswith(("なり", "なっ", "なる", "する")):
         return False
     return not (_DELIVERY_ACTION.search(rest) or _OBJECT_ACTION.search(rest))
 

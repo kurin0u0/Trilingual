@@ -785,6 +785,18 @@ test("inflected or independent kana can follow the same kanji", () => {
       ui.inputJa.set(word + tail);
       assert.ok(ui.spokenOutput.textContent.includes(spoken), word + tail);
       assert.ok(ui.richOutput.innerHTML.includes("<rt>" + py + "</rt>"), word + tail);
+      if (word === "報告書" || word === "翌日発") {
+        ui.lintInput.set((word === "報告書" ? "报告书[bàogàoshū]" : "翌日发[yìrìfā]") + tail);
+        if (word === surface) assert.match(ui.lintScoreBox.innerHTML, /^PASS/, word + tail);
+        else assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/, word + tail);
+      }
+      if (word === "報告書" && tail.startsWith("いち")) {
+        const natural = ui.richOutput.innerHTML.replace(/<rt>.*?<\/rt>/g, "").replace(/<[^>]+>/g, "");
+        const verb = surface === "報告";
+        assert.ok(natural.startsWith(verb ? "报告書" : "报告书"), word + tail);
+        assert.ok(ui.ssmlOutput.textContent.includes(verb ? 'zh-CN">报告</lang>' : 'zh-CN">报告书</lang>'), word + tail);
+        assert.ok(ui.ssmlOutput.textContent.includes(verb ? 'ja-JP">かいち' : 'ja-JP">いち'), word + tail);
+      }
       ui.lintInput.set(surface + "[" + py + "]" + word.slice(surface.length) + tail);
       assert.match(ui.lintScoreBox.innerHTML, /^PASS/, word + tail);
       if (word !== surface) {

@@ -548,7 +548,13 @@ class ConverterTests(unittest.TestCase):
             for tail in tails:
                 with self.subTest(word=word, tail=tail):
                     line = word + tail
-                    self.assertTrue(convert(line).spoken.startswith(spoken), convert(line).spoken)
+                    result = convert(line)
+                    self.assertTrue(result.spoken.startswith(spoken), result.spoken)
+                    if word in ("報告書", "翌日発"):
+                        self.assertEqual(lint(convert(word).ruby + tail).passed, surface == word)
+                    if word == "報告書" and tail.startswith("いち"):
+                        self.assertTrue(result.natural.startswith("报告書" if surface == "報告" else "报告书"))
+                        self.assertEqual(to_tts_segments(line)[1].text[:1], "か" if surface == "報告" else "い")
                     self.assertTrue(lint(surface + "[" + py + "]" + line[len(surface):]).passed)
                     self.assertEqual(to_tts_segments(line)[0].text, convert(surface).natural)
                     if word != surface:

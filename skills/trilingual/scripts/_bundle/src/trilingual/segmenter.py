@@ -45,7 +45,7 @@ _NOUN_CONTINUATIONS = {
     for suffix in suffixes
 }
 for _suffix in "長长":
-    _NOUN_CONTINUATIONS[_suffix] = re.compile(r"(?:引(?:く|い[たて]|か(?:な[いくかけき]|ず|ぬ|せ|れ)|き(?=$|[、,，。．.!！?？…]|ま[すしせ]|そ[うっ]|すぎ|過ぎ|がち|な[がさ]|た[いくがかけ]|つつ|やす|にく)|け(?:ば|れ)|こ[うっ])|(?:生き|持ち|続き)(?=$|[、,，。．.!！?？…「」『』：:；;\sをがのにはもしでだとへや]|す[るれ]|せ[ずぬ]|さ[せれ]|でき|出来|じゃ|から|より|って|なら|な[のん]|さえ|させ)|[時时][間间]|距[離离]|方形|所(?![属在有要定得持管轄辖蔵藏用感望見见作謂谓])|年(?![内末始頭头初齢龄代度収收金俸月間间数次表中号賀贺休寄頃资資])|期(?![日末限待首別别])|文(?![書书章化字面部学献庫库法系芸体])|[短編篇编线線])")
+    _NOUN_CONTINUATIONS[_suffix] = re.compile(r"(?:引(?!く(?:[手て](?:あまた|[数數]多)|に(?:も|は)?[引ひ]け)|こうにも[引ひ]け)(?:く|い[たて]|か(?:な[いくかけき]|ず|ぬ|せ|れ)|き(?=$|[、,，。．.!！?？…]|ま[すしせ]|そ[うっ]|すぎ|過ぎ|がち|な[がさ]|た[いくがかけ]|つつ|やす|にく)|け(?:ば|れ)|こ[うっ])|(?:生き|持ち|続き|居)(?=$|[、,，。．.!！?？…「」『』：:；;\sをがのにはもしでだとへや]|す[るれ]|せ[ずぬ]|さ[せれ]|でき|出来|じゃ|から|より|って|なら|な[のん]|さえ|させ)|[時时][間间]|距[離离]|方形|所(?![属在有要定得持管轄辖蔵藏用感望見见作謂谓])|年(?![内末始頭头初齢龄代度収收金俸月間间数次表中号賀贺休寄頃资資])|期(?![日末限待首別别])|文(?![書书章化字面部学献庫库法系芸体])|[短編篇编线線])")
 _NOUN_CONTINUATIONS["人"] = re.compile(rf"(?!{_COUNT_VERB})" + _KANJI_RE.pattern)
 
 
@@ -139,14 +139,17 @@ _JOURNEY = re.compile(r"[^、,，。．.!！?？…「」『』：:；;\r\n]{0,3
 _SCHEDULE_QUESTION = re.compile(r"(?:(?:本当|ほんと(?:う)?)(?:に)?|どういう(?:こと|意味)|いうこと)(?:です|な(?:の|んです)|だ|じゃない)?[かなのねよっー〜～]*(?=$|[。．.!！?？…」』])")
 # Match whole reporting terms in either position. 案内された can
 # introduce a timetable label, whereas 案内所 can be a destination.
-_SCHEDULE_REPORT = re.compile(r"(?:どう(?!いうわけか|しても|にか|やら)|どこ|どんな|(?:次は)?いつ|なに|何(?![時时][間间]|[日度年回分週ヶか月里町駅軒]も)|(?:いう)?(?:こと|意味)|(?:[^、,，。．.!！?？…「」『』：:；;\r\n]{0,14}?(?:[聞闻]|(?<!を)書[いかきくけこ]|[言云][っういえわ]|[伝传]え|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內])(?=済|$|[^一-龯々ァ-ヺー])|(?<!から)[連连][絡络]|通知|知[っらるり]|[決决]ま)))")
+_SCHEDULE_REPORT = re.compile(r"(?:どう(?!いうわけか|しても|にか|やら)|どこ|どんな|(?:次は)?いつ|なに|何(?![時时][間间]|[日度年回分週ヶか月里町駅軒]も)|(?:いう)?(?:こと|意味)|(?:[^、,，。．.!！?？…「」『』：:；;\r\n]{0,14}?(?:[聞闻]|(?<!を)書[いかきくけこ]|[言云][っういえわ]|[伝传]え|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內])(?=済|$|[^一-龯々ァ-ヺー])|(?<!から)[連连][絡络]|[連连][絡络](?=が|を(?:受|貰|もら)|は(?:来|届))|通知|知[っらるり]|[決决]ま)))")
 _JOURNEY_ACTION = re.compile(r"[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[をでへに]|から|まで)[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[たてだるうくすぐつぶむぬ]|ま[すしせ]|な[いくかけ])")
 _DEPARTURE_POINT = re.compile(r"(を|から)(?:[、,， \t　]*(?:ようやく|やっと|いよいよ|ついに|とうとう|なんとか|どうにか(?:こうにか)?|どうしても|もう|つい|やむなく|すぐ(?:に)?|さっそく|さすがに|いったん|いちど|しぶしぶ|ひっそり(?:と)?|こっそり(?:と)?|けっきょく|やはり|やっぱり|(?:あわ|慌)てて|急いで|思い切って|人知れず|(?:[一-龯々]{1,5}|ひとり|ふたり|みんな)で|[ぁ-ゖ]{1,7}(?:かに|しく|っと)|[予预]定(?:通り|どおり)に?|[予预]定より(?:早|遅|迟)く|(?:(?![をはが]|[いしっん][たで]|たら|てから)[ぁ-ゖ]){0,10}[一-龯々]{1,5}(?:(?![てでをはが]|[っん][たで]|たら|[るたうむくすつ](?:とき|あと|まえ|ため|ころ|ところ|たび))[ぁ-ゖ]){0,7}[くに]|[結结]局|急(?:遽|きょ)|早速|突然|遂に|漸く|何とか|何故か|一旦|[無无]事|当初の[予预]定通り)(?:も|は|こそ|さえ|すら|だけ|まで)?){0,3}[、,， \t　]*翌日\Z")
 
 
 # A location can remain the object of 発つ across a longer description
 # of how or when the speaker left. Do not cross a completed predicate.
-_LOCATION_OBJECT = re.compile(r"(?:[家宅宿館馆駅驿港寮国町村市県县街京里校島岛荘庄]|ホテル|アパート|マンション|キャンプ場|ふるさと|故[郷乡]|[現现]地|滞在先|[職职][場场]|空港ビル|会社|会[場场]|基地|(?:[*][*])?(?:hotel|apartment|condominium)(?:[*][*])?)[ 　]*を([^を。．.!！?？…「」『』：:；;\r\n]{0,30})翌日\Z")
+_LOCATION_OBJECT = re.compile(r"(?:[家宅宿館馆駅驿港寮国町村市県县街京都府区阪里校島岛荘庄]|ホテル|アパート|マンション|キャンプ場|ふるさと|故[郷乡]|[現现]地|滞在先|[職职][場场]|空港ビル|会社|会[場场]|基地|(?:[*][*])?(?:hotel|apartment|condominium)(?:[*][*])?)[ 　]*(を|から)([^を。．.!！?？…「」『』：:；;\r\n]{0,30})翌日\Z")
+# A place marked by から can also be the source of a timetable report.
+# Distinguish contacting someone after leaving from 連絡が来た.
+_AFTER_LEAVING = re.compile(r"[^、,，。．.!！?？…「」『』：:；;\r\n]{0,24}?(?:(?:[連连][絡络]|通知)(?:し|す[るれ]|せず|を(?:入れ|取|と[っりる]|し))|(?:手紙|日[記记]|[報报]告[書书]?)を[書书][いかきくけこ])")
 _MANNER_END = re.compile(r"(?:[にくでとず]|ながら|[のるいた]中|通り|どおり|まま|きり|きょう|今日|今朝|早朝)(?:も|は|さえ|すら|だけ|こそ|まで)?[、,， \t　]*\Z")
 _INTERVENING_ACTION = re.compile(r"(?:[し見出着れっいきけえめべげね][たて](?!も)|ん[だで]|てから|たら|(?:[るうすむくつた]|ない)(?:前|[後后]|[時时]|まえ|あと|とき|ため|とこ|ころ|たび|まで|の[にで]|から|わけ|[予预]定)|[でて]すぐ|終わ(?:り|っ))")
 
@@ -171,13 +174,15 @@ def _is_departure(text: str, pos: int) -> bool:
     if origin and _LOCATION_MODIFIER.search(text, origin.start(), pos - len("翌日")):
         origin = None
     place = _LOCATION_OBJECT.search(text, max(0, pos - 48), pos)
-    leaving = place and ((origin and origin[1] == "を") or (
-        _MANNER_END.search(place[1]) and not _INTERVENING_ACTION.search(place[1])
-        and not _LOCATION_MODIFIER.search(place[1])))
-    if leaving:
+    leaving = place and ((origin and origin[0] == place[1] + place[2] + "翌日") or (
+        _MANNER_END.search(place[2]) and not _INTERVENING_ACTION.search(place[2])
+        and not _LOCATION_MODIFIER.search(place[2])))
+    if leaving and place[1] == "を":
         return True
     if _QUOTED_LABEL.match(tail):
         return False
+    if leaving and _AFTER_LEAVING.match(tail):
+        return True
     if _DEPARTURE.match(text, pos):
         return True
     # A later report or letter can be a separate action after leaving.
@@ -1019,7 +1024,11 @@ def extended_kango(text: str, start: int, word: str, lex: Lexicon, opts: Convert
         if end < len(text) and text[end] in "族庭具電电計计業业事賃赁屋内系畜財财長长臣主政訓训柄人出探づ作元督":
             return None
     elif _KANJI_RE.match(text, end):
-        return None  # In 配送中止 the suffix is part of 中止.
+        # 中 starts 中止 in 配送中止. Keep the title before an independent
+        # expression such as 部門長 + 引く手あまた or 研究所長 + 引き続き.
+        if not (word.endswith(("長", "长")) and text.startswith(("引", "居", "生き", "持ち", "続き"), end)
+                and not compound_continuation(word).match(text, end)):
+            return None
     stem = word[:-1]
     entry = lex.kango_onyomi.get(stem) or lex.simplified_kango.get(stem)
     if not entry or "pinyin" not in entry:
@@ -1068,7 +1077,7 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
         # In 制服部門 or 洋服部分, 部 starts the next word, not a surname.
         if word == "服部" and text.startswith(("門", "分", "品", "署", "材", "屋", "隊"), start + length):
             continue
-        if word == "長引" and not _NOUN_CONTINUATIONS["長"].match(text, start + 1):
+        if word in ("長引", "長居") and not _NOUN_CONTINUATIONS["長"].match(text, start + 1):
             continue
         if word in lex.jukujikun_kun:
             if (word.startswith("人") and "人" in lex.jukujikun_kun and word[1:] in lex.jukujikun_kun

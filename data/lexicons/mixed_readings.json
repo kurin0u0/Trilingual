@@ -13,6 +13,16 @@
       "note": "Yutō-yomi (ba + sho): place"
     },
     {
+      "surface": "長年",
+      "reading": "ながねん",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "長", "reading": "なが", "type": "kun", "zh_simp": "长", "pinyin": "cháng"},
+        {"surface": "年", "reading": "ねん", "type": "on", "zh_simp": "年", "pinyin": "nián"}
+      ],
+      "note": "Many years, as in 長年勤めた"
+    },
+    {
       "surface": "番組",
       "reading": "ばんぐみ",
       "pattern": "on+kun",
@@ -346,6 +356,239 @@
         {"surface": "符", "reading": "ぷ", "type": "on", "zh_simp": "符", "pinyin": "fú"}
       ],
       "note": "Yutō-yomi (ki(t) + pu): train/event ticket"
+    },
+    {
+      "surface": "月曜日",
+      "reading": "げつようび",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "月曜", "reading": "げつよう", "type": "on", "zh_simp": "月曜", "pinyin": "yuèyào"},
+        {"surface": "日", "reading": "び", "type": "kun", "zh_simp": "日", "pinyin": "rì"}
+      ],
+      "note": "Monday"
+    },
+    {
+      "surface": "火曜日",
+      "reading": "かようび",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "火曜", "reading": "かよう", "type": "on", "zh_simp": "火曜", "pinyin": "huǒyào"},
+        {"surface": "日", "reading": "び", "type": "kun", "zh_simp": "日", "pinyin": "rì"}
+      ],
+      "note": "Tuesday"
+    },
+    {
+      "surface": "水曜日",
+      "reading": "すいようび",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "水曜", "reading": "すいよう", "type": "on", "zh_simp": "水曜", "pinyin": "shuǐyào"},
+        {"surface": "日", "reading": "び", "type": "kun", "zh_simp": "日", "pinyin": "rì"}
+      ],
+      "note": "Wednesday"
+    },
+    {
+      "surface": "木曜日",
+      "reading": "もくようび",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "木曜", "reading": "もくよう", "type": "on", "zh_simp": "木曜", "pinyin": "mùyào"},
+        {"surface": "日", "reading": "び", "type": "kun", "zh_simp": "日", "pinyin": "rì"}
+      ],
+      "note": "Thursday"
+    },
+    {
+      "surface": "金曜日",
+      "reading": "きんようび",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "金曜", "reading": "きんよう", "type": "on", "zh_simp": "金曜", "pinyin": "jīnyào"},
+        {"surface": "日", "reading": "び", "type": "kun", "zh_simp": "日", "pinyin": "rì"}
+      ],
+      "note": "Friday"
+    },
+    {
+      "surface": "土曜日",
+      "reading": "どようび",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "土曜", "reading": "どよう", "type": "on", "zh_simp": "土曜", "pinyin": "tǔyào"},
+        {"surface": "日", "reading": "び", "type": "kun", "zh_simp": "日", "pinyin": "rì"}
+      ],
+      "note": "Saturday"
+    },
+    {
+      "surface": "日曜日",
+      "reading": "にちようび",
+      "pattern": "on+kun",
+      "parts": [
+        {"surface": "日曜", "reading": "にちよう", "type": "on", "zh_simp": "日曜", "pinyin": "rìyào"},
+        {"surface": "日", "reading": "び", "type": "kun", "zh_simp": "日", "pinyin": "rì"}
+      ],
+      "note": "Sunday"
+    },
+    {
+      "surface": "受取人",
+      "reading": "うけとりにん",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "受取", "reading": "うけとり", "type": "kun", "zh_simp": "受取", "pinyin": "shòuqǔ"},
+        {"surface": "人", "reading": "にん", "type": "on", "zh_simp": "人", "pinyin": "rén"}
+      ],
+      "note": "Recipient or payee"
+    },
+    {
+      "surface": "受け取り人",
+      "reading": "うけとりにん",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "受け取り", "reading": "うけとり", "type": "kun"},
+        {"surface": "人", "reading": "にん", "type": "on", "zh_simp": "人", "pinyin": "rén"}
+      ],
+      "literal_parts": [
+        {"surface": "受", "reading": "う", "type": "kun", "zh_simp": "受", "pinyin": "shòu"},
+        {"surface": "け", "reading": "け", "type": "kana"},
+        {"surface": "取", "reading": "と", "type": "kun", "zh_simp": "取", "pinyin": "qǔ"},
+        {"surface": "り", "reading": "り", "type": "kana"},
+        {"surface": "人", "reading": "にん", "type": "on", "zh_simp": "人", "pinyin": "rén"}
+      ],
+      "note": "Recipient or payee"
+    },
+    {
+      "surface": "受取り人",
+      "reading": "うけとりにん",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "受取り", "reading": "うけとり", "type": "kun"},
+        {"surface": "人", "reading": "にん", "type": "on", "zh_simp": "人", "pinyin": "rén"}
+      ],
+      "literal_parts": [
+        {"surface": "受", "reading": "うけ", "type": "kun", "zh_simp": "受", "pinyin": "shòu"},
+        {"surface": "取", "reading": "と", "type": "kun", "zh_simp": "取", "pinyin": "qǔ"},
+        {"surface": "り", "reading": "り", "type": "kana"},
+        {"surface": "人", "reading": "にん", "type": "on", "zh_simp": "人", "pinyin": "rén"}
+      ],
+      "note": "Recipient or payee"
+    },
+    {
+      "surface": "月曜日中",
+      "reading": "げつようびじゅう",
+      "pattern": "on+kun+on",
+      "parts": [
+        {"surface": "月曜", "reading": "げつよう", "type": "on", "zh_simp": "月曜", "pinyin": "yuèyào"},
+        {"surface": "日", "reading": "び", "type": "kun", "zh_simp": "日", "pinyin": "rì"},
+        {"surface": "中", "reading": "じゅう", "type": "on", "zh_simp": "中", "pinyin": "zhōng"}
+      ],
+      "note": "During or by the end of Monday"
+    },
+    {
+      "surface": "火曜日中",
+      "reading": "かようびじゅう",
+      "pattern": "on+kun+on",
+      "parts": [
+        {"surface": "火曜", "reading": "かよう", "type": "on", "zh_simp": "火曜", "pinyin": "huǒyào"},
+        {"surface": "日", "reading": "び", "type": "kun", "zh_simp": "日", "pinyin": "rì"},
+        {"surface": "中", "reading": "じゅう", "type": "on", "zh_simp": "中", "pinyin": "zhōng"}
+      ],
+      "note": "During or by the end of Tuesday"
+    },
+    {
+      "surface": "水曜日中",
+      "reading": "すいようびじゅう",
+      "pattern": "on+kun+on",
+      "parts": [
+        {"surface": "水曜", "reading": "すいよう", "type": "on", "zh_simp": "水曜", "pinyin": "shuǐyào"},
+        {"surface": "日", "reading": "び", "type": "kun", "zh_simp": "日", "pinyin": "rì"},
+        {"surface": "中", "reading": "じゅう", "type": "on", "zh_simp": "中", "pinyin": "zhōng"}
+      ],
+      "note": "During or by the end of Wednesday"
+    },
+    {
+      "surface": "木曜日中",
+      "reading": "もくようびじゅう",
+      "pattern": "on+kun+on",
+      "parts": [
+        {"surface": "木曜", "reading": "もくよう", "type": "on", "zh_simp": "木曜", "pinyin": "mùyào"},
+        {"surface": "日", "reading": "び", "type": "kun", "zh_simp": "日", "pinyin": "rì"},
+        {"surface": "中", "reading": "じゅう", "type": "on", "zh_simp": "中", "pinyin": "zhōng"}
+      ],
+      "note": "During or by the end of Thursday"
+    },
+    {
+      "surface": "金曜日中",
+      "reading": "きんようびじゅう",
+      "pattern": "on+kun+on",
+      "parts": [
+        {"surface": "金曜", "reading": "きんよう", "type": "on", "zh_simp": "金曜", "pinyin": "jīnyào"},
+        {"surface": "日", "reading": "び", "type": "kun", "zh_simp": "日", "pinyin": "rì"},
+        {"surface": "中", "reading": "じゅう", "type": "on", "zh_simp": "中", "pinyin": "zhōng"}
+      ],
+      "note": "During or by the end of Friday"
+    },
+    {
+      "surface": "土曜日中",
+      "reading": "どようびじゅう",
+      "pattern": "on+kun+on",
+      "parts": [
+        {"surface": "土曜", "reading": "どよう", "type": "on", "zh_simp": "土曜", "pinyin": "tǔyào"},
+        {"surface": "日", "reading": "び", "type": "kun", "zh_simp": "日", "pinyin": "rì"},
+        {"surface": "中", "reading": "じゅう", "type": "on", "zh_simp": "中", "pinyin": "zhōng"}
+      ],
+      "note": "During or by the end of Saturday"
+    },
+    {
+      "surface": "日曜日中",
+      "reading": "にちようびじゅう",
+      "pattern": "on+kun+on",
+      "parts": [
+        {"surface": "日曜", "reading": "にちよう", "type": "on", "zh_simp": "日曜", "pinyin": "rìyào"},
+        {"surface": "日", "reading": "び", "type": "kun", "zh_simp": "日", "pinyin": "rì"},
+        {"surface": "中", "reading": "じゅう", "type": "on", "zh_simp": "中", "pinyin": "zhōng"}
+      ],
+      "note": "During or by the end of Sunday"
+    },
+    {
+      "surface": "受取人数",
+      "reading": "うけとりにんずう",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "受取", "reading": "うけとり", "type": "kun", "zh_simp": "受取", "pinyin": "shòuqǔ"},
+        {"surface": "人数", "reading": "にんずう", "type": "on", "zh_simp": "人数", "pinyin": "rénshù"}
+      ],
+      "note": "Number of recipients"
+    },
+    {
+      "surface": "受け取り人数",
+      "reading": "うけとりにんずう",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "受け取り", "reading": "うけとり", "type": "kun"},
+        {"surface": "人数", "reading": "にんずう", "type": "on", "zh_simp": "人数", "pinyin": "rénshù"}
+      ],
+      "literal_parts": [
+        {"surface": "受", "reading": "う", "type": "kun", "zh_simp": "受", "pinyin": "shòu"},
+        {"surface": "け", "reading": "け", "type": "kana"},
+        {"surface": "取", "reading": "と", "type": "kun", "zh_simp": "取", "pinyin": "qǔ"},
+        {"surface": "り", "reading": "り", "type": "kana"},
+        {"surface": "人数", "reading": "にんずう", "type": "on", "zh_simp": "人数", "pinyin": "rénshù"}
+      ],
+      "note": "Number of recipients"
+    },
+    {
+      "surface": "受取り人数",
+      "reading": "うけとりにんずう",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "受取り", "reading": "うけとり", "type": "kun"},
+        {"surface": "人数", "reading": "にんずう", "type": "on", "zh_simp": "人数", "pinyin": "rénshù"}
+      ],
+      "literal_parts": [
+        {"surface": "受", "reading": "うけ", "type": "kun", "zh_simp": "受", "pinyin": "shòu"},
+        {"surface": "取", "reading": "と", "type": "kun", "zh_simp": "取", "pinyin": "qǔ"},
+        {"surface": "り", "reading": "り", "type": "kana"},
+        {"surface": "人数", "reading": "にんずう", "type": "on", "zh_simp": "人数", "pinyin": "rénshù"}
+      ],
+      "note": "Number of recipients"
     }
   ]
 }

@@ -166,6 +166,27 @@
       "pos": "suru"
     },
     {
+      "surface": "雨天",
+      "reading": "うてん",
+      "zh_simp": "雨天",
+      "pinyin": "yǔtiān",
+      "pos": "noun"
+    },
+    {
+      "surface": "名所",
+      "reading": "めいしょ",
+      "zh_simp": "名所",
+      "pinyin": "míngsuǒ",
+      "pos": "noun"
+    },
+    {
+      "surface": "名目",
+      "reading": "めいもく",
+      "zh_simp": "名目",
+      "pinyin": "míngmù",
+      "pos": "noun"
+    },
+    {
       "surface": "予定",
       "reading": "よてい",
       "zh_simp": "预定",
@@ -1510,6 +1531,13 @@
       "pos": "suru"
     },
     {
+      "surface": "研究所",
+      "reading": "けんきゅうじょ",
+      "zh_simp": "研究所",
+      "pinyin": "yánjiūsuǒ",
+      "pos": "noun"
+    },
+    {
       "surface": "研究",
       "reading": "けんきゅう",
       "zh_simp": "研究",
@@ -1690,6 +1718,13 @@
       "zh_simp": "旅行",
       "pinyin": "lǚxíng",
       "pos": "suru"
+    },
+    {
+      "surface": "観光船",
+      "reading": "かんこうせん",
+      "zh_simp": "观光船",
+      "pinyin": "guānguāngchuán",
+      "pos": "noun"
     },
     {
       "surface": "観光",
@@ -2615,6 +2650,720 @@
       "zh_simp": "的",
       "pinyin": "de",
       "pos": "suffix"
+    },
+    {
+      "surface": "服",
+      "reading": "ふく",
+      "zh_simp": "服",
+      "pinyin": "fú",
+      "pos": "noun"
+    },
+    {
+      "surface": "制服店",
+      "reading": "せいふくてん",
+      "zh_simp": "制服店",
+      "pinyin": "zhìfúdiàn",
+      "pos": "noun"
+    },
+    {
+      "surface": "制服",
+      "reading": "せいふく",
+      "zh_simp": "制服",
+      "pinyin": "zhìfú",
+      "pos": "noun"
+    },
+    {
+      "surface": "洋服店",
+      "reading": "ようふくてん",
+      "zh_simp": "洋服店",
+      "pinyin": "yángfúdiàn",
+      "pos": "noun"
+    },
+    {
+      "surface": "洋服",
+      "reading": "ようふく",
+      "zh_simp": "洋服",
+      "pinyin": "yángfú",
+      "pos": "noun"
+    },
+    {
+      "surface": "衣服店",
+      "reading": "いふくてん",
+      "zh_simp": "衣服店",
+      "pinyin": "yīfudiàn",
+      "pos": "noun"
+    },
+    {
+      "surface": "衣服",
+      "reading": "いふく",
+      "zh_simp": "衣服",
+      "pinyin": "yīfu",
+      "pos": "noun"
+    },
+    {
+      "surface": "服装店",
+      "reading": "ふくそうてん",
+      "zh_simp": "服装店",
+      "pinyin": "fúzhuāngdiàn",
+      "pos": "noun"
+    },
+    {
+      "surface": "服装",
+      "reading": "ふくそう",
+      "zh_simp": "服装",
+      "pinyin": "fúzhuāng",
+      "pos": "noun"
+    },
+    {
+      "surface": "部門",
+      "reading": "ぶもん",
+      "zh_simp": "部门",
+      "pinyin": "bùmén",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査",
+      "reading": "しんさ",
+      "zh_simp": "审查",
+      "pinyin": "shěnchá",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査順",
+      "reading": "しんさじゅん",
+      "zh_simp": "审查顺",
+      "pinyin": "shěncháshùn",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査印",
+      "reading": "しんさいん",
+      "zh_simp": "审查印",
+      "pinyin": "shěncháyìn",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査歴",
+      "reading": "しんされき",
+      "zh_simp": "审查历",
+      "pinyin": "shěnchálì",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査局",
+      "reading": "しんさきょく",
+      "zh_simp": "审查局",
+      "pinyin": "shěnchájú",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査団",
+      "reading": "しんさだん",
+      "zh_simp": "审查团",
+      "pinyin": "shěnchátuán",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査証",
+      "reading": "しんさしょう",
+      "zh_simp": "审查证",
+      "pinyin": "shěncházhèng",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査証書",
+      "reading": "しんさしょうしょ",
+      "zh_simp": "审查证书",
+      "pinyin": "shěncházhèngshū",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査代",
+      "reading": "しんさだい",
+      "zh_simp": "审查代",
+      "pinyin": "shěnchádài",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査期",
+      "reading": "しんさき",
+      "zh_simp": "审查期",
+      "pinyin": "shěncháqī",
+      "pos": "noun"
+    },
+    {
+      "surface": "順序",
+      "reading": "じゅんじょ",
+      "zh_simp": "顺序",
+      "pinyin": "shùnxù",
+      "pos": "noun"
+    },
+    {
+      "surface": "順番",
+      "reading": "じゅんばん",
+      "zh_simp": "顺番",
+      "pinyin": "shùnfān",
+      "pos": "noun"
+    },
+    {
+      "surface": "印鑑",
+      "reading": "いんかん",
+      "zh_simp": "印鉴",
+      "pinyin": "yìnjiàn",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査中",
+      "reading": "しんさちゅう",
+      "zh_simp": "审查中",
+      "pinyin": "shěncházhōng",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査後",
+      "reading": "しんさご",
+      "zh_simp": "审查后",
+      "pinyin": "shěncháhòu",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査員",
+      "reading": "しんさいん",
+      "zh_simp": "审查员",
+      "pinyin": "shěncháyuán",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査会",
+      "reading": "しんさかい",
+      "zh_simp": "审查会",
+      "pinyin": "shěncháhuì",
+      "pos": "noun"
+    },
+    {
+      "surface": "引退",
+      "reading": "いんたい",
+      "zh_simp": "引退",
+      "pinyin": "yǐntuì",
+      "pos": "suru"
+    },
+    {
+      "surface": "審査員長",
+      "reading": "しんさいんちょう",
+      "zh_simp": "审查员长",
+      "pinyin": "shěncháyuánzhǎng",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査料",
+      "reading": "しんさりょう",
+      "zh_simp": "审查料",
+      "pinyin": "shěncháliào",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査費",
+      "reading": "しんさひ",
+      "zh_simp": "审查费",
+      "pinyin": "shěncháfèi",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査料金",
+      "reading": "しんさりょうきん",
+      "zh_simp": "审查料金",
+      "pinyin": "shěncháliàojīn",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査費用",
+      "reading": "しんさひよう",
+      "zh_simp": "审查费用",
+      "pinyin": "shěncháfèiyòng",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査時",
+      "reading": "しんさじ",
+      "zh_simp": "审查时",
+      "pinyin": "shěncháshí",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査者",
+      "reading": "しんさしゃ",
+      "zh_simp": "审查者",
+      "pinyin": "shěncházhě",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査官",
+      "reading": "しんさかん",
+      "zh_simp": "审查官",
+      "pinyin": "shěncháguān",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査票",
+      "reading": "しんさひょう",
+      "zh_simp": "审查票",
+      "pinyin": "shěnchápiào",
+      "pos": "noun"
+    },
+    {
+      "surface": "期間中",
+      "reading": "きかんちゅう",
+      "zh_simp": "期间中",
+      "pinyin": "qījiānzhōng",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査員数",
+      "reading": "しんさいんすう",
+      "zh_simp": "审查员数",
+      "pinyin": "shěncháyuánshù",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査数",
+      "reading": "しんさすう",
+      "zh_simp": "审查数",
+      "pinyin": "shěncháshù",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査額",
+      "reading": "しんさがく",
+      "zh_simp": "审查额",
+      "pinyin": "shěnchá'é",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査書",
+      "reading": "しんさしょ",
+      "zh_simp": "审查书",
+      "pinyin": "shěncháshū",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査表",
+      "reading": "しんさひょう",
+      "zh_simp": "审查表",
+      "pinyin": "shěnchábiǎo",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査外",
+      "reading": "しんさがい",
+      "zh_simp": "审查外",
+      "pinyin": "shěncháwài",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査内",
+      "reading": "しんさない",
+      "zh_simp": "审查内",
+      "pinyin": "shěnchánèi",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査上",
+      "reading": "しんさじょう",
+      "zh_simp": "审查上",
+      "pinyin": "shěncháshàng",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査人",
+      "reading": "しんさにん",
+      "zh_simp": "审查人",
+      "pinyin": "shěnchárén",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査料金表",
+      "reading": "しんさりょうきんひょう",
+      "zh_simp": "审查料金表",
+      "pinyin": "shěncháliàojīnbiǎo",
+      "pos": "noun"
+    },
+    {
+      "surface": "審査費用表",
+      "reading": "しんさひようひょう",
+      "zh_simp": "审查费用表",
+      "pinyin": "shěncháfèiyòngbiǎo",
+      "pos": "noun"
+    },
+    {
+      "surface": "結果表",
+      "reading": "けっかひょう",
+      "zh_simp": "结果表",
+      "pinyin": "jiéguǒbiǎo",
+      "pos": "noun"
+    },
+    {
+      "surface": "基準表",
+      "reading": "きじゅんひょう",
+      "zh_simp": "基准表",
+      "pinyin": "jīzhǔnbiǎo",
+      "pos": "noun"
+    },
+    {
+      "surface": "基準書",
+      "reading": "きじゅんしょ",
+      "zh_simp": "基准书",
+      "pinyin": "jīzhǔnshū",
+      "pos": "noun"
+    },
+    {
+      "surface": "通知書",
+      "reading": "つうちしょ",
+      "zh_simp": "通知书",
+      "pinyin": "tōngzhīshū",
+      "pos": "noun"
+    },
+    {
+      "surface": "報告書",
+      "reading": "ほうこくしょ",
+      "zh_simp": "报告书",
+      "pinyin": "bàogàoshū",
+      "pos": "noun"
+    },
+    {
+      "surface": "領収",
+      "reading": "りょうしゅう",
+      "zh_simp": "领收",
+      "pinyin": "lǐngshōu",
+      "pos": "noun"
+    },
+    {
+      "surface": "領収書",
+      "reading": "りょうしゅうしょ",
+      "zh_simp": "领收书",
+      "pinyin": "lǐngshōushū",
+      "pos": "noun"
+    },
+    {
+      "surface": "受領",
+      "reading": "じゅりょう",
+      "zh_simp": "受领",
+      "pinyin": "shòulǐng",
+      "pos": "noun"
+    },
+    {
+      "surface": "受領書",
+      "reading": "じゅりょうしょ",
+      "zh_simp": "受领书",
+      "pinyin": "shòulǐngshū",
+      "pos": "noun"
+    },
+    {
+      "surface": "伝票",
+      "reading": "でんぴょう",
+      "zh_simp": "传票",
+      "pinyin": "chuánpiào",
+      "pos": "noun"
+    },
+    {
+      "surface": "配達",
+      "reading": "はいたつ",
+      "zh_simp": "配达",
+      "pinyin": "pèidá",
+      "pos": "suru"
+    },
+    {
+      "surface": "配送",
+      "reading": "はいそう",
+      "zh_simp": "配送",
+      "pinyin": "pèisòng",
+      "pos": "suru"
+    },
+    {
+      "surface": "発送",
+      "reading": "はっそう",
+      "zh_simp": "发送",
+      "pinyin": "fāsòng",
+      "pos": "suru"
+    },
+    {
+      "surface": "転送",
+      "reading": "てんそう",
+      "zh_simp": "转送",
+      "pinyin": "zhuǎnsòng",
+      "pos": "suru"
+    },
+    {
+      "surface": "送付",
+      "reading": "そうふ",
+      "zh_simp": "送付",
+      "pinyin": "sòngfù",
+      "pos": "suru"
+    },
+    {
+      "surface": "郵送",
+      "reading": "ゆうそう",
+      "zh_simp": "邮送",
+      "pinyin": "yóusòng",
+      "pos": "suru"
+    },
+    {
+      "surface": "先日",
+      "reading": "せんじつ",
+      "zh_simp": "先日",
+      "pinyin": "xiānrì",
+      "pos": "noun"
+    },
+    {
+      "surface": "長時間",
+      "reading": "ちょうじかん",
+      "zh_simp": "长时间",
+      "pinyin": "chángshíjiān",
+      "pos": "noun"
+    },
+    {
+      "surface": "長期間",
+      "reading": "ちょうきかん",
+      "zh_simp": "长期间",
+      "pinyin": "chángqījiān",
+      "pos": "noun"
+    },
+    {
+      "surface": "長距離",
+      "reading": "ちょうきょり",
+      "zh_simp": "长距离",
+      "pinyin": "chángjùlí",
+      "pos": "noun"
+    },
+    {
+      "surface": "長所",
+      "reading": "ちょうしょ",
+      "zh_simp": "长所",
+      "pinyin": "chángsuǒ",
+      "pos": "noun"
+    },
+    {
+      "surface": "年末",
+      "reading": "ねんまつ",
+      "zh_simp": "年末",
+      "pinyin": "niánmò",
+      "pos": "noun"
+    },
+    {
+      "surface": "年齢",
+      "reading": "ねんれい",
+      "zh_simp": "年龄",
+      "pinyin": "niánlíng",
+      "pos": "noun"
+    },
+    {
+      "surface": "行事",
+      "reading": "ぎょうじ",
+      "zh_simp": "行事",
+      "pinyin": "xíngshì",
+      "pos": "noun"
+    },
+    {
+      "surface": "時刻",
+      "reading": "じこく",
+      "zh_simp": "时刻",
+      "pinyin": "shíkè",
+      "pos": "noun"
+    },
+    {
+      "surface": "時刻表",
+      "reading": "じこくひょう",
+      "zh_simp": "时刻表",
+      "pinyin": "shíkèbiǎo",
+      "pos": "noun"
+    },
+    {
+      "surface": "翌日",
+      "reading": "よくじつ",
+      "zh_simp": "翌日",
+      "pinyin": "yìrì",
+      "pos": "noun"
+    },
+    {
+      "surface": "人口",
+      "reading": "じんこう",
+      "zh_simp": "人口",
+      "pinyin": "rénkǒu",
+      "pos": "noun"
+    },
+    {
+      "surface": "総人口",
+      "reading": "そうじんこう",
+      "zh_simp": "总人口",
+      "pinyin": "zǒngrénkǒu",
+      "pos": "noun"
+    },
+    {
+      "surface": "県内",
+      "reading": "けんない",
+      "zh_simp": "县内",
+      "pinyin": "xiànnèi",
+      "pos": "noun"
+    },
+    {
+      "surface": "口座",
+      "reading": "こうざ",
+      "zh_simp": "口座",
+      "pinyin": "kǒuzuò",
+      "pos": "noun"
+    },
+    {
+      "surface": "社会人",
+      "reading": "しゃかいじん",
+      "zh_simp": "社会人",
+      "pinyin": "shèhuìrén",
+      "pos": "noun"
+    },
+    {
+      "surface": "運転手",
+      "reading": "うんてんしゅ",
+      "zh_simp": "运转手",
+      "pinyin": "yùnzhuǎnshǒu",
+      "pos": "noun"
+    },
+    {
+      "surface": "市民",
+      "reading": "しみん",
+      "zh_simp": "市民",
+      "pinyin": "shìmín",
+      "pos": "noun"
+    },
+    {
+      "surface": "住民",
+      "reading": "じゅうみん",
+      "zh_simp": "住民",
+      "pinyin": "zhùmín",
+      "pos": "noun"
+    },
+    {
+      "surface": "申請者",
+      "reading": "しんせいしゃ",
+      "zh_simp": "申请者",
+      "pinyin": "shēnqǐngzhě",
+      "pos": "noun"
+    },
+    {
+      "surface": "世帯",
+      "reading": "せたい",
+      "zh_simp": "世带",
+      "pinyin": "shìdài",
+      "pos": "noun"
+    },
+    {
+      "surface": "選手",
+      "reading": "せんしゅ",
+      "zh_simp": "选手",
+      "pinyin": "xuǎnshǒu",
+      "pos": "noun"
+    },
+    {
+      "surface": "参加者",
+      "reading": "さんかしゃ",
+      "zh_simp": "参加者",
+      "pinyin": "cānjiāzhě",
+      "pos": "noun"
+    },
+    {
+      "surface": "利用者",
+      "reading": "りようしゃ",
+      "zh_simp": "利用者",
+      "pinyin": "lìyòngzhě",
+      "pos": "noun"
+    },
+    {
+      "surface": "顧客",
+      "reading": "こきゃく",
+      "zh_simp": "顾客",
+      "pinyin": "gùkè",
+      "pos": "noun"
+    },
+    {
+      "surface": "会員",
+      "reading": "かいいん",
+      "zh_simp": "会员",
+      "pinyin": "huìyuán",
+      "pos": "noun"
+    },
+    {
+      "surface": "乗客",
+      "reading": "じょうきゃく",
+      "zh_simp": "乘客",
+      "pinyin": "chéngkè",
+      "pos": "noun"
+    },
+    {
+      "surface": "乗員",
+      "reading": "じょういん",
+      "zh_simp": "乘员",
+      "pinyin": "chéngyuán",
+      "pos": "noun"
+    },
+    {
+      "surface": "児童",
+      "reading": "じどう",
+      "zh_simp": "儿童",
+      "pinyin": "értóng",
+      "pos": "noun"
+    },
+    {
+      "surface": "園児",
+      "reading": "えんじ",
+      "zh_simp": "园儿",
+      "pinyin": "yuánér",
+      "pos": "noun"
+    },
+    {
+      "surface": "担当者",
+      "reading": "たんとうしゃ",
+      "zh_simp": "担当者",
+      "pinyin": "dāndāngzhě",
+      "pos": "noun"
+    },
+    {
+      "surface": "得意",
+      "reading": "とくい",
+      "zh_simp": "得意",
+      "pinyin": "déyì",
+      "pos": "noun"
+    },
+    {
+      "surface": "同様",
+      "reading": "どうよう",
+      "zh_simp": "同样",
+      "pinyin": "tóngyàng",
+      "pos": "noun"
+    },
+    {
+      "surface": "模様",
+      "reading": "もよう",
+      "zh_simp": "模样",
+      "pinyin": "múyàng",
+      "pos": "noun"
+    },
+    {
+      "surface": "異様",
+      "reading": "いよう",
+      "zh_simp": "异样",
+      "pinyin": "yìyàng",
+      "pos": "noun"
+    },
+    {
+      "surface": "多様",
+      "reading": "たよう",
+      "zh_simp": "多样",
+      "pinyin": "duōyàng",
+      "pos": "noun"
+    },
+    {
+      "surface": "一様",
+      "reading": "いちよう",
+      "zh_simp": "一样",
+      "pinyin": "yīyàng",
+      "pos": "noun"
     }
   ]
 }

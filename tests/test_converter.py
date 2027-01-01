@@ -540,6 +540,20 @@ class ConverterTests(unittest.TestCase):
             self.assertTrue(lint(convert(line).ruby).passed, line)
 
     def test_boundaries_without_particles(self) -> None:
+        for line, native in READING_CASES["carve"]:
+            for script in ("simplified", "shinjitai"):
+                with self.subTest(line=line, script=script):
+                    opts = ConvertOptions(script=script)
+                    result = convert(line, opts)
+                    self.assertIn("とききざ" if native else "shíkè", result.spoken)
+                    self.assertEqual(any("とききざ" in t.text and t.bucket == "ja"
+                                         for t in to_tts_segments(line, opts)), native)
+                    self.assertTrue(lint(result.ruby).passed, result.ruby)
+                    if native:
+                        self.assertFalse(any(i.span == "時刻" for i in lint(line).issues))
+                    for spelling in ("時刻", "时刻"):
+                        annotated = line.replace("時刻", spelling + "[shíkè]")
+                        self.assertEqual(lint(annotated).passed, not native, annotated)
         for noun, case, predicate, alias, py in READING_CASES["bare_verbs"]:
             for particle in ("", case):
                 line = noun + particle + predicate
@@ -562,6 +576,10 @@ class ConverterTests(unittest.TestCase):
                 self.assertIn(spoken, result.spoken)
                 self.assertIn(ruby, result.ruby)
                 self.assertTrue(lint(result.ruby).passed, result.ruby)
+                if line.startswith("審査員数"):
+                    for count in ("審査員数", "审查员数"):
+                        marked = count + "[shěncháyuánshù]" + line[4:]
+                        self.assertEqual(lint(marked).passed, "yuánshù" in spoken, marked)
                 if line.startswith("審査員長"):
                     for title in ("審査員長", "审查员长"):
                         marked = title + "[shěncháyuánzhǎng]" + line[4:]

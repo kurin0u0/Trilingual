@@ -18,7 +18,7 @@ _SPACE_PUNCT_RE = re.compile(r"[\s、。，．！？!?,.;:：；「」『』（�
 
 # Before another kanji, the last character may begin the next compound
 # (審査書類 = 審査 + 書類). Conversion and annotation checks share the rule.
-COMPOUND_BOUNDARY_RE = re.compile(r"(?:[中書书表]|食[後后]|人数|員長|员长|究所|査[後会時外内上人順印歴局団証代期]|查[后会时外内上人顺印历局团证代期])$")
+COMPOUND_BOUNDARY_RE = re.compile(r"(?:[中書书表]|食[後后]|[人員员査查]数|員長|员长|究所|査[後会時外内上人順印歴局団証代期]|查[后会时外内上人顺印历局团证代期])$")
 
 # えらんで selects a headcount, 数えらんない is a contracted negative.
 _COUNT_VERB = r"数え(?!ら(?:[ばびぶべぼ]|ん[だでどじ])|っと)"
@@ -29,7 +29,7 @@ _COUNT_VERB = r"数え(?!ら(?:[ばびぶべぼ]|ん[だでどじ])|っと)"
 _NOUN_CONTINUATIONS = {
     suffix: re.compile(f"[{following}]")
     for suffixes, following in (
-        ("数", "学字値值量式理列軸轴直論论珠億亿兆十百千万萬日週周年月時时秒回枚冊册台個个"),
+        ("数", "学字値值量式理列軸轴直論论珠人億亿兆十百千万萬日週周年月時时秒回枚冊册台個个"),
         ("所", "属在有要定得持管轄辖蔵藏用感望見见作謂谓"),
         ("書书", "類类籍面式状店道法記记物庫库評评名架簡简房留体斎画誌士"),
         ("表", "示現现情面紙纸記记彰題题明裏里演象計计決决層层"),
@@ -81,7 +81,7 @@ _INFLECTED_END = (
 # A plain verb can end a clause or modify a following noun. Match a particle or grammatical continuation, not the start of すばやく.
 _FINAL_PARTICLES = r"(?:もん(?:だ(?:から|し|よ|ね|ろう)?|で(?:す|しょ|した)?|(?:じゃ|では)な(?:い|く|かった)|か|な)?|し|っ(?:け|しょ|す|さ)|でしょ|じゃ(?:ん|ない)|かしら|かな|かい|だい|[よねなさわぜぞ])[よねなさわぜぞかぁあぇえぉおっー〜～]*(?=$|[^ぁ-ゖ]|って|と|なんて|なんか|だって|っつ|っちゅ)"
 _PLAIN_END = (
-    rf"(?={_FINAL_PARTICLES}|$|[^ぁ-ゖ]|[のぜぞが]|ん(?=$|[^ぁ-ゖ]|[のだでじかよ]|な(?!り))|わ(?=$|[^ぁ-ゖ]|[ねよ])|ね(?:$|[^ぁ-ゖ]|え)|よ(?:$|[^ぁ-ゖ]|[ねなう])|っ(?:て|きゃ|けど|ちゃ(?:あ|う|いけ|だめ|なら|な[いく]|[駄困])|ぽ(?:[いくさ]|かっ|けれ|そう)|つ(?:う|ー)|ちゅう)|なら|なんて|なの|な(?=$|[^ぁ-ゖ]|[よねあぁ])"
+    rf"(?={_FINAL_PARTICLES}|$|[^ぁ-ゖ]|[のぜぞが]|ん(?=$|[^ぁ-ゖ]|[のだでじかよ]|な(?!り))|わ(?=$|[^ぁ-ゖ]|[ねよ])|ね(?:$|[^ぁ-ゖ]|え)|よ(?:$|[^ぁ-ゖ]|[ねなう])|っ(?:て|きゃ|けど|ちゃ(?:あ|う|いけ|だめ|なら|な[いく]|[駄困])|ぽ(?:[いくさ]|かっ|けれ|そう)|つ(?:う|ー|っ[たて]|わ[なずれせぬん]|えば|いま[すしせ])|ちゅう)|なら|なんて|なの|な(?=$|[^ぁ-ゖ]|[よねあぁ])"
     r"|か(?=$|[^ぁ-ゖ]|[らなもいどとはがをのにでし]|って|すら|さえ|だけ|なんて|わか|たち)|と(?:$|[^ぁ-ゖ]|き|こ|[いおもてす]|し(?:て|た|よう|ない|なかっ|ます|まし)|す(?:る|れ|べき)|な(?:る|れ|っ|り|ら)|は|か)|[だた]け|だろ|ため|たび|つもり|まで|まえ|まま|まい|しか"
     r"|そう(?:[でだなよね]|$|[^ぁ-ゖ])|みた[いくかけ]|みて[ぇえ]|わけ|より|で(?:す|しょ|は)|うち|に(?:は|も|し[てろた]|つ[れいけ]|あた|せよ|かぎ|(?=[一-龯々])|ちがい|きま[らりるれろっ]|こした|したが|ともな|いた[らりるれろっ]|すぎ|た[るりえ]|かた[いくかけ]|やむを)|ほか|ばかり|たんび|くらい|ぐらい|ついで|べく|べから|さえ|なんか|たって|くせに"
     r"|はず|べき|べし|こと|もの|ほど|ほう|けど|けれど|どころ|らし[いくけかさそ]|よう|(?:すべて|それぞれ|ほとんど|いくつか|ひとりひとり|ひとつひとつ)の|あらゆる|ひと|ひま|じかん|あいだ|なり|そばから|や(?:いなや|否や)|うえ(?:で|に|は|の)|(?:あなた|きみ|わたし|わたくし|ぼく|おれ|かれ|かのじょ|みんな|みなさん|みなさま|ひとたち|やつ|やつら|こども|ともだち|せんせい|だれか|だれ|どなた)(?=$|[^ぁ-ゖ]|たち|[へにをのはもがでとやしか]|から|より|だ[けったよね]|です|なら|って)|あと|ばあい|とちゅう|さい(?=[にのはも])|まぎわ|ひつよう|きかい|じゃ|し(?=$|[^ぁ-ゖ]))"
@@ -139,7 +139,7 @@ _JOURNEY = re.compile(r"[^、,，。．.!！?？…「」『』：:；;\r\n]{0,3
 _SCHEDULE_QUESTION = re.compile(r"(?:(?:本当|ほんと(?:う)?)(?:に)?|どういう(?:こと|意味)|いうこと)(?:です|な(?:の|んです)|だ|じゃない)?[かなのねよっー〜～]*(?=$|[。．.!！?？…」』])")
 _SCHEDULE_REPORT = re.compile(r"(?:どう(?!いうわけか|しても|にか|やら)|どこ|どんな|(?:次は)?いつ|なに|何(?![時时][間间]|[日度年回分週ヶか月里町駅軒]も)|(?:いう)?(?:こと|意味)|(?:[^、,，。．.!！?？…「」『』：:；;\r\n]{0,14}?(?:[聞闻]|(?<!を)書[いかきくけこ]|[言云][っういえわ]|[伝传]え|[記记][載载]|明[記记示]|表[示記记]|[説说]明|案[内內]|印刷|(?<!から)[連连][絡络]|通知|知[っらるり]|[決决]ま)))")
 _JOURNEY_ACTION = re.compile(r"[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[をでへに]|から|まで)[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[たてだるうくすぐつぶむぬ]|ま[すしせ]|な[いくかけ])")
-_DEPARTURE_POINT = re.compile(r"(を|から)(?:[、,， \t　]*(?:ようやく|やっと|いよいよ|ついに|とうとう|なんとか|どうにか(?:こうにか)?|どうしても|もう|つい|やむなく|すぐ(?:に)?|さっそく|さすがに|いったん|いちど|しぶしぶ|ひっそり(?:と)?|こっそり(?:と)?|けっきょく|やはり|やっぱり|あわてて|急いで|思い切って|[予预]定(?:通り|どおり)に?|[予预]定より(?:早|遅|迟)く|[一-龯々]{1,4}(?:く|に)|[結结]局|急(?:遽|きょ)|早速|突然|遂に|漸く|何とか|何故か|一旦|[無无]事|当初の[予预]定通り)){0,3}[、,， \t　]*翌日\Z")
+_DEPARTURE_POINT = re.compile(r"(を|から)(?:[、,， \t　]*(?:ようやく|やっと|いよいよ|ついに|とうとう|なんとか|どうにか(?:こうにか)?|どうしても|もう|つい|やむなく|すぐ(?:に)?|さっそく|さすがに|いったん|いちど|しぶしぶ|ひっそり(?:と)?|こっそり(?:と)?|けっきょく|やはり|やっぱり|(?:あわ|慌)てて|急いで|思い切って|人知れず|(?:[一-龯々]{1,5}|ひとり|ふたり|みんな)で|[ぁ-ゖ]{1,7}(?:かに|しく|っと)|[予预]定(?:通り|どおり)に?|[予预]定より(?:早|遅|迟)く|[一-龯々]{1,5}(?:(?![てでをはが]|[っん][たで]|たら)[ぁ-ゖ]){0,7}[くに]|[結结]局|急(?:遽|きょ)|早速|突然|遂に|漸く|何とか|何故か|一旦|[無无]事|当初の[予预]定通り)){0,3}[、,， \t　]*翌日\Z")
 
 
 def _is_departure(text: str, pos: int) -> bool:
@@ -196,6 +196,10 @@ REVIEW_PREDICATE_RE = re.compile(
     rf"|後(?:ろ(?!く[になで]|う[かそ])|れ(?=$|[^ぁ-ゖ]|[たてるずぬろ]|ま[すしせ]|な[いくけか]|られ|れば|よう|そう|すぎ|ち[ゃま]))|{_COUNT_VERB}|(?:外|表わ?)れ|代(?:わ[らりるれろっ]|え)|上(?:が[らりるれろっ]|げ))"
 )
 REVIEW_PREDICATE_STEMS = {"長": "なが", "数": "かぞ", "書": "か", "外": "はず", "表": "あらわ", "代": "か", "上": "あ", "費": "つい", "発": "た", "率": "ひき", "量": "はか", "会": "あ", "後": "うし"}
+
+# Keep とき + きざむ, including 刻みねぎ and 刻んじゃう. もう can
+# instead be an adverb in 出発時刻もう決まった？
+CARVE_RE = re.compile(r"[時时]刻(?=む|ん(?:[だで]|じ[ゃま]|ど[いかきくけこ])|み(?!んな|て|る|せ[てたる]|え[てたる]|た(?:い(?:な|だ|です)|(?=$|[^ぁ-ゖ]|[のよね]|か(?!っ|ろ)))|よう)|ま(?:[ずれせぬん]|な[いくかけき])|め(?=$|[たてるろばずぬよねな]|ま[すしせ]|そ[うっ]|られ|ち[ゃま]|[、,，。．.!！?？…」』])|も(?:っ(?=か|$|[、,，。．.!！?？…」』])|う(?=$|[かよねぜ、,，。．.!！?？…」』]|と(?!っく))))")
 
 # Native 食べる, 食う, 食らう and 食む after a time of day. Match the
 # inflection, not a bare ら or ま, to preserve 夜食らしい and 昼食まで.
@@ -642,7 +646,7 @@ _GODAN_CONTINUATION = re.compile(
 # modifier such as たくさん or てきとうに. A break, emoji or inflected
 # auxiliary after て needs no special handling.
 _ACTIVITY_MODIFIER = re.compile(
-    r"た(?:くさん|っ(?:ぷり|た(?![れら]))|ぶん|とえば|えず|やす[いくかけ]|んに|い(?:せつ|へん|てい|がい|じに)|ま(?:に|たま|らな|らず)|びたび|しか(?:[にだでさ]|な(?!い)|め[たてる])|のし(?:い|く|そう|かっ[たて]|かろう|けれ|む|ん[でだ]))"
+    r"た(?:くさん|っ(?:ぷり|た(?![れら]))|ぶん|とえば|えず|やす[いくかけ]|んに|い(?:せつ|へん|てい|がい|じに|し[たて]|そう|はん)|ま(?:に|たま|らな|らず)|びたび|しか(?:[にだでさ]|な(?!い)|め[たてる])|のし(?:い|く|そう|かっ[たて]|かろう|けれ|む|ん[でだ]))"
     r"|て(?:き(?:とう|とー|せつ|かく|ぱき)|い(?:ねい|きてき|ちょう)|がる|ぎわ|っ(?:とりばや|きり)|さぐり|つだ[いうえおわっ])"
 )
 # After an e-stem, require evidence of an ichidan verb (助けて, まねた).
@@ -817,7 +821,7 @@ _MODIFIED_CASE = re.compile(r".(?:.*[にはがへでとも]|.*(?:から|より))
 # In 読んで泣いた本, both actions modify 本. Only an explicit link
 # (読んでから or 泣いた後で) establishes separate events.
 _LINKED_MODIFIER = re.compile(
-    r"(?:[一-龯々](?:[ぁ-ゖ]{0,6}?[たる]|[いん]だ|[うくぐすつぬぶむ])|(?:した|なった|しまった|[っいし]た|[んい]だ|できる|なかった))"
+    r"(?:[一-龯々](?:[ぁ-ゖ]{0,6}?[たる]|[いん]だ|[うくぐすつぬぶむ])|(?:した|なった|しまった|[っいし]た|[んい]だ|できる|なかった|いう|いわれ[たる]|され[たる]|いわれてい[たる]))"
     rf"(?!{_DELIVERY_LINK}|[んの][だがはをもで])(?=[一-龯々ァ-ヺぁ-ゖA-Za-z *])"
 )
 
@@ -828,8 +832,8 @@ def _links_object(rest: str, *, delivery_only: bool = False) -> bool:
         link = _OBJECT_LINK.search(rest)
     if not link:
         return False
-    if (link[0].endswith(("て", "で", "ながら", "つつ"))
-            and not link[0].endswith(("ので", "まで", "上で", "うえで"))
+    if (link[0].endswith(("て", "で", "と", "ながら", "つつ"))
+            and not link[0].endswith(("ので", "まで", "上で", "うえで", "あと", "こと"))
             and not rest.startswith(("から", "以来"), link.end())):
         return not _LINKED_MODIFIER.search(rest, link.end())
     return True
@@ -880,8 +884,11 @@ def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
         # 手紙を読む modifies 受け取り人 directly. In 読む部屋で the
         # modifier ends earlier, so it need not take the original object.
         start = received.start(1)
-        if any(action.end() == start for action in _ATTRIBUTIVE_ACTION.finditer(text, marker + 1, start + 1)):
-            received = None
+        for action in _ATTRIBUTIVE_ACTION.finditer(text, marker + 1, start + 1):
+            modifiers = text[action.end():start]
+            if not modifiers or modifiers.endswith(("い", "な", "の", "なる", "ある")):
+                received = None
+                break
     if not received and _RECIPIENT_TASK.match(text, tail):
         return False
     plural = _PERSON_PLURAL.match(text, tail)
@@ -1032,8 +1039,6 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
                 and (word[:-1] in lex.kango_onyomi or word[:-1] in lex.simplified_kango
                      or word[:-1] in lex.false_friends or word[:-1] in lex.mixed_readings)):
             continue
-        if word == "時刻" and re.match(r"む|ん[だで]|み(?:ま[すしせ]|た[いくけ]|ながら|に[行来])|ま[なずれせぬん]|め[るたてば]|もう", text[start + 2:start + 6]):
-            continue  # 時 + 刻む when を is omitted.
         if length == 2 and MEAL_VERB_RE.match(text, start):
             continue  # Let the native verb guard keep 朝食べた and 昼食った in Japanese.
         # A month makes 一日 a calendar date, even in 四月一日中に or 四月一日中止.
@@ -1245,6 +1250,12 @@ def segment(
             i += sum(len(part.surface) for part in parts)
             continue
 
+        if ch in "時时" and CARVE_RE.match(text, i):
+            tokens.append(Token(surface=ch, stratum=Stratum.JA_KUN, output=ch, reading_ja="とき"))
+            tokens.append(Token(surface="刻", stratum=Stratum.JA_KUN, output="刻", reading_ja="きざ"))
+            i += 2
+            continue
+
         # 5. Multi-script curated match (e.g., お土産, やり方, 新しい)
         matched = _match_curated(text, i, lex, opts)
         if matched:
@@ -1344,17 +1355,21 @@ def segment(
             while j < n and _is_kanji(text[j]):
                 # Keep the full clause available for 受け取り人 and 翌日発って,
                 # even after a kanji adverb like 結局.
-                if j > i and text[j] in "受翌" and text.startswith(("受け取り", "受取り", "受取人", "翌日発"), j):
+                if j > i and text[j] in "受翌時" and text.startswith(("受け取り", "受取り", "受取人", "翌日発", "時刻"), j):
                     break
-                # 海外旅行 still ends before 行かない. Let 旅行かな
-                # reach the normal nested match rather than splitting 行.
-                if j > i and NATIVE_ACTION_RE.match(text, j) and not text.startswith("出来", j - 1):
-                    endings = (text[k:j + 1] for k in range(max(i, j + 1 - lex.max_surface_len), j))
-                    if not any(s in lex.all_surfaces or s in lex.simplified_kango for s in endings):
+                # Require a known noun on the left (海外旅行 + 行かない).
+                # Otherwise keep the intact run, e.g. 記者会見に行く or 直行かな.
+                if j >= i + 2 and NATIVE_ACTION_RE.match(text, j):
+                    heads = (text[k:j] for k in range(max(i, j - lex.max_surface_len), j - 1))
+                    if any(s in lex.kango_onyomi or s in lex.simplified_kango or s in lex.false_friends for s in heads):
                         break
                 j += 1
             run = text[i:j]
 
+            if run == "外出" and text.startswith(("せず", "せぬ", "せん", "せよ", "しま", "しな", "しよ"), j):
+                tokens.extend(_fallback_kanji(run, lex, opts))
+                i = j
+                continue
             if run in _KUN_S_STEMS and has_s_verb_ending(text, j):
                 tokens.append(Token(surface=run, stratum=Stratum.JA_KUN, output=run, reading_ja=_KUN_S_STEMS[run]))
                 i = j

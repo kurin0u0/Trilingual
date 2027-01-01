@@ -8,7 +8,7 @@ from collections.abc import Collection, Iterator
 from .lexicon import Lexicon, get_default_lexicon
 from .models import ConvertOptions, LintIssue, LintReport, Stratum
 from .segmenter import (
-    COMPOUND_BOUNDARY_RE, KATA_RUN_RE, MEAL_VERB_RE, NATIVE_ACTION_RE, REVIEW_PREDICATE_RE, REVIEW_PREDICATE_STEMS,
+    CARVE_RE, COMPOUND_BOUNDARY_RE, KATA_RUN_RE, MEAL_VERB_RE, NATIVE_ACTION_RE, REVIEW_PREDICATE_RE, REVIEW_PREDICATE_STEMS,
     compound_continuation, extended_kango, has_s_verb_ending, make_mixed_token, segment, segment_katakana,
 )
 
@@ -130,7 +130,7 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         # Recover native stems in e.g. 报告书[bàogàoshū]いちゃまずい
         # and 洋服见[jiàn]ない without moving annotation spans.
         reading_text = re.sub(r"(服装?)见", r"\1見", grammar_text)
-        reading_text = reading_text.replace("书", "書").replace("翌日发", "翌日発")
+        reading_text = re.sub(r"书(?=[ぁ-ゖ])", "書", reading_text).replace("翌日发", "翌日発")
         for token in segment(reading_text, options, lex):
             end += len(token.surface)
             if ((token.surface.endswith("時") and token.surface[:-1].isdecimal())
@@ -141,8 +141,8 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
             elif token.surface.endswith("方") and token.reading_ja.endswith("かた"):
                 method_suffixes.add(end - 1)
             elif token.stratum == Stratum.JA_KUN and len(token.surface) == 1:
-                if ((token.reading_ja and (token.surface in REVIEW_PREDICATE_STEMS or token.surface in ("力", "位", "見")))
-                        or NATIVE_ACTION_RE.match(reading_text, end - 1)):
+                if ((token.reading_ja and (token.surface in REVIEW_PREDICATE_STEMS or token.surface in ("力", "位", "見", "刻")))
+                        or (not token.unresolved and NATIVE_ACTION_RE.match(reading_text, end - 1))):
                     native_stems[end] = token
             elif token.subtokens:
                 suffix = token.subtokens[-1]
@@ -167,13 +167,13 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
                 message="Keep the suffix 方 in Japanese (かた).",
             ))
             continue
-        # A title annotation must not consume the first character of 長生き or 長時間.
-        if (kanji_word in ("審査員長", "审查员长")
+        # The final character may start 長生き, 数日, or another word.
+        if (kanji_word in ("審査員長", "审查员长", "審査員数", "审查员数", "審査数", "审查数")
                 and (compound_continuation(kanji_word).match(grammar_text, word_end)
-                     or REVIEW_PREDICATE_RE.match("長" + grammar_text[word_end:]))):
+                     or REVIEW_PREDICATE_RE.match(("数" if kanji_word.endswith("数") else "長") + grammar_text[word_end:]))):
             issues.append(LintIssue(
                 code="WRONG_JUKUJIKUN_PINYIN", severity="error", span=m.group(0),
-                message="Annotate 審査員 separately. 長 starts the following word.",
+                message="The final character starts the next word. Annotate the preceding term separately.",
             ))
             continue
         if kanji_word.endswith("力") and on_readings.get(word_end - 1) == "lì" and anno != "lì":
@@ -236,6 +236,8 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
     # Skip internal overlaps such as 文書 in 注文書 and 注文 + 書いた.
     for m in _longest_matches(stripped, lex.kango_onyomi.keys() | lex.false_friends.keys()):
         word = m.group()
+        if word == "時刻" and CARVE_RE.match(stripped, m.start()):
+            continue
         if (len(word) >= 3 and word[:-1] in lex.kango_onyomi
                 and REVIEW_PREDICATE_RE.match(stripped, m.end() - 1)):
             word = word[:-1]
@@ -282,7 +284,7 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
 
     # 6. Estimate ZH and EN stratum presence
     zh_hits = 0
-    kango_text = MEAL_VERB_RE.sub(" ", stripped)
+    kango_text = CARVE_RE.sub(" ", MEAL_VERB_RE.sub(" ", stripped))
     for surface, entry in lex.kango_onyomi.items():
         if len(surface) >= 2 and (entry["zh_simp"] in kango_text or surface in kango_text):
             zh_hits += 1

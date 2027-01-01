@@ -760,6 +760,25 @@ test("productive compounds keep the last reading in the same voice", () => {
 test("omitted particles keep nominal and verbal readings distinct", () => {
   const ui = studio();
   ui.optRuby.checked = true;
+  for (const [line, native] of readingCases.carve) {
+    for (const script of ["simplified", "shinjitai"]) {
+      ui.optScript.value = script;
+      ui.inputJa.set(line);
+      assert.ok(ui.spokenOutput.textContent.includes(native ? "とききざ" : "shíkè"), line);
+      assert.equal(ui.ssmlOutput.textContent.includes("とききざ"), native, line);
+      const marked = ui.richOutput.innerHTML.replaceAll("<rt>", "[").replaceAll("</rt>", "]").replace(/<[^>]+>/g, "");
+      ui.lintInput.set(marked);
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/, marked);
+      if (native) {
+        ui.lintInput.set(line);
+        assert.doesNotMatch(ui.lintIssues.innerHTML, /'時刻' appears/, line);
+      }
+      for (const spelling of ["時刻", "时刻"]) {
+        ui.lintInput.set(line.replace("時刻", spelling + "[shíkè]"));
+        assert.equal(ui.lintScoreBox.innerHTML.startsWith("PASS"), !native, line);
+      }
+    }
+  }
   for (const [noun, particle, verb, alias, py] of readingCases.bare_verbs) {
     for (const part of ["", particle]) {
       for (const script of ["simplified", "shinjitai"]) {
@@ -783,6 +802,12 @@ test("omitted particles keep nominal and verbal readings distinct", () => {
   for (const [line, spoken, ruby] of readingCases.boundaries) {
     ui.inputJa.set(line);
     assert.ok(ui.spokenOutput.textContent.includes(spoken), line);
+    if (line.startsWith("審査員数")) {
+      for (const count of ["審査員数", "审查员数"]) {
+        ui.lintInput.set(count + "[shěncháyuánshù]" + line.slice(4));
+        assert.equal(ui.lintScoreBox.innerHTML.startsWith("PASS"), spoken.includes("yuánshù"), line);
+      }
+    }
     if (line.startsWith("審査員長")) {
       for (const title of ["審査員長", "审查员长"]) {
         ui.lintInput.set(title + "[shěncháyuánzhǎng]" + line.slice(4));

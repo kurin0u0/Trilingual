@@ -9,6 +9,8 @@
     {"surface": "明後日", "reading": "あさって", "kind": "jukujikun", "note": "Jukujikun; day after tomorrow"},
     {"surface": "今年", "reading": "ことし", "kind": "jukujikun", "note": "Jukujikun; this year"},
     {"surface": "今朝", "reading": "けさ", "kind": "jukujikun", "note": "Jukujikun; this morning"},
+    {"surface": "及び", "reading": "および", "kind": "kun_compound", "note": "Conjunction joining two nouns"},
+    {"surface": "又は", "reading": "または", "kind": "kun_compound", "note": "Conjunction introducing an alternative"},
     {"surface": "服部", "reading": "はっとり", "kind": "jukujikun", "note": "Common surname Hattori; preserve the whole name"},
     {"surface": "大人", "reading": "おとな", "kind": "jukujikun", "note": "Jukujikun; adult"},
     {"surface": "子供", "reading": "こども", "kind": "kun_compound", "note": "Native Japanese reading kodomo"},

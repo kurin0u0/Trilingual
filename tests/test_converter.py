@@ -519,6 +519,11 @@ class ConverterTests(unittest.TestCase):
                 self.assertFalse(lint(line[:index] + "[fāng]" + line[index:]).passed)
         for word, reading in READING_CASES["native"]:
             self.assertTrue(convert(word).spoken.endswith(reading), word)
+            if "見" in word and "服" in word:
+                ruby = convert(word).ruby
+                self.assertTrue(lint(ruby).passed, ruby)
+                for stem in ("見", "见"):
+                    self.assertFalse(lint(ruby.replace("見", stem + "[jiàn]")).passed, word)
             if word.startswith("今") and word.endswith("。"):
                 self.assertTrue(lint(convert(word).ruby).passed, word)
         for prefix in ("郵便", "新聞"):

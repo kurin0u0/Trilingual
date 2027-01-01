@@ -744,6 +744,12 @@ test("productive compounds keep the last reading in the same voice", () => {
   for (const [word, kana] of readingCases.native) {
     ui.inputJa.set(word);
     assert.ok(ui.spokenOutput.textContent.endsWith(kana), word);
+    if (word.includes("見") && word.includes("服")) {
+      for (const stem of ["見", "见"]) {
+        ui.lintInput.set(word.replace("見", stem + "[jiàn]"));
+        assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/, word);
+      }
+    }
   }
   for (const prefix of ["郵便", "新聞"]) {
     ui.inputJa.set(prefix + "配達人に電話した。");

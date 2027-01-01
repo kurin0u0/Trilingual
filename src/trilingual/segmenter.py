@@ -131,14 +131,14 @@ _KU_WORD_BOUNDARY = (
     r"く(?!(?:[たするいね]|しゃ)?っと|る|れ|じ(?:$|[^ぁ-ゖ]|[にをがでとはのも]|びき|ら|け|く|い[たて])|だ(?:さ|ら[なぬん]|け[たるて])|まな[くいかけ]|ら[いべぶしすさせそっやく]|わ[しえ]"
     r"|や[しむまみめもん]|す(?:り|くす|っと|ぐ[らりるれろっ]|ぶ[らりるれろっ])|しゃ(?:み|くしゃ)|っ[つき]|いしん|ふう|た(?:ば|び|くた)|ず[れさしすせそ]|び[をがにな]"
     r"|ち[をがにこ]|も[りる]|ろう|うき|つ(?:ろ|が|を|下|した|ひも)|よくよ|ちびる|り(?:かえ|すま|あ)|さ(?:[いく]|かっ|けれ|そう"
-    r"|さ[がはをの])|せ(?:に|が|を)|ぐ(?:[らりるれろっ]|も[らりるれろっ])|ば[らりるれろっ]|わず|もくも|ねくね|らくら"
+    r"|さ[がはをの])|せ(?:に|が|を)|ぐ(?:[らりるれろっ]|も[らりるれろっ])|ば[らりるれろっ]|わず|もくも|ね(?:くね|[らりるれろっ])|らくら"
     r"|(?:ぼ|す|も|や|るし|る|やし)[まみむめもん]|も[らりるれろっ]|さ[らりるれろっ]|じけ|だ[かきくけこい]|ち[ずづ]さ[まみむめもん]|く(?:[らるれろっ]|り(?!かえ|返))|っ(?:つ|てかか)|ち[づず]け|ず[さしすせそ])"
 )
 REVIEW_PREDICATE_RE = re.compile(
     # Keep reduplicated words like くどくど and きらきら intact.
     r"(?![長書表外]([きくしす][ぁ-ゖ]{1,2})\1)(?:"
     # き and け can take another verb or auxiliary, as in 書き終わる and 書けそう.
-    rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:た(?!ずら)|て|{_TE_OKU}|と(?:っ[たて]|る{_PLAIN_END}|ら[んな]|りま[しすせ]|き(?=$|[^ぁ-ゖ]))|ちゃ|ちま)|{_WRITE_I}{_I_END}|け{_GODAN_E_END}|く{_PLAIN_END}|か{_GODAN_A}|こ{_VOLITIONAL_END})"
+    rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:た(?!ずら)|て|{_TE_OKU}|と(?:っ[たて]|る{_PLAIN_END}|ら[んな]|りま[しすせ]|き(?=$|[^ぁ-ゖ]))|ち(?:ゃ(?:[うえおわっ]|い(?!ちゃ)|だめ|なら|な[いく]|あかん|[ぁー]|(?=$|[^ぁ-ゖ]))|ま(?:[うえおわっ]|い(?=ま[すしせ]|た[いくかけ]|そう|ながら))))|{_WRITE_I}{_I_END}|け{_GODAN_E_END}|く{_PLAIN_END}|か{_GODAN_A}|こ{_VOLITIONAL_END})"
     rf"|(?:外|表わ?|費や(?!す(?:[いくまみむめもん]|か[っろ]|けれ|さ|そう|すぎ|過ぎ)))(?:す{_PLAIN_END}|し(?!か(?!け)|っ|ばらく|ま[いうえおわっ]|ん|たに[置入あお])(?:[たて]|ち[ゃま]|と[いくかけこき]|{_I_END})|せ{_GODAN_E_END}|さ{_GODAN_A}|そ{_VOLITIONAL_END})"
     # Only split the title when an adjective fits. いらしたら, くわしい
     # and そう言う are separate words after 審査員長.
@@ -472,11 +472,11 @@ _RECEIVED_OBJECT = re.compile(rf"を(?:{_RECEIVING_MANNER}|(?!{_RECEIVING_MANNER
 # actions even without a comma. The second object can have modifiers
 # (人に駅までの道を聞いた). Do not look past a delivery to the recipient.
 _FOCUS = r"(?:だけ|のみ|しか|すら|さえ|こそ|ばかり|まで|ぐらい|くらい|ほど|など|なんか|だって|なんて|ばっかり)"
-_CASE = r"(?:から|より|の|だらけ|で(?!す|し[たょ]|あ[るりっれろ]|な[いくかし]|ござ|は|も)|[にとへはもが])"
+_CASE = r"(?:から|より|の|や|および|及び|または|又は|だらけ|で(?!す|し[たょ]|あ[るりっれろ]|な[いくかし]|ござ|は|も)|[にとへはもが])"
 # A loan object becomes " email " or " **email** " in displayed text.
-# Keep it with the predicate before を without crossing a clause break.
-_CLAUSE_TEXT = r"[^を\s、,，。．.!！?？…「」『』：:；;]+(?: +(?:\*\*)?[A-Za-z][A-Za-z0-9'’.-]*(?: +[A-Za-z][A-Za-z0-9'’.-]*)*(?:\*\*)? *(?=を))?"
-_NEXT_OBJECT = re.compile(rf"((?:[のにとへ]|から|より|{_FOCUS}){_CLAUSE_TEXT})?を(?!通[しじ]|介し|経[由て])")
+# Keep it with its particle without crossing a clause break.
+_CLAUSE_TEXT = r"[^を\s、,，。．.!！?？…「」『』：:；;]+(?: +(?:\*\*)?[A-Za-z][A-Za-z0-9'’.-]*(?: +[A-Za-z][A-Za-z0-9'’.-]*)*(?:\*\*)?(?: *(?=を)| +(?=[がのはもへでにとや]|から|より)[^を\s、,，。．.!！?？…「」『』：:；;]+))?"
+_NEXT_OBJECT = re.compile(rf"((?:[のにとへや]|から|より|および|及び|または|又は|{_FOCUS}){_CLAUSE_TEXT})?を(?!通[しじ]|介し|経[由て])")
 # A delivery predicate needs a destination and a clause link.
 # In 人の渡す手紙 or 人に送った手紙 the verb just modifies 手紙.
 _DELIVERY_DESTINATION = re.compile(r"[にへで]")
@@ -564,7 +564,8 @@ _PERSONAL_MANNER = re.compile(
     r"(?:[良よ悪][いくかさ]|いい|わる[いくかさ]|柔らか|やわらか|穏やか|おだやか|ソフト)"
 )
 _PERSON_VERBAL_NOUN = {"人探し", "人さがし", "人違い", "人ちがい", "人あしらい", "人さらい"}
-_NAMI_END = re.compile(r"だ(?=$|[、。！？!?…」』]|[よねなぞわ]|が(?![出流零落止溢こあ])|[っい]|し|け|と|から|ろ|もん|そう)")
+# In なみなみと the second なみ belongs to the same adverb.
+_NAMI_END = re.compile(r"だ(?=$|[^ぁ-ゖ]|[よねぞわ]|な(?!がら)|が(?![出流零落止溢こあ])|[っい]|し(?![たて]|ながら|ま[すしせ]|そう)|け|と|から|ろ|もん|そう)|(?!だ)" + _NOUN_BOUNDARY)
 # A known noun like 人探し can be followed by らしい or みたい.
 # Only split off the person for an actual verb form, e.g. 探しています.
 _SEARCH_CONTINUATION = re.compile(r"ち[ゃま]|な(?=$|[^ぁ-ゖ])|(?:回|まわ|まく|おわ)[らりるれろっ]|(?:当|あ)て|求め|もとめ|つづけ|おえ|き[らりるれろっ]|わすれ")
@@ -733,9 +734,16 @@ _OBJECT_ACTION = re.compile(
 )
 
 
-# Before a second を, 送った in 人が送った資料 modifies 資料.
-# The explicit link in 受け取り人が送った後で closes the first action.
-_RELATIVE_OBJECT = re.compile(r"(?:[うくぐすつぬぶむるた]|[いん]だ)(?:[一-龯々ァ-ヺー]+|[ A-Za-z0-9*'’.-]+|もの|てがみ|しりょう|にもつ|ほん|こと|はなし)\Z")
+# A finite action followed by a noun phrase can modify it. In
+# 人が送った新しい資料を the adjective and the spelling of 資料 are free.
+# The link in 受け取り人が送った後で instead closes the first action.
+_ATTRIBUTIVE_ACTION = re.compile(
+    rf"(?:{_DELIVERY_PLAIN}|{_DELIVERY_TE}(?:た|てい[るた])|持(?:つ|った|ってい[るた])|[読よ](?:む|んだ|んでい[るた])|書(?:く|いた|いてい[るた])"
+    r"|(?:受け?取|引き取|取|破)(?:る|った|ってい[るた])|(?:もら|拾)(?:う|った)|開(?:く|いた)|(?:開け|見|み|捨て|預け)[るた]"
+    r"|(?:保管|受[領领]|受理|[確确][認认]|[開开]封|[検检][査查]|保存|[処处]理)し(?:た|てい[たる]))"
+    rf"(?!{_DELIVERY_LINK}|(?:の[はにをがもだでか]|ん[だでじかのよな]|(?:こと|事|はず|わけ|つもり|ところ|ばかり|ばっかり|予定|時点|とき|あと|そう|よう|みたい)(?=$|[だでながをにものはかとら]|じゃ)|らし[いくかけさ]|かどうか))(?=.)"
+)
+_MODIFIED_CASE = re.compile(r".(?:.*[にはがへでとも]|.*(?:から|より))")
 
 
 def _separate_person_event(text: str, tail: int) -> bool:
@@ -745,9 +753,17 @@ def _separate_person_event(text: str, tail: int) -> bool:
     particle, rest = clause.groups()
     if particle == "の" and rest.endswith(("に", "へ", "まで")):
         return False  # Elliptical destination: 受け取り人の家へ。
-    if (particle.endswith("が") and text.startswith("を", clause.end())
-            and _RELATIVE_OBJECT.search(rest) and not _DELIVERY_BREAK.search(rest)):
-        return True
+    if particle.endswith(("が", "の", "や")):
+        # Disregard only the modifier. In 人の持つ倉庫へ送った
+        # the final 送った can still take the preceding object.
+        boundary = 0
+        for action in _ATTRIBUTIVE_ACTION.finditer(rest):
+            boundary = action.end()
+        if boundary:
+            if text.startswith("を", clause.end()) and not _DELIVERY_BREAK.search(rest):
+                return True
+            if _MODIFIED_CASE.match(rest, boundary):
+                rest = rest[boundary:]
     # 返す in ごった返す is intransitive, not an act of returning mail.
     if particle.endswith("で") and re.search(r"ごった(?:返|かえ)[さしすせそ]", rest):
         return True
@@ -790,7 +806,7 @@ def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
         word = text[pos:end]
         if word in lex.all_surfaces:
             # Verify the copula in 人なみだ before splitting なみだぐむ.
-            if word == "人なみ" and text.startswith("だ", end) and not _NAMI_END.match(text, end):
+            if word == "人なみ" and not _NAMI_END.match(text, end):
                 return False
             # 人探し can be a noun, but 探して and 違います are predicates.
             return not _person_verb_follows(word, text, end)
@@ -1097,6 +1113,11 @@ def segment(
 
         # 6. Kanji handling (single kanji & unseen multi-kanji runs)
         if _is_kanji(ch):
+            # The conjunction in 人及び車 starts at the second kanji.
+            if ch == "人" and ch in lex.jukujikun_kun and text.startswith(("及び", "又は"), i + 1):
+                tokens.append(Token(surface=ch, stratum=Stratum.JA_KUN, output=ch, reading_ja=lex.jukujikun_kun[ch]["reading"]))
+                i += 1
+                continue
             # 今 before a delivery or contact is the adverb いま. Do not
             # leave 今[jīn] when a curated verb starts at the next kanji.
             if (ch == "今" and ch in lex.jukujikun_kun and _KANJI_RE.match(text, i + 1)

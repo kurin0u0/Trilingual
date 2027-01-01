@@ -615,17 +615,6 @@
       ["代", /[行理金表替用価价償偿官数名署車车休納纳謝谢]/],
       ["期", /[間间日限末中初首待別别数年刊前後后]/]
     ].flatMap(([suffixes, following]) => Array.from(suffixes, ch => [ch, following])));
-    // Use the same native nouns for title boundaries and TTS. 長引く is a verb.
-    const LONG_FORMS = /(?:引(?!く(?:[手て](?:あまた|[数數]多)|に(?:も|は)?[引ひ]け)|こうにも[引ひ]け)(?:く|い[たて]|か(?:な[いくかけき]|ず|ぬ|せ|れ)|き(?=$|[、,，。．.!！?？…]|ま[すしせ]|そ[うっ]|すぎ|過ぎ|がち|な[がさ]|た[いくがかけ]|つつ|やす|にく)|け(?:ば|れ)|こ[うっ])|[時时][間间]|距[離离]|方形|所(?![属在有要定得持管轄辖蔵藏用感望見见作謂谓])|年(?![内末始頭头初齢龄代度収收金俸月間间数次表中号賀贺休寄頃资資])|期(?![日末限待首別别])|文(?![書书章化字面部学献庫库法系芸体])|[短編篇编线線])/;
-    const LONG_NOUN_END = /(?=$|[、,，。．.!！?？…「」『』：:；;\sをがのにはもしでだとへや]|す[るれ]|せ[ずぬ]|さ[せれ]|でき|出来|じゃ|から|より|って|なら|な[のん]|さえ|させ)/;
-    const LONG_NOUN_TAILS = Object.keys(JUKU)
-      .filter(word => word.length > 1 && word.startsWith("長") && word !== "長引")
-      .map(word => word.slice(1));
-    const longNouns = LONG_NOUN_TAILS.map(word => word.replace(/[.*+?^{}()|[\]\\$]/g, "\\$&")).join("|");
-    const nounStart = /(?!押し(?:に(?:弱|よわ)|が(?:強|つよ)|の一手|も押され|[ 　]*(?:[*][*])?button\b))/;
-    const longContinuation = longNouns ? new RegExp("(?:" + LONG_FORMS.source +
-      "|" + nounStart.source + "(?:" + longNouns + ")" + LONG_NOUN_END.source + ")") : LONG_FORMS;
-    for (const suffix of "長长") NOUN_CONTINUATIONS.set(suffix, longContinuation);
     NOUN_CONTINUATIONS.set("人", new RegExp("(?!" + COUNT_VERB + ")" + KANJI_RE.source));
     const compoundContinuation = word => NOUN_CONTINUATIONS.get(word.at(-1)) || KANJI_RE;
     const LATIN_RE = /^[A-Za-z0-9][A-Za-z0-9_./:+#'-]*/;
@@ -963,6 +952,18 @@
     // がたい is an adjective, がたいせつ begins with a particle.
     const DIFFICULTY = "(?:にく|がた(?!め)|づら|やす)(?:い(?=$|[^ぁ-ゖ]|[ねよがとものんぞなわは]|し(?=$|[^ぁ-ゖ])|です|だ|けど|けれど|から|かも|か(?=$|[^ぁ-ゖ])|らし|って|でしょう)"
       + "|く(?=$|[^ぁ-ゖ]|[てなはも]|あり|する|し[たて])|か[っろ]|けれ|さ(?=$|[^ぁ-ゖ]|[がはもをにの])|そう|すぎ|過ぎ|め|[！!？?…])";
+    // Use the same native nouns for title boundaries and TTS. 長引く is a verb.
+    const LONG_FORMS = /(?:引(?!く(?:[手て](?:あまた|[数數]多)|に(?:も|は)?[引ひ]け)|こうにも[引ひ]け)(?:く|い[たて]|か(?:な[いくかけき]|ず|ぬ|せ|れ)|き(?=$|[、,，。．.!！?？…]|ま[すしせ]|そ[うっ]|すぎ|過ぎ|がち|な[がさ]|た[いくがかけ]|つつ|やす|にく)|け(?:ば|れ)|こ[うっ])|[時时][間间]|距[離离]|方形|所(?![属在有要定得持管轄辖蔵藏用感望見见作謂谓])|年(?![内末始頭头初齢龄代度収收金俸月間间数次表中号賀贺休寄頃资資])|期(?![日末限待首別别])|文(?![書书章化字面部学献庫库法系芸体])|[短編篇编线線])/;
+    const LONG_NOUN_END = /(?=$|[、,，。．.!！?？…「」『』：:；;\sをがのにはもしでだとへや]|す[るれ]|せ[ずぬ]|さ[せれ]|でき|出来|じゃ|から|より|って|なら|な[のん]|さえ|させ)/;
+    const LONG_NOUN_TAILS = Object.keys(JUKU)
+      .filter(word => word.length > 1 && word.startsWith("長") && word !== "長引")
+      .map(word => word.slice(1));
+    const longNouns = LONG_NOUN_TAILS.map(word => word.replace(/[.*+?^{}()|[\]\\$]/g, "\\$&")).join("|");
+    const nounStart = /(?!押し(?:(?:にく|やす)い|に(?:弱|よわ)|が(?:強|つよ)|の一手|も押され|[ 　]*(?:[*][*])?button\b|のけ(?=$|[^ぁ-ゖ]|[てたるらろずぬよ]|ま[すしせ]|な[いくかけがさ]|させ|れば|ち[ゃま])|や[らりるれろっ]|のば[さしすせそ]|の[びせ][たてる]|わけ[たてる]|もど[さしすせそ]|はじ[めま]|とお[さしすせそ]))/;
+    const longContinuation = longNouns ? new RegExp("(?:" + LONG_FORMS.source +
+      "|" + nounStart.source + "(?:" + longNouns + ")(?!" + DIFFICULTY +
+      "|がち(?![ゃゅょい])|" + COMPOUND_VERB + ")" + LONG_NOUN_END.source + ")") : LONG_FORMS;
+    for (const suffix of "長长") NOUN_CONTINUATIONS.set(suffix, longContinuation);
     const NOUN_BOUNDARY = "(?!" + DIFFICULTY + "|がち(?![ゃゅょい])|" + TE_OKU + "|" + COMPOUND_VERB + ")"
       + "(?=$|[^ぁ-ゖ]|[はがをにへのでだもやかと]|な(?:の|ん|ら|ど|$|[^ぁ-ゖ])"
       + "|しか|さえ|すら|こそ|って|より|まで|ば(?:かり|っか|かし)|くらい|ぐらい|です|じゃ|らし|みた[いくかけ]|みて[えぇ]|っぽ|ほど|なんて)";
@@ -1032,6 +1033,7 @@
       // これはスマホがあれば始められる人助け describes the activity itself.
       return reported || (topic && /(?:できる|出来る|始められる|続けられる|行える)$/.test(clause));
     }
+    const DORI_PREFIX = /(?:予定|预定|計画|计划|約束|约束|いつも|予想|预想|時間|时间|指示)$/;
     const PASSAGE = /^(?:[過す]ぎ|[抜ぬ]け|[越こ][さしすせそ]|[掛かが]か[らりるれろっ]|すがり|[掛か]け)/;
     function personVerbFollows(word, text, end) {
       if (word === "人通り") return PASSAGE.test(text.slice(end)) || GODAN_CONTINUATION.test(text.slice(end));
@@ -1255,12 +1257,23 @@
         const surface = text.slice(start, start + len);
         // Don't read 制服部門 or 洋服部分 as the surname 服部.
         if (surface === "服部" && /[門分品署材屋隊]/.test(text[start + len])) continue;
+        if (/^通り(?:道|みち|名|雨)?$/.test(surface) && DORI_PREFIX.test(text.slice(0, start))) {
+          return {surface:"通り", stratum:"ja_kun", bucket:"ja", output:"通り", reading_ja:"どおり"};
+        }
         if (surface === "通り" && !(text.endsWith("人", start) && personVerbFollows("人通り", text, start + len))) continue;
         if (surface === "通り越" && !/^[さしすせそ]/.test(text.slice(start + len))) continue;
         if ((surface === "長引" || surface === "長居") && text.slice(start + 1).search(NOUN_CONTINUATIONS.get("長")) !== 0) continue;
         if (JUKU[surface]) {
           // この人助けて keeps ひと and たすけ separate, even without を.
-          const split = surface[0] === "人" && JUKU["人"] && JUKU[surface.slice(1)] && personVerbFollows(surface, text, start + len);
+          let splitPath = false;
+          if (surface === "人通り") {
+            const last = Math.min(text.length, start + 1 + MAX_LEN);
+            for (let stop = start + len + 1; stop <= last; stop++) {
+              if (JUKU[text.slice(start + 1, stop)]) { splitPath = true; break; }
+            }
+          }
+          const split = surface[0] === "人" && JUKU["人"] && JUKU[surface.slice(1)] &&
+            (splitPath || personVerbFollows(surface, text, start + len));
           const word = split ? "人" : surface;
           const e = JUKU[word];
           // In 手渡し方法 leave 方 for 方法, preserving the stem 手渡し.
@@ -1476,6 +1489,7 @@
           }
           let j = i;
           while (j < n && KANJI_RE.test(text[j])) {
+            if (j > i && text.startsWith("通り", j) && DORI_PREFIX.test(text.slice(0, j))) break;
             // Preserve clause context after 朝 or 結局.
             if (j > i && (text.startsWith("翌日発", j) || text.startsWith("時刻", j) ||
                 (text[j] === "受" && /^受(?:け?取り|取人)/.test(text.slice(j))))) break;

@@ -62,7 +62,11 @@ def _long_continuation(tails: tuple[str, ...]) -> re.Pattern[str]:
     if not tails:
         return re.compile(_LONG_FORMS)
     nouns = "|".join(re.escape(tail) for tail in tails)
-    return re.compile(rf"(?:{_LONG_FORMS}|(?!押し(?:に(?:弱|よわ)|が(?:強|つよ)|の一手|も押され|[ 　]*(?:[*][*])?button\b))(?:{nouns}){_LONG_NOUN_END})")
+    # In 押しのけて or 押しやすい, の and や start a predicate.
+    return re.compile(
+        rf"(?:{_LONG_FORMS}|(?!押し(?:(?:にく|やす)い|に(?:弱|よわ)|が(?:強|つよ)|の一手|も押され|[ 　]*(?:[*][*])?button\b|のけ(?=$|[^ぁ-ゖ]|[てたるらろずぬよ]|ま[すしせ]|な[いくかけがさ]|させ|れば|ち[ゃま])|や[らりるれろっ]|のば[さしすせそ]|の[びせ][たてる]|わけ[たてる]|もど[さしすせそ]|はじ[めま]|とお[さしすせそ]))"
+        rf"(?:{nouns})(?!{_DIFFICULTY}|がち(?![ゃゅょい])|{_COMPOUND_VERB}){_LONG_NOUN_END})"
+    )
 
 
 def compound_continuation(word: str, lex: Lexicon | None = None) -> re.Pattern[str]:
@@ -779,6 +783,7 @@ def _help_is_reported(text: str, start: int) -> bool:
 
 # 通り is voiced only in the noun 人通り. A full predicate like 通り過ぎる
 # takes the unvoiced stem. Leave unrelated suffixes like 予定通り alone.
+_DORI_PREFIX = ("予定", "预定", "計画", "计划", "約束", "约束", "いつも", "予想", "预想", "時間", "时间", "指示")
 _PASSAGE = re.compile(r"(?:[過す]ぎ|[抜ぬ]け|[越こ][さしすせそ]|[掛かが]か[らりるれろっ]|すがり|[掛か]け)")
 
 
@@ -1103,6 +1108,8 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
         # In 制服部門 or 洋服部分, 部 starts the next word, not a surname.
         if word == "服部" and text.startswith(("門", "分", "品", "署", "材", "屋", "隊"), start + length):
             continue
+        if word in ("通り", "通り道", "通りみち", "通り名", "通り雨") and text.endswith(_DORI_PREFIX, 0, start):
+            return Token(surface="通り", stratum=Stratum.JA_KUN, output="通り", reading_ja="どおり")
         if word == "通り" and not (text.endswith("人", 0, start) and _person_verb_follows("人通り", text, start + length)):
             continue
         if word == "通り越" and not re.match(r"[さしすせそ]", text[start + length:start + length + 1]):
@@ -1110,8 +1117,12 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
         if word in ("長引", "長居") and not compound_continuation("長", lex).match(text, start + 1):
             continue
         if word in lex.jukujikun_kun:
+            split_path = word == "人通り" and any(
+                text[start + 1:stop] in lex.jukujikun_kun
+                for stop in range(start + length + 1, min(len(text), start + 1 + lex.max_surface_len) + 1)
+            )
             if (word.startswith("人") and "人" in lex.jukujikun_kun and word[1:] in lex.jukujikun_kun
-                    and _person_verb_follows(word, text, start + length)):
+                    and (split_path or _person_verb_follows(word, text, start + length))):
                 # この人助けて separates ひと and たすけ. Let the next step
                 # match the unvoiced stem, just as it does after を.
                 word = "人"
@@ -1479,6 +1490,8 @@ def segment(
                     continue
             j = i
             while j < n and _is_kanji(text[j]):
+                if j > i and text.startswith("通り", j) and text.endswith(_DORI_PREFIX, 0, j):
+                    break
                 # Keep the full clause available for 受け取り人 and 翌日発って,
                 # even after a kanji adverb like 結局.
                 if j > i and text[j] in "受翌時" and text.startswith(("受け取り", "受取り", "受取人", "翌日発", "時刻"), j):

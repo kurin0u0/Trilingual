@@ -92,7 +92,7 @@ _I_END = (
     rf"|に(?:い[くっ]|く|き[たて]|[行来])|やす|づら|がた|すぎ|かけ|ゃ|{_KANA_COMPOUND})"
 )
 _WRITE_I = (
-    r"き(?!ち(?:んと|っと)|っ(?:と|ちり|かり|かけ|ぱり)|れい|らい|い[てた]|ま[らりるれろっ]|たな[いくかけさ]|ょ[うお]|のう|み(?=$|[のはがにもをへ])|ゅう|ぼう|た(?=$"
+    r"き(?!わ(?:めて|ま[らりるれろっ])|ち(?:んと|っと)|っ(?:と|ちり|かり|かけ|ぱり)|れい|らい|い[てた]|ま[らりるれろっ]|たな[いくかけさ]|ょ[うお]|のう|み(?=$|[のはがにもをへ])|ゅう|ぼう|た(?=$"
     r"|[^ぁ-ゖ]|[よのねらん]|か(?![っろ]))|て(?:る|い[たまる])|に(?:い[らりるれろっ]|な[らりるれろっ]|[しす]|かけ|せず)|けん|びし"
     r"|づ[かきくけこい]|こえ|つ(?:い(?![だで])|く(?![らりるれろっさしすせそ])|かっ|さ|そう)|げん)"
 )
@@ -125,11 +125,11 @@ _NATIVE_TAIL = re.compile(
 )
 # After 翌日, distinguish the timetable suffix 発 from the verb 発つ.
 _DEPARTURE = re.compile(
-    rf"発(?:つ|ち|た{_GODAN_A}|っ(?:た|て(?![、,， \t　]*(?:本当|ほんと|何|なに|どう|[事話]|こと|コト|意味|わけ|[聞書言訊思読知見載表示記発決連報伝]|[きか]い[たて]|いう|いって[たい]|かんじ|おも|うそ|嘘|マジ|まじ|[知し]っ|いつ|どこ|誰|だれ|な[んの]|の[はがに]|[確本]か))|ち[ゃま]|と[いくかけこき])|て{_GODAN_E_END}|とう)"
+    rf"発(?:つ|ち(?=$|[^ぁ-ゖ]|ま[すしせ]|た[いくけが]|たか[っろ]|な(?:がら|さい|よ|$|[^ぁ-ゖ])|さえ|はし|もし|つつ|そう|に(?:行|い[くっ]|来|き[たて])|やす|にく|づら|がた|すぎ|かけ)|た{_GODAN_A}|っ(?:た|て(?![、,， \t　]*(?:本当|ほんと|何|なに|どう|[事話]|こと|コト|意味|わけ|[聞書言訊思読知見載表示記発決連報伝]|[きか]い[たて]|いう|いって[たい]|かんじ|おも|うそ|嘘|マジ|まじ|[知し]っ|いつ|どこ|誰|だれ|な[んの]|の[はがに]|[確本]か))|ち[ゃま]|と[いくかけこき])|て{_GODAN_E_END}|とう)"
 )
 _KU_WORD_BOUNDARY = (
     r"く(?!(?:[たするいね]|しゃ)?っと|る|れ|じ(?:$|[^ぁ-ゖ]|[にをがでとはのも]|びき|ら|け|く|い[たて])|だ(?:さ|ら[なぬん]|け[たるて])|まな[くいかけ]|ら[いべぶしすさせそっやく]|わ[しえ]"
-    r"|や[しむまみめもん]|す(?:り|くす|っと|ぐ[らりるれろっ])|しゃ(?:み|くしゃ)|っ[つき]|いしん|ふう|た(?:ば|び|くた)|ず[れさしすせそ]|び[をがにな]"
+    r"|や[しむまみめもん]|す(?:り|くす|っと|ぐ[らりるれろっ]|ぶ[らりるれろっ])|しゃ(?:み|くしゃ)|っ[つき]|いしん|ふう|た(?:ば|び|くた)|ず[れさしすせそ]|び[をがにな]"
     r"|ち[をがにこ]|も[りる]|ろう|うき|つ(?:ろ|が|を|下|した|ひも)|よくよ|ちびる|り(?:かえ|すま|あ)|さ(?:[いく]|かっ|けれ|そう"
     r"|さ[がはをの])|せ(?:に|が|を)|ぐ(?:[らりるれろっ]|も[らりるれろっ])|ば[らりるれろっ]|わず|もくも|ねくね|らくら"
     r"|(?:ぼ|す|も|や|るし|る|やし)[まみむめもん]|も[らりるれろっ]|さ[らりるれろっ]|じけ|だ[かきくけこい]|ち[ずづ]さ[まみむめもん]|く(?:[らるれろっ]|り(?!かえ|返))|っ(?:つ|てかか)|ち[づず]け|ず[さしすせそ])"
@@ -462,16 +462,20 @@ _RECIPIENT_WORDS = ("受け取り人", "受取り人", "受取人")
 _PRIOR_OBJECT_ACTION = (
     r"(?:(?:[片両]?手|胸|腕|脇|元|参考|頼り|中心)に"
     r"|(?:失く|なく|落と|探|渡(?!しで)|出|返|差し出|通|見直)し|(?:用意|[準准][備备]|[確确][認认]|受[領领]|送付|配送|[発发]送|[郵邮]送|手配|整理|[開开]封|受理|[処处]理|[紛纷]失|保管|[購购]入|注文|破[棄弃]|作成|[発发]行|提出|[返転转]送|返却|保存|持参|[検检][査查]|[検检][討讨]|送信|受信|依[頼赖]|管理|修正|[記记][録录]|[閲阅][覧览]|回[収收]|[発发][見见]|指定|[廃废][棄弃]|印刷|梱包)(?:し|せ[ずぬん]|す[るれ]|さ[れせ])"
-    r"|[書届開]き|[読よ]み|[持も]ち(?!帰りで|込[みん]で)|[拾貰失]い|[破送]り(?!に|忘れず)|取り(?=受け?取り|出し|除[いき]|寄せ|上げ|戻し|替え|換え|消し|返し|扱[いっ]|置き)|受け取[りっ]|渡さず|(?:開|預|あ)け(?!方)|抱え|握り|見せ|捨て|見て"
+    r"|[書届開]き|[読よ]み|[持も]ち(?!帰りで|込[みん]で)|[拾貰失]い|[破送]り(?!に|忘れず)|[取と]りに(?:[来き]た|来る|くる|[行い](?:く|った))(?=受け?取り)|取り(?=受け?取り|出し|除[いき]|寄せ|上げ|戻し|替え|換え|消し|返し|扱[いっ]|置き)|受け取[りっ]|渡さず|(?:開|預|あ)け(?!方)|抱え|握り|見せ|捨て|見て"
     r"|(?:[送持取破買預拾貰払配使切作貼折売]|もら|おく|も)っ[たて]|[読飲呼頼包積運選盗]ん[だで]|[書聞届置開]い[たて]|受け取る|送る|渡す|受け?取り人)"
 )
-_RECEIVED_OBJECT = re.compile(rf"を(?:(?!{_PRIOR_OBJECT_ACTION})[^を\s、,，。．.!！?？…「」『』：:；;])*受け?取り\Z")
+# Read 張り切って as a unit. Its 切って does not take 手紙を.
+_RECEIVING_MANNER = r"(?:[張は]り|思い|おもい|疲れ|つかれ|困り|こまり|弱り|よわり|安心し|[緊紧][張张]し)切っ[てた]"
+_RECEIVED_OBJECT = re.compile(rf"を(?:{_RECEIVING_MANNER}|(?!{_RECEIVING_MANNER}|{_PRIOR_OBJECT_ACTION})[^を\s、,，。．.!！?？…「」『』：:；;])*受け?取り\Z")
 # In 手紙を受け取り人の優しさを知った, two objects mark separate
 # actions even without a comma. The second object can have modifiers
 # (人に駅までの道を聞いた). Do not look past a delivery to the recipient.
 _FOCUS = r"(?:だけ|のみ|しか|すら|さえ|こそ|ばかり|まで|ぐらい|くらい|ほど|など|なんか|だって|なんて|ばっかり)"
-_CASE = r"(?:から|より|で(?!す|し[たょ]|あ[るりっれろ]|な[いくかし]|ござ|は|も)|[にとへはもが])"
-_CLAUSE_TEXT = r"[^を\s、,，。．.!！?？…「」『』：:；;]+"
+_CASE = r"(?:から|より|の|だらけ|で(?!す|し[たょ]|あ[るりっれろ]|な[いくかし]|ござ|は|も)|[にとへはもが])"
+# A loan object becomes " email " or " **email** " in displayed text.
+# Keep it with the predicate before を without crossing a clause break.
+_CLAUSE_TEXT = r"[^を\s、,，。．.!！?？…「」『』：:；;]+(?: +(?:\*\*)?[A-Za-z][A-Za-z0-9'’.-]*(?: +[A-Za-z][A-Za-z0-9'’.-]*)*(?:\*\*)? *(?=を))?"
 _NEXT_OBJECT = re.compile(rf"((?:[のにとへ]|から|より|{_FOCUS}){_CLAUSE_TEXT})?を(?!通[しじ]|介し|経[由て])")
 # A delivery predicate needs a destination and a clause link.
 # In 人の渡す手紙 or 人に送った手紙 the verb just modifies 手紙.
@@ -583,7 +587,7 @@ _GODAN_CONTINUATION = re.compile(
 # modifier such as たくさん or てきとうに. A break, emoji or inflected
 # auxiliary after て needs no special handling.
 _ACTIVITY_MODIFIER = re.compile(
-    r"た(?:くさん|っぷり|い(?:せつ|へん|てい|がい|じに)|ま(?:に|たま|らな|らず)|びたび|しかに|のし[いくそかむん])"
+    r"た(?:くさん|っぷり|い(?:せつ|へん|てい|がい|じに)|ま(?:に|たま|らな|らず)|びたび|しかに|のし(?:い|く|そう|かっ[たて]|かろう|けれ|む|ん[でだ]))"
     r"|て(?:き(?:とう|とー|せつ|かく|ぱき)|い(?:ねい|きてき|ちょう)|がる|ぎわ|っとりばや|さぐり|つだ[いうえおわっ])"
 )
 # After an e-stem, require evidence of an ichidan verb (助けて, まねた).
@@ -729,11 +733,21 @@ _OBJECT_ACTION = re.compile(
 )
 
 
+# Before a second を, 送った in 人が送った資料 modifies 資料.
+# The explicit link in 受け取り人が送った後で closes the first action.
+_RELATIVE_OBJECT = re.compile(r"(?:[うくぐすつぬぶむるた]|[いん]だ)(?:[一-龯々ァ-ヺー]+|[ A-Za-z0-9*'’.-]+|もの|てがみ|しりょう|にもつ|ほん|こと|はなし)\Z")
+
+
 def _separate_person_event(text: str, tail: int) -> bool:
     clause = _PERSON_CLAUSE.match(text, tail)
     if not clause:
         return False
     particle, rest = clause.groups()
+    if particle == "の" and rest.endswith(("に", "へ", "まで")):
+        return False  # Elliptical destination: 受け取り人の家へ。
+    if (particle.endswith("が") and text.startswith("を", clause.end())
+            and _RELATIVE_OBJECT.search(rest) and not _DELIVERY_BREAK.search(rest)):
+        return True
     # 返す in ごった返す is intransitive, not an act of returning mail.
     if particle.endswith("で") and re.search(r"ごった(?:返|かえ)[さしすせそ]", rest):
         return True
@@ -919,6 +933,7 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
 
 # These suffixes also occur before casual requests like 制服代払って.
 # Check the noun on the left and native inflections on the right.
+_LOOK_AT = re.compile(r"見(?:[るれろたてずぬん]|ま[すしせ]|な[いくかけきがさよ]|ね[ばえぇ]|られ|よう|よっ|そう|せ|ちゃ|ちま|に[行い来きく])")
 _CLOTHING_SUFFIXES = "地学美展業品式費料用論史類観内圧質型数熱量感性"
 _BOUND_SUFFIXES = {
     "類": (("服", "服装"), re.compile(r"類(?![似型別語比例推])")),
@@ -1092,8 +1107,14 @@ def segment(
                 continue
             # Keep 服って and 服代 distinct from the surname 服部 matched above.
             if (ch == "服" and ch in lex.kango_onyomi
-                    and (text.startswith("代", i + 1) or not _KANJI_RE.match(text, i + 1))):
+                    and (text.startswith("代", i + 1) or _LOOK_AT.match(text, i + 1) or not _KANJI_RE.match(text, i + 1))):
                 tokens.append(_make_kango_token(ch, lex.kango_onyomi[ch], opts))
+                i += 1
+                continue
+            # ない and に can look like noun particles after omitted を.
+            if (ch == "見" and tokens and (tokens[-1].surface in _CLOTHING_NOUNS or tokens[-1].surface == "服")
+                    and _LOOK_AT.match(text, i)):
+                tokens.append(Token(surface=ch, stratum=Stratum.JA_KUN, output=ch, reading_ja="み"))
                 i += 1
                 continue
             # って may be a quote (衣服圧って) or part of 買って.

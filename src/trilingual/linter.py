@@ -137,7 +137,7 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
             elif token.surface.endswith("方") and token.reading_ja.endswith("かた"):
                 method_suffixes.add(end - 1)
             elif (token.stratum == Stratum.JA_KUN and token.reading_ja
-                  and (token.surface in REVIEW_PREDICATE_STEMS or token.surface in ("力", "位"))):
+                  and (token.surface in REVIEW_PREDICATE_STEMS or token.surface in ("力", "位", "見"))):
                 native_stems[end] = token
             elif token.subtokens:
                 suffix = token.subtokens[-1]

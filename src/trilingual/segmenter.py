@@ -155,7 +155,7 @@ _NATIVE_TAIL = re.compile(
 # After 翌日, distinguish the timetable suffix 発 from the verb 発つ.
 _DEPARTURE = re.compile(
     rf"発(?:つ{_PLAIN_END}|ち(?=$|[^ぁ-ゖ]|ま[すしせ]|た[いくけが]|たか[っろ]|な(?:がら|さい|よ|$|[^ぁ-ゖ])|さえ|はし|もし|つつ|そう|に(?:行|い[くっ]|来|き[たて])|やす|にく|づら|がた|すぎ|かけ)|た{_GODAN_A}|っ(?:た|{_TE_VERB}"
-    r"|て[、,， \t　]*(?=いっ(?:た|て(?![たい]))|すぐ|まもなく|しばらく|以来|から|は(?:いけ|だめ)|[0-9０-９一二三四五六七八九十数半]+(?:年間|ヶ|か|日後|週間|時間|分後|分間|月後)|[行向帰戻着出乗走歩旅到経移発通越過泊立飛去][いかきくけこえっりるられろたてましす]|[^、,，。．.!！?？…「」『』：:；;\s]{1,16}(?:に|へ|まで|を|から)(?:[着向帰戻到行出入発通渡経乗越過泊飛]|つ[いく]|むか|かえ|い[くっ]))"
+    r"|て[、,， \t　]*(?=いっ(?:た|て(?![たい]))|すぐ|まもなく|しばらく|以来|から|は(?:いけ|だめ)|[0-9０-９一二三四五六七八九十数半]+(?:年間|ヶ|か|日後|週間|時間|分後|分間|月後)|[行向帰戻着出乗走歩旅到経移発通越過泊立飛去][いかきくけこえっりるられろたてましす]|[^、,，。．.!！?？…「」『』：:；;\s]{1,16}(?:に|へ|まで|を|から)(?:[着向帰戻到入発通渡経乗越過泊飛]|行(?!き先)|出(?![発发][一-龯々])|つ[いく]|むか|かえ|い[くっ]))"
     rf"|ち[ゃま]|と[いくかけこき])|て{_GODAN_E_END}|とう)"
 )
 _JOURNEY = re.compile(r"[^、,，。．.!！?？…「」『』：:；;\r\n]{0,32}?(?:(?:向か|[帰归戻回渡走]|立ち寄|のぼ|もど|かえ|むか)[っいらりるれろ]|[行着][かきくけこいっ]|移[動动]|出[発发]|到着|[帰归][宅国京省]|移[転转]|宿泊|[一二三四五六七八九十何連0-9０-９]泊|乗[換りっ]|[経经]由|通[過过]|合流|再会|旅立|引っ越|出かけ|過ご|歩[きいく]|たどり着|辿り着)")
@@ -165,7 +165,9 @@ _SCHEDULE_QUESTION = re.compile(r"(?:(?:本当|ほんと(?:う)?)(?:に)?|どう
 _DEPARTURE_QUERY = re.compile(r"(?:(?:次|出[発发])は|だいたい|大体|いったい|具体的に(?:は)?|正確には|つまり|朝|午[前後后]|夜)*(?:何(?:[時时](?![間间])(?:何分|半|台)?|日|月(?:何日)?|曜(?:日)?|分)|いつ(?!も|か))(?:ごろ|ころ|[頃顷]|[くぐ]らい|位|あたり|辺り|前[後后]|すぎ|過ぎ)?(?:から|の|に|には|に[駅驿]を)?(?:出[発发]|[発发](?:[車车進进つ]|ちま[すしせ])?|[出で](?:[るた]|ま[すしせ]))(?=$|[のんはをにがでだなすしさせそかとよねもら]|[予预]定|[時时]刻)")
 # 何時発の列車に乗った asks about another ride. In 何時に出るか
 # 時刻表で確認した, the particle marks the means of checking the time.
-_INDIRECT_TIME = re.compile(r"(?:する|した|している)?(?:なの|の|んだ|んです)?か(?=$|[^ぁ-ゖ]|を|どうか|はっきり|がわ|わか|すぐ)")
+_INDIRECT_TIME = re.compile(r"(?:する|した|している)?(?:なの|の|んだ|んです)?か")
+_KANA_SERVICE = re.compile(r"(?:する|した|している)?の?か[ぁ-ゖ]+(?:[0-9０-９]*[号號])?(?:の[一-龯々ァ-ヺーA-Za-z 　]+)?\Z")
+_TIME_CHECK = re.compile(r"(?:[確确][認认]|[調调]べ|[確确]かめ|[聞闻訊]い|[問问]い合|[検检]索|チェック|しらべ|たしかめ|きいて|かくにん)")
 _RIDE_NAME = re.compile(r"(?:「[^、,，。．.!！?？…「」『』：:；;\r\n]+」|『[^、,，。．.!！?？…「」『』：:；;\r\n]+』)(?=[号號のにをでへ行0-9０-９])")
 _RIDE_CASE = re.compile(r"(?:に|を|へ|で(?!す|し[たょ])|から|まで)")
 _RIDE_ACTION = re.compile(r"(?:[乗乘の][っりるられろ換]|[帰归戻渡走][っりるられろ]|向か|降り|[行着][かきくけこいっ]|[来來][たるてま]|かえ[っりるられろ]|もど|むか[いうえっ]|[いゆ][くっ]|おり|[間间]に合|移[動动]|到着|出[発发]|[乗乘][車车船]|搭[乗乘]|[選选][ぶびばべん]|(?:[予预][約约]|利用)[しすさで]|使[っういわ]|取[っりるられ]|待[ちつったて]|[買买][っいうわ]|逃[しすさ]|[見见]送|出かけ|出掛|[乗乘][継继换]|[見见]逃|駆け込|飛び乗|(?:つか|捕)まえ|[確确]保|手配|[购購]入|キャンセル)")
@@ -173,7 +175,8 @@ _REPORT_PAUSE = re.compile(r"[、,， \t　]*")
 _REPORT_END = re.compile(r"[、,，。．.!！?？…「」『』：:；;\r\n]|翌日[発发]って")
 # Match whole reporting terms in either position. 案内された can
 # introduce a timetable label, whereas 案内所 can be a destination.
-_SCHEDULE_REPORT = re.compile(r"(?:(?<!を)(?:[聞闻](?:[いかきくけ]|こ(?=う))|[書书][いかきくけこ]|[言云][っういえわ]|[伝传]え|(?<![見见み])知[っらるり])(?![一-龯々ァ-ヺー]|ず|ぬ|な(?:い|かった)(?:で|まま|[ 　]*[一-龯々ァ-ヺA-Za-z]|まち|ひと|ところ|みち|ばしょ)|な(?:くて|がら)|あ[いうっ])|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內]|通知|(?<!から)[連连][絡络])(?=済|$|[^一-龯々ァ-ヺー])|[連连][絡络](?=が|を(?:受|貰|もら)|は(?:来|届))|[決决]ま)")
+# 知らせ can be a noun. A notice can arrive, or merely cause surprise.
+_SCHEDULE_REPORT = re.compile(r"(?:(?<!を)(?:[聞闻](?:[いかきくけ]|こ(?=う))|[書书][いかきくけこ]|[言云][っういえわ]|[伝传]え|(?<![見见み])知(?:[っるり]|ら(?!せ)|らせ(?=[たてるなずぬらよれろま]|し[たてま]|す[るれ])))(?![一-龯々ァ-ヺー]|ず|ぬ|な(?:い|かった)(?:で|まま|[ 　]*[一-龯々ァ-ヺA-Za-z]|まち|ひと|ところ|みち|ばしょ)|な(?:くて|がら)|あ[いうっ])|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內]|通知|(?<!から)[連连][絡络])(?=済|$|[すしせさ]|で[きす]|だ[っよね]|を(?:し|す|受))|(?:知らせ|通知|[連连][絡络]|案[内內]|[説说]明)(?=(?:が|は|も)[^がはを]*?(?:[届来][いくたてるまな]|出[たてる]|入[っりる]|あ[っるり])|を[^がはを]*?(?:受け|貰|もら|聞|頂|いただ)|によ(?:る|れば|って))|[決决]ま)")
 _JOURNEY_ACTION = re.compile(r"[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[をでへに]|から|まで)[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[たてだるうくすぐつぶむぬ]|ま[すしせ]|な[いくかけ])")
 _DEPARTURE_POINT = re.compile(r"(を|から)(?:[、,， \t　]*(?:ようやく|やっと|いよいよ|ついに|とうとう|なんとか|どうにか(?:こうにか)?|どうしても|もう|つい|やむなく|すぐ(?:に)?|さっそく|さすがに|いったん|いちど|しぶしぶ|ひっそり(?:と)?|こっそり(?:と)?|けっきょく|やはり|やっぱり|(?:あわ|慌)てて|急いで|思い切って|人知れず|(?:[一-龯々]{1,5}|ひとり|ふたり|みんな)で|[ぁ-ゖ]{1,7}(?:かに|しく|っと)|[予预]定(?:通り|どおり)に?|[予预]定より(?:早|遅|迟)く|(?:(?![をはが]|[いしっん][たで]|たら|てから)[ぁ-ゖ]){0,10}[一-龯々]{1,5}(?:(?![てでをはが]|[っん][たで]|たら|[るたうむくすつ](?:とき|あと|まえ|ため|ころ|ところ|たび))[ぁ-ゖ]){0,7}[くに]|[結结]局|急(?:遽|きょ)|早速|突然|遂に|漸く|何とか|何故か|一旦|[無无]事|当初の[予预]定通り)(?:も|は|こそ|さえ|すら|だけ|まで)?){0,3}[、,， \t　]*翌日\Z")
 
@@ -191,16 +194,16 @@ _INTERVENING_ACTION = re.compile(r"(?:[し見出着れっいきけえめべげ�
 # 駅を利用する人に describes the listener. 書いてある describes
 # the quoted label even when the ticket is then handed over (を渡す).
 _LOCATION_MODIFIER = re.compile(r"(?:[るうすむつ]|[いけしせれめべてね見みっ]た|[んい]だ|ない|なかった|[行書聞開届]く)(?!中(?:で|$))(?=[一-龯々ァ-ヺ]|ひと|かた|つもり|よてい|はず|とき|ところ|こと|もの|ため)")
-_QUOTED_LABEL = re.compile(r"(?:[明は]っきり(?:と)?|ちゃんと|きちんと|大きく|小さく|ここに|そこに|[券紙票]面に|チケットに|(?:[*][*])?ticket(?:[*][*])? *に|まだ|もう)*(?:[書书]い[たて]|[書书]かれ|かいてあ|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內])(?=済|$|[^一-龯々ァ-ヺー])|[言云][っういえわ](?![一-龯々ァ-ヺー]|ず|な(?:い(?:で|まま)|くて|がら))|いう(?:こと|意味|[一-龯々])|どういう(?:意味|こと)|[聞闻]い[たて]|[伝传]え)")
+_QUOTED_LABEL = re.compile(r"(?:[明は]っきり(?:と)?|ちゃんと|きちんと|大きく|小さく|ここに|そこに|[券紙票]面に|チケットに|(?:[*][*])?ticket(?:[*][*])? *に|まだ|もう)*(?:[書书]い[たて]|[書书]かれ|かいてあ|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內])(?=済|$|[すしせさ]|で[きす]|だ[っよね]|を(?:し|す|受))|[言云][っういえわ](?![一-龯々ァ-ヺー]|ず|な(?:い(?:で|まま)|くて|がら))|いう(?:こと|意味|[一-龯々])|どういう(?:意味|こと)|[聞闻]い[たて]|[伝传]え)")
 
 
 # An explicit origin can introduce a later question or a letter. Check
 # which noun the reporting verb takes, in either order (道を駅員に聞く,
 # 駅員に道を聞く). A printed timetable on a ticket is still a quotation.
-_REPORT_VERB = re.compile(r"(?:[聞闻](?:[いかきくけ]|こ(?=う))|[書书][いかきくけこ]|[伝传]え|[言云][っういえわ]|知[らっるり]|[報报]告|通知|[説说]明|案[内內]|[連连][絡络]|[記记][載载]|明[記记示]|印刷|表[示記记])")
+_REPORT_VERB = re.compile(r"(?:[聞闻](?:[いかきくけ]|こ(?=う))|[書书][いかきくけこ]|[伝传]え|[言云][っういえわ]|知(?:[っるり]|ら(?!せ)|らせ(?=[たてるなずぬらよれろま]|し[たてま]|す[るれ]))|知らせ|[報报]告|通知|[説说]明|案[内內]|[連连][絡络]|[記记][載载]|明[記记示]|印刷|表[示記记])")
 # An inflected verb or a stem + の can modify a later argument
 # (書き直した手紙を, 書きかけの手紙を). Preserve quoted labels on tickets.
-_REPORT_MODIFIER = re.compile(r"(?:(?:[書书聞闻](?=[いかきくけこ])|[言云](?=[っういえわ])|[伝传](?=え))(?:[きけえいわ][一-龯々]{1,2})?|(?:[説说]明|案[内內]|印刷|通知)(?=[しさす]))[ぁ-ゖ]*[たるいうくだすむぶつぬの](?!(?:[紙纸票券札]|切符|[記记][載载]|[時时]刻表|[予预]定表|チケット| *ticket(?![A-Za-z])|こと[がはも]?(?:あ[るりっ]|な[いくか])))(?:[一-龯々ァ-ヺ]|[ 　]*[A-Za-z]|こと|もの|ところ|とおり|はなし)")
+_REPORT_MODIFIER = re.compile(r"(?:(?:[書书聞闻](?!こえ)(?=[いかきくけこ])|[言云](?=[っういえわ])|[伝传](?=え))(?:[きけえいわ][一-龯々]{1,2})?|(?:[説说]明|案[内內]|印刷|通知)(?=[しさす]))[ぁ-ゖ]*[たるいうくだすむぶつぬの](?!(?:[紙纸票券札]|切符|[記记][載载]|[時时]刻表|[予预]定表|チケット| *ticket(?![A-Za-z])|こと[がはも]?(?:あ[るりっ]|な[いくか])))(?:[一-龯々ァ-ヺ]|[ 　]*[A-Za-z]|こと|もの|ところ|とおり|はなし)")
 _MODIFIED_ARGUMENT = re.compile(r"(?:を|で|に|へ|が|から).")
 # The message or subject of a later report can be explicit, as in
 # 入院したと聞いた, 入院の知らせ or 仕事が決まった.
@@ -211,12 +214,15 @@ _REPORT_TIME = re.compile(r"[たるいうくだすむぶつぬ]と(?:き(?!ち�
 _CONSULTATION = re.compile(r"(?:[見见み]る|[読读よ]む|[聞闻き]く|[調调]べる|[確确][認认]する|[問问]い合わ(?:せる|す)|[検检]索する|[予预][約约]する|[開开]く|[尋寻]ねる|[見见]直す|[読读]み返す|(?:チェック|[Cc]heck *)する)と\Z")
 _RESPONSE = re.compile(r"(?:そう|その(?:よう|通り|とおり))")
 _OBSERVATION = re.compile(r"(?:知[っりる]|知らされ|[書书](?:いてあ|かれ)|[記记][載载]|明[記记示]|印刷|表[示記记]|(?:[説说]明|案[内內]|通知)され|[言云]われ|[伝传]えられ|教えられ)")
-_INSCRIPTION = re.compile(r"[書书](?:いて(?:ある|あった|ありま[すし])|かれて(?:いる|いた|る|た|いま[すし]|お[りっ]))(?!住所|名前|(?:[電电][話话])?番[号號])")
+_WRITTEN_CONTENT = re.compile(r"(?:[がを]|[一-龯々ァ-ヺーA-Za-z][ 　]*も)(?:[ぁ-ゖ]+[くりと]|[一-龯々]+に)?\Z")
+_WRITING_SURFACE = re.compile(r"[一-龯々ァ-ヺーA-Za-z][ 　]*に[はも]?(?:[ぁ-ゖ]+[くりと]|[一-龯々]+に)?\Z")
+_WRITTEN_NOUN = re.compile(r"(?:[一-龯々ァ-ヺー]|[ 　]*[A-Za-z]|みち|ところ|もの|こと|お店).*?(?:を|に|へ|で|が|から|まで).")
+_INSCRIPTION = re.compile(r"([書书](?:いて(?:ある|あった|ありま[すし])|かれて(?:いる|いた|る|た|いま[すし]|お[りっ]))(?!住所|名前|(?:[電电][話话])?番[号號]))|[書书](?:いた|かれた)|(?:[記记][載载]|明[記记示]|印刷|表[示記记])(?:し|され)(?:た|て(?:い[るた]|あ[るっ]た?))")
 _HEARING = re.compile(r"[聞闻]こえ")
 _SPOKEN_NOTICE = re.compile(r"(?:アナウンス|[Aa]nnouncement *|放送|(?:[駅驿]|[発发][車车]|[車车][内內])案[内內])[がはも]")
-_SOUND_SUBJECT = re.compile(r"[^にでへ](?:が|は(?!っきり)|(?<!て)も)")
+_SOUND_SUBJECT = re.compile(r"(?:.が|(?:[声聲音歌曲笛鐘鈴]|こえ|おと|さえずり|鳴き声|メロディー|サイレン|音[楽乐]|[Mm]usic *)(?:だけ)?[はも])")
 _REPORT_SOURCE = re.compile(r"(?:通知|[報报]告(?:[書书])?|[連连][絡络]|知らせ)(?:には?|では?|から|によ(?:る|れば|って)|を(?:[読读]ん|見て|[確确][認认]して|チェックして)|を(?:[聞闻]いて|受けて)(?:初めて|ようやく|やっと)?(?:知|分か|わか|気[付づ]))")
-_REPORT_CONTENT = re.compile(r"(?<!から)(?<!まで)の(?:知らせ|[連连][絡络]|通知|[報报]告)(?:が(?:届|来|あ[るっ]|入|あった)|を(?:受け|貰|もら|得|聞|知))|[がはも](?:ようやく|やっと|正式に|無事に|ついに)?[決决]ま")
+_REPORT_CONTENT = re.compile(r"(?<!から)(?<!まで)の(?:知らせ|[連连][絡络]|通知|[報报]告)(?:が(?:届|来|あ[るっ]|入|あった)|を(?:受け|貰|もら|得|聞|知))|[がはも](?:ようやく|やっと|正式に|無事に|ついに)?[決决]ま|(?:知らせ|[連连][絡络]|通知)を(?:受け|聞い)て(?:すぐ(?:に)?|慌てて|急いで)?引き[返戻]")
 
 
 def _independent_report(tail: str) -> bool:
@@ -228,7 +234,15 @@ def _independent_report(tail: str) -> bool:
     # a separate quote supplies its content first (入院したと書いてある).
     inscription = _INSCRIPTION.search(content)
     if inscription and (not quote or inscription.start() < quote.start()):
-        return False
+        # 住所が書いてあるメモ names the content first. 地図に書いて
+        # ある道を進む gives the surface first and the content after it.
+        before = content[:inscription.start()]
+        if (not _RESPONSE.search(before) and _WRITTEN_NOUN.match(content, inscription.end())
+                and (_WRITTEN_CONTENT.search(before)
+                     or (_WRITING_SURFACE.search(before) and not _REPORT_SOURCE.search(before)))):
+            return True
+        if inscription[1]:
+            return False
     predicate = quote and _REPORT_VERB.search(content, quote.end())
     if quote and predicate:
         # そう言われた after an inquiry refers back to the timetable.
@@ -297,9 +311,15 @@ def _is_departure(text: str, pos: int) -> bool:
             end = _REPORT_END.search(text, name.end())
             rest += "車" + text[name.end():end.start() if end else len(text)]
         case = _RIDE_CASE.search(rest, 1)
-        if (_INDIRECT_TIME.match(rest) or not case
-                or not _RIDE_ACTION.search(rest, case.end())):
+        action = case and _RIDE_ACTION.search(rest, case.end())
+        if not case or not action:
             return False
+        if _INDIRECT_TIME.match(rest):
+            # Only a name like かがやき can use this か as part of the
+            # noun. Adverbs after interrogative か belong to the inquiry.
+            if (not _KANA_SERVICE.match(rest, 0, case.start())
+                    or _TIME_CHECK.search(rest, 0, action.start())):
+                return False
     if leaving and _independent_report(tail):
         return True
     if _QUOTED_LABEL.match(tail):
@@ -317,7 +337,8 @@ def _is_departure(text: str, pos: int) -> bool:
     # 聞こえる is intransitive. A stated sound (鳥の声が聞こえた)
     # supplies its own subject. Otherwise the quoted label can be heard.
     hearing = _HEARING.search(tail)
-    if hearing and (not _SOUND_SUBJECT.search(tail, 0, hearing.start())
+    if hearing and (_RESPONSE.search(tail, 0, hearing.start())
+                    or not _SOUND_SUBJECT.search(tail, 0, hearing.start())
                     or _SPOKEN_NOTICE.search(tail, 0, hearing.start())):
         return False
     return bool(origin or _JOURNEY.match(tail) or _JOURNEY_ACTION.match(tail))

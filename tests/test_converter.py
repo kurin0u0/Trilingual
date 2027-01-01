@@ -558,6 +558,16 @@ class ConverterTests(unittest.TestCase):
                     for spelling in ("時刻", "时刻"):
                         annotated = line.replace("時刻", spelling + "[shíkè]")
                         self.assertEqual(lint(annotated).passed, not native, annotated)
+        for topic in ("社員旅行", "社員旅行は", "海外旅行", "修学旅行"):
+            for script in ("simplified", "shinjitai"):
+                line = topic + "船で行く？それとも飛行機で行く？"
+                opts = ConvertOptions(script=script)
+                result = convert(line, opts)
+                self.assertIn("ふねで", result.spoken)
+                self.assertIn("船で", result.ruby)
+                self.assertTrue(any(s.bucket == "ja" and "ふねで" in s.text for s in to_tts_segments(line, opts)))
+                self.assertTrue(lint(result.ruby).passed, result.ruby)
+                self.assertFalse(lint(result.ruby.replace("船", "船[chuán]")).passed)
         for noun, case, predicate, alias, py in READING_CASES["bare_verbs"]:
             for particle in ("", case):
                 line = noun + particle + predicate

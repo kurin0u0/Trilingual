@@ -780,6 +780,20 @@ test("omitted particles keep nominal and verbal readings distinct", () => {
       }
     }
   }
+  for (const topic of ["社員旅行", "社員旅行は", "海外旅行", "修学旅行"]) {
+    for (const script of ["simplified", "shinjitai"]) {
+      ui.optScript.value = script;
+      ui.inputJa.set(topic + "船で行く？それとも飛行機で行く？");
+      const marked = ui.richOutput.innerHTML.replaceAll("<rt>", "[").replaceAll("</rt>", "]").replace(/<[^>]+>/g, "");
+      assert.ok(marked.includes("船で"), marked);
+      assert.ok(ui.spokenOutput.textContent.includes("ふねで"));
+      assert.ok(ui.ssmlOutput.textContent.includes("ふねで"));
+      ui.lintInput.set(marked);
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/, marked);
+      ui.lintInput.set(marked.replace("船", "船[chuán]"));
+      assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+    }
+  }
   for (const [noun, particle, verb, alias, py] of readingCases.bare_verbs) {
     for (const part of ["", particle]) {
       for (const script of ["simplified", "shinjitai"]) {

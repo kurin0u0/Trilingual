@@ -242,6 +242,7 @@
     {"surface": "店", "reading": "みせ", "kind": "kun_single", "note": "Kun'yomi; shop"},
     {"surface": "町", "reading": "まち", "kind": "kun_single", "note": "Kun'yomi; town"},
     {"surface": "国", "reading": "くに", "kind": "kun_single", "note": "Kun'yomi; country"},
+    {"surface": "船", "reading": "ふね", "kind": "kun_single", "note": "Standalone boat, as in 船で行く"},
     {"surface": "車", "reading": "くるま", "kind": "kun_single", "note": "Kun'yomi; car"},
     {"surface": "紙", "reading": "かみ", "kind": "kun_single", "note": "Kun'yomi; paper"},
     {"surface": "鍵", "reading": "かぎ", "kind": "kun_single", "note": "Kun'yomi; key"},

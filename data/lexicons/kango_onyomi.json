@@ -3072,6 +3072,34 @@
       "pos": "noun"
     },
     {
+      "surface": "長時間",
+      "reading": "ちょうじかん",
+      "zh_simp": "长时间",
+      "pinyin": "chángshíjiān",
+      "pos": "noun"
+    },
+    {
+      "surface": "長期間",
+      "reading": "ちょうきかん",
+      "zh_simp": "长期间",
+      "pinyin": "chángqījiān",
+      "pos": "noun"
+    },
+    {
+      "surface": "長距離",
+      "reading": "ちょうきょり",
+      "zh_simp": "长距离",
+      "pinyin": "chángjùlí",
+      "pos": "noun"
+    },
+    {
+      "surface": "長所",
+      "reading": "ちょうしょ",
+      "zh_simp": "长所",
+      "pinyin": "chángsuǒ",
+      "pos": "noun"
+    },
+    {
       "surface": "翌日",
       "reading": "よくじつ",
       "zh_simp": "翌日",

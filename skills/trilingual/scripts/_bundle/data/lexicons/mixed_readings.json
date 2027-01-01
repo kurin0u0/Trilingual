@@ -13,6 +13,16 @@
       "note": "Yutō-yomi (ba + sho): place"
     },
     {
+      "surface": "長年",
+      "reading": "ながねん",
+      "pattern": "kun+on",
+      "parts": [
+        {"surface": "長", "reading": "なが", "type": "kun", "zh_simp": "长", "pinyin": "cháng"},
+        {"surface": "年", "reading": "ねん", "type": "on", "zh_simp": "年", "pinyin": "nián"}
+      ],
+      "note": "Many years, as in 長年勤めた"
+    },
+    {
       "surface": "番組",
       "reading": "ばんぐみ",
       "pattern": "on+kun",

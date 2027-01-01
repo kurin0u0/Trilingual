@@ -3121,6 +3121,20 @@
       "pos": "noun"
     },
     {
+      "surface": "時刻",
+      "reading": "じこく",
+      "zh_simp": "时刻",
+      "pinyin": "shíkè",
+      "pos": "noun"
+    },
+    {
+      "surface": "時刻表",
+      "reading": "じこくひょう",
+      "zh_simp": "时刻表",
+      "pinyin": "shíkèbiǎo",
+      "pos": "noun"
+    },
+    {
       "surface": "翌日",
       "reading": "よくじつ",
       "zh_simp": "翌日",

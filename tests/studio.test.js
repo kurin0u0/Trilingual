@@ -760,6 +760,26 @@ test("productive compounds keep the last reading in the same voice", () => {
 test("omitted particles keep nominal and verbal readings distinct", () => {
   const ui = studio();
   ui.optRuby.checked = true;
+  for (const [noun, particle, verb, alias, py] of readingCases.bare_verbs) {
+    for (const part of ["", particle]) {
+      for (const script of ["simplified", "shinjitai"]) {
+        const line = noun + part + verb;
+        ui.optScript.value = script;
+        ui.inputJa.set(line);
+        const marked = ui.richOutput.innerHTML.replaceAll("<rt>", "[").replaceAll("</rt>", "]").replace(/<[^>]+>/g, "");
+        assert.ok(marked.endsWith(part + verb), marked);
+        assert.ok(ui.spokenOutput.textContent.includes(part + verb.slice(0, 2)), line);
+        assert.ok(ui.ssmlOutput.textContent.includes('ja-JP">' + part + verb.slice(0, 2)), line);
+        ui.lintInput.set(marked);
+        assert.match(ui.lintScoreBox.innerHTML, /^PASS/, marked);
+        for (const stem of [verb[0], alias]) {
+          ui.lintInput.set(marked.slice(0, -verb.length) + stem + "[" + py + "]" + verb.slice(1));
+          assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/, line);
+        }
+      }
+    }
+  }
+  ui.optScript.value = "simplified";
   for (const [line, spoken, ruby] of readingCases.boundaries) {
     ui.inputJa.set(line);
     assert.ok(ui.spokenOutput.textContent.includes(spoken), line);
@@ -794,7 +814,8 @@ test("distinguish an explicit departure point from a quoted timetable", () => {
       assert.ok(ui.spokenOutput.textContent.includes(verb ? "yìrì たって" : "yìrìfā って"), line);
       const marked = ui.richOutput.innerHTML.replaceAll("<rt>", "[").replaceAll("</rt>", "]").replace(/<[^>]+>/g, "");
       assert.ok(marked.includes(verb ? "翌日[yìrì]発って" : noun + "[yìrìfā]って"), line);
-      assert.ok(ui.ssmlOutput.textContent.includes('zh-CN">' + (verb ? "翌日" : "翌日发") + "</lang>"), line);
+      const prefix = line.includes("結局翌日") ? "结局" : "";
+      assert.ok(ui.ssmlOutput.textContent.includes('zh-CN">' + prefix + (verb ? "翌日" : "翌日发") + "</lang>"), line);
       assert.ok(ui.ssmlOutput.textContent.includes('ja-JP">' + (verb ? "たって" : "って")), line);
       ui.lintInput.set(marked);
       assert.match(ui.lintScoreBox.innerHTML, /^PASS/, line);

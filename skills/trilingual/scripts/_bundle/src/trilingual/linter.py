@@ -8,7 +8,7 @@ from collections.abc import Collection, Iterator
 from .lexicon import Lexicon, get_default_lexicon
 from .models import ConvertOptions, LintIssue, LintReport, Stratum
 from .segmenter import (
-    COMPOUND_BOUNDARY_RE, KATA_RUN_RE, MEAL_VERB_RE, REVIEW_PREDICATE_RE, REVIEW_PREDICATE_STEMS,
+    COMPOUND_BOUNDARY_RE, KATA_RUN_RE, MEAL_VERB_RE, NATIVE_ACTION_RE, REVIEW_PREDICATE_RE, REVIEW_PREDICATE_STEMS,
     compound_continuation, extended_kango, has_s_verb_ending, make_mixed_token, segment, segment_katakana,
 )
 
@@ -140,9 +140,10 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
                 on_readings[end - 1] = token.pinyin
             elif token.surface.endswith("方") and token.reading_ja.endswith("かた"):
                 method_suffixes.add(end - 1)
-            elif (token.stratum == Stratum.JA_KUN and token.reading_ja
-                  and (token.surface in REVIEW_PREDICATE_STEMS or token.surface in ("力", "位", "見"))):
-                native_stems[end] = token
+            elif token.stratum == Stratum.JA_KUN and len(token.surface) == 1:
+                if ((token.reading_ja and (token.surface in REVIEW_PREDICATE_STEMS or token.surface in ("力", "位", "見")))
+                        or NATIVE_ACTION_RE.match(reading_text, end - 1)):
+                    native_stems[end] = token
             elif token.subtokens:
                 suffix = token.subtokens[-1]
                 if suffix.surface in ("人", "人数") and suffix.pinyin:
@@ -186,7 +187,7 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
             issues.append(LintIssue(
                 code="WRONG_JUKUJIKUN_PINYIN", severity="error", span=m.group(0),
                 message=f"'{stem.surface}' takes a native Japanese reading here.",
-                suggestion=f"Keep '{stem.surface}' in Japanese ({stem.reading_ja}).",
+                suggestion=f"Keep '{stem.surface}' in Japanese" + (f" ({stem.reading_ja})." if stem.reading_ja else "."),
             ))
             continue
         suffix = recipients.get(word_end)

@@ -540,6 +540,22 @@ class ConverterTests(unittest.TestCase):
             self.assertTrue(lint(convert(line).ruby).passed, line)
 
     def test_boundaries_without_particles(self) -> None:
+        for noun, case, predicate, alias, py in READING_CASES["bare_verbs"]:
+            for particle in ("", case):
+                line = noun + particle + predicate
+                for script in ("simplified", "shinjitai"):
+                    with self.subTest(line=line, script=script):
+                        opts = ConvertOptions(script=script)
+                        result = convert(line, opts)
+                        self.assertIn(particle + predicate, result.natural)
+                        self.assertIn(particle + predicate, result.ruby)
+                        self.assertIn(particle + predicate[:2], result.spoken)
+                        self.assertTrue(any(s.bucket == "ja" and s.text.startswith(particle + predicate[:2])
+                                            for s in to_tts_segments(line, opts)))
+                        self.assertTrue(lint(result.ruby).passed, result.ruby)
+                        for stem in (predicate[0], alias):
+                            bad = result.ruby.removesuffix(predicate) + f"{stem}[{py}]" + predicate[1:]
+                            self.assertFalse(lint(bad).passed, bad)
         for line, spoken, ruby in READING_CASES["boundaries"]:
             with self.subTest(line=line):
                 result = convert(line)
@@ -567,7 +583,9 @@ class ConverterTests(unittest.TestCase):
                     self.assertIn("翌日[yìrì]発って" if verb else noun + "[yìrìfā]って", result.ruby)
                     parts = [(s.bucket, s.text) for s in to_tts_segments(line, opts)]
                     # Mandarin TTS always receives simplified text, independent of display.
-                    self.assertIn(("zh", "翌日" if verb else "翌日发"), parts)
+                    # Adjacent Mandarin words share one voice segment.
+                    prefix = "结局" if "結局翌日" in line else ""
+                    self.assertIn(("zh", prefix + ("翌日" if verb else "翌日发")), parts)
                     self.assertTrue(any(b == "ja" and v.startswith("たって" if verb else "って") for b, v in parts))
                     annotated = result.ruby.replace("翌日[yìrì]発", noun + "[yìrìfā]")
                     self.assertEqual(lint(annotated).passed, not verb, annotated)

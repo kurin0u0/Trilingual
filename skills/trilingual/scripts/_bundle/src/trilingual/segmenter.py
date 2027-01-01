@@ -62,9 +62,10 @@ def _long_continuation(tails: tuple[str, ...]) -> re.Pattern[str]:
     if not tails:
         return re.compile(_LONG_FORMS)
     nouns = "|".join(re.escape(tail) for tail in tails)
-    # Do not take が inside 生きがい, or の and や in 押しのけて and 押しやすい, as particles.
+    # Prefer the complete word 生きがい unless が starts a phrase such as
+    # がいちばん. The の and や in 押しのけて and 押しやすい also belong inside a word.
     return re.compile(
-        rf"(?:{_LONG_FORMS}|(?!生きがい(?=$|[^ぁ-ゖ]|[はがをにのもでだとへや]|か(?:[もなら]|$|[^ぁ-ゖ])|って|らし|みたい|な[のんらど]|しか|さえ|こそ|じゃ|より|まで))(?!押し(?:(?:にく|やす)い|に(?:弱|よわ)|が(?:強|つよ)|の一手|も押され|[ 　]*(?:[*][*])?button\b|のけ(?=$|[^ぁ-ゖ]|[てたるらろずぬよ]|ま[すしせ]|な[いくかけがさ]|させ|れば|ち[ゃま])|や[らりるれろっ]|のば[さしすせそ]|の[びせ][たてる]|わけ[たてる]|もど[さしすせそ]|はじ[めま]|とお[さしすせそ]))"
+        rf"(?:{_LONG_FORMS}|(?!生きがい(?!い|ち(?:ばん|番)|かに|けな|つ(?:も|か|まで|から)|ま(?:も|は|まで)|や(?:だ|な|に|で)))(?!押し(?:(?:にく|やす)い|に(?:弱|よわ)|が(?:強|つよ)|の一手|も押され|[ 　]*(?:[*][*])?button\b|のけ(?=$|[^ぁ-ゖ]|[てたるらろずぬよ]|ま[すしせ]|な[いくかけがさ]|させ|れば|ち[ゃま])|や[らりるれろっ]|のば[さしすせそ]|の[びせ][たてる]|わけ[たてる]|もど[さしすせそ]|はじ[めま]|とお[さしすせそ]))"
         rf"(?:{nouns})(?!{_DIFFICULTY}|がち(?![ゃゅょい])|{_COMPOUND_VERB}){_LONG_NOUN_END})"
     )
 
@@ -161,7 +162,7 @@ _JOURNEY = re.compile(r"[^、,，。．.!！?？…「」『』：:；;\r\n]{0,3
 _SCHEDULE_QUESTION = re.compile(r"(?:(?:本当|ほんと(?:う)?)(?:に)?|どういう(?:こと|意味)|いうこと)(?:です|な(?:の|んです)|だ|じゃない)?[かなのねよっー〜～]*(?=$|[。．.!！?？…」』])")
 # Match whole reporting terms in either position. 案内された can
 # introduce a timetable label, whereas 案内所 can be a destination.
-_SCHEDULE_REPORT = re.compile(r"(?:どう(?!いうわけか|しても|にか|やら)|どこ|どんな|(?:次は)?いつ|なに|何(?![時时][間间]|[日度年回分週ヶか月里町駅軒]も)|(?:いう)?(?:こと|意味)|(?:[^、,，。．.!！?？…「」『』：:；;\r\n]{0,14}?(?:[聞闻]|(?<!を)書[いかきくけこ]|[言云][っういえわ]|[伝传]え|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內])(?=済|$|[^一-龯々ァ-ヺー])|(?<!から)[連连][絡络]|[連连][絡络](?=が|を(?:受|貰|もら)|は(?:来|届))|通知|知[っらるり]|[決决]ま)))")
+_SCHEDULE_REPORT = re.compile(r"(?:どう(?!いうわけか|しても|にか|やら)|どこ|どんな|(?:次は)?いつ|なに|何(?![時时][間间]|[日度年回分週ヶか月里町駅軒]も)|(?:いう)?(?:こと|意味)|(?:[^、,，。．.!！?？…「」『』：:；;\r\n]{0,14}?(?:(?<!を)(?:[聞闻][いかきくけこえ]|書[いかきくけこ]|[言云][っういえわ]|[伝传]え|知[っらるり])|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內]|通知|(?<!から)[連连][絡络])(?=済|$|[^一-龯々ァ-ヺー])|[連连][絡络](?=が|を(?:受|貰|もら)|は(?:来|届))|[決决]ま)))")
 _JOURNEY_ACTION = re.compile(r"[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[をでへに]|から|まで)[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[たてだるうくすぐつぶむぬ]|ま[すしせ]|な[いくかけ])")
 _DEPARTURE_POINT = re.compile(r"(を|から)(?:[、,， \t　]*(?:ようやく|やっと|いよいよ|ついに|とうとう|なんとか|どうにか(?:こうにか)?|どうしても|もう|つい|やむなく|すぐ(?:に)?|さっそく|さすがに|いったん|いちど|しぶしぶ|ひっそり(?:と)?|こっそり(?:と)?|けっきょく|やはり|やっぱり|(?:あわ|慌)てて|急いで|思い切って|人知れず|(?:[一-龯々]{1,5}|ひとり|ふたり|みんな)で|[ぁ-ゖ]{1,7}(?:かに|しく|っと)|[予预]定(?:通り|どおり)に?|[予预]定より(?:早|遅|迟)く|(?:(?![をはが]|[いしっん][たで]|たら|てから)[ぁ-ゖ]){0,10}[一-龯々]{1,5}(?:(?![てでをはが]|[っん][たで]|たら|[るたうむくすつ](?:とき|あと|まえ|ため|ころ|ところ|たび))[ぁ-ゖ]){0,7}[くに]|[結结]局|急(?:遽|きょ)|早速|突然|遂に|漸く|何とか|何故か|一旦|[無无]事|当初の[予预]定通り)(?:も|は|こそ|さえ|すら|だけ|まで)?){0,3}[、,， \t　]*翌日\Z")
 
@@ -171,7 +172,7 @@ _DEPARTURE_POINT = re.compile(r"(を|から)(?:[、,， \t　]*(?:ようやく|�
 _LOCATION_OBJECT = re.compile(r"(?:[家宅宿館馆駅驿港寮国町村市県县街京都府区阪里校島岛荘庄]|ホテル|アパート|マンション|キャンプ場|ふるさと|故[郷乡]|[現现]地|滞在先|[職职][場场]|空港ビル|会社|会[場场]|基地|(?:[*][*])?(?:hotel|apartment|condominium)(?:[*][*])?)[ 　]*(を|から)([^を。．.!！?？…「」『』：:；;\r\n]{0,30})翌日\Z")
 # A place marked by から can also be the source of a timetable report.
 # Distinguish contacting someone after leaving from 連絡が来た.
-_AFTER_LEAVING = re.compile(r"[^、,，。．.!！?？…「」『』：:；;\r\n]{0,24}?(?:(?:[連连][絡络]|通知)(?:し|す[るれ]|せず|を(?:入れ|取|と[っりる]|し))|(?:手紙|日[記记]|[報报]告[書书]?)を[書书][いかきくけこ])")
+_AFTER_LEAVING = re.compile(r"[^、,，。．.!！?？…「」『』：:；;\r\n]{0,24}?(?:(?:[連连][絡络]|通知)(?:し|す[るれ]|せず|を(?:入れ|取|と[っりる]|し)|[一-龯々ァ-ヺー]{1,10}を)|(?:手紙|日[記记]|[報报]告[書书]?)を[書书][いかきくけこ])")
 _MANNER_END = re.compile(r"(?:[にくでとず]|ながら|[のるいた]中|通り|どおり|まま|きり|きょう|今日|今朝|早朝)(?:も|は|さえ|すら|だけ|こそ|まで)?[、,， \t　]*\Z")
 _INTERVENING_ACTION = re.compile(r"(?:[し見出着れっいきけえめべげね][たて](?!も)|ん[だで]|てから|たら|(?:[るうすむくつた]|ない)(?:前|[後后]|[時时]|まえ|あと|とき|ため|とこ|ころ|たび|まで|の[にで]|から|わけ|[予预]定)|[でて]すぐ|終わ(?:り|っ))")
 
@@ -785,6 +786,9 @@ def _help_is_reported(text: str, start: int) -> bool:
 # とおり. Keep the next word intact in 言われた通り + 道具, including
 # compounds handled by character fallback rather than the word table.
 _DORI_PREFIX = re.compile(r"(?:いつも|[予预][定想告報报]|[計计]画|[約约]束|[時时][間间]|指示|[説说]明|希望|命令|依[頼赖]|案[内內]|想像|[报報]告|[発发]表|注文|見本|[记記][載载])\Z")
+# An adjacent loan does not by itself turn a path or a shower into
+# a suffix. A plan or instruction can license the suffix before 道 alone.
+_DORI_LOAN = re.compile(r"(?:スケジュール|マニュアル|タイムテーブル|プラン|ガイド|シナリオ|ルール|レシピ)\Z")
 _TORI_HEADS = ("通り", "通り道", "通りみち", "通り名", "通り雨")
 
 
@@ -814,10 +818,14 @@ def _tori_precedes_noun(text: str, start: int, lex: Lexicon) -> bool:
 _PASSAGE = re.compile(r"(?:ゃ|(?:さえ|すら|は|も|こそ)(?:す(?:る|れ|りゃ)|し(?:[たて]|な[いくかけ]|ま[すせし]|よう|ろ)|せ[ずぬん])|[過す]ぎ|[抜ぬ]け|[越こ][さしすせそ]|[掛かが]か[らりるれろっ]|すがり|[掛か]け)")
 
 
+def _passage_follows(text: str, end: int) -> bool:
+    return bool(_PASSAGE.match(text, end) or _GODAN_CONTINUATION.match(text, end))
+
+
 def _person_verb_follows(word: str, text: str, end: int) -> bool:
     """Distinguish 人 + 助けて from the voiced noun 人助け after any prefix."""
     if word == "人通り":
-        return bool(_PASSAGE.match(text, end) or _GODAN_CONTINUATION.match(text, end))
+        return _passage_follows(text, end)
     if word == "人助け" and _AMBIGUOUS_HELP_END.match(text, end):
         start = end - len(word)
         if (text.endswith(_RECIPIENT_WORDS, 0, start + 1)
@@ -1130,11 +1138,21 @@ def extended_kango(text: str, start: int, word: str, lex: Lexicon, opts: Convert
 
 def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) -> Token | None:
     """Longest curated match of at least two characters, including mixed scripts."""
-    if (start > 0 and text.startswith("名", start) and _COUNT_BEFORE_NAME.match(text, start - 1)
-            and (not _KANJI_RE.match(text, start + 1)
-                 or (text.startswith("所", start + 1) and _NOUN_CONTINUATIONS["所"].match(text, start + 2))
-                 or text.startswith(("目標", "目标"), start + 1))):
-        return _make_kango_token("名", {"zh_simp": "名", "pinyin": "míng"}, opts)
+    if start > 0 and text.startswith("名", start) and _COUNT_BEFORE_NAME.match(text, start - 1):
+        # 3名目の方 has an ordinal suffix. 30名目標 starts another word.
+        if (text.startswith("目", start + 1)
+                and (not _KANJI_RE.match(text, start + 2) or text.startswith(("以", "迄"), start + 2))):
+            return make_mixed_token("名目", {
+                "reading": "めいめ", "pattern": "on+kun",
+                "parts": [
+                    {"surface": "名", "type": "on", "reading": "めい", "zh_simp": "名", "pinyin": "míng"},
+                    {"surface": "目", "type": "kun", "reading": "め", "zh_simp": "目", "pinyin": "mù"},
+                ],
+            }, opts)
+        if (not _KANJI_RE.match(text, start + 1)
+                or (text.startswith("所", start + 1) and _NOUN_CONTINUATIONS["所"].match(text, start + 2))
+                or text.startswith(("目標", "目标", "目的"), start + 1)):
+            return _make_kango_token("名", {"zh_simp": "名", "pinyin": "míng"}, opts)
     for length in range(min(lex.max_surface_len, len(text) - start), 1, -1):
         word = text[start : start + length]
         # In 制服部門 or 洋服部分, 部 starts the next word, not a surname.
@@ -1144,14 +1162,19 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
             return Token(surface="雨", stratum=Stratum.JA_KUN, output="雨",
                          reading_ja=lex.jukujikun_kun["雨"]["reading"])
         if word in _TORI_HEADS:
-            voiced = (_DORI_PREFIX.search(text, max(0, start - 3), start)
-                      or (start > 0 and KATA_RUN_RE.match(text, start - 1)))
+            next_noun = _tori_precedes_noun(text, start + 2, lex)
+            nominal_prefix = (_DORI_PREFIX.search(text, max(0, start - 3), start)
+                              or _DORI_LOAN.search(text, max(0, start - 8), start))
+            if word == "通り" and not nominal_prefix and _passage_follows(text, start + 2):
+                return Token(surface=word, stratum=Stratum.JA_KUN, output=word, reading_ja="とおり")
+            voiced = nominal_prefix or (start > 0 and KATA_RUN_RE.match(text, start - 1)
+                                        and (word == "通り" or next_noun))
             after_clause = word == "通り" and start > 0 and text[start - 1] in "たるうのむくすぶぐ"
-            if voiced or after_clause or _tori_precedes_noun(text, start + 2, lex):
+            if voiced or after_clause or next_noun:
                 nominal = start >= 2 and text[start - 1] != "人" and all(_KANJI_RE.match(ch) for ch in text[start - 2:start])
                 return Token(surface="通り", stratum=Stratum.JA_KUN, output="通り",
                              reading_ja="どおり" if voiced or nominal else "とおり")
-        if word == "通り" and not (text.endswith("人", 0, start) and _person_verb_follows("人通り", text, start + length)):
+        if word == "通り":
             continue
         if word == "通り越" and not re.match(r"[さしすせそ]", text[start + length:start + length + 1]):
             continue

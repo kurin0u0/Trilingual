@@ -692,13 +692,13 @@
     const JOURNEY = /^[^、,，。．.!！?？…「」『』：:；;\r\n]{0,32}?(?:(?:向か|[帰归戻回渡走]|立ち寄|のぼ|もど|かえ|むか)[っいらりるれろ]|[行着][かきくけこいっ]|移[動动]|出[発发]|到着|[帰归][宅国京省]|移[転转]|宿泊|[一二三四五六七八九十何連0-9０-９]泊|乗[換りっ]|[経经]由|通[過过]|合流|再会|旅立|引っ越|出かけ|過ご|歩[きいく]|たどり着|辿り着)/;
     const SCHEDULE_QUESTION = /^(?:(?:本当|ほんと(?:う)?)(?:に)?|どういう(?:こと|意味)|いうこと)(?:です|な(?:の|んです)|だ|じゃない)?[かなのねよっー〜～]*(?=$|[。．.!！?？…」』])/;
     // A compound like 案内所 can be a destination rather than a quotation.
-    const SCHEDULE_REPORT = /^(?:どう(?!いうわけか|しても|にか|やら)|どこ|どんな|(?:次は)?いつ|なに|何(?![時时][間间]|[日度年回分週ヶか月里町駅軒]も)|(?:いう)?(?:こと|意味)|(?:[^、,，。．.!！?？…「」『』：:；;\r\n]{0,14}?(?:[聞闻]|(?<!を)書[いかきくけこ]|[言云][っういえわ]|[伝传]え|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內])(?=済|$|[^一-龯々ァ-ヺー])|(?<!から)[連连][絡络]|[連连][絡络](?=が|を(?:受|貰|もら)|は(?:来|届))|通知|知[っらるり]|[決决]ま)))/;
+    const SCHEDULE_REPORT = /^(?:どう(?!いうわけか|しても|にか|やら)|どこ|どんな|(?:次は)?いつ|なに|何(?![時时][間间]|[日度年回分週ヶか月里町駅軒]も)|(?:いう)?(?:こと|意味)|(?:[^、,，。．.!！?？…「」『』：:；;\r\n]{0,14}?(?:(?<!を)(?:[聞闻][いかきくけこえ]|書[いかきくけこ]|[言云][っういえわ]|[伝传]え|知[っらるり])|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內]|通知|(?<!から)[連连][絡络])(?=済|$|[^一-龯々ァ-ヺー])|[連连][絡络](?=が|を(?:受|貰|もら)|は(?:来|届))|[決决]ま)))/;
     const JOURNEY_ACTION = /^[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[をでへに]|から|まで)[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[たてだるうくすぐつぶむぬ]|ま[すしせ]|な[いくかけ])/;
     const DEPARTURE_POINT = /(を|から)(?:[、,， \t　]*(?:ようやく|やっと|いよいよ|ついに|とうとう|なんとか|どうにか(?:こうにか)?|どうしても|もう|つい|やむなく|すぐ(?:に)?|さっそく|さすがに|いったん|いちど|しぶしぶ|ひっそり(?:と)?|こっそり(?:と)?|けっきょく|やはり|やっぱり|(?:あわ|慌)てて|急いで|思い切って|人知れず|(?:[一-龯々]{1,5}|ひとり|ふたり|みんな)で|[ぁ-ゖ]{1,7}(?:かに|しく|っと)|[予预]定(?:通り|どおり)に?|[予预]定より(?:早|遅|迟)く|(?:(?![をはが]|[いしっん][たで]|たら|てから)[ぁ-ゖ]){0,10}[一-龯々]{1,5}(?:(?![てでをはが]|[っん][たで]|たら|[るたうむくすつ](?:とき|あと|まえ|ため|ころ|ところ|たび))[ぁ-ゖ]){0,7}[くに]|[結结]局|急(?:遽|きょ)|早速|突然|遂に|漸く|何とか|何故か|一旦|[無无]事|当初の[予预]定通り)(?:も|は|こそ|さえ|すら|だけ|まで)?){0,3}[、,， \t　]*翌日$/;
     // Keep a location across a long adverbial, stopping at an intervening action.
     const LOCATION_OBJECT = /(?:[家宅宿館馆駅驿港寮国町村市県县街京都府区阪里校島岛荘庄]|ホテル|アパート|マンション|キャンプ場|ふるさと|故[郷乡]|[現现]地|滞在先|[職职][場场]|空港ビル|会社|会[場场]|基地|(?:[*][*])?(?:hotel|apartment|condominium)(?:[*][*])?)[ 　]*(を|から)([^を。．.!！?？…「」『』：:；;\r\n]{0,30})翌日$/;
     // With から distinguish 連絡した after leaving from 連絡が来た.
-    const AFTER_LEAVING = /^[^、,，。．.!！?？…「」『』：:；;\r\n]{0,24}?(?:(?:[連连][絡络]|通知)(?:し|す[るれ]|せず|を(?:入れ|取|と[っりる]|し))|(?:手紙|日[記记]|[報报]告[書书]?)を[書书][いかきくけこ])/;
+    const AFTER_LEAVING = /^[^、,，。．.!！?？…「」『』：:；;\r\n]{0,24}?(?:(?:[連连][絡络]|通知)(?:し|す[るれ]|せず|を(?:入れ|取|と[っりる]|し)|[一-龯々ァ-ヺー]{1,10}を)|(?:手紙|日[記记]|[報报]告[書书]?)を[書书][いかきくけこ])/;
     const MANNER_END = /(?:[にくでとず]|ながら|[のるいた]中|通り|どおり|まま|きり|きょう|今日|今朝|早朝)(?:も|は|さえ|すら|だけ|こそ|まで)?[、,， \t　]*$/;
     const INTERVENING_ACTION = /(?:[し見出着れっいきけえめべげね][たて](?!も)|ん[だで]|てから|たら|(?:[るうすむくつた]|ない)(?:前|[後后]|[時时]|まえ|あと|とき|ため|とこ|ころ|たび|まで|の[にで]|から|わけ|[予预]定)|[でて]すぐ|終わ(?:り|っ))/;
     // A previous relative clause can take を. Quoted text precedes the act of handing over a ticket.
@@ -959,7 +959,7 @@
       .filter(word => word.length > 1 && word.startsWith("長") && word !== "長引")
       .map(word => word.slice(1));
     const longNouns = LONG_NOUN_TAILS.map(word => word.replace(/[.*+?^{}()|[\]\\$]/g, "\\$&")).join("|");
-    const nounStart = /(?!生きがい(?=$|[^ぁ-ゖ]|[はがをにのもでだとへや]|か(?:[もなら]|$|[^ぁ-ゖ])|って|らし|みたい|な[のんらど]|しか|さえ|こそ|じゃ|より|まで))(?!押し(?:(?:にく|やす)い|に(?:弱|よわ)|が(?:強|つよ)|の一手|も押され|[ 　]*(?:[*][*])?button\b|のけ(?=$|[^ぁ-ゖ]|[てたるらろずぬよ]|ま[すしせ]|な[いくかけがさ]|させ|れば|ち[ゃま])|や[らりるれろっ]|のば[さしすせそ]|の[びせ][たてる]|わけ[たてる]|もど[さしすせそ]|はじ[めま]|とお[さしすせそ]))/;
+    const nounStart = /(?!生きがい(?!い|ち(?:ばん|番)|かに|けな|つ(?:も|か|まで|から)|ま(?:も|は|まで)|や(?:だ|な|に|で)))(?!押し(?:(?:にく|やす)い|に(?:弱|よわ)|が(?:強|つよ)|の一手|も押され|[ 　]*(?:[*][*])?button\b|のけ(?=$|[^ぁ-ゖ]|[てたるらろずぬよ]|ま[すしせ]|な[いくかけがさ]|させ|れば|ち[ゃま])|や[らりるれろっ]|のば[さしすせそ]|の[びせ][たてる]|わけ[たてる]|もど[さしすせそ]|はじ[めま]|とお[さしすせそ]))/;
     const longContinuation = longNouns ? new RegExp("(?:" + LONG_FORMS.source +
       "|" + nounStart.source + "(?:" + longNouns + ")(?!" + DIFFICULTY +
       "|がち(?![ゃゅょい])|" + COMPOUND_VERB + ")" + LONG_NOUN_END.source + ")") : LONG_FORMS;
@@ -1034,6 +1034,7 @@
       return reported || (topic && /(?:できる|出来る|始められる|続けられる|行える)$/.test(clause));
     }
     const DORI_PREFIX = /(?:いつも|[予预][定想告報报]|[計计]画|[約约]束|[時时][間间]|指示|[説说]明|希望|命令|依[頼赖]|案[内內]|想像|[报報]告|[発发]表|注文|見本|[记記][載载])$/;
+    const DORI_LOAN = /(?:スケジュール|マニュアル|タイムテーブル|プラン|ガイド|シナリオ|ルール|レシピ)$/;
     // Distinguish 通り道 from 言われた通り + 道具, including character fallback.
     const TORI_ACTION = /^(?:[知通渡戻乗取走作困変売帰守][らりるれろっ]|(?:歩|書|続|置|動|描|開|届|働|向)(?:[きくけこ]|か[なずれせ]|い[たて])|(?:使|買|思|違|迷|追|言)[わいうえおっ]|(?:探|渡|出|話|直|消|貸|押|無く|なく)[さしすせそ]|(?:塞|防|急|繋|泳)[がぎぐげごい]|[呼遊飛運選][ばびぶべぼん]|(?:進|頼|読|飲|休|住)[まみむめもん]|[待持立][たちつてとっ]|(?:教え|覚え|忘れ|決め|捨て|変え|調べ|見つけ|通じ|止め|開け|片付け|集め|見せ|避け|閉じ|借り|過ぎ)(?:[たてるれず]|な[いくかけ]|ま[すしせ]|よう|られ|ち[ゃま]))/;
     const weatherAfterRain = (text, start) => /^雨天[気气氣]/.test(text.slice(start, start + 3));
@@ -1049,8 +1050,11 @@
       return !(NATIVE_ACTION_RE.test(action) || TORI_ACTION.test(action));
     }
     const PASSAGE = /^(?:ゃ|(?:さえ|すら|は|も|こそ)(?:す(?:る|れ|りゃ)|し(?:[たて]|な[いくかけ]|ま[すせし]|よう|ろ)|せ[ずぬん])|[過す]ぎ|[抜ぬ]け|[越こ][さしすせそ]|[掛かが]か[らりるれろっ]|すがり|[掛か]け)/;
+    function passageFollows(text, end) {
+      return PASSAGE.test(text.slice(end)) || GODAN_CONTINUATION.test(text.slice(end));
+    }
     function personVerbFollows(word, text, end) {
-      if (word === "人通り") return PASSAGE.test(text.slice(end)) || GODAN_CONTINUATION.test(text.slice(end));
+      if (word === "人通り") return passageFollows(text, end);
       // Sentence-final だそうよ, とかな and とかねえ can follow the noun or the verb.
       if (word === "人助け" && /^(?:だそう(?=$|[^ぁ-ゖ]|[よね])|とか(?:な|ね[えぇー]+)(?=$|[^ぁ-ゖ]))/.test(text.slice(end))) {
         const start = end - word.length;
@@ -1267,11 +1271,17 @@
     }
 
     function matchCurated(text, start, opts) {
-      if (start > 0 && text[start] === "名" && COUNT_BEFORE_NAME.test(text[start - 1]) &&
-          (!KANJI_RE.test(text[start + 1] || "") ||
-           (text[start + 1] === "所" && NOUN_CONTINUATIONS.get("所").test(text[start + 2] || "")) ||
-           /^目[標标]/.test(text.slice(start + 1, start + 3))))
-        return makeKangoTok("名", {zh_simp:"名", pinyin:"míng"}, opts);
+      if (start > 0 && text[start] === "名" && COUNT_BEFORE_NAME.test(text[start - 1])) {
+        if (text[start + 1] === "目" && (!KANJI_RE.test(text[start + 2] || "") || /[以迄]/.test(text[start + 2] || "")))
+          return makeMixedTok("名目", {reading:"めいめ", pattern:"on+kun", parts:[
+            {surface:"名", type:"on", reading:"めい", zh_simp:"名", pinyin:"míng"},
+            {surface:"目", type:"kun", reading:"め", zh_simp:"目", pinyin:"mù"}
+          ]}, opts);
+        if (!KANJI_RE.test(text[start + 1] || "") ||
+            (text[start + 1] === "所" && NOUN_CONTINUATIONS.get("所").test(text[start + 2] || "")) ||
+            /^目[標标的]/.test(text.slice(start + 1, start + 3)))
+          return makeKangoTok("名", {zh_simp:"名", pinyin:"míng"}, opts);
+      }
       for (let len = Math.min(MAX_LEN, text.length - start); len >= 2; len--) {
         const surface = text.slice(start, start + len);
         // Don't read 制服部門 or 洋服部分 as the surname 服部.
@@ -1279,14 +1289,19 @@
         if (surface === "雨天" && weatherAfterRain(text, start) && JUKU["雨"])
           return {surface:"雨", stratum:"ja_kun", bucket:"ja", output:"雨", reading_ja:JUKU["雨"].reading};
         if (/^通り(?:道|みち|名|雨)?$/.test(surface)) {
-          const voiced = DORI_PREFIX.test(text.slice(Math.max(0, start - 3), start)) || KATA_RE.test(text[start - 1] || "");
+          const nextNoun = toriPrecedesNoun(text, start + 2);
+          const nominalPrefix = DORI_PREFIX.test(text.slice(Math.max(0, start - 3), start)) ||
+            DORI_LOAN.test(text.slice(Math.max(0, start - 8), start));
+          if (surface === "通り" && !nominalPrefix && passageFollows(text, start + 2))
+            return {surface, stratum:"ja_kun", bucket:"ja", output:surface, reading_ja:"とおり"};
+          const voiced = nominalPrefix || (KATA_RE.test(text[start - 1] || "") && (surface === "通り" || nextNoun));
           const afterClause = surface === "通り" && start > 0 && "たるうのむくすぶぐ".includes(text[start - 1]);
-          if (voiced || afterClause || toriPrecedesNoun(text, start + 2)) {
+          if (voiced || afterClause || nextNoun) {
             const nominal = start >= 2 && text[start - 1] !== "人" && KANJI_RE.test(text[start - 2]) && KANJI_RE.test(text[start - 1]);
             return {surface:"通り", stratum:"ja_kun", bucket:"ja", output:"通り", reading_ja:voiced || nominal ? "どおり" : "とおり"};
           }
         }
-        if (surface === "通り" && !(text.endsWith("人", start) && personVerbFollows("人通り", text, start + len))) continue;
+        if (surface === "通り") continue;
         if (surface === "通り越" && !/^[さしすせそ]/.test(text.slice(start + len))) continue;
         if ((surface === "長引" || surface === "長居") && text.slice(start + 1).search(NOUN_CONTINUATIONS.get("長")) !== 0) continue;
         if (JUKU[surface]) {

@@ -751,6 +751,28 @@ test("productive compounds keep the last reading in the same voice", () => {
   }
 });
 
+test("omitted particles keep nominal and verbal readings distinct", () => {
+  const ui = studio();
+  ui.optRuby.checked = true;
+  for (const [line, spoken, ruby] of readingCases.boundaries) {
+    ui.inputJa.set(line);
+    assert.ok(ui.spokenOutput.textContent.includes(spoken), line);
+    if (ruby) {
+      const rendered = ruby.replaceAll("[", "<rt>").replaceAll("]", "</rt>");
+      for (const part of rendered.split(/(?<=<\/rt>)/)) assert.ok(ui.richOutput.innerHTML.includes(part), line);
+      const original = ruby.replace(/\[[^\]]+\]/g, "").replace("类", "類");
+      assert.ok(line.includes(original), line);
+      ui.lintInput.set(line.replace(original, ruby));
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/, line);
+    } else {
+      const [stem, marked] = line.includes("力") ? ["力", "力[lì]"] : ["量", "量[liàng]"];
+      ui.lintInput.set(line.replace(stem, marked));
+      assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/, line);
+      assert.doesNotMatch(ui.richOutput.innerHTML, /[力量]<rt>/, line);
+    }
+  }
+});
+
 test("inflected or independent kana can follow the same kanji", () => {
   const ui = studio();
   ui.optRuby.checked = true;

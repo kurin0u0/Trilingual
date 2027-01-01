@@ -526,6 +526,18 @@ class ConverterTests(unittest.TestCase):
             self.assertIn("配达人[pèidárén]", convert(line).ruby, line)
             self.assertTrue(lint(convert(line).ruby).passed, line)
 
+    def test_boundaries_without_particles(self) -> None:
+        for line, spoken, ruby in READING_CASES["boundaries"]:
+            with self.subTest(line=line):
+                result = convert(line)
+                self.assertIn(spoken, result.spoken)
+                self.assertIn(ruby, result.ruby)
+                self.assertTrue(lint(result.ruby).passed, result.ruby)
+                if not ruby:
+                    stem, reading = ("力", "lì") if "力" in line else ("量", "liàng")
+                    self.assertFalse(lint(line.replace(stem, f"{stem}[{reading}]")).passed)
+                    self.assertFalse(any(stem in t.text and t.bucket == "zh" for t in to_tts_segments(line)))
+
     def test_inflected_or_independent_kana(self) -> None:
         for word, spoken, surface, py, tails in READING_CASES["phrases"]:
             for tail in tails:

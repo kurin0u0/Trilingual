@@ -136,7 +136,8 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
                 on_readings[end - 1] = token.pinyin
             elif token.surface.endswith("方") and token.reading_ja.endswith("かた"):
                 method_suffixes.add(end - 1)
-            elif token.reading_ja and REVIEW_PREDICATE_STEMS.get(token.surface) == token.reading_ja:
+            elif token.reading_ja and (REVIEW_PREDICATE_STEMS.get(token.surface) == token.reading_ja
+                                       or (token.surface == "力" and token.reading_ja == "ちから")):
                 native_stems[end] = token
             elif token.subtokens:
                 suffix = token.subtokens[-1]
@@ -171,7 +172,7 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
             stem = native_stems[word_end]
             issues.append(LintIssue(
                 code="WRONG_JUKUJIKUN_PINYIN", severity="error", span=m.group(0),
-                message=f"'{stem.surface}' is part of a Japanese predicate.",
+                message=f"'{stem.surface}' takes a native Japanese reading here.",
                 suggestion=f"Keep '{stem.surface}' in Japanese ({stem.reading_ja}).",
             ))
             continue

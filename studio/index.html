@@ -1033,8 +1033,18 @@
       // これはスマホがあれば始められる人助け describes the activity itself.
       return reported || (topic && /(?:できる|出来る|始められる|続けられる|行える)$/.test(clause));
     }
-    const DORI_PREFIX = /(?:予定|预定|計画|计划|約束|约束|いつも|予想|预想|時間|时间|指示)$/;
-    const PASSAGE = /^(?:[過す]ぎ|[抜ぬ]け|[越こ][さしすせそ]|[掛かが]か[らりるれろっ]|すがり|[掛か]け)/;
+    const DORI_PREFIX = /(?:いつも|[予预][定想告報报]|[計计]画|[約约]束|[時时][間间]|指示|[説说]明|希望|命令|依[頼赖]|案[内內]|想像|[报報]告|[発发]表|注文|見本|[记記][載载])$/;
+    // Distinguish 通り道 from 言われた通り + 道具, including character fallback.
+    function toriPrecedesNoun(text, start) {
+      if (!/[道名雨]/.test(text[start] || "") || !KANJI_RE.test(text[start + 1] || "")) return false;
+      for (let end = start + 2; end <= Math.min(text.length, start + MAX_LEN); end++) {
+        const next = text.slice(start, end);
+        if (ALL_MULTI.has(next) || simplifiedKango.has(next)) return true;
+      }
+      if (/^(?:[いきぎしじちにびみりえけげせぜてねべめれっ][たてるま]|[かがさたなばまら]な)/.test(text.slice(start + 2, start + 4))) return false;
+      return true; // The kanji run may have only a known suffix.
+    }
+    const PASSAGE = /^(?:ゃ|(?:さえ|すら|は|も|こそ)(?:す(?:る|れ|りゃ)|し(?:[たて]|な[いくかけ]|ま[すせし]|よう|ろ)|せ[ずぬん])|[過す]ぎ|[抜ぬ]け|[越こ][さしすせそ]|[掛かが]か[らりるれろっ]|すがり|[掛か]け)/;
     function personVerbFollows(word, text, end) {
       if (word === "人通り") return PASSAGE.test(text.slice(end)) || GODAN_CONTINUATION.test(text.slice(end));
       // Sentence-final だそうよ, とかな and とかねえ can follow the noun or the verb.
@@ -1257,8 +1267,13 @@
         const surface = text.slice(start, start + len);
         // Don't read 制服部門 or 洋服部分 as the surname 服部.
         if (surface === "服部" && /[門分品署材屋隊]/.test(text[start + len])) continue;
-        if (/^通り(?:道|みち|名|雨)?$/.test(surface) && DORI_PREFIX.test(text.slice(0, start))) {
-          return {surface:"通り", stratum:"ja_kun", bucket:"ja", output:"通り", reading_ja:"どおり"};
+        if (/^通り(?:道|みち|名|雨)?$/.test(surface)) {
+          const voiced = DORI_PREFIX.test(text.slice(Math.max(0, start - 3), start));
+          const afterClause = surface === "通り" && start > 0 && "たるうのむくすぶぐ".includes(text[start - 1]);
+          if (voiced || afterClause || toriPrecedesNoun(text, start + 2)) {
+            const nominal = start >= 2 && text[start - 1] !== "人" && KANJI_RE.test(text[start - 2]) && KANJI_RE.test(text[start - 1]);
+            return {surface:"通り", stratum:"ja_kun", bucket:"ja", output:"通り", reading_ja:voiced || nominal ? "どおり" : "とおり"};
+          }
         }
         if (surface === "通り" && !(text.endsWith("人", start) && personVerbFollows("人通り", text, start + len))) continue;
         if (surface === "通り越" && !/^[さしすせそ]/.test(text.slice(start + len))) continue;
@@ -1489,7 +1504,7 @@
           }
           let j = i;
           while (j < n && KANJI_RE.test(text[j])) {
-            if (j > i && text.startsWith("通り", j) && DORI_PREFIX.test(text.slice(0, j))) break;
+            if (j > i && text.startsWith("通り", j) && DORI_PREFIX.test(text.slice(Math.max(0, j - 3), j))) break;
             // Preserve clause context after 朝 or 結局.
             if (j > i && (text.startsWith("翌日発", j) || text.startsWith("時刻", j) ||
                 (text[j] === "受" && /^受(?:け?取り|取人)/.test(text.slice(j))))) break;

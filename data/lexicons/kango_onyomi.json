@@ -166,6 +166,27 @@
       "pos": "suru"
     },
     {
+      "surface": "雨天",
+      "reading": "うてん",
+      "zh_simp": "雨天",
+      "pinyin": "yǔtiān",
+      "pos": "noun"
+    },
+    {
+      "surface": "名所",
+      "reading": "めいしょ",
+      "zh_simp": "名所",
+      "pinyin": "míngsuǒ",
+      "pos": "noun"
+    },
+    {
+      "surface": "名目",
+      "reading": "めいもく",
+      "zh_simp": "名目",
+      "pinyin": "míngmù",
+      "pos": "noun"
+    },
+    {
       "surface": "予定",
       "reading": "よてい",
       "zh_simp": "预定",

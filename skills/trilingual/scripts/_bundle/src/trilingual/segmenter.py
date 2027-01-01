@@ -781,10 +781,27 @@ def _help_is_reported(text: str, start: int) -> bool:
     return reported or (topic and bool(_HELP_ACTIVITY.search(text, begin, start)))
 
 
-# 通り is voiced only in the noun 人通り. A full predicate like 通り過ぎる
-# takes the unvoiced stem. Leave unrelated suffixes like 予定通り alone.
-_DORI_PREFIX = ("予定", "预定", "計画", "计划", "約束", "约束", "いつも", "予想", "预想", "時間", "时间", "指示")
-_PASSAGE = re.compile(r"(?:[過す]ぎ|[抜ぬ]け|[越こ][さしすせそ]|[掛かが]か[らりるれろっ]|すがり|[掛か]け)")
+# A nominal suffix (説明通り) is voiced. A verb before 通り takes
+# とおり. Keep the next word intact in 言われた通り + 道具, including
+# compounds handled by character fallback rather than the word table.
+_DORI_PREFIX = re.compile(r"(?:いつも|[予预][定想告報报]|[計计]画|[約约]束|[時时][間间]|指示|[説说]明|希望|命令|依[頼赖]|案[内內]|想像|[报報]告|[発发]表|注文|見本|[记記][載载])\Z")
+_TORI_HEADS = ("通り", "通り道", "通りみち", "通り名", "通り雨")
+
+
+def _tori_precedes_noun(text: str, start: int, lex: Lexicon) -> bool:
+    if text[start:start + 1] not in ("道", "名", "雨") or not _KANJI_RE.match(text, start + 1):
+        return False
+    if any(text[start:end] in lex.all_surfaces or text[start:end] in lex.simplified_kango
+           for end in range(start + 2, min(len(text), start + lex.max_surface_len) + 1)):
+        return True
+    # In 通り道知ってる, 知 belongs to the following verb.
+    if re.match(r"[いきぎしじちにびみりえけげせぜてねべめれっ][たてるま]|[かがさたなばまら]な", text[start + 2:start + 4]):
+        return False
+    return True  # Preserve the complete kanji run even if only its suffix is known.
+
+
+# In 人通りが多い the noun is voiced. In その人通り過ぎた the verb is not.
+_PASSAGE = re.compile(r"(?:ゃ|(?:さえ|すら|は|も|こそ)(?:す(?:る|れ|りゃ)|し(?:[たて]|な[いくかけ]|ま[すせし]|よう|ろ)|せ[ずぬん])|[過す]ぎ|[抜ぬ]け|[越こ][さしすせそ]|[掛かが]か[らりるれろっ]|すがり|[掛か]け)")
 
 
 def _person_verb_follows(word: str, text: str, end: int) -> bool:
@@ -1108,8 +1125,13 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
         # In 制服部門 or 洋服部分, 部 starts the next word, not a surname.
         if word == "服部" and text.startswith(("門", "分", "品", "署", "材", "屋", "隊"), start + length):
             continue
-        if word in ("通り", "通り道", "通りみち", "通り名", "通り雨") and text.endswith(_DORI_PREFIX, 0, start):
-            return Token(surface="通り", stratum=Stratum.JA_KUN, output="通り", reading_ja="どおり")
+        if word in _TORI_HEADS:
+            voiced = _DORI_PREFIX.search(text, max(0, start - 3), start)
+            after_clause = word == "通り" and start > 0 and text[start - 1] in "たるうのむくすぶぐ"
+            if voiced or after_clause or _tori_precedes_noun(text, start + 2, lex):
+                nominal = start >= 2 and text[start - 1] != "人" and all(_KANJI_RE.match(ch) for ch in text[start - 2:start])
+                return Token(surface="通り", stratum=Stratum.JA_KUN, output="通り",
+                             reading_ja="どおり" if voiced or nominal else "とおり")
         if word == "通り" and not (text.endswith("人", 0, start) and _person_verb_follows("人通り", text, start + length)):
             continue
         if word == "通り越" and not re.match(r"[さしすせそ]", text[start + length:start + length + 1]):
@@ -1490,7 +1512,7 @@ def segment(
                     continue
             j = i
             while j < n and _is_kanji(text[j]):
-                if j > i and text.startswith("通り", j) and text.endswith(_DORI_PREFIX, 0, j):
+                if j > i and text.startswith("通り", j) and _DORI_PREFIX.search(text, max(0, j - 3), j):
                     break
                 # Keep the full clause available for 受け取り人 and 翌日発って,
                 # even after a kanji adverb like 結局.

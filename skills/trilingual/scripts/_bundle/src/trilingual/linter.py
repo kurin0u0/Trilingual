@@ -8,7 +8,8 @@ from collections.abc import Collection, Iterator
 from .lexicon import Lexicon, get_default_lexicon
 from .models import ConvertOptions, LintIssue, LintReport, Stratum
 from .segmenter import (
-    CARVE_RE, COMPOUND_BOUNDARY_RE, KATA_RUN_RE, MEAL_VERB_RE, NATIVE_ACTION_RE, REVIEW_PREDICATE_RE, REVIEW_PREDICATE_STEMS,
+    CARVE_RE, COMPOUND_BOUNDARY_RE, KATA_RUN_RE, MEAL_VERB_RE, NATIVE_ACTION_RE, PER_PERSON_RE,
+    REVIEW_PREDICATE_RE, REVIEW_PREDICATE_STEMS,
     compound_continuation, extended_kango, has_s_verb_ending, is_person_ordinal, make_mixed_token, segment, segment_katakana,
 )
 
@@ -16,7 +17,7 @@ _HIRA_RE = re.compile(r"[\u3041-\u3096]")
 _CJK_RE = re.compile(r"[\u4E00-\u9FFF]")
 _LATIN_WORD_RE = re.compile(r"\b[A-Za-z][A-Za-z'-]{1,}\b")
 _JA_GRAMMAR_RE = re.compile(
-    r"(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない|だ"
+    r"(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない|だ|人[ \t　]?当り"
     # 書け is imperative. A colloquial volitional can drop う. Require a matching
     # stem and a sentence end so a bare こ or そ cannot pass as a verb.
     r"|(?:書[けこ]|[外表]そ)(?=$|[。．.!?！？…」』])"
@@ -122,6 +123,7 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
     # Standalone 時 (とき), 中 (なか) and 人 (ひと) do not take Mandarin.
     on_readings = {}
     recipients = {}
+    headcounts = {}
     # A pinyin annotation must not consume the native stem in 数えて or 長く.
     native_stems = {}
     method_suffixes = set()
@@ -133,7 +135,9 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         reading_text = re.sub(r"书(?=[ぁ-ゖ])", "書", reading_text).replace("翌日发", "翌日発")
         for token in segment(reading_text, options, lex):
             end += len(token.surface)
-            if ((token.surface.endswith("時") and token.surface[:-1].isdecimal())
+            if token.surface.endswith("人") and PER_PERSON_RE.match(reading_text, end - len(token.surface)):
+                headcounts[end] = token.pinyin
+            elif ((token.surface.endswith("時") and token.surface[:-1].isdecimal())
                     or (token.surface == "中" and token.pinyin)):
                 on_readings[end - 1] = token.pinyin
             elif (token.surface.endswith("船") and token.pinyin and "船" in lex.kanji_chars
@@ -164,6 +168,15 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         word_end = word_start + len(kanji_word)
         # The annotation may include an unannotated 方 before the
         # next word, e.g. 書き方正解[zhèngjiě]. Do not read 方 as fāng.
+        if word_end in headcounts:
+            expected = headcounts[word_end]
+            if not expected or anno != expected:
+                issues.append(LintIssue(
+                    code="WRONG_JUKUJIKUN_PINYIN", severity="error", span=m.group(0),
+                    message=f"Read the whole headcount as {expected}." if expected else
+                            "Keep the native reading of 一人 or 二人 without pinyin.",
+                ))
+            continue
         if word_start in method_suffixes and anno.startswith("fāng") and not kanji_word.startswith("方方"):
             issues.append(LintIssue(
                 code="WRONG_JUKUJIKUN_PINYIN", severity="error", span=m.group(0),

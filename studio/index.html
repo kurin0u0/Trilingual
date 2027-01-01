@@ -617,6 +617,7 @@
     ].flatMap(([suffixes, following]) => Array.from(suffixes, ch => [ch, following])));
     NOUN_CONTINUATIONS.set("人", new RegExp("(?!" + COUNT_VERB + ")" + KANJI_RE.source));
     const compoundContinuation = word => NOUN_CONTINUATIONS.get(word.at(-1)) || KANJI_RE;
+    const PER_PERSON = /^(?:([0-9０-９]{1,3}(?:[,，][0-9０-９]{3}){1,3}|[0-9０-９]{1,12})([万萬億亿]?)|([〇零一二三四五六七八九十百千万萬億亿]{1,24}))[ \t　]?人(?=[ \t　]?(?:当た?り|あたり))/;
     const LATIN_RE = /^[A-Za-z0-9][A-Za-z0-9_./:+#'-]*/;
     const PUNCT_RE = /^[\s、。，．！？!?,.;:：；「」『』（）()［］\[\]【】…—―・\-"'’”“\n\r\t]+/;
     const GRAMMAR_FOLLOWERS = ["は","が","を","に","で","と","も","の","へ","や","か","ね","よ","な","だ","です","ます","する","して","した","しない","します","され","させ","でき","すれば","じゃ","では","から","まで","より","けど","けれど","ので","のに","って","だけ","しか","さえ","ほど","など","なら","かも","かな","じゃん","たい","そう","っぽい","ごと"];
@@ -703,12 +704,13 @@
       + "|く(?=$|[^ぁ-ゖ]|[てなはも]|あり|する|し[たて])|か[っろ]|けれ|さ(?=$|[^ぁ-ゖ]|[がはもをにの])|そう|すぎ|過ぎ|め|[！!？?…])";
     const POLITE_END = "(?:くださ|下さ|いただ|頂|願|お願|おねが|し[たてまなよ]|す[るれ]|なさ|にな[りるられろっ]|(?:いた|致)[しす])";
     // A compound like 案内所 can be a destination rather than a quotation.
-    const REPORT_STEM = "(?:[聞闻書书]き|[言云]い|[伝传]え|知り)";
+    const REPORT_KNOW = "(?<![見见み])(?<!思い)(?<!おもい)(?<!推し)(?<![計测測]り)(?<!察し)(?<!窺い)知";
+    const REPORT_STEM = "(?:[聞闻書书]き|[言云]い|[伝传]え|" + REPORT_KNOW + "り)";
     const EXTENDED_REPORT = "(?:[お御]" + REPORT_STEM + POLITE_END + "|[ご御](?:案[内內]|[説说]明|通知|[連连][絡络]|[報报]告)" + POLITE_END + "|[伝传]え(?:ちゃ|ちま|" + TE_OKU + ")"
       + "|" + REPORT_STEM + "(?:" + DIFFICULTY + "|そびれ|(?:忘|わす)れ|損(?:ね|な)|[間间][違违]え|まちがえ|かね[るたてなま]|[遅迟]れ|直[さしすせそ]|続け|つづけ|終[わえ]|お[わえ][ったる]|始め|はじめ|切[らりるれろっ]|きれ[なずたてるま]|すぎ|過ぎ))";
-    const REPORT_DEGREE = /(?:[言云](?:え|い(?:表せ|切れ|きれ))|[聞闻](?:こ)?え|[伝传]え(?:られ|切れ|きれ)|[書书]け)(?:な(?:い|かった)|ぬ|ん)(?:ほど|程|[くぐ]らい|位)./;
+    const REPORT_DEGREE = /(?:[言云](?:え|い(?:表せ|切れ|きれ))|[聞闻](?:こ)?え|[伝传]え(?:られ|切れ|きれ)|[書书]け)(?:な(?:い|かった)|ぬ|ん)(?:ほど|程|[くぐ]らい|位)(?=.)/g;
     const REPORT_I_END = "(?=$|ま(?:す(?!ます)|し[たてょ]|せん)|た(?:[いく]|か[っろ]|けれ|が[らりるれろっ])|な(?:さい|がら)|つつ|そう|に(?:[行来]|い[くっ]|き[たて])|ふら[さしすせそ])";
-    const SCHEDULE_REPORT = new RegExp("(?:" + EXTENDED_REPORT + "|(?<!を)(?:[聞闻](?:[いかくけ]|こ(?=う)|き" + REPORT_I_END + ")|[書书](?:[いかくけこ]|き" + REPORT_I_END + ")|[言云](?:[っうえわ]|い" + REPORT_I_END + ")|[伝传]え(?=$|[たてるらなよろずぬんれ]|ま[すしせ]|に(?:[行来]|い[くっ]|き[たて]))|(?<![見见み])知(?:[っる]|り" + REPORT_I_END + "|ら(?!せ)|らせ(?=[たてるなずぬらよれろま]|し[たてま]|す[るれ])))(?![一-龯々ァ-ヺー]|ず|ぬ|な(?:い|かった)(?:で|まま|[ 　]*[一-龯々ァ-ヺA-Za-z]|まち|ひと|ところ|みち|ばしょ)|な(?:くて|がら)|あ[いうっ])|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內]|通知|(?<!から)[連连][絡络])(?=済|$|[すしせさ]|で[きす]|だ[っよね]|を(?:し|す|受))|(?:知らせ|通知|[連连][絡络]|案[内內]|[説说]明|[記记][載载]|明[記记示]|表[示記记]|印刷)(?=(?:が|は|も)[^がはを]*?(?:届[かきくけこい]|来[るれよたていまなず]|出[たてるまな]|入[っりるられろ]|あ[っるりれ])|を[^がはを]*?(?:受け|貰|もら|聞|頂|いただ)|によ(?:る|れば|って))|[決决]ま)");
+    const SCHEDULE_REPORT = new RegExp("(?:" + EXTENDED_REPORT + "|(?<!を)(?:[聞闻](?:[いかくけ]|こ(?=う)|き" + REPORT_I_END + ")|[書书](?:[いかくけこ]|き" + REPORT_I_END + ")|[言云](?:[っうえわ]|い" + REPORT_I_END + ")|[伝传]え(?=$|[たてるらなよろずぬんれ]|ま[すしせ]|に(?:[行来]|い[くっ]|き[たて]))|" + REPORT_KNOW + "(?:[っる]|り" + REPORT_I_END + "|ら(?!せ)|らせ(?=[たてるなずぬらよれろま]|し[たてま]|す[るれ])))(?![一-龯々ァ-ヺー]|ず|ぬ|な(?:い|かった)(?:で|まま|[ 　]*[一-龯々ァ-ヺA-Za-z]|まち|ひと|ところ|みち|ばしょ)|な(?:くて|がら)|あ[いうっ])|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內]|通知|(?<!から)[連连][絡络])(?=済|$|[すしせさ]|で[きす]|だ[っよね]|を(?:し|す|受))|(?:知らせ|通知|[連连][絡络]|案[内內]|[説说]明|[記记][載载]|明[記记示]|表[示記记]|印刷)(?=(?:が|は|も)[^がはを]*?(?:届[かきくけこい]|来[るれよたていまなず]|出[たてるまな]|入[っりるられろ]|あ[っるりれ])|を[^がはを]*?(?:受け|貰|もら|聞|頂|いただ)|によ(?:る|れば|って))|[決决]ま)");
     const JOURNEY_ACTION = /^[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[をでへに]|から|まで)[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[たてだるうくすぐつぶむぬ]|ま[すしせ]|な[いくかけ])/;
     const DEPARTURE_POINT = /(を|から)(?:[、,， \t　]*(?:ようやく|やっと|いよいよ|ついに|とうとう|なんとか|どうにか(?:こうにか)?|どうしても|もう|つい|やむなく|すぐ(?:に)?|さっそく|さすがに|いったん|いちど|しぶしぶ|ひっそり(?:と)?|こっそり(?:と)?|けっきょく|やはり|やっぱり|(?:あわ|慌)てて|急いで|思い切って|人知れず|(?:[一-龯々]{1,5}|ひとり|ふたり|みんな)で|[ぁ-ゖ]{1,7}(?:かに|しく|っと)|[予预]定(?:通り|どおり)に?|[予预]定より(?:早|遅|迟)く|(?:(?![をはが]|[いしっん][たで]|たら|てから)[ぁ-ゖ]){0,10}[一-龯々]{1,5}(?:(?![てでをはが]|[っん][たで]|たら|[るたうむくすつ](?:とき|あと|まえ|ため|ころ|ところ|たび))[ぁ-ゖ]){0,7}[くに]|[結结]局|急(?:遽|きょ)|早速|突然|遂に|漸く|何とか|何故か|一旦|[無无]事|当初の[予预]定通り)(?:も|は|こそ|さえ|すら|だけ|まで)?){0,3}[、,， \t　]*翌日$/;
     // Keep a location across a long adverbial, stopping at an intervening action.
@@ -721,7 +723,7 @@
     const LOCATION_MODIFIER = /(?:[るうすむつ]|[いけしせれめべてね見みっ]た|[んい]だ|ない|なかった|[行書聞開届]く)(?!中(?:で|$))(?=[一-龯々ァ-ヺ]|ひと|かた|つもり|よてい|はず|とき|ところ|こと|もの|ため)/;
     const QUOTED_LABEL = new RegExp("^(?:[明は]っきり(?:と)?|ちゃんと|きちんと|大きく|小さく|ここに|そこに|[券紙票]面に|チケットに|(?:[*][*])?ticket(?:[*][*])? *に|まだ|もう)*(?:[書书]い[たて]|[書书]かれ|かいてあ|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內])(?=済|$|[すしせさ]|で[きす]|だ[っよね]|を(?:し|す|受))|[言云](?:[っうえわ]|い" + REPORT_I_END + ")(?![一-龯々ァ-ヺー]|ず|な(?:い(?:で|まま)|くて|がら))|いう(?:こと|意味|[一-龯々])|どういう(?:意味|こと)|[聞闻]い[たて]|[伝传]え(?=$|[たてるらなよろずぬんれ]|ま[すしせ]|に(?:[行来]|い[くっ]|き[たて])))");
     // A following verb may take its own object or modify a noun.
-    const REPORT_VERB = new RegExp("(?:" + EXTENDED_REPORT + "|[聞闻](?:[いかくけ]|こ(?=う)|き" + REPORT_I_END + ")|[書书](?:[いかくけこ]|き" + REPORT_I_END + ")|[伝传]え(?=$|[たてるらなよろずぬんれ]|ま[すしせ]|に(?:[行来]|い[くっ]|き[たて]))|[言云](?:[っうえわ]|い" + REPORT_I_END + ")|知(?:[っる]|り" + REPORT_I_END + "|ら(?!せ)|らせ(?=[たてるなずぬらよれろま]|し[たてま]|す[るれ]))|知らせ|[報报]告|通知|[説说]明|案[内內]|[連连][絡络]|[記记][載载]|明[記记示]|印刷|表[示記记])");
+    const REPORT_VERB = new RegExp("(?:" + EXTENDED_REPORT + "|[聞闻](?:[いかくけ]|こ(?=う)|き" + REPORT_I_END + ")|[書书](?:[いかくけこ]|き" + REPORT_I_END + ")|[伝传]え(?=$|[たてるらなよろずぬんれ]|ま[すしせ]|に(?:[行来]|い[くっ]|き[たて]))|[言云](?:[っうえわ]|い" + REPORT_I_END + ")|" + REPORT_KNOW + "(?:[っる]|り" + REPORT_I_END + "|ら(?!せ)|らせ(?=[たてるなずぬらよれろま]|し[たてま]|す[るれ]))|知らせ|[報报]告|通知|[説说]明|案[内內]|[連连][絡络]|[記记][載载]|明[記记示]|印刷|表[示記记])");
     const REPORT_MODIFIER = /(?:(?:[書书聞闻](?!こえ)(?=[いかきくけこ])|[言云](?=[っういえわ])|[伝传](?=え))(?:[きけえいわ][一-龯々]{1,2})?|(?:[説说]明|案[内內]|印刷|通知)(?=[しさす]))[ぁ-ゖ]*[たるいうくだすむぶつぬの](?!(?:[紙纸票券札]|切符|[記记][載载]|[時时]刻表|[予预]定表|チケット| *ticket(?![A-Za-z])|こと[がはも]?(?:あ[るりっ]|な[いくか])))(?:[一-龯々ァ-ヺ]|[ 　]*[A-Za-z]|こと|もの|ところ|とおり|はなし)/;
     const MODIFIED_ARGUMENT = /(?:を|で|に|へ|が|から)./;
     const OTHER_QUOTE = /[たるいうくだすむぶつぬ](?:と(?:いう|いった|の)?|って(?:いう)?)/;
@@ -731,7 +733,12 @@
     const OBSERVATION = /(?:知[っりる]|知らされ|[書书](?:いてあ|かれ)|[記记][載载]|明[記记示]|印刷|表[示記记]|(?:[説说]明|案[内內]|通知)され|[言云]われ|[伝传]えられ|教えられ)/;
     const WRITTEN_CONTENT = /(?:[がを]|[一-龯々ァ-ヺーA-Za-z][ 　]*も)(?:[ぁ-ゖ]+[くりと]|[一-龯々]+に)?$/;
     const WRITING_SURFACE = /[一-龯々ァ-ヺーA-Za-z][ 　]*に[はも]?(?:[ぁ-ゖ]+[くりと]|[一-龯々]+に)?$/;
-    const WRITTEN_TASK = /^(?:こと|事)を([^を]*?)(?:[実实](?:行|[践踐]|施|[現现])|[試试][さしすせそ]|ため[さしすせそ]|や(?:[りるられろ]|っ(?!ぱ|と(?![くいけこ])))|こな[さしすせそ]|(?<!に)(?:おこな|行な?)[いうっわ]|果た[さしすせそ]|済ま[せさしす]|守[っりるられろ]|片[付づ]|終[わえ]|成し遂げ|[達达]成)/;
+    const WRITTEN_TASK = /^(?:こと|事)を(.*)([実实](?:行|[践踐]|施|[現现])|[試试][さしすせそ]|ため[さしすせそ]|や(?:[りるられろ]|っ(?!ぱ|と(?![くいけこ])))|こな[さしすせそ]|(?:おこな|行な?)[いうえおっわ]|果た[さしすせそ]|済ま[せさしす]|守[っりるられろ]|片[付づ]|終[わえ]|成し遂げ|[達达]成)/;
+    const CHECK_STEM = "(?:(?<!少)(?<!すこ)し|[見见み]|[読读よ]み|[確确]かめ|たしかめ|[調调]べ|しらべ|[聞闻訊き書书]き|[伝传]え|知らせ|[言云]い|教え|[尋寻]ね|[受う]け取り|覚え|[見见]直し)";
+    const TASK_MOTION = new RegExp("(?:" + CHECK_STEM + "に(?:だけ|は|も|こそ|でも)?|(?:へ|まで|(?:[駅驿宿港家店館馆国]|窓口|改札|受付|空港|ホテル|[現现]地)に)[はも]?)$");
+    const TASK_STEM = new RegExp(CHECK_STEM + "$");
+    const TASK_HELPER = /(?:(?:[確确][認认]|かくにん|チェック|[Cc]heck *|[説说]明|案[内內]|[報报]告|通知|[書书]き写|[見见]直)して|[聞闻訊き書书]いて|[読读よ]んで|(?:[見见み]|[確确]かめ|たしかめ|[調调]べ|しらべ|[伝传]え|知らせ|教え|[尋寻]ね)て)$/;
+    const TASK_LINK = /を[^を]+(?:て|んで|ながら|つつ|たら|ずに|上で|うえで)/;
     const WRITTEN_FACT = /^(?:こと(?!ば)|事(?=[がをにはでも])|の(?=[がをにはでも])|(?:通り|とおり|どおり)(?=$|[だよね]|な[のん]|で(?:す(?=$|[かがけしとねよわっも])|し[たょて]|あ[るりっ]|は[なあ]|ござい)))/;
     const WRITTEN_NOUN = /^(?:[一-龯々ァ-ヺー]|[ 　]*[A-Za-z]|みち|ところ|もの|お店|とおり).*?(?:を|に|へ|で(?!す(?=$|[かがけしとねよわっも])|し[たょ]|あ[るりっ]|ござい)|が|から|まで)./;
     const INSCRIPTION = /([書书](?:いて(?:ある|あった|ありま[すし])|かれて(?:いる|いた|る|た|いま[すし]|お[りっ]))(?!住所|名前|(?:[電电][話话])?番[号號]))|[書书](?:いた|かれた)|(?:[記记][載载]|明[記记示]|印刷|表[示記记])(?:し|され)(?:た|て(?:い[るた]|あ[るっ]た?))/;
@@ -742,7 +749,6 @@
     const REPORT_CONTENT = /(?<!から)(?<!まで)の(?:知らせ|[連连][絡络]|通知|[報报]告)(?:が(?:届|来|あ[るっ]|入|あった)|を(?:受け|貰|もら|得|聞|知))|[がはも](?:ようやく|やっと|正式に|無事に|ついに)?[決决]ま|(?:知らせ|[連连][絡络]|通知)を(?:受け|聞い)て(?:すぐ(?:に)?|慌てて|急いで)?引き[返戻]/;
     // A definite quotation outranks a later motion auxiliary. Null defers.
     function reportReading(tail) {
-      if (REPORT_DEGREE.test(tail)) return true;
       const content = tail.replace(REPORT_TIME, m => " ".repeat(m.length));
       const quote = OTHER_QUOTE.exec(content);
       const inscription = INSCRIPTION.exec(tail);
@@ -753,8 +759,13 @@
           if (RESPONSE.test(before)) return false;
           if (WRITTEN_CONTENT.test(before)) return true;
           const task = WRITTEN_TASK.exec(after);
-          return !!task && !TIME_CHECK.test(task[1]) && !REPORT_VERB.test(task[1]) &&
-            !/(?:[読读]み|[見见]て?|[見见]落とし)$/.test(task[1]);
+          if (!task) return false;
+          const [, gap, action] = task;
+          if (gap.includes("を") && !TASK_LINK.test(gap.slice(gap.lastIndexOf("を")))) return false;
+          if (action === "行っ") return !TASK_MOTION.test(gap);
+          if (action.startsWith("終")) return !TASK_STEM.test(gap);
+          if (action.startsWith("や")) return !TASK_HELPER.test(gap);
+          return true;
         }
         if (!RESPONSE.test(before) && WRITTEN_NOUN.test(after) &&
             (WRITTEN_CONTENT.test(before) || (WRITING_SURFACE.test(before) && !REPORT_SOURCE.test(before)))) return true;
@@ -789,7 +800,7 @@
       // A point of departure or a following journey indicates 発つ.
       const clause = text.slice(pos + 3).replace(/^[、,， \t　]+/, "");
       const stop = clause.search(REPORT_END);
-      const tail = (stop < 0 ? clause : clause.slice(0, stop)).replaceAll("**", "").trim();
+      let tail = (stop < 0 ? clause : clause.slice(0, stop)).replaceAll("**", "").trim();
       // An open place object still needs 発つ before a noun modified by 書いた.
       let origin = DEPARTURE_POINT.exec(text.slice(Math.max(0, pos - 36), pos));
       if (origin && LOCATION_MODIFIER.test(origin[0].slice(0, -2))) origin = null;
@@ -817,6 +828,8 @@
         if (INDIRECT_TIME.test(rest) && (!KANA_SERVICE.test(rest.slice(0, markerStart)) ||
             TIME_CHECK.test(rest.slice(0, start + action)))) return false;
       }
+      // Remove only the degree modifier. A report may still follow.
+      tail = tail.replace(REPORT_DEGREE, "");
       if (leaving) {
         const reading = reportReading(tail);
         if (reading !== null) return reading;
@@ -1539,15 +1552,48 @@
       }
     }
 
+    function countNumeral(digits) {
+      const number = String(Number(digits.normalize("NFKC").replaceAll(",", "")));
+      let chars = "", zero = false, group = false;
+      for (let i = 0; i < number.length; i++) {
+        const power = number.length - i - 1, digit = number[i];
+        if (digit === "0") zero = true;
+        else {
+          if (zero) { chars += "零"; zero = false; }
+          if (i || power % 4 !== 1 || digit !== "1") chars += "零一二三四五六七八九"[digit];
+          chars += ["", "十", "百", "千"][power % 4];
+          group = true;
+        }
+        if (group && power % 4 === 0) {
+          chars += ["", "万", "億"][power / 4];
+          zero = group = false;
+        }
+      }
+      return chars || "零";
+    }
+
+    function perPerson(text, start, opts) {
+      const m = PER_PERSON.exec(text.slice(start, start + 32));
+      if (!m || (start && /[0-9０-９〇零一二三四五六七八九十百千万萬億亿]/.test(text[start - 1]))) return null;
+      const count = m[3] || countNumeral(m[1]) + m[2];
+      if (count === "一" || count === "二") {
+        const entry = JUKU[count + "人"];
+        if (!entry) return null;
+        return {surface: m[0], stratum: "ja_jukujikun", bucket: "ja", output: m[0], reading_ja: entry.reading};
+      }
+      const chars = [...(count.replaceAll("〇", "零").replaceAll("萬", "万").replaceAll("亿", "億") + "人")];
+      if (!chars.every(c => CHARS[c])) return null;
+      return makeKangoTok(m[0], {zh_simp: m[0].replaceAll("萬", "万").replaceAll("億", "亿"),
+        pinyin: chars.map(c => CHARS[c][1]).join("")}, opts);
+    }
+
     function clockHour(text, start) {
       if (start && /[A-Za-zＡ-Ｚａ-ｚ0-9０-９_＿]/.test(text[start - 1])) return null;
       const match = text.slice(start, start + 4).match(/^([0-9０-９]{1,2})[時时](半)?/);
       if (!match || KANJI_RE.test(text[start + match[0].length])) return null;
       const hour = Number(match[1].normalize("NFKC"));
       if (hour > 24) return null;
-      const digits = "零一二三四五六七八九";
-      const numeral = hour < 10 ? digits[hour] :
-        (hour >= 20 ? "二" : "") + "十" + (hour % 10 ? digits[hour % 10] : "");
+      const numeral = countNumeral(match[1]);
       const chars = [...(numeral + "時" + (match[2] || ""))];
       if (!chars.every(c => CHARS[c])) return null;
       return {surface: match[0], pinyin: chars.map(c => CHARS[c][1]).join("")};
@@ -1568,6 +1614,8 @@
           i += surface.length;
           continue;
         }
+        const count = perPerson(text, i, opts);
+        if (count) { tokens.push(count); i += count.surface.length; continue; }
         const ml = restAll.match(LATIN_RE);
         if (ml) { tokens.push({ surface: ml[0], stratum: "foreign_latin", bucket: "en", output: ml[0], en: ml[0] }); i += ml[0].length; continue; }
 
@@ -1681,6 +1729,7 @@
           }
           let j = i;
           while (j < n && KANJI_RE.test(text[j])) {
+            if (j > i && PER_PERSON.test(text.slice(j, j + 32))) break;
             if (j > i && text[j] === "目" && text[j - 1] === "名" &&
                 countBeforeName(text, j - 1) && !isPersonOrdinal(text, j - 1)) break;
             if (j > i && text.startsWith("通り", j) &&
@@ -1948,7 +1997,7 @@
     function stopSpeaking() { player.stop(); }
 
     // Linter
-    const JA_GRAM_RE = /(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない|だ|(?:書[けこ]|[外表]そ)(?=$|[。．.!?！？…」』])|[\u3400-\u4DBF\u4E00-\u9FFF][うくぐすつぬぶむるいたて])/g;
+    const JA_GRAM_RE = /(?:は|が|を|に|で|と|の|も|へ|から|まで|けど|のに|ので|です|ます|する|して|した|しない|できる|だった|ている|てる|ちゃう|かな|じゃん|だよね|ですね|ですよ|ながら|すれば|なら|ない|だ|人[ \t　]?当り|(?:書[けこ]|[外表]そ)(?=$|[。．.!?！？…」』])|[\u3400-\u4DBF\u4E00-\u9FFF][うくぐすつぬぶむるいたて])/g;
     const PINYIN_ANNO = /([\u4E00-\u9FFF]{1,4})[\p{White_Space}\u001c-\u001f]*[(\[（]([a-zA-Zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜü'\p{White_Space}\u001c-\u001f]+)[)\]）]/gu;
     const ANNOTATION_START = /^[\p{White_Space}\u001c-\u001f]*[(\[（<]/u;
     // A kun character may be annotated inside a complete literal-on compound.
@@ -2013,7 +2062,7 @@
       }
       // Match clock 時, activity 中, vessel 船 and recipient 人 in context.
       const onReadings = new Map(), recipients = new Map(), nativeStems = new Map();
-      const methodSuffixes = new Set();
+      const methodSuffixes = new Set(), headcounts = new Map();
       if (grammarText !== text) {
         let end = 0;
         // Recover simplified native stems without moving annotation spans.
@@ -2021,7 +2070,9 @@
         for (const token of segment(readingText, {script: "simplified", wasei: "natural"})) {
           end += token.surface.length;
           const last = token.subtokens?.at(-1);
-          if (/^[0-9０-９]+時$/.test(token.surface) || (token.surface === "中" && token.pinyin)) {
+          if (token.surface.endsWith("人") && PER_PERSON.test(readingText.slice(end - token.surface.length))) {
+            headcounts.set(end, token.pinyin || "");
+          } else if (/^[0-9０-９]+時$/.test(token.surface) || (token.surface === "中" && token.pinyin)) {
             onReadings.set(end - 1, token.pinyin);
           }
           else if (token.surface.endsWith("船") && CHARS["船"] && token.pinyin?.endsWith(CHARS["船"][1])) {
@@ -2044,6 +2095,15 @@
         annotationLength += m[0].length - m[1].length;
         let kw = m[1];
         const wordEnd = wordStart + kw.length;
+        if (headcounts.has(wordEnd)) {
+          const expected = headcounts.get(wordEnd);
+          if (!expected || stripPythonSpace(m[2]) !== expected) {
+            issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0],
+              message: expected ? "Read the whole headcount as " + expected + "." :
+                "Keep the native reading of 一人 or 二人 without pinyin." });
+          }
+          continue;
+        }
         if (methodSuffixes.has(wordStart) && stripPythonSpace(m[2]).startsWith("fāng") && !kw.startsWith("方方")) {
           issues.push({ severity: "error", code: "WRONG_JUKUJIKUN_PINYIN", span: m[0],
             message: "Keep the suffix 方 in Japanese (かた)." });

@@ -14,6 +14,7 @@ _KANJI_RE = re.compile(r"[\u4E00-\u9FFF\u3400-\u4DBF々]")
 KATA_RUN_RE = re.compile(r"[\u30A1-\u30FA\u30FC]+")  # Katakana + prolonged sound mark ー
 _HIRA_RE = re.compile(r"[\u3041-\u3096\u309D-\u309F]")
 _CLOCK_RE = re.compile(r"(?<![A-Za-zＡ-Ｚａ-ｚ0-9０-９_＿])([0-9０-９]{1,2})[時时](半)?")
+PER_PERSON_RE = re.compile(r"(?:([0-9０-９]{1,3}(?:[,，][0-9０-９]{3}){1,3}|[0-9０-９]{1,12})([万萬億亿]?)|([〇零一二三四五六七八九十百千万萬億亿]{1,24}))[ \t　]?人(?=[ \t　]?(?:当た?り|あたり))")
 _LATIN_NUM_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_./:+#'-]*")
 _SPACE_PUNCT_RE = re.compile(r"[\s、。，．！？!?,.;:：；「」『』（）()［］\[\]【】…—―・\-\"'’”“\n\r\t]+")
 
@@ -183,14 +184,16 @@ _POLITE_END = r"(?:くださ|下さ|いただ|頂|願|お願|おねが|し[た�
 # 知らせ can be a noun. A notice can arrive, or merely cause surprise.
 # A noun can start with 言い, 聞き, 書き or 知り. Require a
 # predicate continuation before taking the stem as reported speech.
-_REPORT_STEM = r"(?:[聞闻書书]き|[言云]い|[伝传]え|知り)"
+# 思い知る and 見知る are independent verbs, not timetable reports.
+_REPORT_KNOW = r"(?<![見见み])(?<!思い)(?<!おもい)(?<!推し)(?<![計测測]り)(?<!察し)(?<!窺い)知"
+_REPORT_STEM = rf"(?:[聞闻書书]き|[言云]い|[伝传]え|{_REPORT_KNOW}り)"
 _EXTENDED_REPORT = (
     rf"(?:[お御]{_REPORT_STEM}{_POLITE_END}|[ご御](?:案[内內]|[説说]明|通知|[連连][絡络]|[報报]告){_POLITE_END}|[伝传]え(?:ちゃ|ちま|{_TE_OKU})"
     rf"|{_REPORT_STEM}(?:{_DIFFICULTY}|そびれ|(?:忘|わす)れ|損(?:ね|な)|[間间][違违]え|まちがえ|かね[るたてなま]|[遅迟]れ|直[さしすせそ]|続け|つづけ|終[わえ]|お[わえ][ったる]|始め|はじめ|切[らりるれろっ]|きれ[なずたてるま]|すぎ|過ぎ))"
 )
-_REPORT_DEGREE = re.compile(r"(?:[言云](?:え|い(?:表せ|切れ|きれ))|[聞闻](?:こ)?え|[伝传]え(?:られ|切れ|きれ)|[書书]け)(?:な(?:い|かった)|ぬ|ん)(?:ほど|程|[くぐ]らい|位).")
+_REPORT_DEGREE = re.compile(r"(?:[言云](?:え|い(?:表せ|切れ|きれ))|[聞闻](?:こ)?え|[伝传]え(?:られ|切れ|きれ)|[書书]け)(?:な(?:い|かった)|ぬ|ん)(?:ほど|程|[くぐ]らい|位)(?=.)")
 _REPORT_I_END = r"(?=$|ま(?:す(?!ます)|し[たてょ]|せん)|た(?:[いく]|か[っろ]|けれ|が[らりるれろっ])|な(?:さい|がら)|つつ|そう|に(?:[行来]|い[くっ]|き[たて])|ふら[さしすせそ])"
-_SCHEDULE_REPORT = re.compile(rf"(?:{_EXTENDED_REPORT}|(?<!を)(?:[聞闻](?:[いかくけ]|こ(?=う)|き{_REPORT_I_END})|[書书](?:[いかくけこ]|き{_REPORT_I_END})|[言云](?:[っうえわ]|い{_REPORT_I_END})|[伝传]え(?=$|[たてるらなよろずぬんれ]|ま[すしせ]|に(?:[行来]|い[くっ]|き[たて]))|(?<![見见み])知(?:[っる]|り{_REPORT_I_END}|ら(?!せ)|らせ(?=[たてるなずぬらよれろま]|し[たてま]|す[るれ])))(?![一-龯々ァ-ヺー]|ず|ぬ|な(?:い|かった)(?:で|まま|[ 　]*[一-龯々ァ-ヺA-Za-z]|まち|ひと|ところ|みち|ばしょ)|な(?:くて|がら)|あ[いうっ])|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內]|通知|(?<!から)[連连][絡络])(?=済|$|[すしせさ]|で[きす]|だ[っよね]|を(?:し|す|受))|(?:知らせ|通知|[連连][絡络]|案[内內]|[説说]明|[記记][載载]|明[記记示]|表[示記记]|印刷)(?=(?:が|は|も)[^がはを]*?(?:届[かきくけこい]|来[るれよたていまなず]|出[たてるまな]|入[っりるられろ]|あ[っるりれ])|を[^がはを]*?(?:受け|貰|もら|聞|頂|いただ)|によ(?:る|れば|って))|[決决]ま)")
+_SCHEDULE_REPORT = re.compile(rf"(?:{_EXTENDED_REPORT}|(?<!を)(?:[聞闻](?:[いかくけ]|こ(?=う)|き{_REPORT_I_END})|[書书](?:[いかくけこ]|き{_REPORT_I_END})|[言云](?:[っうえわ]|い{_REPORT_I_END})|[伝传]え(?=$|[たてるらなよろずぬんれ]|ま[すしせ]|に(?:[行来]|い[くっ]|き[たて]))|{_REPORT_KNOW}(?:[っる]|り{_REPORT_I_END}|ら(?!せ)|らせ(?=[たてるなずぬらよれろま]|し[たてま]|す[るれ])))(?![一-龯々ァ-ヺー]|ず|ぬ|な(?:い|かった)(?:で|まま|[ 　]*[一-龯々ァ-ヺA-Za-z]|まち|ひと|ところ|みち|ばしょ)|な(?:くて|がら)|あ[いうっ])|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內]|通知|(?<!から)[連连][絡络])(?=済|$|[すしせさ]|で[きす]|だ[っよね]|を(?:し|す|受))|(?:知らせ|通知|[連连][絡络]|案[内內]|[説说]明|[記记][載载]|明[記记示]|表[示記记]|印刷)(?=(?:が|は|も)[^がはを]*?(?:届[かきくけこい]|来[るれよたていまなず]|出[たてるまな]|入[っりるられろ]|あ[っるりれ])|を[^がはを]*?(?:受け|貰|もら|聞|頂|いただ)|によ(?:る|れば|って))|[決决]ま)")
 _JOURNEY_ACTION = re.compile(r"[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[をでへに]|から|まで)[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[たてだるうくすぐつぶむぬ]|ま[すしせ]|な[いくかけ])")
 _DEPARTURE_POINT = re.compile(r"(を|から)(?:[、,， \t　]*(?:ようやく|やっと|いよいよ|ついに|とうとう|なんとか|どうにか(?:こうにか)?|どうしても|もう|つい|やむなく|すぐ(?:に)?|さっそく|さすがに|いったん|いちど|しぶしぶ|ひっそり(?:と)?|こっそり(?:と)?|けっきょく|やはり|やっぱり|(?:あわ|慌)てて|急いで|思い切って|人知れず|(?:[一-龯々]{1,5}|ひとり|ふたり|みんな)で|[ぁ-ゖ]{1,7}(?:かに|しく|っと)|[予预]定(?:通り|どおり)に?|[予预]定より(?:早|遅|迟)く|(?:(?![をはが]|[いしっん][たで]|たら|てから)[ぁ-ゖ]){0,10}[一-龯々]{1,5}(?:(?![てでをはが]|[っん][たで]|たら|[るたうむくすつ](?:とき|あと|まえ|ため|ころ|ところ|たび))[ぁ-ゖ]){0,7}[くに]|[結结]局|急(?:遽|きょ)|早速|突然|遂に|漸く|何とか|何故か|一旦|[無无]事|当初の[予预]定通り)(?:も|は|こそ|さえ|すら|だけ|まで)?){0,3}[、,， \t　]*翌日\Z")
 
@@ -214,7 +217,7 @@ _QUOTED_LABEL = re.compile(rf"(?:[明は]っきり(?:と)?|ちゃんと|きち�
 # An explicit origin can introduce a later question or a letter. Check
 # which noun the reporting verb takes, in either order (道を駅員に聞く,
 # 駅員に道を聞く). A printed timetable on a ticket is still a quotation.
-_REPORT_VERB = re.compile(rf"(?:{_EXTENDED_REPORT}|[聞闻](?:[いかくけ]|こ(?=う)|き{_REPORT_I_END})|[書书](?:[いかくけこ]|き{_REPORT_I_END})|[伝传]え(?=$|[たてるらなよろずぬんれ]|ま[すしせ]|に(?:[行来]|い[くっ]|き[たて]))|[言云](?:[っうえわ]|い{_REPORT_I_END})|知(?:[っる]|り{_REPORT_I_END}|ら(?!せ)|らせ(?=[たてるなずぬらよれろま]|し[たてま]|す[るれ]))|知らせ|[報报]告|通知|[説说]明|案[内內]|[連连][絡络]|[記记][載载]|明[記记示]|印刷|表[示記记])")
+_REPORT_VERB = re.compile(rf"(?:{_EXTENDED_REPORT}|[聞闻](?:[いかくけ]|こ(?=う)|き{_REPORT_I_END})|[書书](?:[いかくけこ]|き{_REPORT_I_END})|[伝传]え(?=$|[たてるらなよろずぬんれ]|ま[すしせ]|に(?:[行来]|い[くっ]|き[たて]))|[言云](?:[っうえわ]|い{_REPORT_I_END})|{_REPORT_KNOW}(?:[っる]|り{_REPORT_I_END}|ら(?!せ)|らせ(?=[たてるなずぬらよれろま]|し[たてま]|す[るれ]))|知らせ|[報报]告|通知|[説说]明|案[内內]|[連连][絡络]|[記记][載载]|明[記记示]|印刷|表[示記记])")
 # An inflected verb or a stem + の can modify a later argument
 # (書き直した手紙を, 書きかけの手紙を). Preserve quoted labels on tickets.
 _REPORT_MODIFIER = re.compile(r"(?:(?:[書书聞闻](?!こえ)(?=[いかきくけこ])|[言云](?=[っういえわ])|[伝传](?=え))(?:[きけえいわ][一-龯々]{1,2})?|(?:[説说]明|案[内內]|印刷|通知)(?=[しさす]))[ぁ-ゖ]*[たるいうくだすむぶつぬの](?!(?:[紙纸票券札]|切符|[記记][載载]|[時时]刻表|[予预]定表|チケット| *ticket(?![A-Za-z])|こと[がはも]?(?:あ[るりっ]|な[いくか])))(?:[一-龯々ァ-ヺ]|[ 　]*[A-Za-z]|こと|もの|ところ|とおり|はなし)")
@@ -231,7 +234,12 @@ _RESPONSE = re.compile(r"(?:そう|その(?:ように|(?:通り|とおり)に?))
 _OBSERVATION = re.compile(r"(?:知[っりる]|知らされ|[書书](?:いてあ|かれ)|[記记][載载]|明[記记示]|印刷|表[示記记]|(?:[説说]明|案[内內]|通知)され|[言云]われ|[伝传]えられ|教えられ)")
 _WRITTEN_CONTENT = re.compile(r"(?:[がを]|[一-龯々ァ-ヺーA-Za-z][ 　]*も)(?:[ぁ-ゖ]+[くりと]|[一-龯々]+に)?\Z")
 _WRITING_SURFACE = re.compile(r"[一-龯々ァ-ヺーA-Za-z][ 　]*に[はも]?(?:[ぁ-ゖ]+[くりと]|[一-龯々]+に)?\Z")
-_WRITTEN_TASK = re.compile(r"(?:こと|事)を([^を]*?)(?:[実实](?:行|[践踐]|施|[現现])|[試试][さしすせそ]|ため[さしすせそ]|や(?:[りるられろ]|っ(?!ぱ|と(?![くいけこ])))|こな[さしすせそ]|(?<!に)(?:おこな|行な?)[いうっわ]|果た[さしすせそ]|済ま[せさしす]|守[っりるられろ]|片[付づ]|終[わえ]|成し遂げ|[達达]成)")
+_WRITTEN_TASK = re.compile(r"(?:こと|事)を(.*)([実实](?:行|[践踐]|施|[現现])|[試试][さしすせそ]|ため[さしすせそ]|や(?:[りるられろ]|っ(?!ぱ|と(?![くいけこ])))|こな[さしすせそ]|(?:おこな|行な?)[いうえおっわ]|果た[さしすせそ]|済ま[せさしす]|守[っりるられろ]|片[付づ]|終[わえ]|成し遂げ|[達达]成)")
+_CHECK_STEM = r"(?:(?<!少)(?<!すこ)し|[見见み]|[読读よ]み|[確确]かめ|たしかめ|[調调]べ|しらべ|[聞闻訊き書书]き|[伝传]え|知らせ|[言云]い|教え|[尋寻]ね|[受う]け取り|覚え|[見见]直し)"
+_TASK_MOTION = re.compile(rf"(?:{_CHECK_STEM}に(?:だけ|は|も|こそ|でも)?|(?:へ|まで|(?:[駅驿宿港家店館馆国]|窓口|改札|受付|空港|ホテル|[現现]地)に)[はも]?)\Z")
+_TASK_STEM = re.compile(_CHECK_STEM + r"\Z")
+_TASK_HELPER = re.compile(r"(?:(?:[確确][認认]|かくにん|チェック|[Cc]heck *|[説说]明|案[内內]|[報报]告|通知|[書书]き写|[見见]直)して|[聞闻訊き書书]いて|[読读よ]んで|(?:[見见み]|[確确]かめ|たしかめ|[調调]べ|しらべ|[伝传]え|知らせ|教え|[尋寻]ね)て)\Z")
+_TASK_LINK = re.compile(r"を[^を]+(?:て|んで|ながら|つつ|たら|ずに|上で|うえで)")
 _WRITTEN_FACT = re.compile(r"(?:こと(?!ば)|事(?=[がをにはでも])|の(?=[がをにはでも])|(?:通り|とおり|どおり)(?=$|[だよね]|な[のん]|で(?:す(?=$|[かがけしとねよわっも])|し[たょて]|あ[るりっ]|は[なあ]|ござい)))")
 _WRITTEN_NOUN = re.compile(r"(?:[一-龯々ァ-ヺー]|[ 　]*[A-Za-z]|みち|ところ|もの|お店|とおり).*?(?:を|に|へ|で(?!す(?=$|[かがけしとねよわっも])|し[たょ]|あ[るりっ]|ござい)|が|から|まで).")
 _INSCRIPTION = re.compile(r"([書书](?:いて(?:ある|あった|ありま[すし])|かれて(?:いる|いた|る|た|いま[すし]|お[りっ]))(?!住所|名前|(?:[電电][話话])?番[号號]))|[書书](?:いた|かれた)|(?:[記记][載载]|明[記记示]|印刷|表[示記记])(?:し|され)(?:た|て(?:い[るた]|あ[るっ]た?))")
@@ -244,8 +252,6 @@ _REPORT_CONTENT = re.compile(r"(?<!から)(?<!まで)の(?:知らせ|[連连][�
 
 def _report_reading(tail: str) -> bool | None:
     """True for a new action, False for a quoted timetable, None without evidence."""
-    if _REPORT_DEGREE.search(tail):
-        return True  # 言えないほど疲れた describes how tired the traveler was.
     # In 入院したと家族から聞いた, 家族 is the source of another
     # explicit message. 昨日の通知に書いてあった only gives a source.
     # Mask temporal と for quote detection, keeping offsets in the
@@ -269,10 +275,20 @@ def _report_reading(tail: str) -> bool | None:
             # ことを can introduce a task to perform rather than a
             # fact to verify. Look at its predicate before deciding.
             task = _WRITTEN_TASK.match(tail, inscription.end())
-            # 確認し終えた and 確認しに行った both govern こと with 確認.
-            return bool(task and not _TIME_CHECK.search(task[1])
-                        and not _REPORT_VERB.search(task[1])
-                        and not re.search(r"(?:[読读]み|[見见]て?|[見见]落とし)$", task[1]))
+            if not task:
+                return False
+            # Test the final predicate, so 確認してから実行した keeps
+            # 実行 as a separate action. Only 行っ overlaps with 行く.
+            gap, action = task.groups()
+            if "を" in gap and not _TASK_LINK.match(gap, gap.rindex("を")):
+                return False  # 確認して買い物を済ませた has its own object.
+            if action == "行っ":
+                return not _TASK_MOTION.search(gap)
+            if action.startswith("終"):
+                return not _TASK_STEM.search(gap)  # 読み終えた
+            if action.startswith("や"):
+                return not _TASK_HELPER.search(gap)  # 見てやった vs 全てやった
+            return True
         if (not _RESPONSE.search(before) and _WRITTEN_NOUN.match(tail, inscription.end())
                 and (_WRITTEN_CONTENT.search(before)
                      or (_WRITING_SURFACE.search(before) and not _REPORT_SOURCE.search(before)))):
@@ -358,6 +374,9 @@ def _is_departure(text: str, pos: int) -> bool:
             if (not _KANA_SERVICE.match(rest, 0, case.start())
                     or _TIME_CHECK.search(rest, 0, action.start())):
                 return False
+    # 聞こえないほど marks degree. Keep whatever it modifies, e.g.
+    # 疲れた or 小さな声で言った, for all remaining predicate checks.
+    tail = _REPORT_DEGREE.sub("", tail)
     if leaving:
         reading = _report_reading(tail)
         if reading is not None:
@@ -1574,6 +1593,50 @@ def _fallback_kanji(run: str, lex: Lexicon, opts: ConvertOptions) -> list[Token]
     return tokens
 
 
+def _count_numeral(digits: str) -> str:
+    """Render up to three groups of four digits for a Mandarin reading."""
+    number = str(int(digits.replace(",", "").replace("，", "")))
+    chars = []
+    zero = group = False
+    for i, digit in enumerate(number):
+        power = len(number) - i - 1
+        if digit == "0":
+            zero = True
+        else:
+            if zero:
+                chars.append("零")
+                zero = False
+            if i or power % 4 != 1 or digit != "1":
+                chars.append("零一二三四五六七八九"[int(digit)])
+            chars.append(("", "十", "百", "千")[power % 4])
+            group = True
+        if group and power % 4 == 0:
+            chars.append(("", "万", "億")[power // 4])
+            zero = group = False
+    return "".join(chars) or "零"
+
+
+def _per_person(text: str, start: int, lex: Lexicon, opts: ConvertOptions) -> Token | None:
+    """In 1人当たり, 人 belongs to the count. 人当たり alone means demeanor."""
+    match = PER_PERSON_RE.match(text, start)
+    if not match or (start and text[start - 1] in "0123456789０１２３４５６７８９〇零一二三四五六七八九十百千万萬億亿"):
+        return None
+    count = match[3] or _count_numeral(match[1]) + match[2]
+    if count in ("一", "二"):
+        entry = lex.jukujikun_kun.get(count + "人")
+        if not entry:
+            return None
+        return Token(surface=match[0], stratum=Stratum.JA_JUKUJIKUN,
+                     output=match[0], reading_ja=entry["reading"])
+    chars = count.replace("〇", "零").replace("萬", "万").replace("亿", "億") + "人"
+    if not all(c in lex.kanji_chars for c in chars):
+        return None
+    return _make_kango_token(match[0], {
+        "zh_simp": match[0].replace("萬", "万").replace("億", "亿"),
+        "pinyin": "".join(lex.kanji_chars[c][1] for c in chars),
+    }, opts)
+
+
 def _clock_hour(text: str, start: int, lex: Lexicon, opts: ConvertOptions) -> Token | None:
     """Read 0–24時 and 時半 as clock units, excluding compounds such as 時間."""
     match = _CLOCK_RE.match(text, start)
@@ -1582,12 +1645,7 @@ def _clock_hour(text: str, start: int, lex: Lexicon, opts: ConvertOptions) -> To
     hour = int(match[1])
     if hour > 24:
         return None
-    digits = "零一二三四五六七八九"
-    if hour < 10:
-        numeral = digits[hour]
-    else:
-        numeral = ("二" if hour >= 20 else "") + "十" + (digits[hour % 10] if hour % 10 else "")
-    chars = numeral + "時" + (match[2] or "")
+    chars = _count_numeral(match[1]) + "時" + (match[2] or "")
     if not all(c in lex.kanji_chars for c in chars):
         return None
     zh_simp = match[0].replace("時", "时")
@@ -1622,11 +1680,11 @@ def segment(
             i = m_punct.end()
             continue
 
-        # 2. Keep the number and 時 in the same voice, before Latin passthrough.
-        clock = _clock_hour(text, i, lex, opts)
-        if clock:
-            tokens.append(clock)
-            i += len(clock.surface)
+        # 2. Read a numeral together with its counter before Latin passthrough.
+        quantity = _clock_hour(text, i, lex, opts) or _per_person(text, i, lex, opts)
+        if quantity:
+            tokens.append(quantity)
+            i += len(quantity.surface)
             continue
 
         # Existing Latin words / numbers
@@ -1779,6 +1837,8 @@ def segment(
                     continue
             j = i
             while j < n and _is_kanji(text[j]):
+                if j > i and PER_PERSON_RE.match(text, j):
+                    break
                 # Keep the number with its counter, even before a native
                 # predicate with okurigana such as 三名 + 目覚めた.
                 if (j > i and text[j] == "目" and text[j - 1] == "名"

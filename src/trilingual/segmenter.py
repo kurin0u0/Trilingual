@@ -160,12 +160,12 @@ _DEPARTURE = re.compile(
 )
 _JOURNEY = re.compile(r"[^、,，。．.!！?？…「」『』：:；;\r\n]{0,32}?(?:(?:向か|[帰归戻回渡走]|立ち寄|のぼ|もど|かえ|むか)[っいらりるれろ]|[行着][かきくけこいっ]|移[動动]|出[発发]|到着|[帰归][宅国京省]|移[転转]|宿泊|[一二三四五六七八九十何連0-9０-９]泊|乗[換りっ]|[経经]由|通[過过]|合流|再会|旅立|引っ越|出かけ|過ご|歩[きいく]|たどり着|辿り着)")
 # The complete question distinguishes 何時ですか from 何も and いつもの.
-_SCHEDULE_QUESTION = re.compile(r"(?:(?:本当|ほんと(?:う)?)(?:に)?|どういう(?:こと|意味)|(?:いう)?(?:こと|意味)|(?:次は)?(?:どう|どこ(?:から|まで|の駅|[発发])?|どんな(?:意味|[話话]|こと|便)|いつ|なに|何(?:[時时](?:何分)?|日|月|曜(?:日)?|分|便|番[線线])?)(?:から|まで|の(?:[話话]|こと|意味|便)|ということ)?)(?:です|でし(?:た|ょう)|な(?:の|んです)|だ|じゃない|って)?[かなのねよっけー〜～]*(?=$|[。．.!！?？…」』])")
+_SCHEDULE_QUESTION = re.compile(r"(?:(?:本当|ほんと(?:う)?)(?:に)?|どういう(?:こと|意味)|(?:いう)?(?:こと|意味)|(?:(?:次|出[発发])は|だいたい|大体|いったい|具体的に(?:は)?|正確には|つまり)?(?:どう|どこ(?:から|まで|の[駅驿]|[発发])?|どんな(?:意味|[話话]|こと|便)|いつ|なに|何(?:[時时](?:何分|半|台)?|日|月(?:何日)?|曜(?:日)?|分|便|番[線线])?)(?:ごろ|ころ|[頃顷]|[くぐ]らい|位|あたり|辺り|前[後后]|すぎ|過ぎ)?(?:から|まで|の(?:[話话]|こと|意味|便|[予预]定|出[発发])|ということ)?)(?:です|でし(?:た|ょう)|な(?:の|んです)|だ|じゃない|って)?[かなのねよっけー〜～]*(?=$|[。．.!！?？…」』])")
 _REPORT_PAUSE = re.compile(r"[、,， \t　]*")
 _REPORT_END = re.compile(r"[、,，。．.!！?？…「」『』：:；;\r\n]|翌日[発发]って")
 # Match whole reporting terms in either position. 案内された can
 # introduce a timetable label, whereas 案内所 can be a destination.
-_SCHEDULE_REPORT = re.compile(r"(?:(?<!を)(?:[聞闻][いかきくけこえ]|[書书][いかきくけこ]|[言云][っういえわ]|[伝传]え|知[っらるり])(?![一-龯々ァ-ヺー]|ず|な(?:い(?:で|まま)|くて|がら)|あ[いうっ])|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內]|通知|(?<!から)[連连][絡络])(?=済|$|[^一-龯々ァ-ヺー])|[連连][絡络](?=が|を(?:受|貰|もら)|は(?:来|届))|[決决]ま)")
+_SCHEDULE_REPORT = re.compile(r"(?:(?<!を)(?:[聞闻][いかきくけこえ]|[書书][いかきくけこ]|[言云][っういえわ]|[伝传]え|(?<![見见み])知[っらるり])(?![一-龯々ァ-ヺー]|ず|ぬ|な(?:い|かった)(?:で|まま|[ 　]*[一-龯々ァ-ヺA-Za-z]|まち|ひと|ところ|みち|ばしょ)|な(?:くて|がら)|あ[いうっ])|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內]|通知|(?<!から)[連连][絡络])(?=済|$|[^一-龯々ァ-ヺー])|[連连][絡络](?=が|を(?:受|貰|もら)|は(?:来|届))|[決决]ま)")
 _JOURNEY_ACTION = re.compile(r"[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[をでへに]|から|まで)[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[たてだるうくすぐつぶむぬ]|ま[すしせ]|な[いくかけ])")
 _DEPARTURE_POINT = re.compile(r"(を|から)(?:[、,， \t　]*(?:ようやく|やっと|いよいよ|ついに|とうとう|なんとか|どうにか(?:こうにか)?|どうしても|もう|つい|やむなく|すぐ(?:に)?|さっそく|さすがに|いったん|いちど|しぶしぶ|ひっそり(?:と)?|こっそり(?:と)?|けっきょく|やはり|やっぱり|(?:あわ|慌)てて|急いで|思い切って|人知れず|(?:[一-龯々]{1,5}|ひとり|ふたり|みんな)で|[ぁ-ゖ]{1,7}(?:かに|しく|っと)|[予预]定(?:通り|どおり)に?|[予预]定より(?:早|遅|迟)く|(?:(?![をはが]|[いしっん][たで]|たら|てから)[ぁ-ゖ]){0,10}[一-龯々]{1,5}(?:(?![てでをはが]|[っん][たで]|たら|[るたうむくすつ](?:とき|あと|まえ|ため|ころ|ところ|たび))[ぁ-ゖ]){0,7}[くに]|[結结]局|急(?:遽|きょ)|早速|突然|遂に|漸く|何とか|何故か|一旦|[無无]事|当初の[予预]定通り)(?:も|は|こそ|さえ|すら|だけ|まで)?){0,3}[、,， \t　]*翌日\Z")
 
@@ -189,18 +189,32 @@ _QUOTED_LABEL = re.compile(r"(?:[明は]っきり(?:と)?|ちゃんと|きちん
 # An explicit origin can introduce a later question or a letter. Check
 # which noun the reporting verb takes, in either order (道を駅員に聞く,
 # 駅員に道を聞く). A printed timetable on a ticket is still a quotation.
-_REPORT_OBJECT = re.compile(r"[^、,，。．.!！?？…「」『』：:；;\r\nを]{1,24}を([^、,，。．.!！?？…「」『』：:；;\r\nを]{0,32}?)(?:[聞闻][いかきくけこえ]|[書书][いかきくけこ]|[伝传]え|[言云][っういえわ]|知[らっるり]|報告|通知|[説说]明|案[内內]|[連连][絡络]|[記记][載载]|明[記记示]|印刷|表[示記记])")
-_REPORT_MODIFIER = re.compile(r"(?:[^、,，。．.!！?？…「」『』：:；;\r\n]{0,12}?)(?:[書书](?:い|いて(?:おい|もらっ|くれ|あっ)|かれ)た|[聞闻]い(?:た|ておいた)|[言云]われた|[伝传]え(?:た|忘れた|ておいた)|(?:[説说]明|案[内內]|印刷|通知)(?:した|された))(?!(?:[紙纸票券札]|切符|記載|[時时]刻表|[予预]定表|チケット|(?:[*][*])?ticket\b))(?:[一-龯々ァ-ヺ]|こと|もの|ところ|とおり|はなし)[^、,，。．.!！?？…「」『』：:；;\r\n]{0,20}?(?:を|で|に|へ|が|から)[^、,，。．.!！?？…「」『』：:；;\r\n]")
+_REPORT_VERB = re.compile(r"(?:[聞闻][いかきくけこえ]|[書书][いかきくけこ]|[伝传]え|[言云][っういえわ]|知[らっるり]|[報报]告|通知|[説说]明|案[内內]|[連连][絡络]|[記记][載载]|明[記记示]|印刷|表[示記记])")
+_REPORT_MODIFIER = re.compile(r"(?:[書书](?:い|いて(?:おい|もらっ|くれ|あっ)|かれ)た|[聞闻]い(?:た|ておいた)|[言云]われた|[伝传]え(?:た|忘れた|ておいた)|(?:[説说]明|案[内內]|印刷|通知)(?:した|された))(?!(?:[紙纸票券札]|切符|[記记][載载]|[時时]刻表|[予预]定表|チケット| *ticket(?![A-Za-z])|こと[がはも]?(?:あ[るりっ]|な[いくか])))(?:[一-龯々ァ-ヺ]|[ 　]*[A-Za-z]|こと|もの|ところ|とおり|はなし)")
+_MODIFIED_ARGUMENT = re.compile(r"(?:を|で|に|へ|が|から).")
+# The message or subject of a later report can be explicit, as in
+# 入院したと聞いた, 入院の知らせ or 仕事が決まった.
+_REPORT_CONTENT = re.compile(r"(?:[たるいうくだすむぶつぬ]と|って)(?:いう|いった|の)?(?:初めて|改めて|はっきり|ようやく|やっと)?(?=[聞闻書书伝传言云知]|[連连][絡络]|通知|[報报]告|[説说]明|案[内內])|(?<!から)(?<!まで)の(?:知らせ|[連连][絡络]|通知|[報报]告)|[がはも](?:ようやく|やっと|正式に|無事に|ついに)?[決决]ま")
 
 
 def _independent_report(tail: str) -> bool:
-    if _REPORT_MODIFIER.match(tail):
+    if _REPORT_CONTENT.search(tail):
         return True
-    obj = _REPORT_OBJECT.match(tail)
-    if not obj or _INTERVENING_ACTION.search(obj[1]):
+    modifier = _REPORT_MODIFIER.search(tail)
+    if modifier and _MODIFIED_ARGUMENT.search(tail, modifier.end()):
+        return True
+    # The caller has isolated a clause. Split at the particle, not at a
+    # character limit that can fall inside a rendered English object.
+    obj, _, rest = tail.rpartition("を")
+    if not obj:
         return False
+    predicate = _REPORT_VERB.search(rest)
+    if not predicate:
+        return False
+    gap = rest[:predicate.start()]
     # もう一度 is an adverb, not an attributive verb ending in う.
-    return not _LOCATION_MODIFIER.search(re.sub(r"もう(?=[一少1１])", "", obj[1]))
+    return not (_INTERVENING_ACTION.search(gap)
+                or _LOCATION_MODIFIER.search(re.sub(r"もう(?=[一少1１])", "", gap)))
 
 
 def _is_departure(text: str, pos: int) -> bool:
@@ -854,8 +868,15 @@ def _passage_follows(text: str, end: int) -> bool:
     return bool(_PASSAGE.match(text, end) or _GODAN_CONTINUATION.match(text, end))
 
 
+# The crowd nouns have rendaku, while the compound verbs do not.
+# Match the inflection too, preserving 人混み + 合流 and 人込み + 入り口.
+_CROWD_PREDICATE = re.compile(r"(?:[混込]み[合あ][わいうえおっ]|込み[入い](?:り(?![口ぐ])|[らるれろっ]))")
+
+
 def _person_verb_follows(word: str, text: str, end: int) -> bool:
     """Distinguish 人 + 助けて from the voiced noun 人助け after any prefix."""
+    if word in ("人混み", "人込み"):
+        return bool(_CROWD_PREDICATE.match(text, end - 2))
     if word == "人通り":
         return _passage_follows(text, end)
     if word == "人助け" and _AMBIGUOUS_HELP_END.match(text, end):
@@ -1170,6 +1191,16 @@ def extended_kango(text: str, start: int, word: str, lex: Lexicon, opts: Convert
 
 def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) -> Token | None:
     """Longest curated match of at least two characters, including mixed scripts."""
+    if (start >= 2 and text[start - 1] == "名" and text.startswith("目", start)
+            and _COUNT_BEFORE_NAME.search(text, max(0, start - 3), start - 1)):
+        stem = text[start:start + 2]
+        reading = {"目覚": "めざ", "目指": "めざ", "目立": "めだ"}.get(stem)
+        if reading:
+            return Token(surface=stem, stratum=Stratum.JA_KUN, output=stem, reading_ja=reading)
+    if start > 0 and text[start - 1] == "人" and _CROWD_PREDICATE.match(text, start):
+        stem = text[start:start + 3]
+        return Token(surface=stem, stratum=Stratum.JA_KUN, output=stem,
+                     reading_ja="こみい" if stem[-1] in "入い" else "こみあ")
     if text.startswith("名", start) and _COUNT_BEFORE_NAME.search(text, max(0, start - 2), start):
         # 3名目の方 has an ordinal suffix. 30名目標 starts another word.
         if is_person_ordinal(text, start):
@@ -1182,7 +1213,7 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
             }, opts)
         if (not _KANJI_RE.match(text, start + 1)
                 or (text.startswith("所", start + 1) and _NOUN_CONTINUATIONS["所"].match(text, start + 2))
-                or text.startswith(("目標", "目标", "目的"), start + 1)):
+                or text.startswith("目", start + 1)):
             return _make_kango_token("名", {"zh_simp": "名", "pinyin": "míng"}, opts)
     for length in range(min(lex.max_surface_len, len(text) - start), 1, -1):
         word = text[start : start + length]
@@ -1216,7 +1247,8 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
                 text[start + 1:stop] in lex.jukujikun_kun
                 for stop in range(start + length + 1, min(len(text), start + 1 + lex.max_surface_len) + 1)
             )
-            if (word.startswith("人") and "人" in lex.jukujikun_kun and word[1:] in lex.jukujikun_kun
+            if (word.startswith("人") and "人" in lex.jukujikun_kun
+                    and (word[1:] in lex.jukujikun_kun or word in ("人混み", "人込み"))
                     and (split_path or _person_verb_follows(word, text, start + length))):
                 # この人助けて separates ひと and たすけ. Let the next step
                 # match the unvoiced stem, just as it does after を.
@@ -1585,6 +1617,12 @@ def segment(
                     continue
             j = i
             while j < n and _is_kanji(text[j]):
+                # Keep the number with its counter, even before a native
+                # predicate with okurigana such as 三名 + 目覚めた.
+                if (j > i and text[j] == "目" and text[j - 1] == "名"
+                        and _COUNT_BEFORE_NAME.search(text, max(0, j - 3), j - 1)
+                        and not is_person_ordinal(text, j - 1)):
+                    break
                 if j > i and text.startswith("通り", j) and _DORI_PREFIX.search(text, max(0, j - 3), j):
                     break
                 # Keep the full clause available for 受け取り人 and 翌日発って,

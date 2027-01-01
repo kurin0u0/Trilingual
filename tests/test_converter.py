@@ -38,8 +38,9 @@ class ConverterTests(unittest.TestCase):
         self.assertIn("没问题", sem.natural)
         self.assertIn("miǎnqiǎng", lit.spoken)
         self.assertIn("xuéxí", sem.spoken)
-        self.assertIn("下单[xiàdān]書くもんね", convert(
-            "次は私が注文書くもんね。", ConvertOptions(false_friends="semantic")).ruby)
+        for ending in ("。", "って言っただけ。", "と話したよ。"):
+            self.assertIn("下单[xiàdān]書くもんね", convert(
+                "次は私が注文書くもんね" + ending, ConvertOptions(false_friends="semantic")).ruby)
         for form in ("注文書", "注文书"):
             self.assertEqual(convert(form).spoken, "zhùwénshū")
             self.assertEqual(convert(form, ConvertOptions(false_friends="semantic")).ruby, "订单[dìngdān]")
@@ -617,6 +618,8 @@ class ConverterTests(unittest.TestCase):
                 self.assertEqual("人[rén]" in result.ruby, recipient)
                 marked = result.ruby if recipient else result.ruby.replace("人", "人[rén]", 1)
                 self.assertEqual(lint(marked).passed, recipient)
+                raw = lint(line.replace("人", "人[rén]", 1))
+                self.assertEqual(any(issue.code == "WRONG_JUKUJIKUN_PINYIN" for issue in raw.issues), not recipient)
                 self.assertEqual(any("うけとりひと" in s.text for s in to_tts_segments(line)), not recipient)
         for key in ("independent", "recipient"):
             recipient = key == "recipient"

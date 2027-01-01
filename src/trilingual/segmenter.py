@@ -79,11 +79,11 @@ _INFLECTED_END = (
     r"|[うくぐすつぬぶむる](?=$|[^ぁ-ゖ]|[なよねぞわかともがしけのらんはべだ]))"
 )
 # A plain verb can end a clause or modify a following noun. Match a particle or grammatical continuation, not the start of すばやく.
-_FINAL_PARTICLES = r"(?:もん(?:だ(?:から|し|よ|ね|ろう)?|で(?:す|しょ|した)?|(?:じゃ|では)な(?:い|く|かった)|か|な)?|し|っ(?:け|しょ|す|さ)|でしょ|じゃ(?:ん|ない)|かしら|かな|かい|だい|[よねなさわぜぞ])(?:[よねなさわぜぞかぁあぇえぉおっー〜～])*(?=$|[^ぁ-ゖ])"
+_FINAL_PARTICLES = r"(?:もん(?:だ(?:から|し|よ|ね|ろう)?|で(?:す|しょ|した)?|(?:じゃ|では)な(?:い|く|かった)|か|な)?|し|っ(?:け|しょ|す|さ)|でしょ|じゃ(?:ん|ない)|かしら|かな|かい|だい|[よねなさわぜぞ])[よねなさわぜぞかぁあぇえぉおっー〜～]*(?=$|[^ぁ-ゖ]|って|と|なんて|なんか|だって|っつ|っちゅ)"
 _PLAIN_END = (
-    rf"(?={_FINAL_PARTICLES}|$|[^ぁ-ゖ]|[のぜぞが]|ん(?=$|[^ぁ-ゖ]|[のだでじかよ]|な(?!り))|わ(?=$|[^ぁ-ゖ]|[ねよ])|ね(?:$|[^ぁ-ゖ]|え)|よ(?:$|[^ぁ-ゖ]|[ねなう])|って|なら|なんて|なの|な(?=$|[^ぁ-ゖ]|[よねあぁ])"
-    r"|か(?=$|[^ぁ-ゖ]|[らなもいど])|と(?:$|[^ぁ-ゖ]|き|こ|[いお]|し(?:て|た|よう|ない|なかっ|ます|まし)|す(?:る|れ|べき)|な(?:る|れ|っ|り|ら)|は|か)|[だた]け|だろ|ため|たび|つもり|まで|まえ|まま|まい|しか"
-    r"|そう(?:[でだなよね]|$|[^ぁ-ゖ])|みた[いくかけ]|みて[ぇえ]|わけ|より|で(?:す|しょ|は)|うち|に(?:は|も|して|つ[れい]|あた|しろ|せよ|かぎ)|ほか|ばかり|たんび|くらい|ぐらい|ついで|べく|べから|さえ|なんか|たって|くせに"
+    rf"(?={_FINAL_PARTICLES}|$|[^ぁ-ゖ]|[のぜぞが]|ん(?=$|[^ぁ-ゖ]|[のだでじかよ]|な(?!り))|わ(?=$|[^ぁ-ゖ]|[ねよ])|ね(?:$|[^ぁ-ゖ]|え)|よ(?:$|[^ぁ-ゖ]|[ねなう])|っ(?:て|ぽ(?:[いくさ]|かっ|けれ|そう)|つ(?:う|ー)|ちゅう)|なら|なんて|なの|な(?=$|[^ぁ-ゖ]|[よねあぁ])"
+    r"|か(?=$|[^ぁ-ゖ]|[らなもいどとはがをのにでし]|って|すら|さえ|だけ|なんて|わか|たち)|と(?:$|[^ぁ-ゖ]|き|こ|[いおもてす]|し(?:て|た|よう|ない|なかっ|ます|まし)|す(?:る|れ|べき)|な(?:る|れ|っ|り|ら)|は|か)|[だた]け|だろ|ため|たび|つもり|まで|まえ|まま|まい|しか"
+    r"|そう(?:[でだなよね]|$|[^ぁ-ゖ])|みた[いくかけ]|みて[ぇえ]|わけ|より|で(?:す|しょ|は)|うち|に(?:は|も|し[てろた]|つ[れいけ]|あた|せよ|かぎ|(?=[一-龯々])|ちがい|きま[らりるれろっ]|こした|したが|ともな|いた[らりるれろっ]|すぎ|た[るりえ]|かた[いくかけ]|やむを)|ほか|ばかり|たんび|くらい|ぐらい|ついで|べく|べから|さえ|なんか|たって|くせに"
     r"|はず|べき|べし|こと|もの|ほど|ほう|けど|けれど|どころ|らし[いくけかさそ]|よう|(?:すべて|それぞれ|ほとんど|いくつか|ひとりひとり|ひとつひとつ)の|あらゆる|ひと|ひま|じかん|あいだ|なり|そばから|や(?:いなや|否や)|うえ(?:で|に|は|の)|(?:あなた|きみ|わたし|わたくし|ぼく|おれ|かれ|かのじょ|みんな|みなさん|みなさま|ひとたち|やつ|やつら|こども|ともだち|せんせい|だれか|だれ|どなた)(?=$|[^ぁ-ゖ]|たち|[へにをのはもがでとやしか]|から|より|だ[けったよね]|です|なら|って)|あと|ばあい|とちゅう|さい(?=[にのはも])|まぎわ|ひつよう|きかい|じゃ|し(?=$|[^ぁ-ゖ]))"
 )
 # In 書きそびれた the second verb must attach directly. Do not
@@ -136,7 +136,8 @@ _DEPARTURE = re.compile(
     rf"|ち[ゃま]|と[いくかけこき])|て{_GODAN_E_END}|とう)"
 )
 _JOURNEY = re.compile(r"[^、,，。．.!！?？…「」『』：:；;\r\n]{0,32}?(?:(?:向か|[帰归戻回渡走]|立ち寄|のぼ|もど|かえ|むか)[っいらりるれろ]|[行着][かきくけこいっ]|移[動动]|出[発发]|到着|[帰归][宅国京省]|移[転转]|宿泊|[一二三四五六七八九十何連0-9０-９]泊|乗[換りっ]|[経经]由|通[過过]|再会|旅立|引っ越|出かけ|過ご|歩[きいく]|たどり着|辿り着)")
-_SCHEDULE_REPORT = re.compile(r"(?:どう|どこ|どんな|(?:次は)?いつ|なに|何(?![時时][間间]|[日度年回分週ヶか月里町駅軒]も)|本当|ほんと|(?:いう)?(?:こと|意味)|(?:[^、,，。．.!！?？…「」『』：:；;\r\n]{0,14}?(?:[聞闻]|(?<!を)書[いかきくけこ]|[言云][っういえわ]|[伝传]え|[記记][載载]|明[記记示]|表[示記记]|[説说]明|案[内內]|印刷|(?<!から)[連连][絡络]|通知|知[っらるり]|[決决]ま)))")
+_SCHEDULE_QUESTION = re.compile(r"(?:(?:本当|ほんと(?:う)?)(?:に)?|どういう(?:こと|意味)|いうこと)(?:です|な(?:の|んです)|だ|じゃない)?[かなのねよっー〜～]*(?=$|[。．.!！?？…」』])")
+_SCHEDULE_REPORT = re.compile(r"(?:どう(?!いうわけか|しても|にか|やら)|どこ|どんな|(?:次は)?いつ|なに|何(?![時时][間间]|[日度年回分週ヶか月里町駅軒]も)|(?:いう)?(?:こと|意味)|(?:[^、,，。．.!！?？…「」『』：:；;\r\n]{0,14}?(?:[聞闻]|(?<!を)書[いかきくけこ]|[言云][っういえわ]|[伝传]え|[記记][載载]|明[記记示]|表[示記记]|[説说]明|案[内內]|印刷|(?<!から)[連连][絡络]|通知|知[っらるり]|[決决]ま)))")
 _JOURNEY_ACTION = re.compile(r"[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[をでへに]|から|まで)[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[たてだるうくすぐつぶむぬ]|ま[すしせ]|な[いくかけ])")
 _DEPARTURE_POINT = re.compile(r"(を|から)[、,， \t　]*翌日\Z")
 
@@ -152,7 +153,9 @@ def _is_departure(text: str, pos: int) -> bool:
     origin = _DEPARTURE_POINT.search(text, max(0, pos - 20), pos)
     # A later report or letter can be a separate action after leaving.
     # から alone can instead identify where a schedule was announced.
-    if origin and origin[1] == "を" and not tail.startswith(("本当", "ほんと", "どういう", "いうこと")):
+    if _SCHEDULE_QUESTION.match(tail):
+        return False
+    if origin and origin[1] == "を":
         return True
     if _SCHEDULE_REPORT.match(tail):
         return False
@@ -177,13 +180,13 @@ REVIEW_PREDICATE_RE = re.compile(
     # Keep reduplicated words like くどくど and きらきら intact.
     r"(?![長書表外]([きくしす][ぁ-ゖ]{1,2})\1)(?:"
     # き and け can take another verb or auxiliary, as in 書き終わる and 書けそう.
-    rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:た(?!ずら|み[がをはにのもで]|んでい[るたま]|る(?:ところ|とこ|[所処]|まで)|って(?:普通|元[気气]|[簡简][単单]|平[気气]|正常|平[穏稳]|良好|健康|健全|[顺順][調调当]|平凡|平和|平易|真面目|[単单][純纯]|明快|冷静|[静靜]か|まじめ|ふつう|げんき|シンプル))|て(?!も(?:た|立)っても)|{_TE_OKU}|と(?:っ[たて]|る{_PLAIN_END}|ら[んな]|りま[しすせ]|き(?=$|[^ぁ-ゖ]))|{_WRITE_CONTRACTION})|{_WRITE_I}{_I_END}|け{_GODAN_E_END}|く{_PLAIN_END}|{_KU_WORD_BOUNDARY}"
+    rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:た(?!ずら|し(?:かた|方)(?:[な無のがもは]|ありま)|いけ(?=$|[^ぁ-ゖ]|[なでさに]|だ(?!さん|くん|ちゃん|氏)|そう)|み[がをはにのもで]|んでい[るたま]|る(?:ところ|とこ|[所処]|まで)|って(?:普通|元[気气]|[簡简][単单]|平[気气]|正常|平[穏稳]|良好|健康|健全|[顺順][調调当]|平凡|平和|平易|真面目|[単单][純纯]|明快|冷静|[静靜]か|まじめ|ふつう|げんき|シンプル))|て(?!も(?:た|立)っても)|{_TE_OKU}|と(?:っ[たて]|る{_PLAIN_END}|ら[んな]|りま[しすせ]|き(?=$|[^ぁ-ゖ]))|{_WRITE_CONTRACTION})|{_WRITE_I}{_I_END}|け{_GODAN_E_END}|く{_PLAIN_END}|{_KU_WORD_BOUNDARY}"
     r"(?=(?:ひらがな|かたかな|かんじ|ことば|ぶんしょう|てがみ|えんぴつ|ひづけ)(?:$|[^ぁ-ゖ]|[をへにのがではも]|から|より))"
     rf"|か{_GODAN_A}|こ{_VOLITIONAL_END})"
     rf"|(?:外|表わ?|費や(?!す(?:[いくまみむめもん]|か[っろ]|けれ|さ|そう|すぎ|過ぎ)))(?:す{_PLAIN_END}|し(?!か(?!け)|っ|ばらく|ま[いうえおわっ]|ん|たに[置入あお])(?:[たて]|ち[ゃま]|と[いくかけこき]|{_I_END})|せ{_GODAN_E_END}|さ{_GODAN_A}|そ{_VOLITIONAL_END})"
     # Only split the title when an adjective fits. いらしたら, くわしい
     # and そう言う are separate words after 審査員長.
-    rf"|長(?:(?!くん){_KU_WORD_BOUNDARY}(?=$|[^ぁ-ゖ]|[ても]|は|な[いくかけさ]|じっ|ありま|{_LENGTH_ADVERB}|{_LENGTH_PREDICATE})"
+    rf"|長(?:らく(?![にだでな]|ちん|し[たて]|す[るれ])|(?!くん){_KU_WORD_BOUNDARY}(?=$|[^ぁ-ゖ]|[ても]|は|な[いくかけさ]|じっ|ありま|{_LENGTH_ADVERB}|{_LENGTH_PREDICATE})"
     r"|い(?=$|[^ぁ-ゖ]|あいだ|こと|まま|はず|じゃ[んな]|らし[いくかけ]|で[すし]|[ねぞ]|よ(?=$|[^ぁ-ゖ]|ね|な)"
     r"|な(?=$|[^ぁ-ゖ]|[あぁのん])|ん[でだじ]|か(?=$|[^ぁ-ゖ]|[らも]|な(?:あ|ぁ|$|[^ぁ-ゖ]))|けど|けれど"
     r"|の(?:で|に|が|は|$|[^ぁ-ゖ])|と(?:思|おも)|って(?=$|[^ぁ-ゖ]|[さね])|し(?=$|[。．、.!?！？…」』]))"
@@ -506,9 +509,11 @@ _ACTION_AUX = (
     r"(?:[たる]|い(?:る|た(?!だ(?:い[たて]|く)))|(?:くれ|あげ|来|み)(?:[たる]|な(?:い|かった))|(?:もら|しま|貰)(?:う|った)|(?:お|いただ|頂)(?:く|いた)"
     r"|(?:き|あっ|おっ|くださっ)た|くる|くださる|い?な(?:い|かった))"
 )
+# Only transitive loans consume を. A manner like ドキドキしながら does not.
+_OBJECT_LOAN = r"(?:コピー|スキャン|チェック|プリント(?:アウト)?|ダウンロード|アップロード|メール|ファックス|ポスト|リスト|シェア|リセット|セット|サイン|ラミネート|ペースト|[Cc]opy|[Ss]can|[Cc]heck|[Pp]rint|[Dd]ownload|[Uu]pload|[Mm]ail|FAX|fax|[Pp]ost|[Ss]hare|[Ss]ign|[Pp]aste)"
 _PRIOR_OBJECT_ACTION = (
     r"(?:(?:[片両]?手|胸|腕|脇|元|参考|頼り|中心)に"
-    r"|(?:失く|なく|落と|探|渡(?!しで)|出|返|差し出|通|見直)し|(?:用意|[準准][備备]|[確确][認认]|受[領领]|送付|配送|[発发]送|[郵邮]送|手配|整理|[開开]封|受理|[処处]理|[紛纷]失|保管|[購购]入|注文|破[棄弃]|作成|[発发]行|提出|[返転转]送|返却|保存|持参|[検检][査查]|[検检][討讨]|送信|受信|依[頼赖]|管理|修正|[記记][録录]|[閲阅][覧览]|回[収收]|[発发][見见]|指定|[廃废][棄弃]|印刷|梱包)(?:し|せ[ずぬん]|す[るれ]|さ[れせ])"
+    r"|(?:失く|なく|落と|探|渡(?!しで)|出|返|差し出|通|見直)し|(?:" + _OBJECT_LOAN + r"|用意|[準准][備备]|[確确][認认]|受[領领]|送付|配送|[発发]送|[郵邮]送|手配|整理|[開开]封|受理|[処处]理|[紛纷]失|保管|[購购]入|注文|破[棄弃]|作成|[発发]行|提出|[返転转]送|返却|保存|持参|[検检][査查]|[検检][討讨]|送信|受信|依[頼赖]|管理|修正|[記记][録录]|[閲阅][覧览]|回[収收]|[発发][見见]|指定|[廃废][棄弃]|印刷|梱包)(?:し|せ[ずぬん]|す[るれ]|さ[れせ])"
     rf"|[書届開]き|[読よ]み|[持も]ち(?!帰りで|込[みん]で)|[拾貰失]い|[破送]り(?!に|忘れず)|[取と]りに(?:(?:[来き]|[行い]っ|[来こ]られ)(?:た|て{_ACTION_AUX})|[来く]る|[来こ]られる|[行い]く)(?=受け?取り)|取り(?=受け?取り|出し|除[いき]|寄せ|上げ|戻し|替え|換え|消し|返し|扱[いっ]|置き)|受け取[りっ]|渡さず|(?:届|とど)け(?=[てたるずぬ]|な[いくかけ]|ま[すしせ]|受け?取り)|(?:開|預|あ)け(?!方)|抱え|握り|見せ|捨て|見て"
     r"|(?:[送持取破買預拾貰払配使切作貼折売]|もら|おく|も)っ[たて]|[読飲呼頼包積運選盗]ん[だで]|[書聞届置開]い[たて]|受け取る|送る|渡す|受け?取り人)"
 )
@@ -637,7 +642,7 @@ _GODAN_CONTINUATION = re.compile(
 # modifier such as たくさん or てきとうに. A break, emoji or inflected
 # auxiliary after て needs no special handling.
 _ACTIVITY_MODIFIER = re.compile(
-    r"た(?:くさん|っ(?:ぷり|た(?![れら]))|ぶん|とえば|えず|やす[いくかけ]|んに|い(?:せつ|へん|てい|がい|じに)|ま(?:に|たま|らな|らず)|びたび|しかに|のし(?:い|く|そう|かっ[たて]|かろう|けれ|む|ん[でだ]))"
+    r"た(?:くさん|っ(?:ぷり|た(?![れら]))|ぶん|とえば|えず|やす[いくかけ]|んに|い(?:せつ|へん|てい|がい|じに)|ま(?:に|たま|らな|らず)|びたび|しか(?:[にだでさ]|な(?!い)|め[たてる])|のし(?:い|く|そう|かっ[たて]|かろう|けれ|む|ん[でだ]))"
     r"|て(?:き(?:とう|とー|せつ|かく|ぱき)|い(?:ねい|きてき|ちょう)|がる|ぎわ|っ(?:とりばや|きり)|さぐり|つだ[いうえおわっ])"
 )
 # After an e-stem, require evidence of an ichidan verb (助けて, まねた).
@@ -767,11 +772,11 @@ _POLITE_DELIVERY = rf"(?:お(?:{_DELIVERY_STEM}|預かり)|ご?{_DELIVERY_NOUN})
 _DELIVERY_ACTION = re.compile(
     rf"{_POLITE_DELIVERY}|{_DELIVERY_PLAIN}|(?:手渡|渡|返|[託托]|わた)[させそ]|(?:送|配|おく)[られろ]"
     rf"|{_DELIVERY_TE}(?={_STEM_ACTION}|[たてるずぬ]|ち[ゃま]|な[いくかけ]|られ|よう|{_COMPOUND_VERB})"
-    r"|持って|(?:頼|たの)[まみむめもん]"
+    r"|持って|(?:頼|たの)(?:[まむめ]|み(?=$|ま[すしせ]|た[いくかけ]|な[がさ]|つつ|に[行来]|直|込)|も[うっ]|ん[だでじど])"
 )
 # A verb can take the preceding object, a location cannot. Test the
 # continuative form as well as the predicate after a location (検査室で確認した).
-_OBJECT_NOUN = r"(?:保管|受[領领]|受理|[確确][認认]|[開开]封|[返転转]送|[紛纷]失|[検检][査查]|保存|[処处]理)"
+_OBJECT_NOUN = r"(?:" + _OBJECT_LOAN + r"|保管|受[領领]|受理|[確确][認认]|[開开]封|[返転转]送|[紛纷]失|[検检][査查]|保存|[処处]理)"
 _OBJECT_ACTION = re.compile(
     rf"(?:お(?:受け?取り|うけとり|引き取り|[読读よ]み|持ち|取り|開け|預かり)|ご{_OBJECT_NOUN}){_POLITE_END}|"
     + _OBJECT_NOUN + r"(?=$|し(?=$|[たてなまよそちと]|に[行来])|す[るれ]|さ[れせ]|せ[ずぬん]|でき|いた[しす]|なさ)"
@@ -1058,14 +1063,17 @@ _BOUND_SUFFIXES = {
 }
 
 
-def _in_clothing_compound(tokens: list[Token]) -> bool:
-    """制服 + 注文 + 数 is still one compound. Stop at a particle or native word."""
-    for part in reversed(tokens):
-        if part.surface in _CLOTHING_NOUNS:
-            return True
-        if part.stratum not in (Stratum.ZH_ONYOMI, Stratum.ZH_FALSE_FRIEND):
-            break
-    return False
+def _in_on_compound(tokens: list[Token], tail: str) -> bool:
+    """Keep the final suffix in 制服注文数 and 発送確認書 after matching each noun."""
+    if not tokens:
+        return False
+    if tokens[-1].surface in _CLOTHING_NOUNS:
+        return True
+    on = (Stratum.ZH_ONYOMI, Stratum.ZH_FALSE_FRIEND)
+    if tokens[-1].stratum not in on:
+        return False
+    # 書 also attaches directly to an action, e.g. 確認書.
+    return tail in ("書", "书") or len(tokens) >= 2 and tokens[-2].stratum in on
 
 
 def _takes_on_suffix(previous: Token, lex: Lexicon) -> bool:
@@ -1304,7 +1312,8 @@ def segment(
             if native_tail or departure or standalone_long or (ch in REVIEW_PREDICATE_STEMS and REVIEW_PREDICATE_RE.match(text, i)):
                 previous = tokens[-1].surface if tokens else ""
                 alias = previous + ("书" if ch == "書" else ch)
-                if (native_tail or departure or ch in ("数", "長") or previous + ch in lex.kango_onyomi
+                if (native_tail or departure or ch in ("数", "長")
+                        or ch == "書" and _in_on_compound(tokens, ch) or previous + ch in lex.kango_onyomi
                         or previous + ch in lex.false_friends or alias in lex.simplified_kango):
                     reading = {"表わ": "あら", "後れ": "おく"}.get(text[i:i + 2], REVIEW_PREDICATE_STEMS[ch])
                     tokens.append(Token(surface=ch, stratum=Stratum.JA_KUN, output=ch, reading_ja=reading))
@@ -1322,6 +1331,10 @@ def segment(
                 tokens.append(Token(surface=run, stratum=Stratum.JA_KUN, output=run, reading_ja=_KUN_S_STEMS[run]))
                 i = j
                 continue
+
+            # 書く takes 書いて, so って quotes the noun in 発送確認書って.
+            quoted_document = (run.endswith(("書", "书")) and text.startswith("って", j)
+                               and _in_on_compound(tokens, run[-1]))
 
             # 6a. Single kanji
             if len(run) == 1:
@@ -1357,7 +1370,8 @@ def segment(
                     continue
 
                 # Single kanji followed by okurigana (NOT a particle/copula) -> kun'yomi verb/adj stem
-                if not _starts_with_grammar_follower(text, j) and not (run == "人" and _PERSON_CLAUSE.match(text, j)):
+                if (not quoted_document and not _starts_with_grammar_follower(text, j)
+                        and not (run == "人" and _PERSON_CLAUSE.match(text, j))):
                     tokens.append(
                         Token(
                             surface=run,
@@ -1396,15 +1410,13 @@ def segment(
 
                 # 会議費 leaves 費 after 会議. Respect stronger lexical matches and
                 # okurigana, including the や of 費やす when を is omitted.
-                # A newly recognized clothing noun must not strand the last
-                # character of a compound (衣服観, 衣服圧). Restore the normal
-                # compound fallback only after checking native words and
-                # inflections. A polite verb, e.g. 制服見ます, is independent.
-                clothing_tail = (_in_clothing_compound(tokens)
+                # Restore a stranded compound suffix only after checking for
+                # native words and inflections (制服見ます, 配送報告書く).
+                compound_tail = (_in_on_compound(tokens, run)
                                  and not text.startswith(("ます", "たい"), j)
                                  and not REVIEW_PREDICATE_RE.match(text, i))
                 if (run in lex.kanji_chars and tokens
-                        and (clothing_tail or run in _ON_SUFFIXES and _takes_on_suffix(tokens[-1], lex))
+                        and (compound_tail or run in _ON_SUFFIXES and _takes_on_suffix(tokens[-1], lex))
                         and not (run == "分" and text.startswith(("か", "け", "つ", "ち", "た"), j))
                         and not (run == "費" and REVIEW_PREDICATE_RE.match(text, i))):
                     tokens.extend(_fallback_kanji(run, lex, opts))
@@ -1425,7 +1437,8 @@ def segment(
 
             # 6b. Multi-kanji run not matched whole by step 5
             # Guard: compound kun'yomi verb stem followed by okurigana (e.g. 見直す, 思い出す, 書き込む)
-            if (run == "見直" and text.startswith("そう", j)) or not _starts_with_grammar_follower(text, j):
+            if (run == "見直" and text.startswith("そう", j)) or (
+                    not quoted_document and not _starts_with_grammar_follower(text, j)):
                 tokens.append(
                     Token(
                         surface=run,

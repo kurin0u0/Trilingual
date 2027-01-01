@@ -881,12 +881,21 @@ test("activity or role after receiving preserves native nouns and the contrastiv
 
 test("independent clause after receiving keeps native 人 even without a second object", () => {
   const ui = studio();
+  ui.optRuby.checked = true;
   for (const [line, recipient] of readingCases.modified) {
     ui.inputJa.set(line);
     assert.equal(ui.spokenOutput.textContent.includes("うけとり rén "), recipient, line);
     assert.equal(ui.ssmlOutput.textContent.includes("うけとりひと"), !recipient, line);
-    ui.lintInput.set(line.replace("人", "人[rén]"));
+    // A raw コピー triggers the loanword check. Test the recipient in the rendered line too.
+    const marked = ui.richOutput.innerHTML.replaceAll("<rt>", "[").replaceAll("</rt>", "]").replace(/<[^>]+>/g, "");
+    assert.equal(marked.includes("人[rén]"), recipient, line);
+    ui.lintInput.set(recipient ? marked : marked.replace("人", "人[rén]"));
     assert.equal(ui.lintScoreBox.innerHTML.startsWith("PASS"), recipient, line);
+    ui.lintInput.set(line.replace("人", "人[rén]"));
+    assert.equal(ui.lintIssues.innerHTML.includes("WRONG_JUKUJIKUN_PINYIN"), !recipient, line);
+    if (!ui.lintIssues.innerHTML.includes("LEAKED_KATAKANA_LOANWORD")) {
+      assert.equal(ui.lintScoreBox.innerHTML.startsWith("PASS"), recipient, line);
+    }
   }
   for (const key of ["independent", "recipient"]) {
     const recipient = key === "recipient";
@@ -2038,8 +2047,10 @@ test("lint counts code points, distinguishes pinyin from English and escapes the
 test("lint explains each literal false friend once and respects compound boundaries", () => {
   const ui = studio();
   ui.optFF.value = "semantic";
-  ui.inputJa.set("次は私が注文書くもんね。");
-  assert.match(ui.spokenOutput.textContent, /xiàdān かくもんね/);
+  for (const ending of ["。", "って言っただけ。", "と話したよ。"]) {
+    ui.inputJa.set("次は私が注文書くもんね" + ending);
+    assert.match(ui.spokenOutput.textContent, /xiàdān かくもんね/);
+  }
   for (const form of ["注文書", "注文书"]) {
     ui.inputJa.set(form);
     assert.match(ui.spokenOutput.textContent, /dìngdān$/);

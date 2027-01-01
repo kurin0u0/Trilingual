@@ -2007,7 +2007,15 @@ test("lint counts code points, distinguishes pinyin from English and escapes the
 
 test("lint explains each literal false friend once and respects compound boundaries", () => {
   const ui = studio();
+  ui.optFF.value = "semantic";
+  for (const form of ["注文書", "注文书"]) {
+    ui.inputJa.set(form);
+    assert.match(ui.spokenOutput.textContent, /dìngdān$/);
+    assert.match(ui.ssmlOutput.textContent, /zh-CN">订单<\/lang>/);
+  }
   for (const [text, span, meaning] of [
+    ["注文書です。", "注文書", "订单"],
+    ["注文書いた。", "注文", "下单"],
     ["勉強と勉强と勉强です。", "勉强", "学习"],
     ["勉強中に勉强中です。", "勉强中", "学习中"],
     ["勉强中止です。", "勉强", "学习"],

@@ -38,6 +38,11 @@ class ConverterTests(unittest.TestCase):
         self.assertIn("没问题", sem.natural)
         self.assertIn("miǎnqiǎng", lit.spoken)
         self.assertIn("xuéxí", sem.spoken)
+        for form in ("注文書", "注文书"):
+            self.assertEqual(convert(form).spoken, "zhùwénshū")
+            self.assertEqual(convert(form, ConvertOptions(false_friends="semantic")).ruby, "订单[dìngdān]")
+        for form, note in (("注文書です。", "注文書"), ("注文書いた。", "注文")):
+            self.assertEqual([i.span for i in lint(form).issues if i.code == "FALSE_FRIEND_NOTE"], [note])
 
     def test_spacing_around_pinyin_english_and_cjk_punctuation(self) -> None:
         src = "今日のミーティング、重大なバグを確認！"

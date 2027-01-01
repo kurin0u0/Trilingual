@@ -1510,6 +1510,13 @@
       "pos": "suru"
     },
     {
+      "surface": "研究所",
+      "reading": "けんきゅうじょ",
+      "zh_simp": "研究所",
+      "pinyin": "yánjiūsuǒ",
+      "pos": "noun"
+    },
+    {
       "surface": "研究",
       "reading": "けんきゅう",
       "zh_simp": "研究",
@@ -3097,6 +3104,20 @@
       "reading": "ちょうしょ",
       "zh_simp": "长所",
       "pinyin": "chángsuǒ",
+      "pos": "noun"
+    },
+    {
+      "surface": "年末",
+      "reading": "ねんまつ",
+      "zh_simp": "年末",
+      "pinyin": "niánmò",
+      "pos": "noun"
+    },
+    {
+      "surface": "年齢",
+      "reading": "ねんれい",
+      "zh_simp": "年龄",
+      "pinyin": "niánlíng",
       "pos": "noun"
     },
     {

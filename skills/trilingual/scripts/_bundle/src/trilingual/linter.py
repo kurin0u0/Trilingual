@@ -223,7 +223,8 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
 
     # 4. Warn once per unannotated Shinjitai kango with a distinct Simplified form.
     unannotated = set()
-    for m in _longest_matches(stripped, lex.kango_onyomi):
+    # Skip internal overlaps such as 文書 in 注文書 and 注文 + 書いた.
+    for m in _longest_matches(stripped, lex.kango_onyomi.keys() | lex.false_friends.keys()):
         word = m.group()
         if (len(word) >= 3 and word[:-1] in lex.kango_onyomi
                 and REVIEW_PREDICATE_RE.match(stripped, m.end() - 1)):
@@ -248,7 +249,13 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
 
     # 5. Gentle info notes on false friends present in literal mode
     forms = lex.false_friends.keys() | {entry["literal_zh"] for entry in lex.false_friends.values()}
-    matched = {m.group() for m in _longest_matches(stripped, forms)}
+    matched = set()
+    for match in _longest_matches(stripped, forms):
+        word = match.group()
+        # 注文書いた is 注文 + 書いた. Explain the order, not a form.
+        if word[:-1] in forms and REVIEW_PREDICATE_RE.match(stripped, match.end() - 1):
+            word = word[:-1]
+        matched.add(word)
     for surface, entry in lex.false_friends.items():
         lit = entry["literal_zh"]
         if (lit in matched or surface in matched) and lit != entry["semantic_zh"]:

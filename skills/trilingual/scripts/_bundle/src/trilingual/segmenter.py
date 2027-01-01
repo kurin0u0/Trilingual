@@ -159,10 +159,13 @@ _DEPARTURE = re.compile(
     rf"|ち[ゃま]|と[いくかけこき])|て{_GODAN_E_END}|とう)"
 )
 _JOURNEY = re.compile(r"[^、,，。．.!！?？…「」『』：:；;\r\n]{0,32}?(?:(?:向か|[帰归戻回渡走]|立ち寄|のぼ|もど|かえ|むか)[っいらりるれろ]|[行着][かきくけこいっ]|移[動动]|出[発发]|到着|[帰归][宅国京省]|移[転转]|宿泊|[一二三四五六七八九十何連0-9０-９]泊|乗[換りっ]|[経经]由|通[過过]|合流|再会|旅立|引っ越|出かけ|過ご|歩[きいく]|たどり着|辿り着)")
-_SCHEDULE_QUESTION = re.compile(r"(?:(?:本当|ほんと(?:う)?)(?:に)?|どういう(?:こと|意味)|いうこと)(?:です|な(?:の|んです)|だ|じゃない)?[かなのねよっー〜～]*(?=$|[。．.!！?？…」』])")
+# The complete question distinguishes 何時ですか from 何も and いつもの.
+_SCHEDULE_QUESTION = re.compile(r"(?:(?:本当|ほんと(?:う)?)(?:に)?|どういう(?:こと|意味)|(?:いう)?(?:こと|意味)|(?:次は)?(?:どう|どこ(?:から|まで|の駅|[発发])?|どんな(?:意味|[話话]|こと|便)|いつ|なに|何(?:[時时](?:何分)?|日|月|曜(?:日)?|分|便|番[線线])?)(?:から|まで|の(?:[話话]|こと|意味|便)|ということ)?)(?:です|でし(?:た|ょう)|な(?:の|んです)|だ|じゃない|って)?[かなのねよっけー〜～]*(?=$|[。．.!！?？…」』])")
+_REPORT_PAUSE = re.compile(r"[、,， \t　]*")
+_REPORT_END = re.compile(r"[、,，。．.!！?？…「」『』：:；;\r\n]|翌日[発发]って")
 # Match whole reporting terms in either position. 案内された can
 # introduce a timetable label, whereas 案内所 can be a destination.
-_SCHEDULE_REPORT = re.compile(r"(?:どう(?!いうわけか|しても|にか|やら)|どこ|どんな|(?:次は)?いつ|なに|何(?![時时][間间]|[日度年回分週ヶか月里町駅軒]も)|(?:いう)?(?:こと|意味)|(?:[^、,，。．.!！?？…「」『』：:；;\r\n]{0,14}?(?:(?<!を)(?:[聞闻][いかきくけこえ]|書[いかきくけこ]|[言云][っういえわ]|[伝传]え|知[っらるり])|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內]|通知|(?<!から)[連连][絡络])(?=済|$|[^一-龯々ァ-ヺー])|[連连][絡络](?=が|を(?:受|貰|もら)|は(?:来|届))|[決决]ま)))")
+_SCHEDULE_REPORT = re.compile(r"(?:(?<!を)(?:[聞闻][いかきくけこえ]|[書书][いかきくけこ]|[言云][っういえわ]|[伝传]え|知[っらるり])(?![一-龯々ァ-ヺー]|ず|な(?:い(?:で|まま)|くて|がら)|あ[いうっ])|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內]|通知|(?<!から)[連连][絡络])(?=済|$|[^一-龯々ァ-ヺー])|[連连][絡络](?=が|を(?:受|貰|もら)|は(?:来|届))|[決决]ま)")
 _JOURNEY_ACTION = re.compile(r"[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[をでへに]|から|まで)[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[たてだるうくすぐつぶむぬ]|ま[すしせ]|な[いくかけ])")
 _DEPARTURE_POINT = re.compile(r"(を|から)(?:[、,， \t　]*(?:ようやく|やっと|いよいよ|ついに|とうとう|なんとか|どうにか(?:こうにか)?|どうしても|もう|つい|やむなく|すぐ(?:に)?|さっそく|さすがに|いったん|いちど|しぶしぶ|ひっそり(?:と)?|こっそり(?:と)?|けっきょく|やはり|やっぱり|(?:あわ|慌)てて|急いで|思い切って|人知れず|(?:[一-龯々]{1,5}|ひとり|ふたり|みんな)で|[ぁ-ゖ]{1,7}(?:かに|しく|っと)|[予预]定(?:通り|どおり)に?|[予预]定より(?:早|遅|迟)く|(?:(?![をはが]|[いしっん][たで]|たら|てから)[ぁ-ゖ]){0,10}[一-龯々]{1,5}(?:(?![てでをはが]|[っん][たで]|たら|[るたうむくすつ](?:とき|あと|まえ|ため|ころ|ところ|たび))[ぁ-ゖ]){0,7}[くに]|[結结]局|急(?:遽|きょ)|早速|突然|遂に|漸く|何とか|何故か|一旦|[無无]事|当初の[予预]定通り)(?:も|は|こそ|さえ|すら|だけ|まで)?){0,3}[、,， \t　]*翌日\Z")
 
@@ -180,7 +183,7 @@ _INTERVENING_ACTION = re.compile(r"(?:[し見出着れっいきけえめべげ�
 # 駅を利用する人に describes the listener. 書いてある describes
 # the quoted label even when the ticket is then handed over (を渡す).
 _LOCATION_MODIFIER = re.compile(r"(?:[るうすむつ]|[いけしせれめべてね見みっ]た|[んい]だ|ない|なかった|[行書聞開届]く)(?!中(?:で|$))(?=[一-龯々ァ-ヺ]|ひと|かた|つもり|よてい|はず|とき|ところ|こと|もの|ため)")
-_QUOTED_LABEL = re.compile(r"(?:[明は]っきり(?:と)?|ちゃんと|きちんと|大きく|小さく|ここに|そこに|[券紙票]面に|チケットに|(?:[*][*])?ticket(?:[*][*])? *に|まだ|もう)*(?:[書书]い[たて]|[書书]かれ|かいてあ|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內])(?=済|$|[^一-龯々ァ-ヺー])|[言云][っういえわ]|いう(?:こと|意味|[一-龯々])|どういう(?:意味|こと)|[聞闻]い[たて]|[伝传]え)")
+_QUOTED_LABEL = re.compile(r"(?:[明は]っきり(?:と)?|ちゃんと|きちんと|大きく|小さく|ここに|そこに|[券紙票]面に|チケットに|(?:[*][*])?ticket(?:[*][*])? *に|まだ|もう)*(?:[書书]い[たて]|[書书]かれ|かいてあ|(?:[記记][載载]|明[記记示]|印刷|表[示記记]|[説说]明|案[内內])(?=済|$|[^一-龯々ァ-ヺー])|[言云][っういえわ](?![一-龯々ァ-ヺー]|ず|な(?:い(?:で|まま)|くて|がら))|いう(?:こと|意味|[一-龯々])|どういう(?:意味|こと)|[聞闻]い[たて]|[伝传]え)")
 
 
 # An explicit origin can introduce a later question or a letter. Check
@@ -205,7 +208,12 @@ def _is_departure(text: str, pos: int) -> bool:
         return bool(_DEPARTURE.match(text, pos))
     # 家を翌日発って and a subsequent journey are evidence of 発つ.
     # A pause alone also occurs after a quoted timetable suffix.
-    tail = text[pos + 3:pos + 67].lstrip("、,， \t　")
+    # Work on a local clause only. English loans, their padding and bold
+    # markers must not push a reporting verb beyond a character limit.
+    pause = _REPORT_PAUSE.match(text, pos + 3)
+    start = pause.end() if pause else pos + 3
+    stop = _REPORT_END.search(text, start)
+    tail = text[start:stop.start() if stop else len(text)].replace("**", "").strip()
     if _SCHEDULE_QUESTION.match(tail):
         return False
     # 家を still needs 発つ even before a noun modified by 書いた.
@@ -229,7 +237,7 @@ def _is_departure(text: str, pos: int) -> bool:
     # から alone can instead identify where a schedule was announced.
     if origin and origin[1] == "を":
         return True
-    if _SCHEDULE_REPORT.match(tail):
+    if _SCHEDULE_REPORT.search(tail):
         return False
     return bool(origin or _JOURNEY.match(tail) or _JOURNEY_ACTION.match(tail))
 

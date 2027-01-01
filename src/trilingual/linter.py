@@ -118,7 +118,7 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
         )
 
     # 3. Detect jukujikun or kun'yomi wrongly annotated with Mandarin Pinyin (e.g., 今日(jīnrì), 部屋[bùwū])
-    # Check the position of clock 時, activity 中 and recipient 人.
+    # Check clock 時, activity 中, vessel 船 and recipient 人 in context.
     # Standalone 時 (とき), 中 (なか) and 人 (ひと) do not take Mandarin.
     on_readings = {}
     recipients = {}
@@ -136,6 +136,9 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
             if ((token.surface.endswith("時") and token.surface[:-1].isdecimal())
                     or (token.surface == "中" and token.pinyin)):
                 on_readings[end - 1] = token.pinyin
+            elif (token.surface.endswith("船") and token.pinyin and "船" in lex.kanji_chars
+                  and token.pinyin.endswith(lex.kanji_chars["船"][1])):
+                on_readings[end - 1] = lex.kanji_chars["船"][1]
             elif token.surface == "力" and token.pinyin == "lì" and token.reading_ja == "りき":
                 on_readings[end - 1] = token.pinyin
             elif token.surface.endswith("方") and token.reading_ja.endswith("かた"):
@@ -214,7 +217,7 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
             continue
         if kanji_word == "訳" and anno == "yì" and has_s_verb_ending(stripped, m.end()):
             continue
-        if kanji_word in ("時", "中") and on_readings.get(word_start) == anno:
+        if kanji_word in ("時", "中", "船") and on_readings.get(word_start) == anno:
             continue
         # Without a recipient at this position, 人 belongs to the next word.
         if kanji_word == "受取人":

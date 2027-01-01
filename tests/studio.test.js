@@ -780,6 +780,19 @@ test("omitted particles keep nominal and verbal readings distinct", () => {
       }
     }
   }
+  for (const prefix of ["", "南極", "海洋"]) {
+    for (const script of ["simplified", "shinjitai"]) {
+      ui.optScript.value = script;
+      ui.inputJa.set(prefix + "調査船で働いています。");
+      const marked = ui.richOutput.innerHTML.replaceAll("<rt>", "[").replaceAll("</rt>", "]").replace(/<[^>]+>/g, "");
+      assert.ok(marked.includes("船[chuán]"), marked);
+      assert.ok(ui.ssmlOutput.textContent.includes("调查船"));
+      ui.lintInput.set(marked);
+      assert.match(ui.lintScoreBox.innerHTML, /^PASS/, marked);
+      ui.lintInput.set(marked.replace("船[chuán]", "船[chuǎn]"));
+      assert.match(ui.lintIssues.innerHTML, /WRONG_JUKUJIKUN_PINYIN/);
+    }
+  }
   for (const topic of ["社員旅行", "社員旅行は", "海外旅行", "修学旅行"]) {
     for (const script of ["simplified", "shinjitai"]) {
       ui.optScript.value = script;

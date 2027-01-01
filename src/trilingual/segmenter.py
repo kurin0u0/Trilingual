@@ -139,7 +139,14 @@ _JOURNEY = re.compile(r"[^、,，。．.!！?？…「」『』：:；;\r\n]{0,3
 _SCHEDULE_QUESTION = re.compile(r"(?:(?:本当|ほんと(?:う)?)(?:に)?|どういう(?:こと|意味)|いうこと)(?:です|な(?:の|んです)|だ|じゃない)?[かなのねよっー〜～]*(?=$|[。．.!！?？…」』])")
 _SCHEDULE_REPORT = re.compile(r"(?:どう(?!いうわけか|しても|にか|やら)|どこ|どんな|(?:次は)?いつ|なに|何(?![時时][間间]|[日度年回分週ヶか月里町駅軒]も)|(?:いう)?(?:こと|意味)|(?:[^、,，。．.!！?？…「」『』：:；;\r\n]{0,14}?(?:[聞闻]|(?<!を)書[いかきくけこ]|[言云][っういえわ]|[伝传]え|[記记][載载]|明[記记示]|表[示記记]|[説说]明|案[内內]|印刷|(?<!から)[連连][絡络]|通知|知[っらるり]|[決决]ま)))")
 _JOURNEY_ACTION = re.compile(r"[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[をでへに]|から|まで)[^を、,，。．.!！?？…「」『』：:；;\r\n]{1,24}?(?:[たてだるうくすぐつぶむぬ]|ま[すしせ]|な[いくかけ])")
-_DEPARTURE_POINT = re.compile(r"(を|から)(?:[、,， \t　]*(?:ようやく|やっと|いよいよ|ついに|とうとう|なんとか|どうにか(?:こうにか)?|どうしても|もう|つい|やむなく|すぐ(?:に)?|さっそく|さすがに|いったん|いちど|しぶしぶ|ひっそり(?:と)?|こっそり(?:と)?|けっきょく|やはり|やっぱり|(?:あわ|慌)てて|急いで|思い切って|人知れず|(?:[一-龯々]{1,5}|ひとり|ふたり|みんな)で|[ぁ-ゖ]{1,7}(?:かに|しく|っと)|[予预]定(?:通り|どおり)に?|[予预]定より(?:早|遅|迟)く|(?:(?![をはが]|[いしっん][たで]|たら|てから)[ぁ-ゖ]){0,10}[一-龯々]{1,5}(?:(?![てでをはが]|[っん][たで]|たら)[ぁ-ゖ]){0,7}[くに]|[結结]局|急(?:遽|きょ)|早速|突然|遂に|漸く|何とか|何故か|一旦|[無无]事|当初の[予预]定通り)){0,3}[、,， \t　]*翌日\Z")
+_DEPARTURE_POINT = re.compile(r"(を|から)(?:[、,， \t　]*(?:ようやく|やっと|いよいよ|ついに|とうとう|なんとか|どうにか(?:こうにか)?|どうしても|もう|つい|やむなく|すぐ(?:に)?|さっそく|さすがに|いったん|いちど|しぶしぶ|ひっそり(?:と)?|こっそり(?:と)?|けっきょく|やはり|やっぱり|(?:あわ|慌)てて|急いで|思い切って|人知れず|(?:[一-龯々]{1,5}|ひとり|ふたり|みんな)で|[ぁ-ゖ]{1,7}(?:かに|しく|っと)|[予预]定(?:通り|どおり)に?|[予预]定より(?:早|遅|迟)く|(?:(?![をはが]|[いしっん][たで]|たら|てから)[ぁ-ゖ]){0,10}[一-龯々]{1,5}(?:(?![てでをはが]|[っん][たで]|たら|[るたうむくすつ](?:とき|あと|まえ|ため|ころ|ところ|たび))[ぁ-ゖ]){0,7}[くに]|[結结]局|急(?:遽|きょ)|早速|突然|遂に|漸く|何とか|何故か|一旦|[無无]事|当初の[予预]定通り)(?:も|は|こそ|さえ|すら|だけ|まで)?){0,3}[、,， \t　]*翌日\Z")
+
+
+# A location can remain the object of 発つ across a longer description
+# of how or when the speaker left. Do not cross a completed predicate.
+_LOCATION_OBJECT = re.compile(r"(?:[家宅宿館馆駅驿港寮国町村市県县街京里校島岛荘庄]|ホテル|アパート|マンション|キャンプ場|ふるさと|故[郷乡]|[現现]地|滞在先|[職职][場场]|空港ビル|会社|会[場场]|基地|(?:[*][*])?(?:hotel|apartment|condominium)(?:[*][*])?)[ 　]*を([^を。．.!！?？…「」『』：:；;\r\n]{1,30})翌日\Z")
+_MANNER_END = re.compile(r"(?:[にくでとず]|ながら|の中|通り|どおり|まま|きり|きょう|今日|今朝|早朝)(?:も|は|さえ|すら|だけ|こそ|まで)?[、,， \t　]*\Z")
+_INTERVENING_ACTION = re.compile(r"(?:[し見出着れっいきけえめべげね][たて](?!も)|ん[だで]|てから|たら|(?:[るうすむくつた]|ない)(?:前|後|時|まえ|あと|とき|ため|とこ|ころ|たび|まで|の[にで]|から|わけ|予定)|が(?!ら)|[でて]すぐ|終わ(?:り|っ))")
 
 
 def _is_departure(text: str, pos: int) -> bool:
@@ -157,6 +164,9 @@ def _is_departure(text: str, pos: int) -> bool:
         return False
     if origin and origin[1] == "を":
         return True
+    place = _LOCATION_OBJECT.search(text, max(0, pos - 48), pos)
+    if place and _MANNER_END.search(place[1]) and not _INTERVENING_ACTION.search(place[1]):
+        return True
     if _SCHEDULE_REPORT.match(tail):
         return False
     return bool(origin or _JOURNEY.match(tail) or _JOURNEY_ACTION.match(tail))
@@ -167,9 +177,9 @@ def _is_departure(text: str, pos: int) -> bool:
 _KU_WORD_BOUNDARY = (
     r"く(?!(?:[たするいね]|しゃ)?っと|る|れ|う(?:こう|はく|き|かん|ふく|そう|らん|しょ|せき|どう|ちゅう|しつ)|み(?:あい|たて|こ[まみむめもん]|あわ|なお)|ろ(?:[いく]|かっ|けれ)|じ(?:$|[^ぁ-ゖ]|[にをがでとはのも]|びき|ら|け|く|い[たて])|だ(?:さ|ら[なぬん]|け[たるて])|まな[くいかけ]|ら[いべぶしすさせそっやく]|わ[しえ]"
     r"|や[しむまみめもん]|す(?:り|くす|っと|ぐ[らりるれろっ]|ぶ[らりるれろっ])|しゃ(?:み|くしゃ)|っ[つき]|いしん|ふう|た(?:ば|び|くた)|ず[れさしすせそ]|び[をがにな]"
-    r"|ち[をがにこ]|も[りる]|ろう|つ(?:ろ|が|を|下|した|ひも)|よくよ|ちびる|り(?:かえ|すま|あ)|さ(?:[いく]|かっ|けれ|そう"
+    r"|ち[をがにこ]|も[りる]|ろう|つ(?:ろ|が|を|下|した|ひも)|よくよ|ちびる|り(?:かえ|返|すま|あ|ぬ[かきくけこい]|[こ込][まみむめもん])|さ(?:[いく]|かっ|けれ|そう"
     r"|さ[がはをの])|せ(?:に|が|を)|ぐ(?:[らりるれろっ]|も[らりるれろっ])|ば[らりるれろっ]|わず|もくも|ね(?:くね|[らりるれろっ])|らくら"
-    r"|(?:ぼ|す|も|や|るし|る|やし)[まみむめもん]|も[らりるれろっ]|さ[らりるれろっ]|じけ|だ[かきくけこい]|ち[ずづ]さ[まみむめもん]|く(?:[らるれろっ]|り(?!かえ|返))|っ(?:つ|てかか)|ち[づず]け|ず[さしすせそ]|べつ|ぎ[りるれらっ]|ぎづけ|ど(?:[いく]|かっ|さ)|だもの|ずかご|せもの|つ[をにはで]|ち(?:ぐせ|こみ|づけ|もと|ぶえ|ょう|あたり)|わばら|ら[がだ]|いちが|いこ[まみむめもん]|ろ[がはをに]|ろず[まみむめもん]|やくしょ|なん|じょう)"
+    r"|(?:ぼ|す|も|や|るし|る|やし)[まみむめもん]|も[らりるれろっ]|さ[らりるれろっ]|じけ|だ[かきくけこい]|ち[ずづ]さ[まみむめもん]|く(?:[らるれろっ]|り(?!かえ|返))|っ(?:つ|てかか)|ち[づず]け|ず[さしすせそ]|べつ|ぎ(?:[りるれらっ]|づけ|ぬき|$|[^ぁ-ゖ]|[がはにもをのでと])|ど(?:[いく]|かっ|さ)|だもの|ずかご|せもの|つ[をにはで]|ち(?:ぐせ|こみ|づけ|もと|ぶえ|ょう|あたり)|わばら|ら[がだ]|いちが|いこ[まみむめもん]|ろ[がはをに]|ろず[まみむめもん]|やくしょ|なん|じょう)"
 )
 # 書いちゃ can contract 書いては before an open-ended predicate. Protect
 # independent いちゃ words instead of limiting which predicates follow it.
@@ -183,6 +193,7 @@ REVIEW_PREDICATE_RE = re.compile(
     r"(?![長書表外]([きくしす][ぁ-ゖ]{1,2})\1)(?:"
     # き and け can take another verb or auxiliary, as in 書き終わる and 書けそう.
     rf"書(?!{_DOCUMENT_REQUEST})(?:い(?:た(?!ずら|わ(?:り(?!に|じゃ|では)|[るれろっ]|ら[なずれせぬん])|たまれ|まし[いくかけさ]|し(?:かた|方)(?:[な無のがもは]|ありま)|いけ(?=$|[^ぁ-ゖ]|[なでさに]|だ(?!さん|くん|ちゃん|氏)|そう)|み(?:[がをはにのもで]|止め|どめ|どころ|具合|ひどい|やす[いくかけ])|んでい[るたま]|る(?:ところ|とこ|[所処]|まで)|って(?:普通|元[気气]|[簡简][単单]|平[気气]|正常|平[穏稳]|良好|健康|健全|[顺順][調调当]|平凡|平和|平易|真面目|[単单][純纯]|明快|冷静|[静靜]か|まじめ|ふつう|げんき|シンプル))|て(?!も(?:た|立)っても)|{_TE_OKU}|と(?:っ[たて]|る{_PLAIN_END}|ら[んな]|りま[しすせ]|き(?=$|[^ぁ-ゖ]))|{_WRITE_CONTRACTION})|{_WRITE_I}{_I_END}|け{_GODAN_E_END}|く{_PLAIN_END}|{_KU_WORD_BOUNDARY}"
+    r"(?=(?:[ぁ-ゖ]{2,18})(?:$|[^ぁ-ゖ]|[をへにのがではもと]|から|より|まで|しか|だけ|って))"
     rf"|か{_GODAN_A}|こ{_VOLITIONAL_END})"
     rf"|(?:外|表わ?|費や(?!す(?:[いくまみむめもん]|か[っろ]|けれ|さ|そう|すぎ|過ぎ)))(?:す{_PLAIN_END}|し(?!か(?!け)|っ|ばらく|ま[いうえおわっ]|ん|たに[置入あお])(?:[たて]|ち[ゃま]|と[いくかけこき]|{_I_END})|せ{_GODAN_E_END}|さ{_GODAN_A}|そ{_VOLITIONAL_END})"
     # Only split the title when an adjective fits. いらしたら, くわしい
@@ -525,7 +536,7 @@ _OBJECT_CONDITION = (
 _PRIOR_OBJECT_ACTION = (
     r"(?:" + _OBJECT_CONDITION + r"|(?:[片両]?手|胸|腕|脇|元|参考|頼り|中心)に"
     r"|(?:失く|なく|落と|探|渡(?!しで)|出|返|差し出|通|見直)し|(?:" + _OBJECT_LOAN + r"|用意|[準准][備备]|[確确][認认]|受[領领]|送付|配送|[発发]送|[郵邮]送|手配|整理|[開开]封|受理|[処处]理|[紛纷]失|保管|[購购]入|注文|破[棄弃]|作成|[発发]行|提出|[返転转]送|返却|保存|持参|[検检][査查]|[検检][討讨]|送信|受信|依[頼赖]|管理|修正|[記记][録录]|[閲阅][覧览]|回[収收]|[発发][見见]|指定|[廃废][棄弃]|印刷|梱包)(?:し|せ[ずぬん]|す[るれ]|さ[れせ])"
-    rf"|[書届開]き|[読よ]み|[持も]ち(?!帰りで|込[みん]で)|[拾貰失]い|[破送]り(?!に|忘れず)|[取と]りに(?:(?:[来き]|[行い]っ|[来こ]られ)(?:た|て{_ACTION_AUX})|[来く]る|[来こ]られる|[行い]く)(?=受け?取り)|取り(?=受け?取り|出し|除[いき]|寄せ|上げ|戻し|替え|換え|消し|返し|扱[いっ]|置き)|受け取[りっ]|渡さず|(?:届|とど)け(?=[てたるずぬ]|な[いくかけ]|ま[すしせ]|受け?取り)|(?:開|預|あ)け(?!方)|抱え|握り|見せ|捨て|見て"
+    rf"|[書届開]き|[読よ]み|[持も]ち(?!帰りで|込[みん]で)|[拾貰失]い|[破送]り(?!に|忘れず)|[取と]りに(?:(?:[来き]|[行い]っ|[来こ]られ)(?:た|て{_ACTION_AUX})|[来く]る|[来こ]られる|[行い]く)(?=受け?取り)|取り(?=受け?取り|出し|除[いき]|寄せ|上げ|戻し|替え|換え|消し|返し|扱[いっ]|置き)|受け取(?:り(?!に(?:[来き]た|[行い]った|来る|くる|[行い]く)[一-龯々]+で)|っ)|渡さず|(?:届|とど)け(?=[てたるずぬ]|な[いくかけ]|ま[すしせ]|受け?取り)|(?:開|預|あ)け(?!方)|抱え|握り|見せ|捨て|見て"
     r"|(?:[送持取破買預拾貰払配使切作貼折売]|もら|おく|も)っ[たて]|[読飲呼頼包積運選盗]ん[だで]|[書聞届置開]い[たて]|受け取る|送る|渡す|受け?取り人)"
 )
 # Read 張り切って as a unit. Its 切って does not take 手紙を.
@@ -654,7 +665,7 @@ _GODAN_CONTINUATION = re.compile(
 # auxiliary after て needs no special handling.
 _ACTIVITY_MODIFIER = re.compile(
     r"た(?:くさん|っ(?:ぷり|た(?![れら]))|ぶん|とえば|えず|やす[いくかけ]|んに|い(?:せつ|へん|てい|がい|じに|し[たて]|そう|はん)|ま(?:に|たま|らな|らず)|びたび|しか(?:[にだでさ]|な(?!い)|め[たてる])|のし(?:い|く|そう|かっ[たて]|かろう|けれ|む|ん[でだ]))"
-    r"|て(?:はず|じゅん|ごたえ|つづき|すう|ほん|がみ|びき|あて|かず|ま(?:ひま|が|を|は|も|だ|の)|だすけ|がかり|あし|だて|わけ|れくさ|こ[ずづ][らりるれろっ]|まど[いうえおわっ]|こいれ|がか[らりるれろっ]|き(?:とう|とー|せつ|かく|ぱき)|い(?:ねい|きてき|ちょう)|がる|ぎわ|っ(?:とりばや|きり)|さぐり|つだ[いうえおわっ])"
+    r"|て(?:(?:はず|じゅん|ごたえ|つづき|すう|ほん(?!と|の)|がみ|びき|あて|かず|ま(?:ひま)?(?!もな|だ[間ま]|だ[よね])|だすけ|がかり|だて|わけ)(?=$|[^ぁ-ゖ]|[がをにへもはのでとや]|から|まで|だ(?:ね|よ|な|った|$|[^ぁ-ゖ])|って|じゃ|なの|らし)|れくさ|こ[ずづ][らりるれろっ]|まど[いうえおわっ]|こいれ|がか[らりるれろっ]|き(?:とう|とー|せつ|かく|ぱき)|い(?:ねい|きてき|ちょう)|がる|ぎわ|っ(?:とりばや|きり)|さぐり|つだ[いうえおわっ])"
 )
 # After an e-stem, require evidence of an ichidan verb (助けて, まねた).
 # A particle, copula or する can follow the noun 人助け or 人まね.
@@ -742,6 +753,10 @@ def _person_verb_follows(word: str, text: str, end: int) -> bool:
             return bool(_POINTED_PERSON.search(text, max(0, start - 8), start))
         return not _HELP_NOUN_MODIFIER.search(text, max(0, start - 8), start)
     if (ichidan or (word in _PERSON_VERBAL_NOUN and word.endswith("し"))) and text.startswith(("た", "て"), end):
+        if word == "人助け":
+            start = end - len(word)
+            if _POINTED_PERSON.search(text, max(0, start - 8), start):
+                return True  # あの人 + 助けて + ほんとに
         return not _ACTIVITY_MODIFIER.match(text, end)
     if ichidan:
         return bool(_ICHIDAN_CONTINUATION.match(text, end))
@@ -812,7 +827,7 @@ _OBJECT_LINK = re.compile(
     rf"|[たるむくうすつだい]{_DELIVERY_LINK}"
     rf"|(?:{_OBJECT_NOUN}し|{_DELIVERY_STEM}|[読读よ]み|書き|開け|受け?取り|持ち)(?:ながら|つつ|(?=[一-龯々]{{2,}}))"
 )
-_ATTRIBUTIVE_ACTION = re.compile(
+_OBJECT_PREDICATE = (
     rf"(?:{_DELIVERY_PLAIN}|持つ|[読读よ]む|[書開]く|(?:受け?取|引き取|取|破)る|(?:もら|拾|失)う|(?:開け|見|み|捨て|引き受け)る"
     rf"|(?:{_OBJECT_NOUN}|{_DELIVERY_NOUN})(?:する|しな(?:い|かった)|でき(?:[るた]|な(?:い|かった)))|(?:[わかがさたなばまら](?:れ|せ)?|[えけげせぜてでねべめれ]|見|み)な(?:い|かった)"
     rf"|[おこごそとのぼもろよ]うと(?:する|した|して{_ACTION_AUX})"
@@ -820,7 +835,13 @@ _ATTRIBUTIVE_ACTION = re.compile(
     rf"|[えけげせぜてねべめれ](?:る|た|て{_ACTION_AUX})"
     rf"|{_ACTION_STEM}(?:た|て{_ACTION_AUX})|[読读よ]ん(?:だ|で{_ACTION_AUX}))"
     r"(?:(?:こと|事)[がのも](?:な(?:い|かった)|あ(?:る|った)|でき(?:る|た|な(?:い|かった))))?"
-    rf"(?!{_DELIVERY_LINK}|(?:の[はにをがもだでか]|ん[だでじかのよな]|(?:こと|事|はず|わけ|つもり|ところ|ばかり|ばっかり|予定|時点|とき|あと|そう|よう|みたい)(?=$|[だでながをにものはかとら]|じゃ)|らし[いくかけさ]|かどうか))(?=.)"
+)
+# In 読むために / 読むので the verb has already taken the preceding
+# object. In 読む部屋で it instead modifies the location.
+_PRIOR_CLAUSE = re.compile(_OBJECT_PREDICATE + rf"(?:{_DELIVERY_LINK}|ため|ように|つもりで|べく|かどうか|前に|まえに)")
+_ATTRIBUTIVE_ACTION = re.compile(
+    _OBJECT_PREDICATE
+    + rf"(?!{_DELIVERY_LINK}|(?:の[はにをがもだでか]|ん[だでじかのよな]|(?:こと|事|はず|わけ|つもり|ところ|ばかり|ばっかり|予定|時点|とき|あと|そう|よう|みたい)(?=$|[だでながをにものはかとら]|じゃ)|らし[いくかけさ]|かどうか))(?=.)"
 )
 _MODIFIED_CASE = re.compile(r".(?:.*[にはがへでとも]|.*(?:から|より))")
 
@@ -892,11 +913,17 @@ def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
         # 手紙を読む modifies 受け取り人 directly. In 読む部屋で the
         # modifier ends earlier, so it need not take the original object.
         start = received.start(1)
+        if _PRIOR_CLAUSE.search(text, marker + 1, start):
+            received = None
         for action in _ATTRIBUTIVE_ACTION.finditer(text, marker + 1, start + 1):
             modifiers = text[action.end():start]
             if not modifiers or modifiers.endswith(("い", "な", "の", "なる", "ある")):
                 received = None
                 break
+    # A recipient is the person helped unless receiving was itself the
+    # preceding predicate (荷物を受け取り + 人助け).
+    if (not received or text[pos - 1] != "り") and text.startswith(("助けて", "助けた"), tail):
+        return False
     if not received and _RECIPIENT_TASK.match(text, tail):
         return False
     plural = _PERSON_PLURAL.match(text, tail)
@@ -1085,6 +1112,8 @@ _LOOK_AT = re.compile(r"見(?:[るれろたてずぬん]|ま[すしせ]|な[い�
 # 出る and 出す need different readings. Keep the whole verb in the Japanese
 # voice. Accept simplified stems when checking annotations from a pasted line.
 NATIVE_ACTION_RE = re.compile(r"(?:[見见出](?:[るれろたてずぬん]|ま[すしせ]|な[いくかけきがさよ]|ね[ばえぇ]|られ|よう|よっ|そう|せ|ちゃ|ちま|に[行い来きく])|来(?:[るれいたて]|な[いくかけきがさよ]|ま[すしせ]|よう|そう|られ)|[読读](?:[みむめ]|ま[なずれせぬん]|も[うっ]|ん[だでじど])|[聞闻行](?:[きくけ]|か[なずれせぬん]|こ[うっ]|[いっ][たて])|[届開开置]か(?:な(?:[いくきけ]|か[っろ]|さそう)|ず|ぬ|ねば))")
+# A vessel type takes 船 as せん. 船で after a trip is independent.
+_VESSEL_TYPES = ("調査", "调查", "連絡", "连络", "練習", "练习", "訓練", "训练", "研究", "観測", "观测", "探査", "探查", "測量", "测量", "実習", "实习", "輸送", "输送", "巡視", "巡视", "救助", "病院", "旅客", "貨物", "货物", "漁業", "渔业", "高速", "遊覧", "游览", "飛行", "飞行", "観光", "观光")
 _CLOTHING_SUFFIXES = "地学美展業品式費料用論史類観内圧質型数熱量感性"
 _BOUND_SUFFIXES = {
     "類": (("服", "服装"), re.compile(r"類(?![似型別語比例推])")),
@@ -1114,8 +1143,14 @@ def _in_on_compound(tokens: list[Token], tail: str, *, noun_end: bool = False) -
         return True  # Also attaches directly to an action, e.g. 確認書.
     if tokens[-1].surface in _CLOTHING_NOUNS:
         return suffix in _CLOTHING_SUFFIXES or suffix in _ON_TAILS
-    return (len(tokens) >= 2 and tokens[-2].stratum in on
-            and (suffix in _ON_TAILS or (noun_end and suffix in _NOMINAL_SUFFIXES)))
+    if len(tokens) < 2 or tokens[-2].stratum not in on:
+        return False
+    # A match for 審査 etc. splits a previously intact on'yomi run.
+    # Preserve that context for the word after it (結果集, 通知文).
+    head = tokens[-2].surface
+    compound_head = (head.startswith(("審査", "审查")) or head in _CLOTHING_NOUNS
+                     or head in _DELIVERY_TERMS or head in _FORM_HEADS or head == "研究所")
+    return suffix in _ON_TAILS or (noun_end and (compound_head or suffix in _NOMINAL_SUFFIXES))
 
 
 def _takes_on_suffix(previous: Token, lex: Lexicon) -> bool:
@@ -1421,6 +1456,11 @@ def segment(
                     i = j
                     continue
 
+                if (run == "船" and run in lex.kanji_chars and tokens
+                        and tokens[-1].surface in _VESSEL_TYPES):
+                    tokens.extend(_fallback_kanji(run, lex, opts))
+                    i = j
+                    continue
                 if run in _DELIVERY_KUN and tokens and tokens[-1].surface in _DELIVERY_TERMS:
                     tokens.append(Token(surface=run, stratum=Stratum.JA_KUN, output=run, reading_ja=_DELIVERY_KUN[run]))
                     i = j

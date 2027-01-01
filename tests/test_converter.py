@@ -558,6 +558,15 @@ class ConverterTests(unittest.TestCase):
                     for spelling in ("時刻", "时刻"):
                         annotated = line.replace("時刻", spelling + "[shíkè]")
                         self.assertEqual(lint(annotated).passed, not native, annotated)
+        for prefix in ("", "南極", "海洋"):
+            for script in ("simplified", "shinjitai"):
+                line = prefix + "調査船で働いています。"
+                opts = ConvertOptions(script=script)
+                result = convert(line, opts)
+                self.assertIn("船[chuán]", result.ruby)
+                self.assertTrue(any(s.bucket == "zh" and "调查船" in s.text for s in to_tts_segments(line, opts)))
+                self.assertTrue(lint(result.ruby).passed, result.ruby)
+                self.assertFalse(lint(result.ruby.replace("船[chuán]", "船[chuǎn]")).passed)
         for topic in ("社員旅行", "社員旅行は", "海外旅行", "修学旅行"):
             for script in ("simplified", "shinjitai"):
                 line = topic + "船で行く？それとも飛行機で行く？"

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -538,6 +539,21 @@ class ConverterTests(unittest.TestCase):
             line = prefix + "配達人に電話した。"
             self.assertIn("配达人[pèidárén]", convert(line).ruby, line)
             self.assertTrue(lint(convert(line).ruby).passed, line)
+
+    def test_title_boundary_uses_active_native_lexicon(self) -> None:
+        entry = {"surface": "長話", "reading": "ながばなし", "kind": "kun_compound"}
+        with tempfile.TemporaryDirectory() as tmp:
+            custom = Path(tmp) / "override.json"
+            custom.write_text(json.dumps({"jukujikun_kun": [entry]}), encoding="utf-8")
+            lex = Lexicon.load(override_path=custom)
+        for script in ("simplified", "shinjitai"):
+            opts = ConvertOptions(script=script)
+            result = convert("審査員長話をしすぎたね。", opts, lex)
+            self.assertIn("shěncháyuán ながばなしを", result.spoken)
+            self.assertTrue(lint(result.ruby, lex).passed)
+            title = convert("審査員長", opts, lex).ruby
+            self.assertFalse(lint(title + "話をしすぎたね。", lex).passed)
+            self.assertTrue(lint(title + "は長話をした。", lex).passed)
 
     def test_boundaries_without_particles(self) -> None:
         for line, native in READING_CASES["carve"]:

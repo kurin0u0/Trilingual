@@ -54,14 +54,14 @@ def _mixed_annotations(text: str, lex: Lexicon) -> list[str]:
     return sorted(forms, key=len, reverse=True)
 
 
-def _longest_matches(text: str, words: Collection[str]) -> Iterator[re.Match[str]]:
+def _longest_matches(text: str, words: Collection[str], lex: Lexicon) -> Iterator[re.Match[str]]:
     """Match whole entries left to right, preferring 会議中 over its prefix 会議."""
     present = sorted((w for w in words if w and w in text), key=len, reverse=True)
     if present:
         patterns = []
         for word in present:
             suffix = len(word) >= 3 and COMPOUND_BOUNDARY_RE.search(word) and word[:-1] in words
-            boundary = rf"(?!{compound_continuation(word).pattern})" if suffix else ""
+            boundary = rf"(?!{compound_continuation(word, lex).pattern})" if suffix else ""
             patterns.append(re.escape(word) + boundary)
         yield from re.finditer("|".join(patterns), text)
 
@@ -172,7 +172,7 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
             continue
         # The final character may start 長生き, 数日, or another word.
         if (kanji_word in ("審査員長", "审查员长", "審査員数", "审查员数", "審査数", "审查数")
-                and (compound_continuation(kanji_word).match(grammar_text, word_end)
+                and (compound_continuation(kanji_word, lex).match(grammar_text, word_end)
                      or REVIEW_PREDICATE_RE.match(("数" if kanji_word.endswith("数") else "長") + grammar_text[word_end:]))):
             issues.append(LintIssue(
                 code="WRONG_JUKUJIKUN_PINYIN", severity="error", span=m.group(0),
@@ -237,7 +237,7 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
     # 4. Warn once per unannotated Shinjitai kango with a distinct Simplified form.
     unannotated = set()
     # Skip internal overlaps such as 文書 in 注文書 and 注文 + 書いた.
-    for m in _longest_matches(stripped, lex.kango_onyomi.keys() | lex.false_friends.keys()):
+    for m in _longest_matches(stripped, lex.kango_onyomi.keys() | lex.false_friends.keys(), lex):
         word = m.group()
         if word == "時刻" and CARVE_RE.match(stripped, m.start()):
             continue
@@ -265,7 +265,7 @@ def lint(text: str, lexicon: Lexicon | None = None) -> LintReport:
     # 5. Gentle info notes on false friends present in literal mode
     forms = lex.false_friends.keys() | {entry["literal_zh"] for entry in lex.false_friends.values()}
     matched = set()
-    for match in _longest_matches(stripped, forms):
+    for match in _longest_matches(stripped, forms, lex):
         word = match.group()
         # 注文書いた is 注文 + 書いた. Explain the order, not a form.
         if word[:-1] in forms and REVIEW_PREDICATE_RE.match(stripped, match.end() - 1):

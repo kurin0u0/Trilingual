@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from typing import Any
 
 from .lexicon import Lexicon, get_default_lexicon
@@ -44,12 +45,29 @@ _NOUN_CONTINUATIONS = {
     )
     for suffix in suffixes
 }
-for _suffix in "長长":
-    _NOUN_CONTINUATIONS[_suffix] = re.compile(r"(?:引(?!く(?:[手て](?:あまた|[数數]多)|に(?:も|は)?[引ひ]け)|こうにも[引ひ]け)(?:く|い[たて]|か(?:な[いくかけき]|ず|ぬ|せ|れ)|き(?=$|[、,，。．.!！?？…]|ま[すしせ]|そ[うっ]|すぎ|過ぎ|がち|な[がさ]|た[いくがかけ]|つつ|やす|にく)|け(?:ば|れ)|こ[うっ])|(?:生き|持ち|続き|居)(?=$|[、,，。．.!！?？…「」『』：:；;\sをがのにはもしでだとへや]|す[るれ]|せ[ずぬ]|さ[せれ]|でき|出来|じゃ|から|より|って|なら|な[のん]|さえ|させ)|[時时][間间]|距[離离]|方形|所(?![属在有要定得持管轄辖蔵藏用感望見见作謂谓])|年(?![内末始頭头初齢龄代度収收金俸月間间数次表中号賀贺休寄頃资資])|期(?![日末限待首別别])|文(?![書书章化字面部学献庫库法系芸体])|[短編篇编线線])")
+
+# A native 長 compound can overlap a title. Derive the available nouns
+# from the active lexicon. 長引く needs an inflection, not a noun ending.
+_LONG_FORMS = r"(?:引(?!く(?:[手て](?:あまた|[数數]多)|に(?:も|は)?[引ひ]け)|こうにも[引ひ]け)(?:く|い[たて]|か(?:な[いくかけき]|ず|ぬ|せ|れ)|き(?=$|[、,，。．.!！?？…]|ま[すしせ]|そ[うっ]|すぎ|過ぎ|がち|な[がさ]|た[いくがかけ]|つつ|やす|にく)|け(?:ば|れ)|こ[うっ])|[時时][間间]|距[離离]|方形|所(?![属在有要定得持管轄辖蔵藏用感望見见作謂谓])|年(?![内末始頭头初齢龄代度収收金俸月間间数次表中号賀贺休寄頃资資])|期(?![日末限待首別别])|文(?![書书章化字面部学献庫库法系芸体])|[短編篇编线線])"
+_LONG_NOUN_END = r"(?=$|[、,，。．.!！?？…「」『』：:；;\sをがのにはもしでだとへや]|す[るれ]|せ[ずぬ]|さ[せれ]|でき|出来|じゃ|から|より|って|なら|な[のん]|さえ|させ)"
 _NOUN_CONTINUATIONS["人"] = re.compile(rf"(?!{_COUNT_VERB})" + _KANJI_RE.pattern)
 
 
-def compound_continuation(word: str) -> re.Pattern[str]:
+def _long_noun_tails(lex: Lexicon) -> tuple[str, ...]:
+    return tuple(w[1:] for w in lex.jukujikun_kun if len(w) > 1 and w.startswith("長") and w != "長引")
+
+
+@lru_cache(maxsize=16)
+def _long_continuation(tails: tuple[str, ...]) -> re.Pattern[str]:
+    if not tails:
+        return re.compile(_LONG_FORMS)
+    nouns = "|".join(re.escape(tail) for tail in tails)
+    return re.compile(rf"(?:{_LONG_FORMS}|(?!押し(?:に(?:弱|よわ)|が(?:強|つよ)|の一手|も押され|[ 　]*(?:[*][*])?button\b))(?:{nouns}){_LONG_NOUN_END})")
+
+
+def compound_continuation(word: str, lex: Lexicon | None = None) -> re.Pattern[str]:
+    if word[-1] in "長长":
+        return _long_continuation(_long_noun_tails(lex or get_default_lexicon()))
     return _NOUN_CONTINUATIONS.get(word[-1], _KANJI_RE)
 
 
@@ -759,8 +777,15 @@ def _help_is_reported(text: str, start: int) -> bool:
     return reported or (topic and bool(_HELP_ACTIVITY.search(text, begin, start)))
 
 
+# 通り is voiced only in the noun 人通り. A full predicate like 通り過ぎる
+# takes the unvoiced stem. Leave unrelated suffixes like 予定通り alone.
+_PASSAGE = re.compile(r"(?:[過す]ぎ|[抜ぬ]け|[越こ][さしすせそ]|[掛かが]か[らりるれろっ]|すがり|[掛か]け)")
+
+
 def _person_verb_follows(word: str, text: str, end: int) -> bool:
     """Distinguish 人 + 助けて from the voiced noun 人助け after any prefix."""
+    if word == "人通り":
+        return bool(_PASSAGE.match(text, end) or _GODAN_CONTINUATION.match(text, end))
     if word == "人助け" and _AMBIGUOUS_HELP_END.match(text, end):
         start = end - len(word)
         if (text.endswith(_RECIPIENT_WORDS, 0, start + 1)
@@ -1026,8 +1051,9 @@ def extended_kango(text: str, start: int, word: str, lex: Lexicon, opts: Convert
     elif _KANJI_RE.match(text, end):
         # 中 starts 中止 in 配送中止. Keep the title before an independent
         # expression such as 部門長 + 引く手あまた or 研究所長 + 引き続き.
-        if not (word.endswith(("長", "长")) and text.startswith(("引", "居", "生き", "持ち", "続き"), end)
-                and not compound_continuation(word).match(text, end)):
+        if not (word.endswith(("長", "长"))
+                and (text[end] == "引" or any(text[end] == t[0] for t in _long_noun_tails(lex)))
+                and not compound_continuation(word, lex).match(text, end)):
             return None
     stem = word[:-1]
     entry = lex.kango_onyomi.get(stem) or lex.simplified_kango.get(stem)
@@ -1077,7 +1103,11 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
         # In 制服部門 or 洋服部分, 部 starts the next word, not a surname.
         if word == "服部" and text.startswith(("門", "分", "品", "署", "材", "屋", "隊"), start + length):
             continue
-        if word in ("長引", "長居") and not _NOUN_CONTINUATIONS["長"].match(text, start + 1):
+        if word == "通り" and not (text.endswith("人", 0, start) and _person_verb_follows("人通り", text, start + length)):
+            continue
+        if word == "通り越" and not re.match(r"[さしすせそ]", text[start + length:start + length + 1]):
+            continue
+        if word in ("長引", "長居") and not compound_continuation("長", lex).match(text, start + 1):
             continue
         if word in lex.jukujikun_kun:
             if (word.startswith("人") and "人" in lex.jukujikun_kun and word[1:] in lex.jukujikun_kun
@@ -1114,7 +1144,7 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
         if word == "一日中" and start > 0 and text[start - 1] == "月":
             continue
         if (length >= 3 and COMPOUND_BOUNDARY_RE.search(word)
-                and compound_continuation(word).match(text, start + length)
+                and compound_continuation(word, lex).match(text, start + length)
                 and (word[:-1] in lex.kango_onyomi or word[:-1] in lex.false_friends
                      or word[:-1] in lex.simplified_kango or word[:-1] in lex.mixed_readings)):
             continue
@@ -1207,7 +1237,7 @@ def _takes_on_suffix(previous: Token, lex: Lexicon) -> bool:
 def _fallback_kanji(run: str, lex: Lexicon, opts: ConvertOptions) -> list[Token]:
     """Within a compound, group the fully known suffix and handle earlier characters singly."""
     # Keep the display span while looking up 长文 after a title boundary.
-    chars = "長" + run[1:] if run.startswith("长") and _NOUN_CONTINUATIONS["长"].match(run, 1) else run
+    chars = "長" + run[1:] if run.startswith("长") and compound_continuation("长", lex).match(run, 1) else run
     suffix = len(run)
     while suffix and chars[suffix - 1] in lex.kanji_chars:
         suffix -= 1

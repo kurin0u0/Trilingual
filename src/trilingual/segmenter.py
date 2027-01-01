@@ -88,7 +88,7 @@ _WRITE_I = (
 )
 # Both 書ける and 発てる take the same potential and imperative endings.
 _GODAN_E_END = (
-    r"(?=$|[^ぁ-ゖ]|[たてるぬ]|ず(?=$|[^ぁ-ゖ]|に|と[もは]|じまい)|ん(?=$|[^ぁ-ゖ]|[のだでかよなわけ]|じゃ)|れ(?:ば|る)|りゃ|ま[しすせ]|な(?:い|く|かっ|け|きゃ|さそう|そ[うっ])"
+    r"(?=$|[^ぁ-ゖ]|[たてるぬ]|ず(?=$|[^ぁ-ゖ]|に|と[もは]|じまい)|ん(?=$|[^ぁ-ゖ]|[のだ]|で(?:す|し|も|$|[^ぁ-ゖ])|か(?=$|[^ぁ-ゖ]|な[ぁあ]?(?:$|[^ぁ-ゖ]))|[よなわ](?=$|[^ぁ-ゖ]|ね)|けど|けれど|じゃ)|れ(?:ば|る)|りゃ|ま[しすせ]|な(?:い|く|かっ|け|きゃ|さそう|そ[うっ])"
     r"|ね[えぇー]|よ(?=$|[^ぁ-ゖ]|[うねな])|ば|そう|さえ|と(?=$|[^ぁ-ゖ]|[い言思])|っ(?=$|[^ぁ-ゖ]|て|たら)|ち[ゃま])"
 )
 # 書こっか is a volitional, こっち and そっと begin separate words.
@@ -103,7 +103,11 @@ _RIKIMU = re.compile(
 )
 # 量って and 会って can also be complete nouns followed by って.
 # Require a verb continuation, e.g. 量ってください or 会ってから.
-_TE_VERB = r"て[、,， 　]*(?=$|[。！？!?…」』]|[ねよ]|くださ|下さ|くれ|み[たてるよ]|みま|い(?:[たてるな]|ま[すしせ])|お[いく]|ほし|欲し|から|しま|もら|も[い大良]|あげ|いただ|頂|き[たて]|来)"
+_TE_VERB = (
+    r"て[、,， \t　]*(?=$|[。！？!?…」』]|[ねよ](?=$|[ねよなっぁあぇえー〜～、。！？!?…」』])"
+    r"|(?:くだ|下)さ[いっらるれ]|くれ(?!ぐれ)|み(?:[たてるよ]|ま[すしせ])|い(?:[たてる]|な[いくけか]|ま(?:す(?!ぐ)|し[たてょ]|せん)|ながら)"
+    r"|お(?:い[たて]|く|こう)|[ほ欲]し[いくかけ]|から|しま[っいうえおわ]|もら[っいうえおわ]|も(?:いい|大丈夫|良[いく])|あげ|いただ[きくいかけ]|頂[きくいかけ]|き[たて]|来[るたていなまれらよずぬん])"
+)
 _NATIVE_TAIL = re.compile(
     r"(?:率い(?:[るたてろずぬ]|ま(?:す(?!ぐ)|し(?!がた)|せ)|な[いくかけ]|れ[ばる]|られ|よう|ち[ゃま]|やす|にく|ながら|つつ|[続始終]|つづけ|させ|そ[うっ])"
     r"|量(?:る|り"
@@ -111,11 +115,11 @@ _NATIVE_TAIL = re.compile(
 )
 # After 翌日, distinguish the timetable suffix 発 from the verb 発つ.
 _DEPARTURE = re.compile(
-    rf"発(?:つ|ち|た{_GODAN_A}|っ(?:た|て(?!(?:本当|ほんと|何|なに|どう|[事話]|こと|コト|意味|わけ|[聞書言訊思読知見載表示記発決連報伝]|[きか]い[たて]|いう|いって[たい]|かんじ|おも|うそ|嘘|マジ|まじ|[知し]っ|いつ|どこ|誰|だれ|な[んの]|の[はがに]|[確本]か))|ち[ゃま]|と[いくかけこき])|て{_GODAN_E_END}|とう)"
+    rf"発(?:つ|ち|た{_GODAN_A}|っ(?:た|て(?![、,， \t　]*(?:本当|ほんと|何|なに|どう|[事話]|こと|コト|意味|わけ|[聞書言訊思読知見載表示記発決連報伝]|[きか]い[たて]|いう|いって[たい]|かんじ|おも|うそ|嘘|マジ|まじ|[知し]っ|いつ|どこ|誰|だれ|な[んの]|の[はがに]|[確本]か))|ち[ゃま]|と[いくかけこき])|て{_GODAN_E_END}|とう)"
 )
 _KU_WORD_BOUNDARY = (
     r"く(?!(?:[たするいね]|しゃ)?っと|る|れ|じ(?:$|[^ぁ-ゖ]|[にをがでとはのも]|びき|ら|け|く|い[たて])|だ(?:さ|ら[なぬん]|け[たるて])|まな[くいかけ]|ら[いべぶしすさせそっやく]|わ[しえ]"
-    r"|や[しむまみめもん]|す(?:り|くす|っと)|しゃ(?:み|くしゃ)|っ[つき]|いしん|ふう|た(?:ば|び|くた)|ず[れさしすせそ]|び[をがにな]"
+    r"|や[しむまみめもん]|す(?:り|くす|っと|ぐ[らりるれろっ])|しゃ(?:み|くしゃ)|っ[つき]|いしん|ふう|た(?:ば|び|くた)|ず[れさしすせそ]|び[をがにな]"
     r"|ち[をがにこ]|も[りる]|ろう|うき|つ(?:ろ|が|を|下|した|ひも)|よくよ|ちびる|り(?:かえ|すま|あ)|さ(?:[いく]|かっ|けれ|そう"
     r"|さ[がはをの])|せ(?:に|が|を)|ぐ(?:[らりるれろっ]|も[らりるれろっ])|ば[らりるれろっ]|わず|もくも|ねくね|らくら"
     r"|(?:ぼ|す|も|や|るし|る|やし)[まみむめもん]|も[らりるれろっ]|さ[らりるれろっ]|じけ|だ[かきくけこい]|ち[ずづ]さ[まみむめもん]|く(?:[らるれろっ]|り(?!かえ|返))|っ(?:つ|てかか)|ち[づず]け|ず[さしすせそ])"
@@ -448,7 +452,7 @@ _RECIPIENT_WORDS = ("受け取り人", "受取り人", "受取人")
 _PRIOR_OBJECT_ACTION = (
     r"(?:(?:[片両]?手|胸|腕|脇|元|参考|頼り|中心)に"
     r"|(?:失く|なく|落と|探|渡(?!しで)|出|返|差し出|通|見直)し|(?:用意|[準准][備备]|[確确][認认]|受[領领]|送付|配送|[発发]送|[郵邮]送|手配|整理|[開开]封|受理|[処处]理|[紛纷]失|保管|[購购]入|注文|破[棄弃]|作成|[発发]行|提出|[返転转]送|返却|保存|持参|[検检][査查]|[検检][討讨]|送信|受信|依[頼赖]|管理|修正|[記记][録录]|[閲阅][覧览]|回[収收]|[発发][見见]|指定|[廃废][棄弃]|印刷|梱包)(?:し|せ[ずぬん]|す[るれ]|さ[れせ])"
-    r"|[書届開]き|[読よ]み|[持も]ち(?!帰りで|込[みん]で)|[拾貰失]い|[破送取]り(?!に|忘れず)|受け取[りっ]|渡さず|(?:開|預|あ)け(?!方)|抱え|握り|見せ|捨て|見て"
+    r"|[書届開]き|[読よ]み|[持も]ち(?!帰りで|込[みん]で)|[拾貰失]い|[破送]り(?!に|忘れず)|取り(?=受け?取り|出し|除[いき]|寄せ|上げ|戻し|替え|換え|消し|返し|扱[いっ]|置き)|受け取[りっ]|渡さず|(?:開|預|あ)け(?!方)|抱え|握り|見せ|捨て|見て"
     r"|(?:[送持取破買預拾貰払配使切作貼折売]|もら|おく|も)っ[たて]|[読飲呼頼包積運選盗]ん[だで]|[書聞届置開]い[たて]|受け取る|送る|渡す|受け?取り人)"
 )
 _RECEIVED_OBJECT = re.compile(rf"を(?:(?!{_PRIOR_OBJECT_ACTION})[^を\s、,，。．.!！?？…「」『』：:；;])*受け?取り\Z")
@@ -456,7 +460,7 @@ _RECEIVED_OBJECT = re.compile(rf"を(?:(?!{_PRIOR_OBJECT_ACTION})[^を\s、,，�
 # actions even without a comma. The second object can have modifiers
 # (人に駅までの道を聞いた). Do not look past a delivery to the recipient.
 _FOCUS = r"(?:だけ|のみ|しか|すら|さえ|こそ|ばかり|まで|ぐらい|くらい|ほど|など|なんか|だって|なんて|ばっかり)"
-_CASE = r"(?:から|より|[にとへはもが])"
+_CASE = r"(?:から|より|で(?!す|し[たょ]|あ[るりっれろ]|な[いくかし]|ござ|は|も)|[にとへはもが])"
 _CLAUSE_TEXT = r"[^を\s、,，。．.!！?？…「」『』：:；;]+"
 _NEXT_OBJECT = re.compile(rf"((?:[のにとへ]|から|より|{_FOCUS}){_CLAUSE_TEXT})?を(?!通[しじ]|介し|経[由て])")
 # A delivery predicate needs a destination and a clause link.
@@ -555,6 +559,7 @@ _PERSONAL_MANNER = re.compile(
     r"(?:[良よ悪][いくかさ]|いい|わる[いくかさ]|柔らか|やわらか|穏やか|おだやか|ソフト)"
 )
 _PERSON_VERBAL_NOUN = {"人探し", "人さがし", "人違い", "人ちがい", "人あしらい", "人さらい"}
+_NAMI_END = re.compile(r"だ(?=$|[、。！？!?…」』]|[よねなぞわ]|が(?![出流零落止溢こあ])|[っい]|し|け|と|から|ろ|もん|そう)")
 # A known noun like 人探し can be followed by らしい or みたい.
 # Only split off the person for an actual verb form, e.g. 探しています.
 _SEARCH_CONTINUATION = re.compile(r"[てた]|ち[ゃま]|な(?=$|[^ぁ-ゖ])|(?:回|まわ|まく|おわ)[らりるれろっ]|(?:当|あ)て|求め|もとめ|つづけ|おえ|き[らりるれろっ]|わすれ")
@@ -572,10 +577,16 @@ _GODAN_CONTINUATION = re.compile(
     r"(?:ま[すしせ]|た(?:[いく]|か[っろ]|けれ|が[らりるれろっ])|な(?:がら|さい|よ)|つつ|そう|っぱなし"
     rf"|がち(?![ゃゅょい])|{_DIFFICULTY}|{_TE_OKU}|{_COMPOUND_VERB})"
 )
+# た can start たくさん, て can start てきとうに. Match the complete
+# past/desiderative form or a grammatical continuation of て.
+_PERSON_TA_TE = re.compile(
+    rf"た(?:{_PLAIN_END}|ら|り|い{_PLAIN_END}|く(?=$|[^ぁ-ゖ]|て|な[いくかけっ]|は|も|あり)|か[っろ]|けれ|が[らりるれろっ])"
+    rf"|{_TE_VERB}|て(?=[一-龯々]|[るたてん]|も|な[いくかけ]|ま[すしせ]|や[らりるれろっ]|い[いくっきかけこ]|よ[いく]|あ[るっり]|あげ|おり|おら|は|くださ|っ[てた])"
+)
 # After an e-stem, require evidence of an ichidan verb (助けて, まねた).
 # A particle, copula or する can follow the noun 人助け or 人まね.
 _ICHIDAN_CONTINUATION = re.compile(
-    r"(?:[るれろたてずぬん]|ま[すしせ]|な(?:い|く|かっ|け|きゃ|がら|さい|よ)|ね[ばえぇ]|られ|らん|させ|よう|よっ|そう"
+    r"(?:[るれろずぬん]|ま[すしせ]|な(?:い|く|かっ|け|きゃ|がら|さい|よ)|ね[ばえぇ]|られ|らん|させ|よう|よっ|そう"
     rf"|ちゃ|ちま|{_TE_OKU}|{_DIFFICULTY}|{_COMPOUND_VERB})"
 )
 _ADJECTIVE_END = re.compile(r"く|か[っろ]|けれ|さ|そう|すぎ|過ぎ|げ|が[らりるれろっ]|め|[！!？?…]")
@@ -657,6 +668,8 @@ def _person_verb_follows(word: str, text: str, end: int) -> bool:
         if text.endswith("の", 0, start):
             return bool(_POINTED_PERSON.search(text, max(0, start - 8), start))
         return not _HELP_NOUN_MODIFIER.search(text, max(0, start - 8), start)
+    if (ichidan or (word in _PERSON_VERBAL_NOUN and word.endswith("し"))) and text.startswith(("た", "て"), end):
+        return bool(_PERSON_TA_TE.match(text, end))
     if ichidan:
         return bool(_ICHIDAN_CONTINUATION.match(text, end))
     if word not in _PERSON_VERBAL_NOUN:
@@ -718,6 +731,9 @@ def _separate_person_event(text: str, tail: int) -> bool:
     if not clause:
         return False
     particle, rest = clause.groups()
+    # 返す in ごった返す is intransitive, not an act of returning mail.
+    if particle.endswith("で") and re.search(r"ごった(?:返|かえ)[さしすせそ]", rest):
+        return True
     if "に" in particle:
         event = _PERSON_EVENT.search(rest)
         if event:
@@ -756,8 +772,8 @@ def _starts_person_word(text: str, pos: int, lex: Lexicon) -> bool:
     for end in range(min(len(text), pos + lex.max_surface_len), tail, -1):
         word = text[pos:end]
         if word in lex.all_surfaces:
-            # A copula cannot take を. In なみだを the だ ends the noun 涙.
-            if word == "人なみ" and re.match(r"だ(?:[をのでにはも]|が[出流零落止溢こあ])", text[end:end + 3]):
+            # Verify the copula in 人なみだ before splitting なみだぐむ.
+            if word == "人なみ" and text.startswith("だ", end) and not _NAMI_END.match(text, end):
                 return False
             # 人探し can be a noun, but 探して and 違います are predicates.
             return not _person_verb_follows(word, text, end)
@@ -897,6 +913,8 @@ def _match_curated(text: str, start: int, lex: Lexicon, opts: ConvertOptions) ->
 
 # These suffixes also occur before casual requests like 制服代払って.
 # Check the noun on the left and native inflections on the right.
+_CLOTHING_NOUNS = {"制服", "洋服", "衣服", "服装"}
+_CLOTHING_SUFFIXES = "地学美展業品式費料用論史類"
 _BOUND_SUFFIXES = {
     "類": (("服", "服装"), re.compile(r"類(?![似型別語比例推])")),
     "史": (("服", "服装"), re.compile(r"史(?![料実上学跡書劇家])")),
@@ -1071,6 +1089,12 @@ def segment(
             if (ch == "服" and ch in lex.kango_onyomi
                     and (text.startswith("代", i + 1) or not _KANJI_RE.match(text, i + 1))):
                 tokens.append(_make_kango_token(ch, lex.kango_onyomi[ch], opts))
+                i += 1
+                continue
+            if (ch in _CLOTHING_SUFFIXES and tokens and tokens[-1].surface in _CLOTHING_NOUNS
+                    and ch in lex.kanji_chars and not _KANJI_RE.match(text, i + 1)
+                    and (_starts_with_grammar_follower(text, i + 1) or text.startswith("って", i + 1))):
+                tokens.extend(_fallback_kanji(ch, lex, opts))
                 i += 1
                 continue
             if ch in _BOUND_SUFFIXES and tokens and ch in lex.kanji_chars:
